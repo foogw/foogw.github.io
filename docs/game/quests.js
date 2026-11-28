@@ -791,7 +791,7 @@ const GW_QUESTS = {
       "xp": 10000,
       "gold": 750,
       "objectives": [
-        [0, "Destroy the Shadow Army Invader[sic]. You have 12..0 groups left."],
+        [0, "Destroy the Shadow Army Invader. You have 12..0 groups left."],
         [0, "The Crafter must survive."],
         [0, "Return to Eternal Forgemaster for your reward."]
       ],
@@ -3291,7 +3291,7 @@ const GW_QUESTS = {
       "xp": 10000,
       "gold": 750,
       "objectives": [
-        [0, "Destroy the Shadow Overlords. [sic] You have [4...0] Shadow Overlords left."],
+        [0, "Destroy the Shadow Overlords. You have [4...0] Shadow Overlords left."],
         [0, "Return to Miko the Unchained for your reward."]
       ],
       "wiki": {"en": "Slaves of Menzies", "de": "Sklaven von Menzies"}
@@ -3833,7 +3833,7 @@ const GW_QUESTS = {
       "xp": 10000,
       "gold": 750,
       "objectives": [
-        [0, "Destroy the Shard Wolves. 7..0 Shard Wolve[s] [sic] remain."],
+        [0, "Destroy the Shard Wolves. 7..0 Shard Wolve[s] remain."],
         [0, "Return to Nimros the Hunter for your reward."]
       ],
       "wiki": {"en": "The Hunt", "de": "Die Jagd"}
@@ -5315,7 +5315,7 @@ const GW_QUESTS = {
       "gold": 1500,
       "objectives": [
         [0, "Recover Kathandrax's Crusher."],
-        [0, "Return Kathandrax's Crusher to Swithin Nye in Sacnoth Valley Missing period"]
+        [0, "Return Kathandrax's Crusher to Swithin Nye in Sacnoth Valley"]
       ],
       "wiki": {"en": "Kathandrax's Crusher", "de": "Kathandrax' Malmer"}
     },
@@ -6548,7 +6548,7 @@ const GW_QUESTS = {
       "objectives": [
         [0, "Visit Gwen's Garden."],
         [0, "Visit Drakkar Lake."],
-        [0, "Visit the Shrine of the Bear Spirit Missing period"],
+        [0, "Visit the Shrine of the Bear Spirit"],
         [0, "Visit the strange ridge in Dalada Uplands."],
         [0, "Visit the burning forest in Sacnoth Valley."],
         [0, "Visit the G.O.L.E.M site. missing period after M"],
@@ -16214,7 +16214,7 @@ const GW_QUESTS = {
       "xp": 250,
       "gold": 100,
       "objectives": [
-        [0, "Meet Devona in The Northlands [sic]"],
+        [0, "Meet Devona in The Northlands"],
         [0, "Carve a path though the Northlands and retake Piken Square."],
         [0, "Hold off the Charr forces to secure Piken Square."],
         [0, "Report to Prince Rurik."]
@@ -17024,7 +17024,7 @@ const GW_QUESTS = {
       "xp": 250,
       "gold": 100,
       "objectives": [
-        [0, "Rendevouz[sic] with Adept Mullenix."],
+        [0, "Rendevouz with Adept Mullenix."],
         [0, "Take out Wyle Brimscourge and use the key to access the lower level."],
         [0, "Take out the Charr patrols. [3...0] remain."],
         [0, "Report to Lieutenant Greywind."]
@@ -18921,7 +18921,7 @@ const GW_QUESTS = {
       "gold": 50,
       "rewards": ["2 Devourer Eggs"],
       "objectives": [
-        [0, "Escort Fadden Hathorn into the Devourer cave [sic] and keep him safe while he gathers eggs."],
+        [0, "Escort Fadden Hathorn into the Devourer cave and keep him safe while he gathers eggs."],
         [0, "Escort Fadden Hathorn back to Duke Gaban."],
         [0, "Return to Duke Gaban for your reward."]
       ],
