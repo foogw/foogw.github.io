@@ -14,8 +14,9 @@ VIEWS.dungeon = (() => {
   // where the level's way goes: down to the next, else its boss, else what's at its end
   const goal = v => mark(v, "down") || mark(v, "boss") || mark(v, "goal");
   // what has to be done on the way, in order: keys picked up, the locks they open, other tasks
-  const STOP = ["key", "lock", "do"];
-  const stops = v => v.marks.filter(m => STOP.includes(m[0]));
+  // (stops: the numbered steps; the way also passes a "via", a thing on the way labelled by its name alone)
+  const STOP = ["key", "lock", "do"], VIA = [...STOP, "via"];
+  const stops = v => v.marks.filter(m => STOP.includes(m[0])), vias = v => v.marks.filter(m => VIA.includes(m[0]));
   const bossLink = name => { const id = Object.keys(CREATURES).find(k => CREATURES[k].name === name); return id ? LINK.boss(id) : esc(name); };
 
   // the outside areas a dungeon is entered from, each with the portal into it there and the outposts next to it
@@ -47,7 +48,7 @@ VIEWS.dungeon = (() => {
     const downs = v.marks.filter(m => m[0] === "down");
     const to = !g ? "" : downs.length > 1 ? `down one of its ${downs.length} stairs` : g[0] === "down" ? `down to ${esc(levelName(d, i + 1))}` : g[0] === "goal" ? `to ${esc(g[3])}` : `to the boss, ${bossLink(g[3])}`;
     const ways = v.marks.filter(m => m[0] === "portal" || m[0] === "down");
-    const steps = stops(v).map(m => m[3]), sights = v.marks.filter(m => ["npc", "spot", "wall"].includes(m[0])).map(m => m[3]);
+    const steps = stops(v).map(m => m[3]), sights = v.marks.filter(m => ["npc", "spot", "wall", "via"].includes(m[0])).map(m => m[3]);
     const bosses = levelBosses(d, v);
     const others = ways.filter(m => m[0] === "portal" && m !== a).map(m => LINK.area(m[3]));
     return row(i + 1, esc(levelName(d, i)), `
@@ -83,7 +84,7 @@ VIEWS.dungeon = (() => {
     if (!a || !g) return null;
     const ground = await loadGround((v.walk ?? DEPTHS.cells[v.cell]));
     if (!ground) return null;
-    const legs = [a, ...(to ? [] : stops(v).map(m => [m[1], m[2]])), g];
+    const legs = [a, ...(to ? [] : vias(v).map(m => [m[1], m[2]])), g];
     const route = async walls => {
       const grid = await walkGrid([v.map], { [v.map]: { rings: ground.rings, walls } }), all = [];
       for (let k = 1; k < legs.length; k++) {
