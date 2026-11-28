@@ -22,6 +22,7 @@ VIEWS.quest = (() => {
     const skills = (q.skills || []).filter(id => SKILLS[id]);
     const heroes = (q.hero || []).map(i => HEROES[i]).filter(Boolean);
     const givers = questGivers(q), areas = questAreas(q), profs = questProfs(q);
+    const questDungeon = q => q.dungeon || areas.map(l => l.id).map(id => Object.keys(data("GW_DEPTHS")?.dungeons || {}).map(Number).find(d => d === id || data("GW_DEPTHS").dungeons[d].levels.some(v => v.map === id))).find(Boolean);
     const facts = [
       givers.length && ["Giver", [...new Set(givers.map(n => n.name))].map(esc).join(", ")],
       areas.length && ["Where", areas.map(l => LINK.area(l.id)).join(", ")],
@@ -31,7 +32,8 @@ VIEWS.quest = (() => {
         ...(q.requires_missions || []).map(whereLink), ...(q.requires_other || []).map(esc)].join(", ")],
       q.next?.length && ["Leads to", q.next.map(i => LINK.quest(i)).join(", ")],
       (q.next_missions || []).some(i => !(q.missions || []).includes(i)) && ["Opens mission", q.next_missions.filter(i => !(q.missions || []).includes(i)).map(whereLink).join(", ")],
-      q.dungeon && ["Dungeon", LINK.area(q.dungeon)],
+      // (the dungeon it's done in: named by the data, else the one its giver stands in, a level resolved to its dungeon)
+      questDungeon(q) && ["Dungeon", LINK.area(questDungeon(q))],
       q.travel != null && ["Takes you to", CAMPAIGNS[q.travel]],
       q.event && ["Event", `<a href="events">${esc(EVENTS[q.event]?.name)}</a>`],
     ].filter(Boolean);
