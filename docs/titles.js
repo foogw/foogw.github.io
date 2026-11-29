@@ -25,7 +25,7 @@ const setsOrder = () => {
 const myOrder = () => [10, 21, 7, 34, 43, 9, 17, 20, 38, 39, 40, 41, ...setsOrder(), 42, 45, 46, 15, 16, 5, 6, 44, 0, 3, 4, 22, 23, 47];
 // a title links to its page (Luxon to Kurzick / Luxon's), where it has one
 // the titles set rank by rank (▼ rank ▲), not just ticked maxed
-const STEPPED = new Set([45, 46, 15, 16, 5, 6, 44, 17, 20, 38, 39, 40, 41, 1, 2, 18, 7, 34, 43, 0, 3, 4, 22, 23, 47]);  // (the last six: the PvP titles)
+const STEPPED = new Set([45, 46, 15, 16, 5, 6, 44, 17, 20, 38, 39, 40, 41, 1, 2, 18, 7, 34, 43, 9, 0, 3, 4, 22, 23, 47]);  // (the last six: the PvP titles)
 // a count worked out from the ticks links to the list of what it still needs: the elites not yet captured (Skill
 // Hunter), the story missions not yet done in NM (Protector) or HM (Guardian), the areas not yet vanquished (Vanquisher)
 const LEFT_LIST = { 24: "skills?c=1c&cap=1", 26: "skills?c=2c&cap=1", 28: "skills?c=3c&cap=1",
@@ -34,12 +34,12 @@ const LEFT_LIST = { 24: "skills?c=1c&cap=1", 26: "skills?c=2c&cap=1", 28: "skill
   25: "areas?c=1&v=n", 27: "areas?c=2&v=n", 29: "areas?c=3&v=n",
   // the Legendary ones: the three campaigns' lists together (Guardian's: missing in NM or HM)
   32: "skills?cap=1", 31: "missions?c=1,2,3&ty=story&d=a", 33: "areas?c=1,2,3&v=n" };
-// a Cartographer's or a consumable title's row says what its rank stands for: the rank's threshold (60%+ explored,
-// 1,000+ minutes drunk; under the first rank's below rank 1)
-const STEPS_SAID = new Set([1, 2, 18, 7, 34, 43]);
+// a Cartographer's, a consumable title's or Survivor's row says what its rank stands for: the rank's threshold (60%+ explored,
+// 1,000+ drunk points, 140,600+ XP; under the first rank's below rank 1)
+const STEPS_SAID = new Set([1, 2, 18, 7, 34, 43, 9]);
 const stepHow = (t, r) => {
   // ("% explored": 90%+ explored; "Drunk points": 1,000+ drunk points)
-  const pct = t.points_name.startsWith("%"), unit = pct ? t.points_name.slice(1) : ` ${t.points_name[0].toLowerCase()}${t.points_name.slice(1)}`;
+  const pct = t.points_name.startsWith("%"), unit = pct ? t.points_name.slice(1) : ` ${t.points_name.replace(/^[A-Z](?![A-Z])/, m => m.toLowerCase())}`;
   const at = (i, more) => `${t.ranks[i].points.toLocaleString("en")}${pct ? "%" : ""}${more ? "+" : ""}${unit}`;
   return r ? at(r - 1, r < titleMax(t)) : `under ${at(0)}`;
 };
