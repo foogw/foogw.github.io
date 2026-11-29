@@ -29,7 +29,7 @@ const CAMP_COLOR = ["--accent", "--p-paragon", "--p-ritualist", "--p-elementalis
 const PROFS = ["None", "Warrior", "Ranger", "Monk", "Necromancer", "Mesmer", "Elementalist", "Assassin", "Ritualist", "Paragon", "Dervish"];
 const PROF_ABBR = ["X", "W", "R", "Mo", "N", "Me", "E", "A", "Rt", "P", "D"];
 const profVar = p => `var(--p-${(PROFS[p] || "none").toLowerCase()})`;
-const profImg = p => `img/prof/${p ? PROFS[p] : "Any"}.png`;  // a hero of any profession has the "Any" picture
+const profImg = p => `img/prof/${p ? PROFS[p] : "Any"}.png`;  // a hero of any profession has the "Any" picture (96px, sized by CSS where shown)
 const profIcon = (p, cls = "qp") => (p ? `<img class="${cls}" src="img/prof/${PROFS[p]}.png" alt="${PROFS[p]}" title="${PROFS[p]}">` : "");
 const ATTRIBUTES = Object.fromEntries(Object.entries(SKILLDATA?.attributes || {}).map(([k, a]) => [k, a.name]));
 

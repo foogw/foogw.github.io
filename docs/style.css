@@ -909,6 +909,7 @@ table.t-ranks tr.me td { background: color-mix(in srgb, var(--accent) 22%, var(-
 .ent .t-panel h4 { margin: 22px 0 8px; }
 .ent .lbox h4 + .chips + h4 { margin-top: 14px; }
 .ent .lbox > h4:not(:first-child) { margin-top: 16px; }
+img.ip { width: 20px; height: 20px; vertical-align: -5px; }  /* (a profession icon by a name: its size is never the picture's own, that being 96px) */
 .ent .ip { width: 16px; height: 16px; vertical-align: -3px; }
 .ent table.npcs a { text-decoration: none; }
 .ent table.npcs a:hover { text-decoration: underline; }
