@@ -1,16 +1,17 @@
 const GW_TITLES = {
   "titles_": "Kept by hand. Keys are the game's title ids (GWCA's list, but its three deprecated ones). scope: character or account. max: its highest rank (where its ranks aren't listed; else the last rank's). pvp: a PvP title. own_name: its name shown alone (where the record covers two titles). rank_names: its ranks' names, from rank 1. points_name: what its points count, where they aren't points (Kind of a Big Deal: titles maxed). wiki: its page on each wiki, {en, de} (as areas).",
   "titles": {
-    "0": {"name": "Hero", "scope": "account", "max": 15, "pvp": true},
+    "0": {"name": "Hero", "scope": "account", "rank_names": ["Hero", "Fierce Hero", "Mighty Hero", "Deadly Hero", "Terrifying Hero", "Conquering Hero", "Subjugating Hero", "Vanquishing Hero", "Renowned Hero", "Illustrious Hero", "Eminent Hero", "King's Hero", "Emperor's Hero", "Balthazar's Hero", "Legendary Hero"], "max": 15, "pvp": true},
     "1": {"name": "Tyrian Cartographer", "scope": "character", "earn": "exploring Tyria: the share of its map uncovered", "points_name": "% explored", "rank_names": ["Tyrian Explorer", "Tyrian Pathfinder", "Tyrian Trailblazer", "Tyrian Cartographer", "Tyrian Master Cartographer", "Tyrian Grandmaster Cartographer"], "ranks": [{"rank": 1, "points": 60, "values": [], "unlocks": []}, {"rank": 2, "points": 70, "values": [], "unlocks": []}, {"rank": 3, "points": 80, "values": [], "unlocks": []}, {"rank": 4, "points": 90, "values": [], "unlocks": []}, {"rank": 5, "points": 95, "values": [], "unlocks": []}, {"rank": 6, "points": 100, "values": [], "unlocks": []}], "campaign": 1, "wiki": {"en": "Cartographer"}},
     "2": {"name": "Canthan Cartographer", "scope": "character", "earn": "exploring Cantha: the share of its map uncovered", "points_name": "% explored", "rank_names": ["Canthan Explorer", "Canthan Pathfinder", "Canthan Trailblazer", "Canthan Cartographer", "Canthan Master Cartographer", "Canthan Grandmaster Cartographer"], "ranks": [{"rank": 1, "points": 60, "values": [], "unlocks": []}, {"rank": 2, "points": 70, "values": [], "unlocks": []}, {"rank": 3, "points": 80, "values": [], "unlocks": []}, {"rank": 4, "points": 90, "values": [], "unlocks": []}, {"rank": 5, "points": 95, "values": [], "unlocks": []}, {"rank": 6, "points": 100, "values": [], "unlocks": []}], "campaign": 2, "wiki": {"en": "Cartographer"}},
-    "3": {"name": "Gladiator", "scope": "account", "max": 12, "pvp": true},
-    "4": {"name": "Champion", "scope": "account", "max": 12, "pvp": true},
+    "3": {"name": "Gladiator", "scope": "account", "rank_names": ["Gladiator", "Fierce Gladiator", "Mighty Gladiator", "Deadly Gladiator", "Terrifying Gladiator", "Conquering Gladiator", "Subjugating Gladiator", "Vanquishing Gladiator", "King's Gladiator", "Emperor's Gladiator", "Balthazar's Gladiator", "Legendary Gladiator"], "max": 12, "pvp": true},
+    "4": {"name": "Champion", "scope": "account", "rank_names": ["Champion", "Fierce Champion", "Mighty Champion", "Deadly Champion", "Terrifying Champion", "Conquering Champion", "Subjugating Champion", "Vanquishing Champion", "King's Champion", "Emperor's Champion", "Balthazar's Champion", "Legendary Champion"], "max": 12, "pvp": true},
     "5": {
       "name": "Kurzick / Luxon",
       "own_name": "Kurzick",
       "group": "skills",
       "scope": "account",
+      "rank_names": ["Kurzick Supporter", "Friend of the Kurzicks", "Companion of the Kurzicks", "Ally of the Kurzicks", "Sentinel of the Kurzicks", "Steward of the Kurzicks", "Defender of the Kurzicks", "Warden of the Kurzicks", "Bastion of the Kurzicks", "Champion of the Kurzicks", "Hero of the Kurzicks", "Savior of the Kurzicks"],
       "earn": "Kurzick or Luxon faction points transferred to your alliance (Friend of the Kurzicks / Friend of the Luxons: two titles with the same ranks)",
       "skills": "Kurzick rank",
       "note": "Each skill comes in a Kurzick and a Luxon version, powered by its own title; each costs 3,000 of that faction to unlock, for any PvE character.",
@@ -32,8 +33,8 @@ const GW_TITLES = {
       "wiki": {"en": "Allegiance rank", "de": "Bündnisbelohnungspunkte-Übertragung"},
       "also": 6
     },
-    "6": {"name": "Luxon", "scope": "account", "max": 12},
-    "7": {"name": "Drunkard", "scope": "character", "earn": "minutes spent drunk: a point a minute", "points_name": "Minutes drunk", "rank_names": ["Drunkard", "Incorrigible Ale-Hound"], "ranks": [{"rank": 1, "points": 1000, "values": [], "unlocks": []}, {"rank": 2, "points": 10000, "values": [], "unlocks": []}], "campaign": 0, "wiki": {"en": "Drunkard"}},
+    "6": {"name": "Luxon", "scope": "account", "rank_names": ["Luxon Supporter", "Friend of the Luxons", "Companion of the Luxons", "Ally of the Luxons", "Sentinel of the Luxons", "Steward of the Luxons", "Defender of the Luxons", "Warden of the Luxons", "Bastion of the Luxons", "Champion of the Luxons", "Hero of the Luxons", "Savior of the Luxons"], "max": 12},
+    "7": {"name": "Drunkard", "scope": "character", "earn": "minutes spent drunk: a point a minute", "points_name": "Drunk points", "rank_names": ["Drunkard", "Incorrigible Ale-Hound"], "ranks": [{"rank": 1, "points": 1000, "values": [], "unlocks": []}, {"rank": 2, "points": 10000, "values": [], "unlocks": []}], "campaign": 0, "wiki": {"en": "Drunkard"}},
     "9": {
       "name": "Survivor",
       "scope": "character",
@@ -71,6 +72,7 @@ const GW_TITLES = {
       "name": "Lucky",
       "group": "loot",
       "scope": "account",
+      "rank_names": ["Charmed", "Lucky", "Favored", "Prosperous", "Golden", "Blessed by Fate"],
       "earn": "Lucky points, from winning festival games and keeping lockpicks",
       "columns": [["Lockpick retention", "%"]],
       "ranks": [
@@ -105,6 +107,7 @@ const GW_TITLES = {
       "name": "Sunspear",
       "group": "skills",
       "scope": "character",
+      "rank_names": ["Sunspear Sergeant", "Sunspear Master Sergeant", "Second Spear", "First Spear", "Sunspear Captain", "Sunspear Commander", "Sunspear General", "Sunspear Castellan", "Spearmarshal", "Legendary Spearmarshal"],
       "earn": "Sunspear promotion points, from killing foes and completing quests and missions in Elona",
       "skills": "Sunspear rank",
       "ranks": [
@@ -128,6 +131,7 @@ const GW_TITLES = {
       "name": "Lightbringer",
       "group": "skills",
       "scope": "character",
+      "rank_names": ["Lightbringer", "Adept Lightbringer", "Brave Lightbringer", "Mighty Lightbringer", "Conquering Lightbringer", "Vanquishing Lightbringer", "Revered Lightbringer", "Holy Lightbringer"],
       "earn": "Lightbringer points, from killing demons (Margonites, Torment creatures) in Elona",
       "columns": [["Damage vs demons", "%"], ["Damage absorbed", ""]],
       "skills": "Lightbringer rank",
@@ -147,8 +151,8 @@ const GW_TITLES = {
       "wiki": {"en": "Lightbringer rank", "de": "Lichtbringertitel"}
     },
     "21": {"name": "Legendary Defender of Ascalon", "scope": "character", "max": 1},
-    "22": {"name": "Commander", "scope": "account", "max": 12, "pvp": true},
-    "23": {"name": "Gamer", "scope": "account", "max": 12, "pvp": true},
+    "22": {"name": "Commander", "scope": "account", "rank_names": ["Commander", "Victorious Commander", "Triumphant Commander", "Keen Commander", "Battle Commander", "Field Commander", "Lieutenant Commander", "Wing Commander", "Cobra Commander", "Supreme Commander", "Master And Commander", "Legendary Commander"], "max": 12, "pvp": true},
+    "23": {"name": "Gamer", "scope": "account", "rank_names": ["Skillz", "Pro Skillz", "Numchuck Skillz", "Mad Skillz", "Über Micro Skillz", "Gosu Skillz", "1337 Skillz", "iddqd Skillz", "T3h Haxz0rz Skillz", "Pure Pwnage Skillz", "These skillz go to", "Real Ultimate Power Skillz"], "max": 12, "pvp": true},
     "24": {"name": "Tyrian Skill Hunter", "scope": "character", "max": 1},
     "25": {"name": "Tyrian Vanquisher", "scope": "character", "max": 1},
     "26": {"name": "Canthan Skill Hunter", "scope": "character", "max": 1},
@@ -159,7 +163,7 @@ const GW_TITLES = {
     "31": {"name": "Legendary Guardian", "scope": "character", "max": 1},
     "32": {"name": "Legendary Skill Hunter", "scope": "character", "max": 1},
     "33": {"name": "Legendary Vanquisher", "scope": "character", "max": 1},
-    "34": {"name": "Sweet Tooth", "scope": "character", "earn": "sweets eaten: a point each", "points_name": "Sweets", "rank_names": ["Sweet Tooth", "Connoisseur of Confectionaries"], "ranks": [{"rank": 1, "points": 1000, "values": [], "unlocks": []}, {"rank": 2, "points": 10000, "values": [], "unlocks": []}], "campaign": 0, "wiki": {"en": "Sweet Tooth"}},
+    "34": {"name": "Sweet Tooth", "scope": "character", "earn": "sweets eaten: a point each", "points_name": "Sweet points", "rank_names": ["Sweet Tooth", "Connoisseur of Confectionaries"], "ranks": [{"rank": 1, "points": 1000, "values": [], "unlocks": []}, {"rank": 2, "points": 10000, "values": [], "unlocks": []}], "campaign": 0, "wiki": {"en": "Sweet Tooth"}},
     "35": {"name": "Guardian of Tyria", "scope": "character", "max": 1},
     "36": {"name": "Guardian of Cantha", "scope": "character", "max": 1},
     "37": {"name": "Guardian of Elona", "scope": "character", "max": 1},
@@ -167,6 +171,7 @@ const GW_TITLES = {
       "name": "Asura",
       "group": "skills",
       "scope": "character",
+      "rank_names": ["Not Too Smelly", "Not Too Dopey", "Not Too Clumsy", "Not Too Boring", "Not Too Annoying", "Not Too Grumpy", "Not Too Silly", "Not Too Lazy", "Not Too Foolish", "Not Too Shabby"],
       "earn": "Asura reputation points, from quests, bounties and vanquishing in the Tarnished Coast",
       "columns": [["Max energy", ""]],
       "skills": "Asura rank",
@@ -191,6 +196,7 @@ const GW_TITLES = {
       "name": "Deldrimor",
       "group": "skills",
       "scope": "character",
+      "rank_names": ["Delver", "Stout Delver", "Gutsy Delver", "Risky Delver", "Bold Delver", "Daring Delver", "Adventurous Delver", "Courageous Delver", "Epic Delver", "Legendary Delver"],
       "earn": "Deldrimor reputation points, from quests, bounties and vanquishing in the Depths of Tyria",
       "columns": [["Damage and healing vs Destroyers", ""]],
       "skills": "Deldrimor rank",
@@ -215,6 +221,7 @@ const GW_TITLES = {
       "name": "Ebon Vanguard",
       "group": "skills",
       "scope": "character",
+      "rank_names": ["Agent", "Covert Agent", "Stealth Agent", "Mysterious Agent", "Shadow Agent", "Underground Agent", "Special Agent", "Valued Agent", "Superior Agent", "Secret Agent"],
       "earn": "Ebon Vanguard reputation points, from quests, bounties and vanquishing in the Charr Homelands",
       "columns": [["Armor vs Charr", ""], ["Adrenaline from hitting Charr", "%"]],
       "skills": "Ebon Vanguard rank",
@@ -239,6 +246,7 @@ const GW_TITLES = {
       "name": "Norn",
       "group": "skills",
       "scope": "character",
+      "rank_names": ["Slayer of Imps", "Slayer of Beasts", "Slayer of Nightmares", "Slayer of Giants", "Slayer of Wurms", "Slayer of Demons", "Slayer of Heroes", "Slayer of Champions", "Slayer of Hordes", "Slayer of All"],
       "earn": "Norn reputation points, from quests, bounties and vanquishing in the Far Shiverpeaks",
       "columns": [["Max health", ""]],
       "skills": "Norn rank",
@@ -302,6 +310,7 @@ const GW_TITLES = {
       "name": "Treasure Hunter",
       "group": "loot",
       "scope": "account",
+      "rank_names": ["Treasure Hunter", "Adept Treasure Hunter", "Advanced Treasure Hunter", "Expert Treasure Hunter", "Elite Treasure Hunter", "Master Treasure Hunter", "Grandmaster Treasure Hunter"],
       "earn": "Opening locked chests",
       "columns": [["Salvage bonus", "%"], ["Lockpick retention", "%"]],
       "ranks": [
@@ -320,6 +329,7 @@ const GW_TITLES = {
       "name": "Wisdom",
       "group": "loot",
       "scope": "account",
+      "rank_names": ["Seeker of Wisdom", "Collector of Wisdom", "Devotee of Wisdom", "Devourer of Wisdom", "Font of Wisdom", "Oracle of Wisdom", "Source of Wisdom"],
       "earn": "Identifying gold items",
       "columns": [["Salvage bonus", "%"]],
       "ranks": [
@@ -334,7 +344,7 @@ const GW_TITLES = {
       "campaign": 0,
       "wiki": {"en": "Wisdom", "de": "Weisheitstitel"}
     },
-    "47": {"name": "Codex", "scope": "account", "max": 12, "pvp": true}
+    "47": {"name": "Codex", "scope": "account", "rank_names": ["Codex Initiate", "Codex Acolyte", "Codex Disciple", "Codex Zealot", "Codex Stalwart", "Codex Adept", "Codex Exemplar", "Codex Prodigy", "Codex Champion", "Codex Paragon", "Codex Master", "Codex Grandmaster"], "max": 12, "pvp": true}
   },
   "chests_": "Lucky and Unlucky title odds per chest: [points, chance].",
   "chests": [[50, 55], [80, 53.5], [200, 50], [300, 45], [450, 35], [600, 30], [750, 25], [1250, 10]]
