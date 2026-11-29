@@ -467,7 +467,7 @@ $("ch-builds").addEventListener("click", async e => {
 function cardHTML(o, c) {
   return `<section class="ch-card">
       <img class="ch-prof" src="${profImg(c.profession || 0)}" alt="${c.profession ? PROFS[c.profession] : "No profession"}">
-      <div class="ch-who"><h2>${esc(c.name)}</h2><div class="dim">${[bigDeal(c, o), lit(c)].filter(Boolean).join(" · ")}</div></div>
+      <div class="ch-who"><h2>${esc(c.name)}</h2><div class="dim">${[["", "Tyrian", "Canthan", "Elonian"][madeIn(c)] || "", bigDeal(c, o), lit(c)].filter(Boolean).join(" · ")}</div></div>
     </section>
     ${c.example ? `<p class="ch-hint ch-example">An example character, made up to show the site with. Hold a button: <button type="button" class="u-btn u-hold" id="ex-keep" data-hold="1000" title="Hold a second: it's yours from now on">Keep it as mine</button><button type="button" class="u-btn u-hold danger" id="ex-delete" data-hold="2000" title="Hold 2 seconds: it goes, with its progress">Delete it</button>${o.chars.filter(x => x.example).length > 1 ? `<button type="button" class="u-btn u-hold danger" id="ex-delete-all" data-hold="3000" title="Hold 3 seconds: every example character goes">Delete all ${o.chars.filter(x => x.example).length} examples</button>` : ""}</p>` : unnamed(c) ? `<p class="ch-hint">Give this character its name and profession: <button type="button" class="link" data-tab="edit" data-focus-name>Edit</button>.</p>` : ""}
 `;
