@@ -1603,6 +1603,10 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .my-titles { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
 .my-titles td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .my-titles .my-name { width: 34%; font-weight: 500; }
+button.link.my-group { font-size: 12px; font-weight: 400; color: var(--muted); text-transform: none; letter-spacing: 0; white-space: nowrap; }
+.my-fix { float: right; font-size: 12px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.my-fix:has(:checked) { color: var(--sac); }
+button.link.my-group:hover { color: var(--text); text-decoration: none; }
 .my-titles .my-rank { width: 16%; }
 .my-titles .my-in { width: 110px; text-align: right; font-size: 13px; }
 .my-max { color: var(--loc-exp); }
@@ -1613,6 +1617,7 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .my-step { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .my-step button { border: 1px solid var(--line); background: var(--panel); color: inherit; border-radius: 4px; font-size: 10px; line-height: 1; padding: 3px 5px; cursor: pointer; }
 .my-step button:disabled { opacity: .35; cursor: default; }
+.my-step button.my-gone { visibility: hidden; }  /* (▲ at max rank, ▼ at 0 or out of Correction mode: gone, its place kept) */
 .my-num { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) { .my-titles .my-how { display: none; } .my-titles .my-name { width: auto; } }
 /* on a phone: Edit's rows stack (the name, its profession, badges and gender, then its buttons at the right); the

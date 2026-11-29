@@ -6,13 +6,26 @@
 /* ---------- my titles ---------- */
 // every title, for the character picked and its account: the ones worked out from its ticks (or from
 // other titles) shown as they stand, the others ticked when maxed (kept as the max rank: a title not reached isn't kept)
-const nameOf = t => t.own_name || t.name;
-// the order: the max titles' title first, then the other character titles, then account titles (PvE, then PvP)
-const MY_ORDER = [10, 7, 34, 43, 9, 17, 20, 38, 39, 40, 41, 42, 1, 2, 18, 30, 25, 27, 29, 33, 24, 26, 28, 32, 13, 35, 14, 36, 19, 37, 31, 21,
-  45, 46, 15, 16, 5, 6, 44, 0, 3, 4, 22, 23, 47];
+// the Protectors and Guardians named like the set's other titles (Tyrian Skill Hunter: Tyrian Protector), on this tab only
+const MY_NAME = { 13: "Tyrian Protector", 14: "Canthan Protector", 19: "Elonian Protector", 35: "Tyrian Guardian", 36: "Canthan Guardian", 37: "Elonian Guardian" };
+const nameOf = t => MY_NAME[t.id] || t.own_name || t.name;
+// the order: the max titles' title first, Legendary Defender of Ascalon (all a pre-Searing character has), then the other
+// character titles, Master of the North (the long one) last, then account titles (PvE, then PvP). The campaign sets (Skill Hunter, Protector, Guardian, Vanquisher, Cartographer) go by campaign, Tyria's then Cantha's then
+// Elona's, each in that order, then the Legendary ones; or, by the toggle in Tyrian Skill Hunter's row, by title, each
+// Tyria, Cantha, Elona, Legendary.
+const SETS = [[24, 26, 28, 32], [13, 14, 19], [35, 36, 37, 31], [25, 27, 29, 33], [1, 2, 18, 30]];  // a title: T, C, E, Legendary
+const GROUP = "titles.group";
+const byTitle = () => { try { return localStorage.getItem(GROUP) === "title"; } catch { return false; } };
+const setsOrder = () => {
+  if (byTitle()) return SETS.flat();
+  const out = [];
+  for (let i = 0; i < 4; i++) for (const set of SETS) if (set[i] !== undefined) out.push(set[i]);
+  return out;
+};
+const myOrder = () => [10, 21, 7, 34, 43, 9, 17, 20, 38, 39, 40, 41, ...setsOrder(), 42, 45, 46, 15, 16, 5, 6, 44, 0, 3, 4, 22, 23, 47];
 // a title links to its page (Luxon to Kurzick / Luxon's), where it has one
 // the titles set rank by rank (▼ rank ▲), not just ticked maxed
-const STEPPED = new Set([45, 46, 15, 16, 5, 6, 44, 17, 20, 38, 39, 40, 41, 0, 3, 4, 22, 23, 47]);  // (the last six: the PvP titles)
+const STEPPED = new Set([45, 46, 15, 16, 5, 6, 44, 17, 20, 38, 39, 40, 41, 1, 2, 18, 7, 34, 43, 0, 3, 4, 22, 23, 47]);  // (the last six: the PvP titles)
 // a count worked out from the ticks links to the list of what it still needs: the elites not yet captured (Skill
 // Hunter), the story missions not yet done in NM (Protector) or HM (Guardian), the areas not yet vanquished (Vanquisher)
 const LEFT_LIST = { 24: "skills?c=1c&cap=1", 26: "skills?c=2c&cap=1", 28: "skills?c=3c&cap=1",
@@ -21,6 +34,15 @@ const LEFT_LIST = { 24: "skills?c=1c&cap=1", 26: "skills?c=2c&cap=1", 28: "skill
   25: "areas?c=1&v=n", 27: "areas?c=2&v=n", 29: "areas?c=3&v=n",
   // the Legendary ones: the three campaigns' lists together (Guardian's: missing in NM or HM)
   32: "skills?cap=1", 31: "missions?c=1,2,3&ty=story&d=a", 33: "areas?c=1,2,3&v=n" };
+// a Cartographer's or a consumable title's row says what its rank stands for: the rank's threshold (60%+ explored,
+// 1,000+ minutes drunk; under the first rank's below rank 1)
+const STEPS_SAID = new Set([1, 2, 18, 7, 34, 43]);
+const stepHow = (t, r) => {
+  // ("% explored": 90%+ explored; "Drunk points": 1,000+ drunk points)
+  const pct = t.points_name.startsWith("%"), unit = pct ? t.points_name.slice(1) : ` ${t.points_name[0].toLowerCase()}${t.points_name.slice(1)}`;
+  const at = (i, more) => `${t.ranks[i].points.toLocaleString("en")}${pct ? "%" : ""}${more ? "+" : ""}${unit}`;
+  return r ? at(r - 1, r < titleMax(t)) : `under ${at(0)}`;
+};
 // a title's guide, said in its row
 const GUIDE_ROW = { 9: ["gom", "GoM AFK guide"], 6: ["zos", "Luxon AFK guide"] };
 
@@ -54,29 +76,44 @@ document.addEventListener("change", e => {
   refresh();
   if (map !== null && map < 0) $("motn-how").textContent = motnHow({ ...User.char(), eotnMap: map });
 });
+// titles only go up: ▼ and unticking are off until Correction mode (by the first heading) is ticked, for the page's life
+// (a correction is a one-off: nothing kept, off again on the next load)
+let fixing = false;
+const FIX_TIP = "Titles only go up in the game. To lower a rank or untick a title, tick Correction mode, by the Character titles heading";
 function mineHTML() {
   const o = User.data(), c = User.char(o), pre = (c.modes || []).includes("presearing"), mel = isMelandru(c);
   // (a Melandru's Accord character: its own titles only, the account's not being for it)
-  const list = MY_ORDER.map(id => TITLES[id]).filter(t => t && (!pre || t.scope === "account" || PRE_TITLES.has(t.id)) && !(mel && t.scope === "account"));
-  const section = (label, ts) => (ts.length ? `<h3 class="my-h">${label}</h3><table class="my-titles"><tbody>${ts.map(t => {
+  const list = myOrder().map(id => TITLES[id]).filter(t => t && (!pre || t.scope === "account" || PRE_TITLES.has(t.id)) && !(mel && t.scope === "account"));
+  const fix = `<label class="my-fix" title="Titles only go up in the game. Ticked, a slip can be fixed: ▼ and unticking, on every title of this tab, until the page is left"><input type="checkbox" id="my-fix"${fixing ? " checked" : ""}> Correction mode</label>`;
+  const section = (label, ts) => (ts.length ? `<h3 class="my-h">${label}${label === "Character titles" ? fix : ""}</h3><table class="my-titles"><tbody>${ts.map(t => {
     const r = titleRankOf(t, c, o), max = titleMax(t), d = DERIVED_TITLES.get(t.id)?.(c, o), big = t.id === 10;
     // Legendary Defender of Ascalon, for a character made in Factions or Nightfall: not to be had (N/A, no tick)
     const na = t.id === 21 && typeof madeIn === "function" && madeIn(c) > 1;
-    const status = na ? `<span class="dim" tabindex="0" data-tip="Only a character made in Prophecies can be a Legendary Defender of Ascalon">N/A</span>` : r >= max ? `<b class="my-max">Max</b>` : r ? `Rank ${r} of ${max}` : `<span class="dim">—</span>`;
+    // (the rank's name, where the game gives ranks names, on hover)
+    const rn = r && t.rank_names?.[r - 1], tip = rn ? ` tabindex="0" data-tip="${esc(rn)}"` : "";
+    // (and a post-Searing one without it: N/A too, the title being earned in pre-Searing only)
+    const gone = t.id === 21 && !na && !pre && r < max;
+    const status = na || gone ? `<span class="dim" tabindex="0" data-tip="${na ? "Only a character made in Prophecies can be a Legendary Defender of Ascalon" : "Earned in pre-Searing only, and this character has left it. If it has the title, set its mode to pre-Searing on its Edit tab, tick it, and set the mode back"}">N/A</span>` : r >= max ? `<b class="my-max"${tip}>Max</b>` : r ? `<span${tip}>Rank ${r} of ${max}</span>` : `<span class="dim">—</span>`;
     // (more than needed, as a campaign's Skill Hunter counting the Core elites, said as x / x)
     const count = d && `${d[0]} / ${Math.max(d[0], d[1])} ${d[2]}`;
     // (the count a link to the list of what's left while that holds something, even past the title's max: a campaign's
     // Skill Hunter needs fewer elites than there are; the guide said while the title isn't maxed)
-    const how = d ? (LEFT_LIST[t.id] && (d[3] ?? d[1] - d[0]) > 0 ? `<a href="${LEFT_LIST[t.id]}">${count}</a>` : count) : big ? `${titlesMaxed(c, o)} titles maxed${melMaxedNote(c, o) ? ` <span class="my-ast" tabindex="0" data-tip="${esc(melMaxedNote(c, o))}">*</span>` : ""}` : t.id === 42 ? motnHow(c) : GUIDE_ROW[t.id] && !pre && r < max ? `<a href="guides?${GUIDE_ROW[t.id][0]}">${GUIDE_ROW[t.id][1]}</a>` : luckHow(t.id, c, o);
+    const how = d ? (LEFT_LIST[t.id] && (d[3] ?? d[1] - d[0]) > 0 ? `<a href="${LEFT_LIST[t.id]}">${count}</a>` : count) : big ? `${titlesMaxed(c, o)} titles maxed${melMaxedNote(c, o) ? ` <span class="my-ast" tabindex="0" data-tip="${esc(melMaxedNote(c, o))}">*</span>` : ""}` : t.id === 42 ? motnHow(c) : STEPS_SAID.has(t.id) ? stepHow(t, r) : GUIDE_ROW[t.id] && !pre && r < max ? `<a href="guides?${GUIDE_ROW[t.id][0]}">${GUIDE_ROW[t.id][1]}</a>` : luckHow(t.id, c, o);
     const input = t.id === 42 ? `<input type="number" class="calc-in my-pts" id="motn-points" min="0" placeholder="Points" aria-label="Master of the North points the game shows" value="${motnTicked(c) + Math.max(0, c.eotnMap ?? 0)}">`
       : d || big || na ? ""
-      : STEPPED.has(t.id) ? `<span class="my-step"><button type="button" data-step="-1" data-title="${t.id}" aria-label="Rank down"${r ? "" : " disabled"}>▼</button>`
-        + `<span class="my-num">${r}</span><button type="button" data-step="1" data-title="${t.id}" aria-label="Rank up"${r < max ? "" : " disabled"}>▲</button></span>`
+      // (Legendary Defender of Ascalon: ticked, or unticked, on a pre-Searing character only)
+      : gone ? ""
+      : t.id === 21 && !pre ? `<label class="my-tick" tabindex="0" data-tip="Changed on a pre-Searing character only: set its mode to pre-Searing on its Edit tab, untick it, and set the mode back"><input type="checkbox" checked disabled> Maxed</label>`
+      : STEPPED.has(t.id) ? `<span class="my-step"${fixing ? "" : ` tabindex="0" data-tip="${FIX_TIP}"`}><button type="button" data-step="-1" data-title="${t.id}" aria-label="Rank down"${fixing && r ? "" : ' class="my-gone" disabled'}>▼</button>`
+        + `<span class="my-num">${r}</span><button type="button" data-step="1" data-title="${t.id}" aria-label="Rank up"${r < max ? "" : ' class="my-gone" disabled'}>▲</button></span>`
+      : r >= max && !fixing ? `<label class="my-tick" tabindex="0" data-tip="${FIX_TIP}"><input type="checkbox" checked disabled> Maxed</label>`
       : `<label class="my-tick"><input type="checkbox" data-title="${t.id}"${r >= max ? " checked" : ""}> Maxed</label>`;
     // Luxon shares Kurzick / Luxon's ranks, and its page
     const page = t.id === 6 ? 5 : t.id, href = VIEWS.title.hasPage(page) ? HREF.title(page) : "";
+    // (Tyrian Skill Hunter's row, first of the sets either way: at its right, the toggle of how the sets are grouped)
+    const group = t.id === 24 && !pre ? `<button type="button" class="link my-group" title="${byTitle() ? "Group the sets by campaign: Tyria's, Cantha's, Elona's, the Legendary" : "Group the sets by title: the Skill Hunters, the Protectors, ..."}">(toggle grouping)</button>` : "";
     const name = href ? `<a href="${esc(href)}">${esc(nameOf(t))}</a>` : esc(nameOf(t));
-    return `<tr><td class="my-name">${name}</td><td class="my-rank">${status}</td><td class="my-how dim"${t.id === 42 ? ' id="motn-how"' : ""}>${how}</td><td class="my-in">${input}</td></tr>`;
+    return `<tr><td class="my-name">${name}</td><td class="my-rank">${status}</td><td class="my-how dim"${t.id === 42 ? ' id="motn-how"' : ""}>${how}</td><td class="my-in">${input || group}</td></tr>`;
   }).join("")}</tbody></table>` : "");
   const of = (scope, pvp) => list.filter(t => t.scope === scope && !!t.pvp === pvp);
   const acct = o.accounts.find(a => a.id === c.account);
@@ -88,6 +125,18 @@ function mineHTML() {
   </section>`;
 }
 const lockedOut = () => User.broken() && (askBroken(), true);
+// Correction mode, on or off
+document.addEventListener("change", e => {
+  if (e.target.id !== "my-fix") return;
+  fixing = e.target.checked;
+  refresh();
+});
+// the sets grouped the other way
+document.addEventListener("click", e => {
+  if (!e.target.closest(".my-group")) return;
+  try { localStorage.setItem(GROUP, byTitle() ? "campaign" : "title"); } catch { /* storage blocked */ }
+  refresh();
+});
 // a rank up or down
 document.addEventListener("click", e => {
   const b = e.target.closest("button[data-step]");
