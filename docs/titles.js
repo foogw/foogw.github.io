@@ -10,12 +10,13 @@
 const MY_NAME = { 13: "Tyrian Protector", 14: "Canthan Protector", 19: "Elonian Protector", 35: "Tyrian Guardian", 36: "Canthan Guardian", 37: "Elonian Guardian" };
 const nameOf = t => MY_NAME[t.id] || t.own_name || t.name;
 // the order: the max titles' title first, Legendary Defender of Ascalon (all a pre-Searing character has), then the other
-// character titles, Master of the North (the long one) last, then account titles (PvE, then PvP). The campaign sets (Skill Hunter, Protector, Guardian, Vanquisher, Cartographer) go by campaign, Tyria's then Cantha's then
-// Elona's, each in that order, then the Legendary ones; or, by the toggle in Tyrian Skill Hunter's row, by title, each
-// Tyria, Cantha, Elona, Legendary.
+// character titles, Master of the North (the long one) last, then account titles (PvE, then PvP). The campaign sets go
+// by title (the Skill Hunters, Protectors, Guardians, Vanquishers, Cartographers, each Tyria, Cantha, Elona, Legendary);
+// or, by the toggle in Tyrian Skill Hunter's row, by campaign, Tyria's then Cantha's then Elona's, each set in that
+// order, then the Legendary ones.
 const SETS = [[24, 26, 28, 32], [13, 14, 19], [35, 36, 37, 31], [25, 27, 29, 33], [1, 2, 18, 30]];  // a title: T, C, E, Legendary
 const GROUP = "titles.group";
-const byTitle = () => { try { return localStorage.getItem(GROUP) === "title"; } catch { return false; } };
+const byTitle = () => { try { return localStorage.getItem(GROUP) !== "campaign"; } catch { return true; } };
 const setsOrder = () => {
   if (byTitle()) return SETS.flat();
   const out = [];
