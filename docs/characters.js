@@ -141,9 +141,11 @@ function coinsPill(a) {
 }
 // the characters to pick from, by account, each account a line with its coins and a + for a new character; and the
 // same as a menu, on a phone
+// (the picked one isn't marked here but by markPicked, so the markup is the same between picks and the list, with its
+// pictures, stays put)
 function sideHTML(o, cur) {
   const folded = new Set(acctFolds());
-  const item = c => `<li><button type="button" class="ch-item${c === cur ? " cur" : ""}${c.hidden ? " hid" : ""}" data-pick="${c.id}"${c === cur ? ' aria-current="true"' : ""}>
+  const item = c => `<li><button type="button" class="ch-item${c.hidden ? " hid" : ""}" data-pick="${c.id}">
     <img src="${profImg(c.profession || 0)}" alt=""><span class="ch-iname">${esc(c.name)}</span>${lit(c)}
     <span class="ch-ig u-gwamm" data-rank="${titleRankOf(TITLES[10], c, o)}" title="Kind of a Big Deal: titles maxed">${titlesMaxed(c, o)}</span></button></li>`;
   const list = cs => `<ul class="ch-list">${cs.map(item).join("")}</ul>`, chars = shownChars(o, cur);
@@ -568,6 +570,9 @@ $("ch-about").addEventListener("click", async e => {
 });
 // the one shown, marked among the page's tabs
 const markView = () => { for (const a of document.querySelectorAll(".pg-tabs a")) { const v = a.getAttribute("href").replace(/^characters\??(view=)?/, "") || "chars"; if (PAGE_VIEWS.includes(v)) { if (v === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); } } };
+// the list's picked character: its item marked (the markup itself not redone for a pick)
+let lastSide = "";
+const markPicked = cur => { for (const b of $("ch-list").querySelectorAll(".ch-item")) { const on = b.dataset.pick === String(cur.id); b.classList.toggle("cur", on); if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); } };
 function render() {
   const broken = User.broken(), o = User.data(), cur = User.char(o);
   markView();
@@ -578,7 +583,9 @@ function render() {
   if (view === "about") $("ch-about").innerHTML = aboutHTML();
   else if (view === "accounts") els.accts.innerHTML = accountsHTML(o);
   else {
-    $("ch-list").innerHTML = sideHTML(o, cur);
+    const side = sideHTML(o, cur);
+    if (side !== lastSide) { $("ch-list").innerHTML = side; lastSide = side; }
+    markPicked(cur);
     // (hidden characters: Show all by the list's title, Hide hidden once they're in)
     const nh = hiddenIds(o).length;
     $("ch-show-all").innerHTML = nh ? `<button type="button" class="link" id="ch-show-all-b" aria-pressed="${showAll}" title="${showAll ? "Leave the hidden characters out of the list" : `${nh} hidden character${nh === 1 ? "" : "s"}: list ${nh === 1 ? "it" : "them"} too, dimmed`}">${showAll ? "Hide hidden" : "Show all"}</button>` : "";
