@@ -42,7 +42,7 @@ function matches(e, ts) {
 // a Vanguard quest without its "Vanguard Annihilation: " prefix, in its column where every one has one
 // (at: the row's day, for a Zaishen reward doubled in its bonus week)
 const short = (r, e, at) => (r.key === "vanguard" && e.quest && QUESTS[e.quest]
-  ? LINK.quest(e.quest, QUESTS[e.quest].name.replace(/^Vanguard \w+: /, "")) : entryHTML(e, at));
+  ? vanguardLink(e.quest, QUESTS[e.quest].name.replace(/^Vanguard \w+: /, "")) : entryHTML(e, at));
 // a cell the search matched is marked as a whole, so it stands out in a wide table; from: when the entry starts, for
 // a rotation that resets at another hour than the row's
 function cell(r, e, ts, from, at) {

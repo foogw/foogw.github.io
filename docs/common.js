@@ -467,12 +467,19 @@ const QUICK = {
   mission: { 38: () => "Quick Zaishen mission: the Doppelganger" },
   sandford: { "Charr Carving": () => (preAccounts().length ? "Don't miss the chance to get rid of your Carvings" : "") },  // (no pre-Searing character: no star)
   vanquish: { 246: () => "1-kill Zaishen vanquish for a party of Canthan characters" },
+  // (the Vanguard bounties: one boss; the annihilations are the slow ones, SLOW below)
+  vanguard: { 101343: () => "Quick Vanguard quest: one boss", 101341: () => "Quick Vanguard quest: one boss", 101342: () => "Quick Vanguard quest: one boss" },
   // (the bounties with a name: the elite runs' ends, Rotscale)
   bounty: { 101916: () => "The baddest bounty ever", 101911: () => "Deldrimor heavy metal", 101380: () => "The Echovald wants you dead",
     101924: () => "12 go down, 420 come up", 101926: () => "A quarter of Anguish", 101903: () => "A quarter of Anguish", 101914: () => "A quarter of Anguish",
     101910: () => "A quarter of Anguish", 101899: () => "Frozen Soil, cold corpses", 101912: () => "The slaver gets what's coming" },
 };
 const quickNote = (kind, id) => QUICK[kind]?.[id]?.() || "";
+// the slow ones, their link dimmed, the reason on hover: the Vanguard annihilations, six groups spread over the area
+const SLOW = { vanguard: { 101338: "The slow Vanguard quest\nsix groups spread over the area", 101340: "The slow Vanguard quest\nsix groups spread over the area", 101339: "The slow Vanguard quest\nsix groups spread over the area" } };
+const slowLink = (html, kind, id) => { const n = SLOW[kind]?.[id]; return n ? html.replace(/^<a /, `<a class="slow" data-note="${esc(n)}" data-plain `) : html; };
+// a Vanguard quest's link (text: its name, or a shorter one), starred or dimmed by which it is
+const vanguardLink = (id, text) => slowLink(LINK.quest(id, text), "vanguard", id) + quickStar(quickNote("vanguard", id));
 // the star's titled list of characters for its card (hidden ones too, not pre-Searing): Augury Rock's Available for, the
 // characters that did it in NM or HM, so can enter it; Zen Daijun's Canthan characters; the Charr Carvings' accounts
 // with a pre-Searing character (no profession icon); nothing with none
@@ -495,7 +502,7 @@ const quickLink = (html, kind, id, after = () => "") => { const l = quickList(ki
 // vanquished, not walked). Marks laid before the guide has loaded are filled in then (CARAVANS: area id → {t, i, n, href})
 let CARAVANS = null;
 const caravanMark = id => { const c = CARAVANS?.[id]; if (!c) return CARAVANS ? "" : `<span class="cvn" data-area="${id}"></span>`;
-  const note = `In the ${c.t} caravan, step ${c.i} of ${c.n}`;
+  const note = `In the ${c.t} caravan\nstep ${c.i} of ${c.n}`;
   return `<a class="cvn" href="${c.href}" data-note="${esc(note)}" data-plain aria-label="${esc(note)}">&nbsp;</a>`; };
 fetch("data/guides/caravans.json").then(r => r.json()).then(d => { CARAVANS = {};
   for (const s of d.sections) { const rows = s.blocks.find(b => b.rows)?.rows; if (!rows) continue;
@@ -679,7 +686,7 @@ function entryLink(e, at) {
     return (rows.length ? LINK.boss(e.creature, entryName(e)).replace(/^<a /, `<a class="${todoClass(rows)}" data-todo="${todoRows(rows)}" `) : LINK.boss(e.creature, entryName(e)))
       + quickStar(quickNote("bounty", e.creature)); }  // (a bounty worth a word: its star)
   if (e.creature && e.area && isTickedDungeon(e.area)) return todoLink(`<a href="${HREF.dungeon(e.area)}" title="${esc(areaName(e.area))}">${esc(entryName(e))}</a>`, "dungeon", e.area);
-  if (e.quest) return LINK.quest(e.quest);
+  if (e.quest) return QUESTS[e.quest]?.name.startsWith("Vanguard ") ? vanguardLink(e.quest) : LINK.quest(e.quest);
   // Nicholas the Traveler's item: that week on his page (his map, where his spot is known)
   if (e.item) return `<a href="nicholas${query({ nick: ROTATIONS["nicholas-traveler"].entries.indexOf(e) })}">${esc(e.item)}</a> x${e.count}`;
   // (Nicholas Sandford's item: a name alone, starred when it's plentiful)

@@ -1661,6 +1661,7 @@ a.c-pill:hover { border-color: var(--accent); }
 /* a quick daily's star after its name (common.js quickStar), its why on hover */
 /* (a no-break space before the glyph keeps it on the name's last word; the text after it may wrap as before) */
 .qstar { color: var(--quick); font-size: 11px; vertical-align: 2px; cursor: help; }
+a.slow { color: color-mix(in srgb, var(--accent) 55%, var(--muted)); }  /* a slow one (common.js SLOW: the Vanguard annihilations): the link's gold, dulled; its reason on hover */
 /* a Zaishen vanquish in a caravan (common.js caravanMark): a camel after its name, facing the name, the caravan's
    guide on click; its no-break space keeps it on the name's last word */
 a.cvn { text-decoration: none; }
@@ -1673,7 +1674,7 @@ a.rep.now::after { content: "⚡"; }
 .todo-card.qcard { border-color: var(--quick); } .todo-card.qcard b.free { color: var(--quick); }
 .todo-card.noneed { border-color: var(--line); }  /* (a list alone, no need: a plain border) */
 /* (a plain note, a date say: small, no green, little padding) */
-.todo-card.plain { padding: 3px 7px; border-radius: 6px; }
+.todo-card.plain { padding: 6px 10px; border-radius: 6px; border-color: var(--line); white-space: pre-line; }  /* (a plain note is no to-do: no green; its lines as written) */
 .todo-card.plain b.free { color: var(--text); font-weight: 500; font-size: 12px; }
 .todo-card b:last-child { margin-bottom: 0; }
 .todo-card div + b { margin-top: 8px; }
