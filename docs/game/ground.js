@@ -2257,7 +2257,7 @@ const GW_GROUND = {
       "party": 8,
       "set": 2,
       "terrain": 155089,
-      "exits": [{"to": 247, "at": [4213, 2150]}, {"to": 278, "at": [4209, 2321]}, {"to": 389, "at": [3949, 2431]}],
+      "exits": [{"to": 247, "at": [4213, 2150]}, {"to": 278, "at": [4209, 2321]}, {"to": 389, "at": [3912, 2387]}],
       "order": 29.5,
       "foes": [110, 190],
       "bosses": [100237, 100238, 100239, 100240, 100241, 100242],
@@ -3244,7 +3244,7 @@ const GW_GROUND = {
       "set": 2,
       "at": [3962, 2462],
       "terrain": 155164,
-      "exits": [{"to": 389, "dir": "N"}],
+      "exits": [{"to": 389, "at": [3949, 2431]}],
       "order": 29.5,
       "wiki": {"en": "Fort Aspenwood (Luxon)", "de": "Fort Espenwald (Luxon)"}
     },
@@ -3904,7 +3904,7 @@ const GW_GROUND = {
       "set": 2,
       "at": [3908, 2380],
       "terrain": 155164,
-      "exits": [{"to": 200, "at": [3949, 2431]}, {"to": 293, "dir": "SE"}],
+      "exits": [{"to": 200, "at": [3912, 2387]}, {"to": 293, "at": [3949, 2431]}],
       "order": 29.5,
       "wiki": {"en": "Aspenwood Gate (Luxon)", "de": "Espenwald-Tor (Luxon)"}
     },

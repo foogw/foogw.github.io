@@ -153,8 +153,10 @@ VIEWS.area = (() => {
       el.querySelector(".lnotes li[hidden]")?.removeAttribute("hidden");
     });
     loadWalk(l.id).then(w => {
-      // (the portals are on the area's map; an outpost's marker is its centre, its ground may be the area's around it)
-      const b = !l.at && w && w.set === l.set && ringsBox([w.town ? { rings: w.town } : w]);
+      // (the portals are on the area's map; an outpost's marker is its centre, its ground may be the area's around it;
+      // a marker sitting on one of its portals says nothing of the bearings, so its ground's centre serves instead)
+      const onPortal = l.at && (l.exits || []).some(e => e.at && Math.hypot(e.at[0] - l.at[0], e.at[1] - l.at[1]) <= 12);
+      const b = (!l.at || onPortal) && w && w.set === l.set && ringsBox([w.town ? { rings: w.town } : w]);
       const ex = el.querySelector(".exits");
       if (b && ex && el.dataset.at === `area=${l.id}`) ex.innerHTML = exitsHTML(l, [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]);
     });
