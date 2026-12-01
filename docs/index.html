@@ -128,7 +128,7 @@ const RND_ASPECT = 4 / 3;
 function renderMaps() {
   const vq = Rotation.current(ROTATIONS["zaishen-vanquish"], NOW())?.area, nick = ROTATIONS["nicholas-traveler"], n = Rotation.current(nick, NOW());
   const maps = [AREAS[vq]?.set != null && `<div class="rnd-map"><small>Today's Zaishen Vanquish: ${LINK.area(vq)}</small>${mapHTML([vq], { aspect: RND_ASPECT })}</div>`,
-    n?.at && AREAS[n.area]?.set != null && `<div class="rnd-map"><small>This week's Nicholas: <a href="nicholas${query({ nick: nick.entries.indexOf(n) })}">${n.count} ${esc(n.item)}</a>, ${LINK.area(n.area)}</small><div id="rnd-nick"></div></div>`].filter(Boolean);
+    n?.at && AREAS[n.area]?.set != null && `<div class="rnd-map"><small>This week's Nicholas: <a href="nicholas${query({ nick: nick.entries.indexOf(n) })}">${esc(n.item)}</a> x${n.count}, ${LINK.area(n.area)}</small><div id="rnd-nick"></div></div>`].filter(Boolean);
   $("rnd-maps").innerHTML = maps.join("");
   initMaps($("rnd-maps"));
   // (his map with the ways to him, as on the Rotations page)
@@ -284,7 +284,7 @@ function render() {
     bosses: [({ c, where }) => hit(profVar(c.prof || c.profession), HREF.boss(c.id), `<span class="t">${highlight(c.name, r.ts)}</span>`,
       esc(where), esc((c.elites || []).map(e => SKILLS[e]?.name).filter(Boolean).join(", "))), `bosses?q=${qs}`, "Bosses"],
     rotations: [({ r: rot, e, i, at }) => hit("var(--accent)", `rotations${query({ q: entryName(e) })}`,
-      `<span class="t">${e.count ? `${e.count} ` : ""}${highlight(entryName(e), r.ts)}</span>`, `${esc(rot.title)}${e.creature && e.area ? ` · ${esc(areaName(e.area))}` : ""}`,
+      `<span class="t">${highlight(entryName(e), r.ts)}${e.count ? ` x${e.count}` : ""}</span>`, `${esc(rot.title)}${e.creature && e.area ? ` · ${esc(areaName(e.area))}` : ""}`,
       i ? `next ${fmtNext.format(at)}` : "now"), null, "Rotations"],
   };
   // the pages, the rotations (the day a thing is next up), then the kinds by how well their best hit matches: a thing

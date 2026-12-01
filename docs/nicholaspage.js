@@ -12,7 +12,7 @@
   const dateOf = k => new Date(Rotation.startsAt(NICK, k)).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
   const whenText = i => { const w = weeksUntil(i); return w === 0 ? "this week" : w === 1 ? "next week" : `in ${w} weeks`; };
   const daysLeft = () => Math.max(1, Math.ceil((Rotation.endsAt(NICK) - Date.now()) / 864e5));
-  const itemText = e => `${e.count} ${esc(e.item)}`;
+  const itemText = e => `${esc(e.item)} x${e.count}`;
   const where = e => `${LINK.area(e.area)}${regionOf(AREAS[e.area]) ? `, ${esc(regionOf(AREAS[e.area]).name)}` : ""}`;
 
   // the picked week: ?nick=<entry>, else this week
