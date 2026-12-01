@@ -425,14 +425,14 @@ const toRecruit = (all, got) => { const left = all.filter(h => !got.has(h.id)).s
   return left.length ? `<aside class="ch-hleft"><h3 class="ch-tab-h">To recruit <span class="dim">${left.length}</span></h3><ol${left.length > 8 ? ' class="two"' : ""}>${left.map(h =>
     `<li><a href="${HREF.hero(h.id)}"><img src="${profImg(h.profession || 0)}" alt="">${esc(h.name)}</a></li>`).join("")}</ol></aside>` : ""; };
 // its saved skill templates, in its order: each one's bar (opening it in the builder), its code to copy, chevrons and
-// a delete; a code pasted in adds one
+// a delete; a code pasted in adds one by itself
 function buildsHTML(c) {
   const bs = c.builds || [];
   const row = (code, i) => `<li class="ch-build" data-build="${i}"><a class="hb-bar" href="${esc(builderHref({ code }))}" title="Open in the builder">${barIcons(code)}</a>
     <code class="ch-code">${esc(code)}</code><button type="button" class="u-btn" data-copy="${esc(code)}">Copy</button>
     ${moveBtns(i === 0, i === bs.length - 1)}<button type="button" class="u-btn danger" data-build-delete>Delete</button></li>`;
   return `<form class="ch-build-add" id="build-add"><input type="text" id="build-code" placeholder="Paste a skill template code" aria-label="Skill template code" autocomplete="off" spellcheck="false">
-    <button type="submit" class="u-btn">Add</button><span class="dim" id="build-err" role="alert"></span></form>
+    <span class="dim" id="build-err" role="alert"></span></form>
     ${bs.length ? `<ol class="ch-builds">${bs.map(row).join("")}</ol>` : `<p class="dim">No builds saved yet.</p>`}`;
 }
 // a change to the picked character's heroes or builds, saved and drawn again
@@ -448,12 +448,18 @@ $("ch-heroes").addEventListener("click", e => {
   editChar(c => { const id = +b.dataset.hero, hs = new Set(c.heroes || []); if (hs.has(id)) hs.delete(id); else hs.add(id);
     if (hs.size) c.heroes = [...hs]; else delete c.heroes; });
 });
+// (no Add button: a code is added the moment it reads as one, pasted or typed; Enter on anything else says so)
+const buildCode = () => { const code = $("build-code").value.trim().replace(/\s+/g, "");
+  try { return code && TemplateCode.decode(code).skills.some(id => SKILLS[id]) ? code : null; } catch { return null; } };
+$("ch-builds").addEventListener("input", e => {
+  if (e.target.id !== "build-code") return;
+  const code = buildCode();
+  $("build-err").textContent = "";
+  if (code) editChar(c => { c.builds = [...(c.builds || []), code]; });
+});
 $("ch-builds").addEventListener("submit", e => {
   e.preventDefault();
-  const code = $("build-code").value.trim().replace(/\s+/g, "");
-  if (!code) return;
-  try { if (!TemplateCode.decode(code).skills.some(id => SKILLS[id])) throw 0; } catch { $("build-err").textContent = "That isn't a skill template code."; return; }
-  editChar(c => { c.builds = [...(c.builds || []), code]; });
+  if ($("build-code").value.trim()) $("build-err").textContent = "That isn't a skill template code.";
 });
 $("ch-builds").addEventListener("click", async e => {
   const li = e.target.closest("[data-build]");
