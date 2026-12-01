@@ -202,11 +202,12 @@ async function bossMap(el, b, ss, live = () => true, opts = {}) {
   for (const s of ss) grow([s[1], s[2]]);
   for (const id of here) if (AREAS[id].at) grow(AREAS[id].at);
   if (crop && whole) for (const [i, j] of [[0, 2], [1, 3]]) {
-    const least = (whole[j] - whole[i]) / 3, lack = least - (crop[j] - crop[i]);
+    const least = (whole[j] - whole[i]) / 3, lack = least - (crop[j] - crop[i]), need = [crop[i], crop[j]];
     if (lack > 0) { crop[i] -= lack / 2; crop[j] += lack / 2; }
-    // (slid back within the area's ground where it hangs out of it, when it fits)
-    if (crop[i] < whole[i]) { const d = Math.min(whole[i] - crop[i], Math.max(0, whole[j] - crop[j])); crop[i] += d; crop[j] += d; }
-    if (crop[j] > whole[j]) { const d = Math.min(crop[j] - whole[j], Math.max(0, crop[i] - whole[i])); crop[i] -= d; crop[j] -= d; }
+    // (slid back within the area's ground where it hangs out of it, when it fits, and never off a way's end: a way
+    // from an outpost beyond the area keeps its start in the window)
+    if (crop[i] < whole[i]) { const d = Math.min(whole[i] - crop[i], Math.max(0, whole[j] - crop[j]), Math.max(0, need[0] - crop[i])); crop[i] += d; crop[j] += d; }
+    if (crop[j] > whole[j]) { const d = Math.min(crop[j] - whole[j], Math.max(0, crop[i] - whole[i]), Math.max(0, crop[j] - need[1])); crop[i] -= d; crop[j] -= d; }
   }
   if (!crop) crop = whole;
   box.innerHTML = mapHTML([...lit], { height: 560, town: here, spots, note, crop });
