@@ -47,7 +47,9 @@ function spotOutposts(area) {
   let edge = [area]; const seen = new Set(edge);
   // (a step counts only where the other side leads back: a mission outpost gives onto its mission, not onto the
   // explorable played on the same ground, which lists the outpost only as its way out)
-  for (let d = 0; d < 2; d++) edge = edge.flatMap(i => (AREAS[i]?.exits || []).map(x => x.to).filter(j => (AREAS[j]?.exits || []).some(x => x.to === i))).filter(i => !seen.has(i) && seen.add(i));
+  // (nor through a portal we closed, data/routing.js closed: an outpost's onto the explorable twin of its mission's map)
+  const closed = (i, j) => ROUTING?.closed?.[i]?.includes(j) || ROUTING?.closed?.[j]?.includes(i);
+  for (let d = 0; d < 2; d++) edge = edge.flatMap(i => (AREAS[i]?.exits || []).map(x => x.to).filter(j => !closed(i, j) && (AREAS[j]?.exits || []).some(x => x.to === i))).filter(i => !seen.has(i) && seen.add(i));
   return { around: [...seen].filter(i => WALK_SET.get(i) === set), outposts: [...seen].filter(i => isStart(i) && WALK_SET.get(i) === set) };
 }
 // a spot on the Depths of Tyria (data/depths.js: 3 x 3 cells of 512 pixels, 64 apart) away from its area's own ground:
@@ -152,7 +154,11 @@ async function bossMap(el, b, ss, live = () => true, opts = {}) {
   // (outposts on another map, as for an area with a map of its own: from its portal to them on its map)
   // (outposts on another map, as for an area with a map of its own: from its portal to them on its map, placed by the
   // game's data (the exit's at) or ours (data/routing.js portals, as The Undercity's))
-  const off = [...new Set((AREAS[area].exits || []).filter(x => (x.at || ROUTING?.portals?.[area]?.[x.to]) && isOutpost(AREAS[x.to]) && WALK_SET.get(x.to) !== WALK_SET.get(area) && (!opts.from || x.to === opts.from)).map(x => x.to))];
+  // (and only where the outpost leads back: a portal the area alone lists is its way out, not a way in, as the Depths
+  // of Madness's into Gate of Madness; nor one we closed, data/routing.js closed)
+  const leadsBack = id => (AREAS[id]?.exits || []).some(x => x.to === area) && !ROUTING?.closed?.[id]?.includes(area);
+  // (a start on another map: an outpost, or a safe explorable with a picture of its own, as the Command Post)
+  const off = [...new Set((AREAS[area].exits || []).filter(x => (x.at || ROUTING?.portals?.[area]?.[x.to]) && isStart(x.to) && leadsBack(x.to) && WALK_SET.get(x.to) !== WALK_SET.get(area) && (!opts.from || x.to === opts.from)).map(x => x.to))];
   // (the outpost's own exits' at are on its map, not this one: only portals placed on this area's map start a way)
   const offWay = (id, to) => [...(AREAS[area].exits || []).filter(x => x.to === id && x.at).map(x => x.at), ROUTING?.portals?.[area]?.[id]].filter(Boolean)
     .map(at => walkRoute(grid, { at, area }, to)).filter(Boolean).sort((p, q) => walkLength(p) - walkLength(q))[0] || null;
