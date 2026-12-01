@@ -504,6 +504,17 @@ fetch("data/guides/caravans.json").then(r => r.json()).then(d => { CARAVANS = {}
     vs.forEach((r, i) => { CARAVANS[r.area] ??= { t, i: i + 1, n: vs.length, href }; }); }
   for (const el of document.querySelectorAll("span.cvn[data-area]")) el.outerHTML = caravanMark(+el.dataset.area);
 }, () => { CARAVANS = {}; });
+// a Zaishen vanquish whose reputation a weekly bonus doubles (Elonian Support in Istan, Kourna, Vabbi and the Desolation:
+// Sunspear and Lightbringer; Northern Support in the Eye of the North's four regions): a mark after its name, by when
+// that week comes round, from the entry's day (at): a lightning bolt when it's that week ("do it now"), an hourglass
+// otherwise ("take the quest now, do it then": the quest keeps); the bonus's row on the Rotations page on click. The
+// note names the title the region feeds (REP_TITLE: region → [bonus, title id])
+const REP_TITLE = { 12: [2, 17], 15: [2, 17], 13: [2, 20], 14: [2, 20], 17: [5, 38], 18: [5, 39], 19: [5, 41], 20: [5, 40] };
+const repMark = (id, at = Date.now()) => { const [b, t] = REP_TITLE[AREAS[id]?.region] || [], r = ROTATIONS["weekly-pve"]; if (!b || !r) return "";
+  const k = Rotation.period(r, at); let i = 0; while (Rotation.entry(r, k + i).bonus !== b) i++;
+  const name = BONUSES[b]?.name || "", from = fmtMonDay.format(Rotation.startsAt(r, k + i)), what = `double ${TITLES[t]?.name || ""} reputation`;
+  const note = i ? `Take now, vanquish ${weeksWord(i)} (${from})\n${what}` : `${name} this week\n${what}`;
+  return `<a class="rep${i ? "" : " now"}" href="rotations${query({ bonus: b })}" data-note="${esc(note)}" data-plain aria-label="${esc(note)}">&nbsp;</a>`; };
 // the party an explorable area is walked into with: the party size is the outpost's you leave from, and it stays
 // through every portal (the game's and those we placed, data/routing.js, the Forgotten Guardian's crossing among
 // them). So an area's own party is the biggest among the outposts it opens on to (the game's number for it where
@@ -655,7 +666,7 @@ function ageBirthday(lo, hi, t = Date.now()) {
 // (a weekly bonus's link carries its bonus and week (at), so a Zaishen reward's hover can light the week that doubles it)
 function entryLink(e, at) {
   if (e.mission) return hasModes(MISSIONS[e.mission]) ? quickLink(LINK.mission(e.mission), "mission", e.mission, n => coinAfter(e, at, n)) : LINK.mission(e.mission);
-  if (e.area && !e.creature && !e.item) return AREAS[e.area]?.foes ? quickLink(LINK.area(e.area), "vanquish", e.area, n => coinAfter(e, at, n)) + caravanMark(e.area) : LINK.area(e.area);
+  if (e.area && !e.creature && !e.item) return AREAS[e.area]?.foes ? quickLink(LINK.area(e.area), "vanquish", e.area, n => coinAfter(e, at, n)) + caravanMark(e.area) + repMark(e.area, at) : LINK.area(e.area);
   // (a Zaishen bonus week: no star; its note (hand in the quests you kept) on the link's own hover card)
   if (e.bonus) { const note = quickNote("bonus", e.bonus);
     return todoLink(`<a href="rotations${query({ bonus: e.bonus })}" data-bonus="${e.bonus}"${note ? ` data-note="${esc(note)}"` : ""}>${esc(entryName(e))}</a>`, "bonus", e.bonus); }
@@ -731,6 +742,7 @@ function entryWhere(e) {
 // when a daily rotation (Zaishen Mission, Zaishen Vanquish, Zaishen Bounty) is next on what is(entry) picks, or how
 // long the current one still runs: a sentence ("here", or where: "for this boss"), or "" when it never comes
 const fmtZDay = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" });
+const fmtMonDay = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });  // (a bonus week's Monday: the day alone)
 function zaishenNote(key, is, where = "here") {
   const r = ROTATIONS[key];
   if (!r?.entries.some(is)) return "";

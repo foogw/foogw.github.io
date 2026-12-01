@@ -1665,6 +1665,11 @@ a.c-pill:hover { border-color: var(--accent); }
    guide on click; its no-break space keeps it on the name's last word */
 a.cvn { text-decoration: none; }
 a.cvn::after { content: "🐫"; display: inline-block; font-size: 12px; line-height: 1; vertical-align: -1px; margin: 0 1px 0 5px; transform: scaleX(-1); }
+/* a Zaishen vanquish a weekly bonus doubles the reputation of (common.js repMark): an hourglass after its name (take the
+   quest now, do it that week), a lightning bolt when the week is on; the bonus's row on the Rotations page on click */
+a.rep { text-decoration: none; }
+a.rep::after { content: "⏳"; display: inline-block; font-size: 12px; line-height: 1; vertical-align: -1px; margin: 0 1px 0 5px; }
+a.rep.now::after { content: "⚡"; }
 .todo-card.qcard { border-color: var(--quick); } .todo-card.qcard b.free { color: var(--quick); }
 .todo-card.noneed { border-color: var(--line); }  /* (a list alone, no need: a plain border) */
 /* (a plain note, a date say: small, no green, little padding) */

@@ -127,7 +127,7 @@ const NOW = () => { const m = (args().get("d") || "").match(/^(\d{4})-(\d{2})-(\
 const RND_ASPECT = 4 / 3;
 function renderMaps() {
   const vq = Rotation.current(ROTATIONS["zaishen-vanquish"], NOW())?.area, nick = ROTATIONS["nicholas-traveler"], n = Rotation.current(nick, NOW());
-  const maps = [AREAS[vq]?.set != null && `<div class="rnd-map"><small>Today's Zaishen Vanquish: ${LINK.area(vq)}</small>${mapHTML([vq], { aspect: RND_ASPECT })}</div>`,
+  const maps = [AREAS[vq]?.set != null && `<div class="rnd-map"><small>Today's Zaishen Vanquish: ${LINK.area(vq)}${caravanMark(vq)}${repMark(vq, NOW())}</small>${mapHTML([vq], { aspect: RND_ASPECT })}</div>`,
     n?.at && AREAS[n.area]?.set != null && `<div class="rnd-map"><small>This week's Nicholas: <a href="nicholas${query({ nick: nick.entries.indexOf(n) })}">${esc(n.item)}</a> x${n.count}, ${LINK.area(n.area)}</small><div id="rnd-nick"></div></div>`].filter(Boolean);
   $("rnd-maps").innerHTML = maps.join("");
   initMaps($("rnd-maps"));
