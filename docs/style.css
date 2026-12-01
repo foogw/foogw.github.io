@@ -483,7 +483,7 @@ table td.r-own, table th.r-own { border-left: 1px solid var(--line); padding-lef
 .r-tools .dim { font-size: 12px; }
 .r-scroll { overflow-x: auto; }
 .r-table { border-collapse: collapse; width: 100%; font-size: 13px; }
-.r-table th, .r-table td { text-align: left; padding: 5px 12px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.r-table th, .r-table td { text-align: left; padding: 5px 12px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap; }  /* (no cell breaks its line: a long cycle scrolls sideways in .r-scroll instead of re-wrapping the table) */
 .r-table thead th { font-size: 12px; white-space: nowrap; }
 .r-table tbody th { color: var(--muted); font-weight: 500; white-space: nowrap; }
 .r-table tr.cur td, .r-table tr.cur th { background: var(--panel); color: var(--text); font-weight: 600; }

@@ -9,22 +9,22 @@ const SHORT = {
   "zaishen-combat": "Combat", "wanted": "Shining Blade", "nicholas-sandford": "Nicholas Sandford",
   "vanguard": "Vanguard", "nicholas-traveler": "Nicholas the Traveler", "weekly-pve": "PvE bonus", "weekly-pvp": "PvP bonus",
 };
-const SHOW_DAYS = 21, SHOW_WEEKS = 12, FIRST_DAYS = 7, FIRST_WEEKS = 6;
-const DAILY_AHEAD = 91 * 86400000;  // the daily table lists matches at most three months ahead
-// each table starts with its first few rows; "Show more" opens the rest (a search always shows every match)
-const expanded = { daily: false, weekly: false };
-// a date shows its year only when it isn't this year's
-const withYear = (opts, f = new Intl.DateTimeFormat(undefined, opts), fy = new Intl.DateTimeFormat(undefined, { ...opts, year: "numeric" })) =>
-  ({ format: t => (new Date(t).getFullYear() === new Date().getFullYear() ? f : fy).format(t) });
+// each table starts with seven rows (a week of days, seven weeks); "Show more" doubles them each time, up to the
+// table's longest cycle (the Zaishen Vanquish's 136 days, Nicholas's 137 weeks), where the button goes: a reload
+// closes it up (a search always shows every match)
+const FULL = { daily: Math.max(...DAILY.map(r => r.entries.length)), weekly: Math.max(...WEEKLY.map(r => r.entries.length)) };
+const DAILY_AHEAD = 91 * 86400000;  // a search of the daily table lists matches at most three months ahead
+const expanded = { daily: 7, weekly: 7 };
+const shown = k => Math.min(expanded[k], FULL[k]);
 // times in your time zone or in UTC, one choice with the Events page's, remembered in this browser
 let utc = false;
 try { utc = localStorage.getItem("events-utc") === "1"; } catch (e) {}
 let fmtDay, fmtTime, fmtWeek, fmtWeekday;
 function formats() {
   const z = utc ? { timeZone: "UTC", hourCycle: "h23" } : {};
-  fmtDay = withYear({ weekday: "short", month: "short", day: "numeric", ...z });
+  fmtDay = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", ...z });  // (no year, even past the turn of it: the day is always ahead)
   fmtTime = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", ...z });
-  fmtWeek = withYear({ weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", ...z });
+  fmtWeek = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", ...z });
   fmtWeekday = new Intl.DateTimeFormat(undefined, { weekday: "long", ...z });
 }
 formats();
@@ -67,7 +67,7 @@ function table(el, rotations, count, label, ahead = Infinity, head = r => left(R
   let rows = "";
   for (let i = 0; i < span; i++) {
     const t = Rotation.startsAt(anchor, k0 + i) + 1000;
-    if (t > Date.now() + ahead) break;
+    if (ts.length && t > Date.now() + ahead) break;  // (the cap is a search's)
     // each rotation's entry running at the row's start (now, for the first row); one resetting at another hour than
     // the first rotation (Nicholas Sandford) shows when its entry starts
     const at = i === 0 ? Date.now() : t;
@@ -80,13 +80,14 @@ function table(el, rotations, count, label, ahead = Infinity, head = r => left(R
 }
 
 function render() {
-  table($("daily"), DAILY, expanded.daily ? SHOW_DAYS : FIRST_DAYS, (t, i) => (i === 0 ? "Now" : fmtDay.format(t)), DAILY_AHEAD,
+  table($("daily"), DAILY, shown("daily"), (t, i) => (i === 0 ? "Now" : fmtDay.format(t)), DAILY_AHEAD,
     r => fmtTime.format(Rotation.endsAt(r)) + (utc ? " UTC" : ""));  // the hour each column switches
-  table($("weekly"), WEEKLY, expanded.weekly ? SHOW_WEEKS : FIRST_WEEKS, (t, i) => (i === 0 ? "This week" : `Week of ${fmtDay.format(t)}`));
+  table($("weekly"), WEEKLY, shown("weekly"), (t, i) => (i === 0 ? "This week" : `Week of ${fmtDay.format(t)}`));
   const searching = terms($find).length > 0;
   for (const b of document.querySelectorAll("[data-more]")) {
     b.hidden = searching;
-    b.textContent = expanded[b.dataset.more] ? "Show less" : "Show more";
+    b.hidden ||= expanded[b.dataset.more] >= FULL[b.dataset.more];
+    b.textContent = "Show more";
   }
   const daily = Rotation.endsAt(ROT["zaishen-mission"]);
   const sandford = Rotation.endsAt(ROT["nicholas-sandford"]);
@@ -180,5 +181,5 @@ setInterval(() => { if (!$("browse").hidden) render(); }, 30000);  // the clocks
 // the picked character or its progress changed (in another tab): its marks drawn again
 addEventListener("userchange", () => { if (!$("browse").hidden) render(); });
 for (const b of document.querySelectorAll("[data-more]")) {
-  b.addEventListener("click", () => { expanded[b.dataset.more] = !expanded[b.dataset.more]; render(); });
+  b.addEventListener("click", () => { expanded[b.dataset.more] *= 2; render(); });
 }
