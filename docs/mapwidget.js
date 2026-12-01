@@ -106,8 +106,8 @@ const MARK_ICONS = new Map();
 const markIcon = src => { if (!MARK_ICONS.has(src)) { const i = new Image(); i.src = src; MARK_ICONS.set(src, i); } return MARK_ICONS.get(src); };
 const markIcons = srcs => Promise.all([...new Set(srcs)].map(s => markIcon(s).decode().catch(() => {})));
 // a dot, and the area's name beside it (in device pixels; scale = device pixels per CSS px), and a small picture after the name (icon: its src; with no name, in the dot's place)
-function drawMark(g, kind, x, y, scale = 1, name = "", self = false, icon = null) {
-  const [fill, r] = MARK_STYLE[kind] || MARK_STYLE.outpost;
+function drawMark(g, kind, x, y, scale = 1, name = "", self = false, icon = null, color = null) {
+  const [fill0, r] = MARK_STYLE[kind] || MARK_STYLE.outpost, fill = color || fill0;  // (color: a spot's own, over its kind's)
   if (self) {  // the area the page is about: a ring around a larger dot
     scale *= 1.3;
     g.beginPath(); g.arc(x, y, (r + 5) * scale, 0, 2 * Math.PI); g.lineWidth = 3 * scale; g.strokeStyle = MAP_RING; g.stroke();
@@ -201,7 +201,7 @@ function paintMap(ctx, v) {
   const seen = ([x, y]) => x > -40 && y > -40 && x < W + 40 && y < H + 40;  // and the rest skipped
   const swirl = sprite(`swirl:${d}`, 16 * d, (c, m) => drawSwirl(c, m, m, d));
   for (const [x, y] of v.portals || []) { const p = at(x, y); if (seen(p)) ctx.drawImage(swirl, p[0] - swirl.width / 2, p[1] - swirl.height / 2); }
-  for (const m of v.marks || []) { const p = at(m.x, m.y); if (m.self || seen(p)) drawMark(ctx, m.kind, ...p, d, m.name, m.self, m.icon); }
+  for (const m of v.marks || []) { const p = at(m.x, m.y); if (m.self || seen(p)) drawMark(ctx, m.kind, ...p, d, m.name, m.self, m.icon, m.color); }
 }
 
 /* ---------- a window on some areas ---------- */
@@ -222,7 +222,7 @@ function missionWhereNote(id) {
 const missionsIn = id => Object.entries(data("GW_MISSION_MAPS")?.missions || {}).filter(([k, b]) => b.in === id && MISSIONS[k]).map(([k]) => +k);
 // ids: the areas lit; self: an area the page is about, marked out (an outpost shows the areas around it)
 // town: an outpost (or a list) whose own town to light (where its mission's ground shares its map id), not the mission's ground
-// spots: points of the map to mark, [{x, y, name, icon (a small picture's src after the name)}] in its pixels (where an NPC stands); "Hide markers" hides them and the portals too, leaving the ground and the ways
+// spots: points of the map to mark, [{x, y, name, icon (a small picture's src after the name), color (the dot's, when not the usual green)}] in its pixels (where an NPC stands); "Hide markers" hides them and the portals too, leaving the ground and the ways
 // note: HTML under the map, between its controls
 // level: a dungeon level instead of areas, {name, map (its map id: its own picture, game/maps.js under), walk (its cell's game/walk file), rings (ground added to it), area: [x0, y0, ...] (or [[outline], [hole], ...]) the part of
 // ground lit (or none: all of it), spots, portals: [{at, name}] (named on hover)} (data/depths.js)

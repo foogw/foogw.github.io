@@ -21,7 +21,7 @@ VIEWS.quest = (() => {
     const stats = [q.xp && ["XP", q.xp.toLocaleString("en")], q.gold && ["Gold", q.gold.toLocaleString("en")]].filter(Boolean);
     const skills = (q.skills || []).filter(id => SKILLS[id]);
     const heroes = (q.hero || []).map(i => HEROES[i]).filter(Boolean);
-    const givers = questGivers(q), areas = questAreas(q), profs = questProfs(q);
+    const givers = questGivers(q), areas = q.in ? q.in.map(i => AREAS[i]).filter(Boolean) : questAreas(q), profs = questProfs(q);  // (in: where it plays, else its giver's area)
     const questDungeon = q => q.dungeon || areas.map(l => l.id).map(id => Object.keys(data("GW_DEPTHS")?.dungeons || {}).map(Number).find(d => d === id || data("GW_DEPTHS").dungeons[d].levels.some(v => v.map === id))).find(Boolean);
     const facts = [
       givers.length && ["Giver", [...new Set(givers.map(n => n.name))].map(esc).join(", ")],
@@ -59,7 +59,7 @@ VIEWS.quest = (() => {
             ${skills.length ? `<div class="qp-skills">${skills.map(id => LINK.skill(id)).join("")}</div>` : ""}
             ${q.rewards?.length ? `<ul class="qp-rewards">${q.rewards.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
             ${!skills.length && !q.rewards?.length ? `<p class="dim">${q.xp && q.gold ? "Experience and gold only." : q.xp ? "Experience only." : q.gold ? "Gold only." : "—"}</p>` : ""}</section>
-          ${mapHTML(areas.flatMap(shownAreas), { self: areas[0]?.id })}
+          ${mapHTML(areas.flatMap(shownAreas), { self: areas[0]?.id, spots: questSpots(q), nomarks: !!q.spots })}
         </div>
       </div>
       <p class="llinks">${step ? `<a href="${storylineHref(step[0], { s: step[1] })}">In the storyline →</a>` : ""}${skills.length && q.type !== "primary" ? `<a href="quests?sq=1">Skill quests →</a>` : ""}${wikiLink(q.wiki)}</p>`;

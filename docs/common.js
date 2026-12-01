@@ -478,6 +478,10 @@ const quickNote = (kind, id) => QUICK[kind]?.[id]?.() || "";
 // the slow ones, their link dimmed, the reason on hover: the Vanguard annihilations, six groups spread over the area
 const SLOW = { vanguard: { 101338: "The slow Vanguard quest\nsix groups spread over the area", 101340: "The slow Vanguard quest\nsix groups spread over the area", 101339: "The slow Vanguard quest\nsix groups spread over the area" } };
 const slowLink = (html, kind, id) => { const n = SLOW[kind]?.[id]; return n ? html.replace(/^<a /, `<a class="slow" data-note="${esc(n)}" data-plain `) : html; };
+// a Vanguard quest's spots' colour, by its kind: a bounty red (a boss), a rescue blue (a person), an annihilation violet
+// (gold is lost on the map's own outlines)
+const VANGUARD_COLOR = { Bounty: "#e0564a", Rescue: "#5ab0f0", Annihilation: "#c878ff" };
+const questSpots = q => q.spots?.map(s => ({ x: s.at[0], y: s.at[1], name: s.name, color: VANGUARD_COLOR[(q.name.match(/^Vanguard (\w+):/) || [])[1]] }));
 // a Vanguard quest's link (text: its name, or a shorter one), starred or dimmed by which it is
 const vanguardLink = (id, text) => slowLink(LINK.quest(id, text), "vanguard", id) + quickStar(quickNote("vanguard", id));
 // the star's titled list of characters for its card (hidden ones too, not pre-Searing): Augury Rock's Available for, the

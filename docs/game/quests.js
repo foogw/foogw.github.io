@@ -1,5 +1,5 @@
 const GW_QUESTS = {
-  "quests_": "Kept by hand. Keys are game quest ids; 100000 and up are ours until the game's is known. givers: npcs, one per area it is given (their area and region come from there); campaign and region only when there is no giver. travel: the campaign it takes you to. event: the yearly event (calendar.js) it belongs to. requires, next: quests; requires_missions, next_missions: missions; requires_other: requirements that aren't quests. missions: missions it belongs to. dungeon: the dungeon (area) it sends you into, when its giver stands outside it. skills: skill ids. wiki: its page on each wiki, {en, de} (as areas).",
+  "quests_": "Kept by hand. Keys are game quest ids; 100000 and up are ours until the game's is known. givers: npcs, one per area it is given (their area and region come from there); campaign and region only when there is no giver. travel: the campaign it takes you to. event: the yearly event (calendar.js) it belongs to. requires, next: quests; requires_missions, next_missions: missions; requires_other: requirements that aren't quests. missions: missions it belongs to. dungeon: the dungeon (area) it sends you into, when its giver stands outside it. in: the areas it plays in, when not its giver's (its page maps those); spots: [{at: [x, y] in that map's pixels, name: only when one is to be written by it}], where its target can be (its page marks them). skills: skill ids. wiki: its page on each wiki, {en, de} (as areas).",
   "quests": {
     "917": {
       "name": "The Last Hierophant",
@@ -20005,6 +20005,8 @@ const GW_QUESTS = {
     "101338": {
       "name": "Vanguard Annihilation: Bandits",
       "type": "secondary",
+      "in": [162],
+      "spots": [{"at": [1247, 1064]}, {"at": [1094, 1100]}, {"at": [1051, 1160]}, {"at": [1402, 1203]}, {"at": [1148, 1240]}, {"at": [1007, 1256]}],
       "givers": [778],
       "xp": 1000,
       "gold": 50,
@@ -20017,6 +20019,8 @@ const GW_QUESTS = {
     "101339": {
       "name": "Vanguard Annihilation: Charr",
       "type": "secondary",
+      "in": [147],
+      "spots": [{"at": [1157, 393]}, {"at": [1047, 446]}, {"at": [960, 482]}, {"at": [1227, 512]}, {"at": [990, 544]}, {"at": [1074, 567]}],
       "givers": [778],
       "xp": 1000,
       "gold": 50,
@@ -20029,6 +20033,8 @@ const GW_QUESTS = {
     "101340": {
       "name": "Vanguard Annihilation: Undead",
       "type": "secondary",
+      "in": [145],
+      "spots": [{"at": [305, 46]}, {"at": [145, 144]}, {"at": [338, 147]}, {"at": [220, 265]}, {"at": [320, 324]}, {"at": [126, 368]}],
       "givers": [778],
       "xp": 1000,
       "gold": 50,
@@ -20041,6 +20047,8 @@ const GW_QUESTS = {
     "101341": {
       "name": "Vanguard Bounty: Blazefiend Griefblade",
       "type": "secondary",
+      "in": [147],
+      "spots": [{"at": [1154, 385]}, {"at": [1076, 450]}, {"at": [1204, 463]}, {"at": [1217, 526]}],
       "givers": [778],
       "xp": 1000,
       "gold": 50,
@@ -20053,6 +20061,8 @@ const GW_QUESTS = {
     "101342": {
       "name": "Vanguard Bounty: Countess Nadya",
       "type": "secondary",
+      "in": [162],
+      "spots": [{"at": [1250, 1051]}, {"at": [1095, 1068]}, {"at": [1033, 1144]}, {"at": [1269, 1251]}],
       "givers": [778],
       "xp": 1000,
       "gold": 50,
@@ -20065,6 +20075,8 @@ const GW_QUESTS = {
     "101343": {
       "name": "Vanguard Bounty: Utini Wupwup",
       "type": "secondary",
+      "in": [160],
+      "spots": [{"at": [601, 738]}, {"at": [671, 791]}, {"at": [746, 826]}, {"at": [679, 863]}],
       "givers": [778],
       "xp": 1000,
       "gold": 50,
@@ -20093,6 +20105,8 @@ const GW_QUESTS = {
     "101345": {
       "name": "Vanguard Rescue: Farmer Hamnet",
       "type": "secondary",
+      "in": [161],
+      "spots": [{"at": [607, 1203]}, {"at": [646, 1239]}, {"at": [529, 1343]}, {"at": [683, 1347]}],
       "givers": [778],
       "xp": 1000,
       "gold": 50,
@@ -20105,6 +20119,8 @@ const GW_QUESTS = {
     "101346": {
       "name": "Vanguard Rescue: Footman Tate",
       "type": "secondary",
+      "in": [147],
+      "spots": [{"at": [1050, 383]}, {"at": [1048, 419]}, {"at": [956, 435]}, {"at": [1153, 454]}, {"at": [1042, 530]}],
       "givers": [778],
       "xp": 1000,
       "gold": 50,
@@ -20117,6 +20133,8 @@ const GW_QUESTS = {
     "101347": {
       "name": "Vanguard Rescue: Save the Ascalonian Noble",
       "type": "secondary",
+      "in": [145],
+      "spots": [{"at": [125, 178]}, {"at": [109, 238]}, {"at": [170, 280]}, {"at": [243, 318]}, {"at": [131, 377]}],
       "givers": [778],
       "xp": 1000,
       "gold": 50,
