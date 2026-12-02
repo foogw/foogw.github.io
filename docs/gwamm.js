@@ -148,7 +148,7 @@
   // comes first, whatever its normal-mode tick
   const Z_MISSION = ROTATIONS["zaishen-mission"];
   const zOf = id => zDays(Z_MISSION, e => e.mission === id);
-  const zText = id => { const d = zOf(id); return d === null ? "" : d === 0 ? "Zaishen mission <b>today</b>" : `Zaishen mission in ${d} day${d === 1 ? "" : "s"}`; };
+  const zText = id => { const d = zOf(id); return d === null ? "" : d === 0 ? "Zaishen mission <b>today</b>" : `Zaishen mission ${inDays(d)}`; };
   function pathsHTML(c) {
     const parts = [], ready = teamReady(c);
     for (const camp of [1, 2, 3, 4]) {
@@ -166,7 +166,7 @@
   // hard mode is taken as open everywhere: it unlocks for the whole account once any character has finished the campaign,
   // and a GWAMM's account has
   const hmOpen = (c, camp) => !!camp;
-  const zWhen = d => `<span class="dim gw-z">Zaishen day ${d === 0 ? "<b>today</b>" : d === 1 ? "tomorrow" : `in ${d} days`}</span>`;
+  const zWhen = d => `<span class="dim gw-z">Zaishen day ${d === 0 ? "<b>today</b>" : inDays(d)}</span>`;
   const zNext = (r, keep, n = 3) => { const out = [], k = Rotation.period(r); for (let i = 0; i < r.entries.length && out.length < n; i++) { const e = Rotation.entry(r, k + i); if (keep(e)) out.push({ e, d: i }); } return out; };
   // stage 4: the next three Zaishen days; stage 5 (every mission done): all left in the three campaigns, a column each,
   // the Zaishen days first in their order, then the areas with no Zaishen day; each with its tick (the Eye of the North's

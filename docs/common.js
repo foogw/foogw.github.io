@@ -761,7 +761,7 @@ function zaishenNote(key, is, where = "here") {
   let i = 0;
   while (!is(Rotation.entry(r, k + i))) i++;
   const coins = coinsHTML(Rotation.entry(r, k + i), Rotation.startsAt(r, k + i)), reward = coins ? ` Reward:${coins}` : "";  // (its copper coins, as in the lists)
-  return (i ? `The next <a href="rotations">${esc(r.title)}</a> ${where} is on ${fmtZDay.format(Rotation.startsAt(r, k + i))}, in ${i} day${i > 1 ? "s" : ""}.`
+  return (i ? `The next <a href="rotations">${esc(r.title)}</a> ${where} is on ${fmtZDay.format(Rotation.startsAt(r, k + i))}, ${inDays(i)}.`
     : `This is today's <a href="rotations">${esc(r.title)}</a>, for another ${timeLeft(Rotation.endsAt(r, now) - now)}.`) + reward;
 }
 // the next Zaishen Bounty at an area: {days} from today (0: today), or null
@@ -770,7 +770,8 @@ function bountyAt(id, now = Date.now()) {
   for (let k = k0; n && k < k0 + n; k++) if (Rotation.entry(r, k).area === id) return { days: k - k0, entry: Rotation.entry(r, k), every: n };
   return null;
 }
-const inDays = d => (d === 0 ? "today" : d === 1 ? "tomorrow" : `in ${d} days`);
+// (three weeks off and more: in weeks, "about" where it isn't a whole number of them)
+const inDays = d => (d === 0 ? "today" : d === 1 ? "tomorrow" : d < 21 ? `in ${d} days` : `in ${d % 7 ? "about " : ""}${Math.round(d / 7)} weeks`);
 function timeLeft(ms) {  // (minutes rounded up: never "0m" while time is left)
   const m = Math.max(0, Math.ceil(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
   return d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm}m`;
