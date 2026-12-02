@@ -121,9 +121,14 @@ async function bossMap(el, b, ss, live = () => true, opts = {}) {
     box.innerHTML = missionMapHTML(area, areaName(area), { height: 560, spots: walked, note }) || mapHTML([area], { height: 560, spots: walked, note });
     await initMaps(box);
     const view = box.querySelector(".gmap")?.mapView;
-    if (view) { view.ways = legs.map((p, n) => ({ lines: walkLines(p), color: NICK_COLORS[n % NICK_COLORS.length] })); view.draw(); }
+    // (a way in pieces, through a mission's teleporters as The Dragon's Lair's: each piece numbered where it begins,
+    // in the order they are walked; not where the spots themselves are numbered)
+    const pieces = !many && legs[0] ? walkLines(legs[0]) : [];
+    if (view) { view.ways = pieces.length > 1 ? pieces.map((l, n) => ({ lines: [l], color: NICK_COLORS[0], label: { at: l[0], text: String(n + 1) } }))
+      : legs.map((p, n) => ({ lines: walkLines(p), color: NICK_COLORS[n % NICK_COLORS.length] })); view.draw(); }
     setWays(legs.length
       ? legs.map((p, n) => `<span style="--c:${NICK_COLORS[n % NICK_COLORS.length]}">${many ? `${n + 1}: ${n ? `on from ${n}` : "from the start"}` : "From the start"}, ${walkText(walkLength(p))}</span>`).join("")
+        + (pieces.length > 1 ? `<span class="dim">In ${pieces.length} pieces, numbered in the order they are walked</span>` : "")
         + (legs.length > 1 ? `<span class="dim">All of them, one after another: ${walkText(legs.reduce((a, p) => a + walkLength(p), 0))}</span>` : "")
       : '<span class="dim">No way found from its start on its ground.</span>');
     return;
