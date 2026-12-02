@@ -527,7 +527,7 @@ async function drawWays(g) {
     // the line above the map: each start, the shortest way first, and its way's length in compass ranges (the first
     // spot's way; a start whose way couldn't be found, its name alone, last)
     const said = box.querySelector(".gd-way-said"), order = froms.map((f, i) => i).sort((a, b) => (legs[a][0] ? walkLength(legs[a][0]) : Infinity) - (legs[b][0] ? walkLength(legs[b][0]) : Infinity));
-    if (said) said.innerHTML = order.map((i, k) => { const f = froms[i]; return `${k ? "or " : "From "}${froms.length > 1 ? `<i class="gd-way-dot" style="background: ${WAYS[i % WAYS.length]}"></i>` : ""}${whereLink(f)}${legs[i][0] ? ` · <span title="compass ranges, as our routes measure the walk">${compassRanges(walkLength(legs[i][0]))} r</span>` : ""}`; }).join(", ");
+    if (said) said.innerHTML = order.map((i, k) => { const f = froms[i]; return `${k ? "or " : "From "}${froms.length > 1 ? `<i class="gd-way-dot" style="background: ${WAYS[i % WAYS.length]}"></i>` : ""}${whereLink(f)}${legs[i][0] ? ` · ${compassRanges(walkLength(legs[i][0]))}${CR}` : ""}`; }).join(", ");
   }
 }
 

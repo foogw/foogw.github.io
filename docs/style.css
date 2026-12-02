@@ -1273,6 +1273,7 @@ a.hchip { text-decoration: none; }
 .gmap-win[data-active] { cursor: ns-resize; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
 .gmap-mark { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; }
 .gmap-mark:hover, .gmap-mark:focus-visible { box-shadow: 0 0 0 2px #fff; outline: none; }
+abbr.cr { text-decoration: none; border-bottom: 1px dotted currentColor; cursor: help; margin-left: 1px; }
 /* a spot's small picture over the map (mapwidget.js pic), what it is on hover, and lit from the page (mapView.light) */
 .gmap-spot { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; transition: transform .12s; }
 .gmap-spot img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 2px #000) drop-shadow(0 1px 1px #000); }

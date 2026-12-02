@@ -15,7 +15,7 @@ const DIFF = { easy: ["Easy", "a sure spawn, standing still, within 6 ranges of 
 const diffOf = p => (p.places || p.kind === "dungeon" || p.ranges == null ? "hard" : p.kind === "walk" && p.ranges <= 6 && !p.loop ? "easy" : "medium");
 const startName = p => (p.from ? AREAS[p.from]?.name || "?" : MISSIONS[p.area] ? "the mission" : "the dungeon");
 const startLink = p => (p.from ? whereLink(p.from) : MISSIONS[p.area] ? `the mission ${whereLink(p.area)}` : `the dungeon ${whereLink(p.area)}`);
-const rangesText = p => (p.ranges != null ? `${p.ranges} r` : p.kind === "mission" ? "not measured" : "");
+const rangesText = p => (p.ranges != null ? `${p.ranges}${CR}` : p.kind === "mission" ? "not measured" : "");
 // what else to know of a pick: a loop, a patrol, several places, a dungeon's level, the wiki's conditions
 function pickNote(p) {
   return [p.loop && `walks a loop, ${LOOP_WAYS[p.loop] || p.loop}`, p.patrol && `${p.patrol} spots close together`, p.places && `one of ${p.places} places, all walked`,
@@ -94,7 +94,7 @@ function summaryHTML() {
 
 const diffTag = d => `<span class="tag cap-diff ${d}" title="${esc(DIFF[d][1])}">${DIFF[d][0]}</span>`;
 const skillCell = s => `<a class="cap-skill" href="${HREF.skill(s.id)}"><img class="sk-ic" src="img/skills/${s.id}.jpg" alt="" loading="lazy"><span><b>${esc(s.name)}</b><small>${[PROFS[s.profession], ATTRIBUTES[s.attribute], s.campaign === 0 ? "Core" : ""].filter(Boolean).map(esc).join(" · ")}</small></span></a>`;
-const pickLine = (p, k, n) => `${n > 1 ? `<span class="cap-n">#${k + 1}</span> ` : ""}${LINK.boss(p.boss)} <span class="dim">· ${whereLink(p.area)}${p.kind === "walk" ? ` · from ${startLink(p)}` : ` · in ${startLink(p).replace(/^the (mission|dungeon) /, "the $1 ")}`}${rangesText(p) ? ` · <span title="compass ranges, as our routes measure the walk">${rangesText(p)}</span>` : ""}${pickNote(p) ? ` · ${pickNote(p)}` : ""}</span>`;
+const pickLine = (p, k, n) => `${n > 1 ? `<span class="cap-n">#${k + 1}</span> ` : ""}${LINK.boss(p.boss)} <span class="dim">· ${whereLink(p.area)}${p.kind === "walk" ? ` · from ${startLink(p)}` : ` · in ${startLink(p).replace(/^the (mission|dungeon) /, "the $1 ")}`}${rangesText(p) ? ` · ${rangesText(p)}` : ""}${pickNote(p) ? ` · ${pickNote(p)}` : ""}</span>`;
 // the first pick's map open; the other spots folded under "More options"
 const mapsHTML = (s, picks) => `<div class="bmaps cap-maps">${picks.map((p, k) => `<section class="lbox bmap" data-sk="${s.id}" data-k="${k}"><h4>${pickLine(p, k, picks.length)}</h4><div class="nmap"></div><div class="nways"></div></section>`)
   .map((h, k) => k === 1 ? `<details class="bmore"><summary>More options: ${plural(picks.length - 1, "other spot")}</summary>${h}` : h).join("")}${picks.length > 1 ? "</details>" : ""}</div>`;

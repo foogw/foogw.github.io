@@ -263,7 +263,7 @@ const walkLines = pts => pts.reduce((ls, p) => (p ? ls.at(-1).push(p) : ls.push(
 // map pixels (96 game units each)
 const WALK_UNITS = 96, COMPASS_UNITS = 5000;
 const compassRanges = px => { const n = px * WALK_UNITS / COMPASS_UNITS; return n < 10 ? Math.round(n * 10) / 10 : Math.round(n); };
-const walkText = px => `~${compassRanges(px)} compass ranges`;
+const walkText = px => `~${compassRanges(px)}${CR}`;  // (HTML: common.js CR)
 const walkLength = pts => walkLines(pts).reduce((s, l) => s + l.slice(1).reduce((t, p, i) => t + Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), 0), 0);
 // where a walk from an area can start: an outpost's portals out to the areas, or any area's whose ground isn't walked
 // over (portals both sides list: the ways you leave it), each on its area's ground; else its marker

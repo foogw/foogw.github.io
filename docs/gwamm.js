@@ -207,7 +207,7 @@
   function huntHTML(c, o) {
     const got = new Set(c.elites), left = capturableElites().filter(id => !got.has(id));
     const easy = left.filter(id => CAPS[id]).sort((a, b) => far(CAPS[a][0]) - far(CAPS[b][0]) || cmpStr(SKILLS[a].name, SKILLS[b].name)).slice(0, 3);
-    const line = id => { const p = CAPS[id][0]; return `<li class="gw-bare"><b>${LINK.skill(id)}</b>${eliteTick(id, false)}<span class="dim">${LINK.boss(p.boss)} · ${LINK.area(p.area)}${p.from ? ` · from ${LINK.area(p.from)}` : p.kind === "mission" ? " · in the mission" : " · in the dungeon"}${p.ranges != null ? ` · ${p.ranges} r` : ""}</span></li>`; };
+    const line = id => { const p = CAPS[id][0]; return `<li class="gw-bare"><b>${LINK.skill(id)}</b>${eliteTick(id, false)}<span class="dim">${LINK.boss(p.boss)} · ${LINK.area(p.area)}${p.from ? ` · from ${LINK.area(p.from)}` : p.kind === "mission" ? " · in the mission" : " · in the dungeon"}${p.ranges != null ? ` · ${p.ranges}${CR}` : ""}</span></li>`; };
     return `<section><h2>Elite captures</h2><p class="dim">${left.length} elite${left.length === 1 ? "" : "s"} left; the easiest first, the whole list with maps on <a href="captures">Elite captures</a>.</p>
       <ul class="gw-list">${easy.map(line).join("")}</ul>
       <ul class="gw-list">${titlesLeft([24, 26, 28, 32], c, o).map(id => titleLine(id, c, o)).join("")}</ul></section>`;

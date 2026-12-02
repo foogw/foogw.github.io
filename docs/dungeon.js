@@ -174,7 +174,7 @@ VIEWS.dungeon = (() => {
     }
     const t = el.querySelector(".dgtotal");
     if (t && total && !d.levels.some(v => v.name))  // (branches, as Slavers' Exile's, have no one total)
-      { t.hidden = false; t.querySelector("b").textContent = walkText(total); t.title = "From the outpost to the end, every level's path added up"; }
+      { t.hidden = false; t.querySelector("b").innerHTML = walkText(total); t.title = "From the outpost to the end, every level's path added up"; }
   }
   // any dungeon has a page; its levels where data/depths.js has them
   const dungeonOf = id => (isDungeon(AREAS[id]) ? { id: +id, levels: DEPTHS?.dungeons?.[id]?.levels || [] } : null);
