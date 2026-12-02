@@ -115,8 +115,20 @@ VIEWS.area = (() => {
       const els = eliteAt(id, l.id).filter(e => SKILLS[e]).map(e => `<a href="${HREF.skill(e)}" title="${esc(SKILLS[e].name)}">${skillIcon(e, "sk-ic sm")}</a>`).join("")
         || (c.elites?.length ? '<span title="This version of the boss has no elite skill">no elite here</span>' : "");
       const when = vs.length ? `<span class="tag" title="Only in the version of the area the quest makes">${esc(vs.join(", "))}</span>` : ONLY[id]?.length ? `<span class="tag" title="Only during a quest">Quest</span>` : "";
-      return `<li><span>${LINK.boss(id)}${when}</span><span class="dim">${els}${ss.length > 1 ? ` <span title="Places it may be at, one at a time">×${ss.length}</span>` : ""}${!ss.length ? ' <span title="No place on the map yet">no spot</span>' : ""}</span></li>`; }).join("");
-    const bossSpots = bossIds.flatMap(id => hereSpots(id).map(s => ({ x: s[1], y: s[2], name: CREATURES[id].name })));
+      // (in several places: walking a loop, patrolling between places close together, all there at once, or at one of them)
+      const many = ss.length < 2 ? "" : BOSS_PATROLS[id] ? '<span title="It walks the loop drawn on the map">patrols</span>'
+        : BOSS_TOGETHER.has(+id) ? `<span title="One at each place marked on the map, all there at once">${ss.length} of them</span>`
+        : spotSpread(ss) < 1.5 ? '<span title="It patrols between the places marked on the map">patrols</span>'
+        : `<span title="It is at one of the places marked on the map, a different one each time">1 of ${ss.length} places</span>`;
+      return `<li data-boss="${id}"><span>${LINK.boss(id)}${when}</span><span class="dim lmany">${many}</span><span class="dim">${els}${!ss.length ? ' <span title="No place on the map yet">no spot</span>' : ""}</span></li>`; }).join("");
+    // each place a small monster on the map, saying on hover who stands there (bosses sharing their places, as the six
+    // Tengu of Mineral Springs, in one), lit from the list; one walking a loop (data/bosses.js patrols) is where the
+    // loop begins, the loop drawn in after()
+    const manyText = (id, ss) => (ss.length < 2 ? "" : BOSS_PATROLS[id] || (!BOSS_TOGETHER.has(+id) && spotSpread(ss) < 1.5) ? "patrols" : BOSS_TOGETHER.has(+id) ? `${ss.length} of them` : `1 of ${ss.length} places`);
+    const at = new Map();
+    for (const id of bossIds) { const ss = hereSpots(id); for (const s of BOSS_PATROLS[id] ? ss.slice(0, 1) : ss) { const k = s[1] + "," + s[2]; at.set(k, [...(at.get(k) || [{ x: s[1], y: s[2] }]), id]); } }
+    const bossSpots = [...at.values()].map(([p, ...ids]) => ({ ...p, pic: "img/marks/monster.png", keys: ids, href: ids.length === 1 ? HREF.boss(ids[0]) : "",
+      tip: ids.map(id => CREATURES[id].name + (manyText(id, hereSpots(id)) ? ` · ${manyText(id, hereSpots(id))}` : "")).join("\n") }));
     const bosses = bossRows;
     const quests = questsAt(l.id);
     const questRows = quests.map(q => `<li><span>${LINK.quest(q.id)}${q.travel != null ? ` <span class="tag" title="Takes you to ${campaignName(q.travel)}">To ${CAMP_SHORT[q.travel]}</span>`
@@ -137,12 +149,31 @@ VIEWS.area = (() => {
       <div class="llinks">${wikiLink(l.wiki)}</div>
       <div class="lgrid">
         <div class="lside"><section class="lexits"><h4>Exits</h4><div class="exits">${exitsHTML(l, l.at)}</div></section>
-        ${box(`Bosses <span class="dim">${bossIds.length || ""}</span>`, bosses && `<ul class="lrows lbosses">${bosses}</ul><p class="dim lhint">Each stands where its name is on the map; the icons are the elites to capture from it.</p>`)}</div>
+        ${box(`Bosses <span class="dim">${bossIds.length || ""}</span>`, bosses && `<ul class="lrows lbosses">${bosses}</ul><p class="dim lhint">Point at a boss to light its places on the map, or at a place to see who stands there; the icons are the elites to capture from it.</p>`)}</div>
         <div class="lside">${side}</div>
       </div>`;
   }
   // with the area's ground, the exits take their directions from where the portals are on it
-  function after(el, l) {
+  function after(el, l, maps) {
+    // the loops of the bosses that walk one here, with the way round where it's known (as on the boss's page)
+    // (bosses walking the same loop, as the Coldstones of Perdition Rock: the one line for them all)
+    const loops = Object.values(Object.keys(BOSS_PATROLS).map(id => ({ ids: [+id], way: BOSS_PATROLS[id], pts: (data("GW_BOSS_SPOTS")?.spots?.[id] || []).filter(s => s[0] === l.id).map(s => [s[1], s[2]]) })).filter(o => o.pts.length > 1)
+      .reduce((m, o) => { const k = o.way + JSON.stringify(o.pts); if (m[k]) m[k].ids.push(...o.ids); else m[k] = o; return m; }, {}));
+    // a boss pointed at in the list: its places lit on the map; the loops faint, but the loop of the boss pointed at
+    maps?.then(() => { const view = el.querySelector(".gmap")?.mapView; if (!view || el.dataset.at !== `area=${l.id}`) return;
+      const base = view.ways || [];
+      const show = (on, ids = [on]) => { view.light?.(on);
+        view.ways = [...base, ...loops.flatMap(o => { const lit = o.ids.some(i => ids.includes(i)), under = lit ? null : "rgb(0 0 0 / .4)";
+          return [{ lines: [[...o.pts, o.pts[0]]], color: lit ? LOOP_COLORS[o.way] : "rgb(255 224 102 / .55)", under }, ...(["cw", "ccw"].includes(o.way) ? [{ lines: loopArrows(o.pts), color: lit ? "#fff" : "rgb(255 255 255 / .6)", under }] : [])]; })];
+        view.draw(); };
+      show(null);
+      view.onspot = keys => show(null, keys || []);  // (and the loop of a boss whose picture on the map is pointed at)
+      for (const li of el.querySelectorAll(".lbosses li[data-boss]")) {
+        li.addEventListener("pointerenter", () => { show(+li.dataset.boss); li.classList.add("lbosses-on"); });
+        li.addEventListener("pointerleave", () => li.classList.remove("lbosses-on"));
+      }
+      // (unlit only on leaving the list, so going from row to row doesn't flicker the map)
+      el.querySelector(".lbosses")?.addEventListener("pointerleave", () => show(null)); });
     // the same ground: the areas whose own walkable ground (an outpost's town, else its rings) is this one's
     const ground = w => w && JSON.stringify(w.town || w.rings);
     const s = el.querySelector("[data-same]");

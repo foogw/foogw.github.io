@@ -342,7 +342,7 @@ function route(e) {
   $("view").innerHTML = x ? v.html(x) : `<p class="back"><a href="./">← Home</a></p><p class="dim">There's no ${esc(k)} ${esc(p.get(k))}.</p>
     <form class="nf" action="./"><input type="search" name="q" placeholder="Search for it by name: skills, areas, missions, quests, bosses…" autofocus></form>
     ${LISTS[k] ? `<p><a href="${LISTS[k]}">All ${LISTS[k]} →</a></p>` : ""}`;
-  if (x) { initMaps($("view")); v.after?.($("view"), x); }
+  if (x) { const maps = initMaps($("view")); v.after?.($("view"), x, maps); }
   document.title = x ? `${v.title(x)} · GW` : TITLE;
   // (to the top on a link followed in place; a reload or a step back keeps the browser's own place in the page)
   if (e?.type === "route") window.scrollTo(0, 0);

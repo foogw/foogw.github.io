@@ -856,6 +856,11 @@ h2 > .h-more + .td-mini { margin-left: 14px; }
 .lrows li:first-child { border-top: 0; padding-top: 0; }
 .lrows li > .dim { font-size: 12px; text-align: right; }
 .lbosses li > .dim { display: flex; align-items: center; gap: 3px; } .lbosses .tag { margin-left: 6px; }
+/* (name, how it is placed (patrols, 1 of 6 places) in a column of its own, its elites) */
+.lbosses li { display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(44px, auto); }
+.lbosses li > .dim.lmany { font-size: 12px; text-align: left; justify-content: flex-start; white-space: nowrap; }
+.lbosses li > .dim:last-child { justify-content: flex-end; }
+.lbosses li.lbosses-on { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .lhint { margin: 10px 0 0; font-size: 12px; }
 .nf input { width: min(100%, 560px); font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); margin: 6px 0 10px; }
 .lquests .qsk { display: flex; flex-wrap: wrap; gap: 2px; margin-left: auto; justify-content: flex-end; }
@@ -1268,6 +1273,14 @@ a.hchip { text-decoration: none; }
 .gmap-win[data-active] { cursor: ns-resize; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
 .gmap-mark { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; }
 .gmap-mark:hover, .gmap-mark:focus-visible { box-shadow: 0 0 0 2px #fff; outline: none; }
+/* a spot's small picture over the map (mapwidget.js pic), what it is on hover, and lit from the page (mapView.light) */
+.gmap-spot { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; transition: transform .12s; }
+.gmap-spot img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 2px #000) drop-shadow(0 1px 1px #000); }
+.gmap-spot:hover, .gmap-spot:focus-visible, .gmap-spot.gmap-spot-on { transform: scale(1.45); z-index: 2; outline: none; }
+.gmap-spot.gmap-spot-on img { filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 5px #ffe066) drop-shadow(0 0 2px #ffe066); }
+.gmap-win.gmap-lighting .gmap-spot:not(.gmap-spot-on) { transform: scale(.8); }
+.gmap-win.nomarks .gmap-spot { display: none; }
+.gmap-tip { position: absolute; z-index: 3; padding: 4px 8px; border-radius: 6px; background: rgb(0 0 0 / .88); color: #fff; font-size: 12px; line-height: 1.45; white-space: pre; pointer-events: none; }
 .gmap-hint { position: absolute; left: 8px; bottom: 6px; font-size: 11px; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; pointer-events: none; }
 .gmap-drag { margin: 6px 0 0; font-size: 12px; white-space: pre-wrap; }  /* (#drag: the spots' places, mapwidget.js) */
 .gmap figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; margin-top: 8px; font-size: 12px; }

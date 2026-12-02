@@ -129,10 +129,13 @@ function drawMark(g, kind, x, y, scale = 1, name = "", self = false, icon = null
   const iw = ok ? is + 3 * scale : 0;
   // beside the dot on the right, or on the left where the right would run off the picture
   const gap = (r + 4) * scale, tw = g.measureText(name).width, left = x + gap + tw + iw > g.canvas.width;
-  const tx = left ? x - gap - iw : x + gap;
-  g.textAlign = left ? "right" : "left";
-  g.lineWidth = 3.5 * scale; g.strokeStyle = "rgb(0 0 0 / .85)"; g.strokeText(name, tx, y);
-  g.fillStyle = "#fff"; g.fillText(name, tx, y);
+  // (a name too long for either side, on a narrow picture: over the dot, kept within the picture; under it at the top)
+  const over = left && !ok && x - gap - tw < 0, pad = 3 * scale;
+  const tx = over ? Math.max(tw / 2 + pad, Math.min(g.canvas.width - tw / 2 - pad, x)) : left ? x - gap - iw : x + gap;
+  const ty = over ? (y - gap - 8 * scale > 8 * scale ? y - gap - 6 * scale : y + gap + 6 * scale) : y;
+  g.textAlign = over ? "center" : left ? "right" : "left";
+  g.lineWidth = 3.5 * scale; g.strokeStyle = "rgb(0 0 0 / .85)"; g.strokeText(name, tx, ty);
+  g.fillStyle = "#fff"; g.fillText(name, tx, ty);
   if (ok) {  // on a dark disc, so it stands out from the ground
     const ix = (left ? x - gap - is : tx + tw + 3 * scale) + is / 2;
     g.beginPath(); g.arc(ix, y, is / 2 + 3 * scale, 0, 2 * Math.PI); g.fillStyle = "rgb(0 0 0 / .75)"; g.fill();
@@ -182,7 +185,7 @@ function paintMap(ctx, v) {
   ctx.restore(); ctx.globalAlpha = 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.lineCap = "round";
-  for (const w of v.ways || []) for (const [k, width, color] of [[0, 6, "rgb(0 0 0 / .7)"], [1, 3, w.color]]) {
+  for (const w of v.ways || []) for (const [k, width, color] of [[0, 6, w.under || "rgb(0 0 0 / .7)"], [1, 3, w.color]]) {  // (under: the dark edge's colour, for a faint way)
     ctx.lineWidth = width * d; ctx.strokeStyle = color;
     for (const l of w.lines) {
       ctx.beginPath();
@@ -301,7 +304,10 @@ async function initMap(fig) {
   const tints = fig.dataset.tints ? JSON.parse(fig.dataset.tints) : null, paths = tints ? new Map(lit.map(w => [w.id, walkPath([w])])) : null;
   const tinted = () => [...paths].filter(([id]) => mv.tints[id]).map(([id, pth]) => [pth, mv.tints[id], 2, 1, 0.28]);
   const under = MAP_UNDER.filter(u => u.set === set && [self, ...ids, level?.map].some(i => i != null && u.areas.includes(+i)));
-  const spots = JSON.parse(fig.dataset.spots || "[]").map(p => ({ ...p, kind: "spot" }));
+  // (a spot with a picture of its own, pic: a small picture over the map in the dot's place, with no name beside it:
+  // what it is, tip, shows when the pointer is on it; keys: what a page lights it by, mapView.light)
+  const allSpots = JSON.parse(fig.dataset.spots || "[]"), pics = allSpots.filter(p => p.pic);
+  const spots = allSpots.filter(p => !p.pic).map(p => ({ ...p, kind: "spot" }));
   const portals = [], joins = new Map();  // joins: each portal's areas, by "x,y", for its name on hover
   // the game's portals, and those we placed where it has none (data/routing.js, on pages that load it)
   const placed = i => Object.entries(data("GW_ROUTING")?.portals?.[i] || {}).map(([to, at]) => ({ to: +to, at }));
@@ -315,6 +321,15 @@ async function initMap(fig) {
   // each marker is also a link, for the keyboard and for clicks
   win.insertAdjacentHTML("beforeend", marks.map(m => `<a class="gmap-mark" href="${HREF.area(m.id)}" title="${esc(m.name)} · ${MARK_STYLE[m.kind][2]}" aria-label="${esc(m.name)}"></a>`).join(""));
   const links = [...win.querySelectorAll(".gmap-mark")];
+  win.insertAdjacentHTML("beforeend", pics.map(p => `<a class="gmap-spot"${p.href ? ` href="${esc(p.href)}"` : ""} aria-label="${esc(p.tip || "")}"><img src="${esc(p.pic)}" alt=""></a>`).join("") + (pics.length ? '<div class="gmap-tip" hidden></div>' : ""));
+  const picEls = [...win.querySelectorAll(".gmap-spot")], tip = win.querySelector(".gmap-tip");
+  picEls.forEach((a, i) => {
+    a.addEventListener("pointerenter", () => { mv.onspot?.(pics[i].keys || []); if (!pics[i].tip) return; tip.textContent = pics[i].tip; tip.hidden = false;
+      // (over the picture, or under it at the top; kept within the window)
+      const x = a.offsetLeft, y = a.offsetTop, w = tip.offsetWidth, h = tip.offsetHeight;
+      tip.style.left = `${Math.max(4, Math.min(win.clientWidth - w - 4, x - w / 2))}px`; tip.style.top = `${y - 16 - h > 2 ? y - 16 - h : y + 16}px`; });
+    a.addEventListener("pointerleave", () => { tip.hidden = true; mv.onspot?.(null); });
+  });
   // what is shown: the box, or a part of it (Shift+wheel zooms in, a drag then moves about)
   let cur = [...box];
   let raf = 0;
@@ -325,6 +340,7 @@ async function initMap(fig) {
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     const cw = cur[2] - cur[0], ch = cur[3] - cur[1], zoom = win.clientWidth / cw;
     links.forEach((a, i) => { a.style.left = `${(100 * (marks[i].x - cur[0]) / cw).toFixed(2)}%`; a.style.top = `${(100 * (marks[i].y - cur[1]) / ch).toFixed(2)}%`; });
+    picEls.forEach((a, i) => { a.style.left = `${(100 * (pics[i].x - cur[0]) / cw).toFixed(2)}%`; a.style.top = `${(100 * (pics[i].y - cur[1]) / ch).toFixed(2)}%`; });
     win.classList.toggle("nomarks", hidden());
     paintMap(ctx, { set, zoom, x: -cur[0] * zoom, y: -cur[1] * zoom, dpr: d, lit: path, clip, dark: slider.value / 100, under,
       outlines: mv.tints ? tinted() : (path ? [[path, MAP_RING, 1.2, 0.8 * slider.value / 100]] : []), portals: hidden() ? [] : portals, marks: hidden() ? [] : [...marks, ...spots], ways: mv.ways,
@@ -340,7 +356,9 @@ async function initMap(fig) {
   // dragged set when the last press moved the map (so it isn't a click)
   // ways: lines drawn on the map under its markers, [{ lines: [[[x, y], ...]], color }]
   // tints: {area id: colour} as given, changed by the page and drawn again
-  const mv = fig.mapView = { set, get box() { return cur; }, path, win, draw, onchange: null, dragged: false, ways: [], tints };
+  // light(key): the pictured spots with that key stand out, the rest fade (none: all as they were)
+  const light = key => { win.classList.toggle("gmap-lighting", key != null); picEls.forEach((a, i) => a.classList.toggle("gmap-spot-on", key != null && (pics[i].keys || []).includes(key))); };
+  const mv = fig.mapView = { set, get box() { return cur; }, path, win, draw, onchange: null, dragged: false, ways: [], tints, light, onspot: null };  // (onspot: called with a pictured spot's keys while the pointer is on it, then null)
   const show = b => {
     const w = Math.min(bw, Math.max(bw / 12, b[2] - b[0])), h = w * bh / bw;
     const x0 = Math.min(box[2] - w, Math.max(box[0], b[0])), y0 = Math.min(box[3] - h, Math.max(box[1], b[1]));
