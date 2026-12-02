@@ -279,7 +279,9 @@ function walkFrom(grid, id, ids) {
   const loose = isOutpost(l) || !grid.bit?.has(id) ? (l.exits || []).filter(e => !e.at && ids.includes(e.to) && grid.bit?.has(e.to) && !ROUTING?.closed?.[id]?.includes(e.to)) : [];
   const back = loose.map(e => ({ at: (AREAS[e.to]?.exits || []).find(x => x.to === id && x.at)?.at, area: e.to })).filter(s => s.at);
   const all = [...own, ...es.map(e => ({ at: e.at, area: e.to })), ...back];
-  return all.length ? all : (loose.length || !isOutpost(l)) && l?.at ? [l.at] : [];  // (a safe explorable, as the Command Post: its marker)
+  // (a placed exit the area doesn't list back is still a way in, one way, as Gate of Anguish's: from its marker)
+  const oneWay = (l?.exits || []).some(e => e.at && ids.includes(e.to) && grid.bit?.has(e.to) && !ROUTING?.closed?.[id]?.includes(e.to));
+  return all.length ? all : (loose.length || oneWay || !isOutpost(l)) && l?.at ? [l.at] : [];  // (a safe explorable, as the Command Post: its marker)
 }
 // the shortest way from an area (by any of its portals) to a point, or null
 function walkWay(grid, id, ids, to) {

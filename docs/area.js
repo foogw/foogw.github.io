@@ -110,25 +110,25 @@ VIEWS.area = (() => {
     const hereSpots = id => (SPOTS[id] || []).filter(s => s[0] === l.id);
     const bossIds = [...new Set([...(l.bosses || []), ...Object.keys(SPOTS).filter(id => hereSpots(id).length).map(Number)])].filter(id => CREATURES[id])
       .sort((a, b) => cmpStr(CREATURES[a].name, CREATURES[b].name));
+    // (several places, in a word: bossPlaces, boss.js)
+    const manyText = (id, ss) => ({ loop: "patrols", patrol: "patrols", together: `${ss.length} of them`, one: `1 of ${ss.length} places` }[bossPlaces(id, ss)] || "");
     const bossRows = bossIds.map(id => { const c = CREATURES[id], ss = hereSpots(id), vs = [...new Set(ss.map(s => s[3]).filter(Boolean))];
       // (the version of the boss here: eliteAt, common.js; a version with no elite says so)
       const els = eliteAt(id, l.id).filter(e => SKILLS[e]).map(e => `<a href="${HREF.skill(e)}" title="${esc(SKILLS[e].name)}">${skillIcon(e, "sk-ic sm")}</a>`).join("")
         || (c.elites?.length ? '<span title="This version of the boss has no elite skill">no elite here</span>' : "");
       const when = vs.length ? `<span class="tag" title="Only in the version of the area the quest makes">${esc(vs.join(", "))}</span>` : ONLY[id]?.length ? `<span class="tag" title="Only during a quest">Quest</span>` : "";
       // (in several places: walking a loop, patrolling between places close together, all there at once, or at one of them)
-      const many = ss.length < 2 ? "" : BOSS_PATROLS[id] ? '<span title="It walks the loop drawn on the map">patrols</span>'
-        : BOSS_TOGETHER.has(+id) ? `<span title="One at each place marked on the map, all there at once">${ss.length} of them</span>`
-        : spotSpread(ss) < 1.5 ? '<span title="It patrols between the places marked on the map">patrols</span>'
-        : `<span title="It is at one of the places marked on the map, a different one each time">1 of ${ss.length} places</span>`;
-      return `<li data-boss="${id}"><span>${LINK.boss(id)}${when}</span><span class="dim lmany">${many}</span><span class="dim">${els}${!ss.length ? ' <span title="No place on the map yet">no spot</span>' : ""}</span></li>`; }).join("");
+      const why = { loop: "It walks the loop drawn on the map", together: "One at each place marked on the map, all there at once",
+        patrol: "It patrols between the places marked on the map", one: "It is at one of the places marked on the map, a different one each time" }[bossPlaces(id, ss)];
+      const many = why ? `<span title="${why}">${manyText(id, ss)}</span>` : "";
+      return `<li data-boss="${id}"><span>${LINK.boss(id)}${when}</span><span class="dim lbosses-many">${many}</span><span class="dim">${els}${!ss.length ? ' <span title="No place on the map yet">no spot</span>' : ""}</span></li>`; }).join("");
     // each place a small monster on the map, saying on hover who stands there (bosses sharing their places, as the six
     // Tengu of Mineral Springs, in one), lit from the list; one walking a loop (data/bosses.js patrols) is where the
     // loop begins, the loop drawn in after()
-    const manyText = (id, ss) => (ss.length < 2 ? "" : BOSS_PATROLS[id] || (!BOSS_TOGETHER.has(+id) && spotSpread(ss) < 1.5) ? "patrols" : BOSS_TOGETHER.has(+id) ? `${ss.length} of them` : `1 of ${ss.length} places`);
     const at = new Map();
     for (const id of bossIds) { const ss = hereSpots(id); for (const s of BOSS_PATROLS[id] ? ss.slice(0, 1) : ss) { const k = s[1] + "," + s[2]; at.set(k, [...(at.get(k) || [{ x: s[1], y: s[2] }]), id]); } }
     const bossSpots = [...at.values()].map(([p, ...ids]) => ({ ...p, pic: "img/marks/monster.png", keys: ids, href: ids.length === 1 ? HREF.boss(ids[0]) : "",
-      tip: ids.map(id => CREATURES[id].name + (manyText(id, hereSpots(id)) ? ` · ${manyText(id, hereSpots(id))}` : "")).join("\n") }));
+      tip: ids.map(id => { const t = manyText(id, hereSpots(id)); return CREATURES[id].name + (t ? ` · ${t}` : ""); }).join("\n") }));
     const bosses = bossRows;
     const quests = questsAt(l.id);
     const questRows = quests.map(q => `<li><span>${LINK.quest(q.id)}${q.travel != null ? ` <span class="tag" title="Takes you to ${campaignName(q.travel)}">To ${CAMP_SHORT[q.travel]}</span>`

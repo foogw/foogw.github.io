@@ -18,6 +18,9 @@ const spotsText = (id, n, patrol = false) => (BOSS_PATROLS[id] ? `walks a loop t
 // spots all within a range and a half of each other are one place: the boss patrols between them (as rank.py's rule)
 const RANGE_PX = COMPASS_UNITS / WALK_UNITS;
 const spotSpread = ss => Math.max(0, ...ss.flatMap(a => ss.map(b => Math.hypot(a[1] - b[1], a[2] - b[2])))) / RANGE_PX;
+// what a boss with several places does (the one rule, for its page, the area's list and the area's map): walks a
+// "loop", stands at them all "together", is on "patrol" between places close by, or at "one" of them; "" with one place
+const bossPlaces = (id, ss) => (ss.length < 2 ? "" : BOSS_PATROLS[id] ? "loop" : BOSS_TOGETHER.has(+id) ? "together" : spotSpread(ss) < 1.5 ? "patrol" : "one");
 // chevrons along a loop every few legs, pointing the way it's walked (sized by the loop's extent)
 function loopArrows(pts) {
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), size = Math.max(5, (Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys)) / 40);
@@ -86,7 +89,7 @@ function dungeonWhere(b, i) {
 // opts.from: the one outpost (or start area) to walk from, as on an elite's page (its pick); else the ones near
 async function bossMap(el, b, ss, live = () => true, opts = {}) {
   const area = ss[0][0], box = el.querySelector(".nmap"), many = ss.length > 1, loop = BOSS_PATROLS[b.id];
-  const patrol = many && !loop && !BOSS_TOGETHER.has(+b.id) && spotSpread(ss) < 1.5;  // (one place: a way to the nearest spot)
+  const patrol = bossPlaces(b.id, ss) === "patrol";  // (one place: a way to the nearest spot)
   // (a loop's points are the line: only a few of them marked; numbered only where the order means something, a direction)
   const every = loop ? Math.max(1, Math.ceil(ss.length / 6)) : 1, numbered = many && !patrol && !["random", "unknown"].includes(loop);
   const spots = ss.filter((s, k) => k % every === 0).map(s => ({ x: s[1], y: s[2], name: numbered ? String(ss.indexOf(s) + 1) : ss.indexOf(s) ? "" : b.name }));
@@ -161,7 +164,7 @@ async function bossMap(el, b, ss, live = () => true, opts = {}) {
   // game's data (the exit's at) or ours (data/routing.js portals, as The Undercity's))
   // (and only where the outpost leads back: a portal the area alone lists is its way out, not a way in, as the Depths
   // of Madness's into Gate of Madness; nor one we closed, data/routing.js closed)
-  const leadsBack = id => (AREAS[id]?.exits || []).some(x => x.to === area) && !ROUTING?.closed?.[id]?.includes(area);
+  const leadsBack = id => (AREAS[id]?.exits || []).some(x => x.to === area) && !ROUTING?.closed?.[id]?.includes(area) && !ROUTING?.closed?.[area]?.includes(id);
   // (a start on another map: an outpost, or a safe explorable with a picture of its own, as the Command Post)
   const off = [...new Set((AREAS[area].exits || []).filter(x => (x.at || ROUTING?.portals?.[area]?.[x.to]) && isStart(x.to) && leadsBack(x.to) && WALK_SET.get(x.to) !== WALK_SET.get(area) && (!opts.from || x.to === opts.from)).map(x => x.to))];
   // (the outpost's own exits' at are on its map, not this one: only portals placed on this area's map start a way)

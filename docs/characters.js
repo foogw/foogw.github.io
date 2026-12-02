@@ -448,18 +448,26 @@ $("ch-heroes").addEventListener("click", e => {
   editChar(c => { const id = +b.dataset.hero, hs = new Set(c.heroes || []); if (hs.has(id)) hs.delete(id); else hs.add(id);
     if (hs.size) c.heroes = [...hs]; else delete c.heroes; });
 });
-// (no Add button: a code is added the moment it reads as one, pasted or typed; Enter on anything else says so)
+// (no Add button: a pasted code is added at once; a typed one on Enter, as a code can read as one a letter short;
+// Enter on anything else says so, and a build the character already has isn't added twice)
 const buildCode = () => { const code = $("build-code").value.trim().replace(/\s+/g, "");
   try { return code && TemplateCode.decode(code).skills.some(id => SKILLS[id]) ? code : null; } catch { return null; } };
+const addBuild = code => {
+  let twice = false;
+  editChar(c => { if ((c.builds || []).includes(code)) twice = true; else c.builds = [...(c.builds || []), code]; });
+  if (twice) $("build-err").textContent = "That build is already here.";
+};
 $("ch-builds").addEventListener("input", e => {
   if (e.target.id !== "build-code") return;
-  const code = buildCode();
   $("build-err").textContent = "";
-  if (code) editChar(c => { c.builds = [...(c.builds || []), code]; });
+  const code = /^insertFrom(Paste|Drop)$/.test(e.inputType) && buildCode();
+  if (code) addBuild(code);
 });
 $("ch-builds").addEventListener("submit", e => {
   e.preventDefault();
-  if ($("build-code").value.trim()) $("build-err").textContent = "That isn't a skill template code.";
+  const code = buildCode();
+  if (code) addBuild(code);
+  else if ($("build-code").value.trim()) $("build-err").textContent = "That isn't a skill template code.";
 });
 $("ch-builds").addEventListener("click", async e => {
   const li = e.target.closest("[data-build]");

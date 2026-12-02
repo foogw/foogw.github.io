@@ -321,14 +321,13 @@ async function initMap(fig) {
   // each marker is also a link, for the keyboard and for clicks
   win.insertAdjacentHTML("beforeend", marks.map(m => `<a class="gmap-mark" href="${HREF.area(m.id)}" title="${esc(m.name)} · ${MARK_STYLE[m.kind][2]}" aria-label="${esc(m.name)}"></a>`).join(""));
   const links = [...win.querySelectorAll(".gmap-mark")];
-  win.insertAdjacentHTML("beforeend", pics.map(p => `<a class="gmap-spot"${p.href ? ` href="${esc(p.href)}"` : ""} aria-label="${esc(p.tip || "")}"><img src="${esc(p.pic)}" alt=""></a>`).join("") + (pics.length ? '<div class="gmap-tip" hidden></div>' : ""));
-  const picEls = [...win.querySelectorAll(".gmap-spot")], tip = win.querySelector(".gmap-tip");
+  // (a picture's names in the site's own tooltip, on hover and on keyboard focus; one that is no link can still be
+  // tabbed to; onspot tells the page which is pointed at)
+  win.insertAdjacentHTML("beforeend", pics.map(p => `<a class="gmap-spot"${p.href ? ` href="${esc(p.href)}"` : ' tabindex="0"'}${p.tip ? ` data-tip="${esc(p.tip)}" data-tip-wide` : ""} aria-label="${esc(p.tip || "")}"><img src="${esc(p.pic)}" alt=""></a>`).join(""));
+  const picEls = [...win.querySelectorAll(".gmap-spot")];
   picEls.forEach((a, i) => {
-    a.addEventListener("pointerenter", () => { mv.onspot?.(pics[i].keys || []); if (!pics[i].tip) return; tip.textContent = pics[i].tip; tip.hidden = false;
-      // (over the picture, or under it at the top; kept within the window)
-      const x = a.offsetLeft, y = a.offsetTop, w = tip.offsetWidth, h = tip.offsetHeight;
-      tip.style.left = `${Math.max(4, Math.min(win.clientWidth - w - 4, x - w / 2))}px`; tip.style.top = `${y - 16 - h > 2 ? y - 16 - h : y + 16}px`; });
-    a.addEventListener("pointerleave", () => { tip.hidden = true; mv.onspot?.(null); });
+    for (const on of ["pointerenter", "focus"]) a.addEventListener(on, () => mv.onspot?.(pics[i].keys || []));
+    for (const off of ["pointerleave", "blur"]) a.addEventListener(off, () => mv.onspot?.(null));
   });
   // what is shown: the box, or a part of it (Shift+wheel zooms in, a drag then moves about)
   let cur = [...box];
