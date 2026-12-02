@@ -771,8 +771,8 @@ function bountyAt(id, now = Date.now()) {
   return null;
 }
 // (three weeks off and more: in weeks, "about" where it isn't a whole number of them)
-// "cr" after a length walked, the short for compass ranges, saying on hover what one is
-const CR = '<abbr class="cr" tabindex="0" data-tip="Compass ranges: one is the radius of your compass, 5,000 game units, as far as it shows around you">cr</abbr>';
+// "cr" after a length walked, the short for compass ranges, saying on hover what one is; a link to the Ranges page
+const CR = '<a class="cr" href="ranges" data-tip="Compass ranges: one is the radius of your compass, 5,000 game units. Click for all the ranges">cr</a>';
 const inDays = d => (d === 0 ? "today" : d === 1 ? "tomorrow" : d < 21 ? `in ${d} days` : `in ${d % 7 ? "about " : ""}${Math.round(d / 7)} weeks`);
 function timeLeft(ms) {  // (minutes rounded up: never "0m" while time is left)
   const m = Math.max(0, Math.ceil(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;

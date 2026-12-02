@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<title>GW Ranges</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* the rings beside their table; one under the other on a narrow window */
+  .rng { display: grid; grid-template-columns: minmax(280px, 460px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .rng-fig { position: sticky; top: 12px; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .rng-win { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #0d0f11; }
+  .rng-win svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .rng-ring { fill: none; stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .9; filter: drop-shadow(0 0 1px #000); }
+  .rng-hit { fill: none; stroke: transparent; stroke-width: 10; pointer-events: stroke; cursor: default; }
+  .rng-lab { font: 600 11px system-ui, sans-serif; text-anchor: middle; paint-order: stroke; stroke: rgb(0 0 0 / .85); stroke-width: 3px; pointer-events: none; }
+  .rng-lab-hover { display: none; } .rng-on .rng-lab-hover { display: block; }
+  .rng-on .rng-ring { stroke-dasharray: none; stroke-width: 2.5; opacity: 1; }
+  svg.rng-picking .rng-g:not(.rng-on) { opacity: .25; }
+  .rng-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; font-size: 12px; }
+  .rng-bar span { color: var(--muted); }
+  .rng-btn { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-2); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+  .rng-btn[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+  .rng-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .rng-table th { text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 0 8px 6px 0; white-space: nowrap; }
+  .rng-table td { padding: 7px 8px 7px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  .rng-table td.num, .rng-table th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rng-table td:last-child { padding-right: 0; color: var(--muted); font-size: 13px; }
+  .rng-table tr.rng-row-on td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .rng-name { white-space: nowrap; font-weight: 600; }
+  .rng-name i { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: var(--c); }
+  .rng-spirits { margin: 8px 0 14px; } .rng-spirits td:last-child { color: var(--text); line-height: 1.9; }
+  .rng-spirits td:last-child a { white-space: nowrap; margin-right: 12px; }
+  .rng-kind { margin: 18px 0 0; font-size: 12px; color: var(--muted); }
+  .rng-kind i { display: inline-block; width: 9px; height: 9px; margin: 0 5px 0 12px; border-radius: 50%; }
+  .rng-kind i:first-child { margin-left: 0; }
+  .rng-more { max-width: 900px; margin-top: 28px; }
+  .rng-more h2 { font-size: 17px; margin: 26px 0 6px; }
+  .rng-more li { margin: 5px 0; }
+  .rng-more p, .rng-more li { line-height: 1.5; }
+  @media (max-width: 900px) { .rng { grid-template-columns: 1fr; } .rng-fig { position: static; max-width: 460px; }
+    .rng-table th:nth-child(3), .rng-table td:nth-child(3) { display: none; } }
+</style>
+</head>
+<body>
+<!-- the game's ranges: how far each reaches, drawn to scale about you; linked from every "cr" (common.js CR) -->
+<div class="wrap">
+  <header class="top"></header><script src="header.js"></script>
+  <div class="page-title"><h1>Ranges</h1><p>How far everything reaches: touch to compass, drawn to scale</p></div>
+
+  <div class="rng">
+    <figure class="rng-fig">
+      <div class="rng-win"><svg id="rng-svg" viewBox="-250 -250 500 500" role="img" aria-label="The ranges as rings about you, to scale"></svg></div>
+      <div class="rng-bar"><span>Show</span>
+        <button type="button" class="rng-btn" data-zoom="420">Up close</button>
+        <button type="button" class="rng-btn" data-zoom="1650">A fight</button>
+        <button type="button" class="rng-btn" data-zoom="5300" aria-pressed="true">The compass</button>
+      </div>
+    </figure>
+    <div>
+      <table class="rng-table">
+        <thead><tr><th>Range</th><th class="num" title="Game units, the inches the game measures in (players say gwinches)">Units</th><th class="num" title="Against the aggro bubble, the white circle on your compass">× aggro</th><th class="num" id="rng-walk-h" title="Seconds to run it with no speed boost">Walk</th><th>What reaches this far</th></tr></thead>
+        <tbody id="rng-rows"></tbody>
+      </table>
+      <p class="rng-kind"><i style="background:#6cb6ff"></i>How far you can aim<i style="background:#ffd166"></i>The size of an area of effect<i style="background:#5fd68a"></i>Spirits<i style="background:#c58bff"></i>The party</p>
+    </div>
+  </div>
+
+  <div class="rng-more">
+    <h2>The units</h2>
+    <ul>
+      <li>The game measures in inches. Players call them gwinches. This site says units.</li>
+      <li>The aggro bubble, the white circle on your compass, is the one range you can see while you play. Its radius is 1,012 units. Judge every other range against it: the "× aggro" column.</li>
+      <li>A compass range, our <b>cr</b>, is 5,000 units: the radius of the compass, a little short of five aggro bubbles. The lengths of the ways on our maps are given in it.</li>
+      <li>With no speed boost a character runs 288 units a second. That is about three and a half seconds to cross an aggro bubble's radius and seventeen to cross a compass range.</li>
+      <li>Speed boosts stack to +33% at most. A few skills go past that cap: Burning Speed, Pious Haste, Dash and Junundu Tunnel. In hard mode foes move a third to a half faster.</li>
+    </ul>
+
+    <h2>Aiming and areas are different things</h2>
+    <ul>
+      <li>A targeting range is how far from you the target may be. An area of effect is measured from where the skill lands, or from you for a shout.</li>
+      <li>"Adjacent" has two sizes. About yourself it is 166 units. A skill aimed at someone else that hits "adjacent foes" uses the slightly smaller touch range, 144 units.</li>
+      <li>A half-range skill, as <span data-skill="985">Caltrops</span>, must be used from half as far. Its area of effect is unchanged.</li>
+      <li>Height changes the reach of bows and spears only: farther shooting down, shorter shooting up. Wands, staves, spells and every area of effect ignore height.</li>
+      <li>Out of range, your character runs straight at the target and uses the skill as soon as it is in reach. When pulling, step into range yourself so you don't run into the next group.</li>
+    </ul>
+
+    <h2>Aggro</h2>
+    <ul>
+      <li>Foes notice you when you enter their danger zone, the same 1,012 units as your own bubble. That is why the bubble on the compass works: a red dot inside it has seen you.</li>
+      <li>A few foes see farther than the bubble shows: Siege Wurms, Siege Turtles and Kournan Spotters.</li>
+      <li>A dead foe's body keeps its bubble. Walking into it wakes the rest of its group.</li>
+      <li>Groups of the same kind standing a little under an aggro range apart wake each other.</li>
+      <li>Foes follow only so far from where they took aggro, and less far when they were standing still.</li>
+    </ul>
+
+    <h2>Spirits</h2>
+    <p>Only two ranges belong to spirits, and the choice between them only comes up for a Ranger: every spirit that isn't a Ranger's, so the Ritualist's and <span data-skill="2422">Winds</span>, has spirit range, while the Ranger's nature rituals are split.</p>
+    <table class="rng-table rng-spirits"><thead><tr><th>Reach</th><th class="num">Units</th><th>Ranger nature rituals</th></tr></thead><tbody id="rng-spirits"></tbody></table>
+    <ul>
+      <li>Spirit range is 2,512 units, about two and a half aggro bubbles, twice spell range.</li>
+      <li>It only counts when the skill says "in range" and no more. A spirit whose skill names a range of its own, as earshot or in the area, goes by that one, and a spirit that attacks shoots as a longbow does, 1,498 units.</li>
+      <li>Two spirits of the same name from one party cannot stand within spirit range of each other. The newer one replaces the older.</li>
+      <li>The large spirit range is new in 2026. Updates in February gave those twenty nature rituals 3,500 units, up from 2,512, and one in August brought them down to 3,000.</li>
+      <li>A nature ritual's spirit works on everyone in its reach, friend and foe. A binding ritual's works for your side only.</li>
+      <li>A spirit made out of your sight, by a hero far off, doesn't attack until you have seen it: come within compass range of it.</li>
+      <li>Skills that need a spirit close by, as <span data-skill="1228">Spirit Siphon</span> or <span data-skill="1238">Signet of Creation</span>, mean within earshot of you.</li>
+    </ul>
+
+    <h2>Soul Reaping, minions and corpses</h2>
+    <ul>
+      <li>Soul Reaping gathers energy from deaths within 2,508 units, a hair inside spirit range.</li>
+      <li>A corpse skill needs a corpse within spell range, or it won't start.</li>
+      <li>A Bone Fiend shoots half as far as a longbow, about 750 units: inside the aggro bubble.</li>
+    </ul>
+
+    <h2>The party and the compass</h2>
+    <ul>
+      <li>Skills that work on the whole party, as <span data-skill="287">Heal Party</span>, reach 5,020 units. A party member whose name turns grey in the party window is beyond it.</li>
+      <li><span data-skill="1588">Cautery Signet</span> and <span data-skill="1527">Mystic Healing</span> have no limit at all.</li>
+      <li>A maintained enchantment drops when its target stays beyond that range for five seconds. <span data-skill="925">Recall</span> ends after one.</li>
+      <li>Past the compass, creatures and objects fade from sight and can't be selected.</li>
+      <li><span data-skill="2051">Summon Spirits</span> and <span data-skill="1482">Reclaim Essence</span> reach every spirit of yours on the compass. <span data-skill="436">Comfort Animal</span> and <span data-skill="1195">Heal as One</span> reach your pet as far.</li>
+    </ul>
+
+    <h2>Odds and ends</h2>
+    <ul>
+      <li>A shadow step aimed at a target works within spell range. You must be able to walk there without leaving the compass, so not through a closed gate.</li>
+      <li>A <span data-skill="3">Signet of Capture</span> reaches somewhat farther than earshot.</li>
+      <li>A Scroll of Resurrection revives party members within earshot.</li>
+      <li>Some shouts reach 1,000 units, a touch less than earshot. Fifteen spells that say "nearby", <span data-skill="193">Phoenix</span> and <span data-skill="189">Rodgort's Invocation</span> among them, reach 240 units and not 252.</li>
+      <li>Skills with the same range in their text can still differ by a few units in practice.</li>
+    </ul>
+  </div>
+
+  <footer class="site-footer"><a href="about">About</a> · <a href="thanks">Thanks</a> · <a href="contact">Contact</a> · <a href="license">License &amp; credits</a> · Code MIT · Data CC BY-NC-SA 4.0 from GuildWiki.de · Not affiliated with ArenaNet or NCSOFT</footer>
+</div>
+
+<script src="game/skills.js"></script>
+<script src="common.js"></script>
+<script>
+"use strict";
+/* ---------- the ranges: [units, name, kind, what reaches this far] ---------- */
+{
+  const KIND = { aim: "#6cb6ff", area: "#ffd166", spirit: "#5fd68a", party: "#c58bff" };
+  const AGGRO = 1012, RUN = 288;  // (the aggro bubble's radius; units run in a second with no boost)
+  const RANGES = [
+    [144, "Touch, melee", "aim", "Melee attacks and touch skills. Also the area of \"target and adjacent foes\", as a scythe's swing."],
+    [166, "Adjacent", "area", "\"Adjacent\" about yourself, as Cyclone Axe. Close enough to swing a weapon at."],
+    [252, "Nearby", "area", "\"Nearby\" foes or allies. One and a half times adjacent."],
+    [322, "In the area", "area", "The largest area an attack spell has, as Deep Freeze. Wards and wells."],
+    [624, "Half range", "aim", "Half of spell range: skills marked half range, as Caltrops."],
+    [749, "Bone Fiend", "aim", "Half a longbow's reach."],
+    [1004, "Shortbow, spear", "aim", "The shortest ranged weapons, just inside the aggro bubble."],
+    [1012, "Earshot, aggro", "area", "The white circle on your compass. Shouts and chants, and where foes notice you."],
+    [1248, "Spell range", "aim", "Most spells, signets and skills aimed at a target. Wands and staves."],
+    [1273, "Recurve bow, hornbow", "aim", "A little past spell range."],
+    [1498, "Longbow, flatbow", "aim", "The longest a player shoots. Spirits that attack."],
+    [2508, "Soul Reaping", "spirit", "Deaths this near give a Necromancer energy."],
+    [2512, "Spirit range", "spirit", "What a spirit affects, most Ranger ones aside. Two of the same spirit can't stand this close."],
+    [3000, "Large spirit range", "spirit", "Twenty of the nature rituals, as Quickening Zephyr, since 2026. The rest keep spirit range."],
+    [5000, "Compass range", "party", "The compass's radius, our cr: the ways on our maps are measured in it."],
+    [5020, "Party range", "party", "Party-wide skills, maintained enchantments, and as far as you can see or select anything."],
+  ];
+  const svg = $("rng-svg"), rows = $("rng-rows"), NS = "http://www.w3.org/2000/svg";
+  let zoom = 5300;
+  const num = n => n.toLocaleString("en-US");
+  const secs = u => { const s = u / RUN; return s < 10 ? `${s.toFixed(1)}s` : `${Math.round(s)}s`; };
+  const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+  const pick = k => {
+    svg.classList.toggle("rng-picking", k != null);
+    svg.querySelectorAll(".rng-g").forEach(g => g.classList.toggle("rng-on", +g.dataset.k === k));
+    rows.querySelectorAll("tr").forEach(tr => tr.classList.toggle("rng-row-on", +tr.dataset.k === k));
+  };
+  const drawRows = () => {
+    rows.innerHTML = RANGES.map(([u, name, kind, what], k) => `<tr data-k="${k}"><td class="rng-name"><i style="--c:${KIND[kind]}"></i>${esc(name)}</td><td class="num">${num(u)}</td><td class="num">${(u / AGGRO).toFixed(2)}</td><td class="num">${secs(u)}</td><td>${esc(what)}</td></tr>`).join("");
+    for (const tr of rows.children) { tr.addEventListener("pointerenter", () => pick(+tr.dataset.k)); }
+  };
+  rows.addEventListener("pointerleave", () => pick(null));
+  // the rings to scale, the widest shown filling the picture; a ring is named where there is room above the one inside
+  // it (the rest on hover), the aggro bubble filled as on the compass
+  const drawRings = () => {
+    const k = 240 / zoom, shown = RANGES.map((r, i) => [r, i]).filter(([[u]]) => u <= zoom);
+    svg.textContent = "";
+    if (AGGRO <= zoom) svg.append(el("circle", { r: AGGRO * k, fill: "rgb(255 255 255 / .1)" }));
+    // (the ranges everyone goes by named first, then the others where room is left)
+    const MAIN = new Set([166, 322, 1012, 1248, 1498, 2512, 5000]), labs = [];
+    for (const main of [true, false]) for (const [[u]] of shown) if (MAIN.has(u) === main && labs.every(r => Math.abs(r - u * k) >= 15)) labs.push(u * k);
+    for (const [[u, name, kind], i] of shown) {
+      const r = u * k, g = el("g", { class: "rng-g", "data-k": i });
+      g.append(el("circle", { class: "rng-ring", r, stroke: KIND[kind] }), el("circle", { class: "rng-hit", r }));
+      const room = labs.includes(r);
+      const lab = el("text", { class: "rng-lab", y: -r + 4, fill: KIND[kind] }, name);
+      if (!room) lab.setAttribute("class", "rng-lab rng-lab-hover");
+      g.append(lab);
+      g.addEventListener("pointerenter", () => pick(i)); g.addEventListener("pointerleave", () => pick(null));
+      svg.append(g);
+    }
+    svg.append(el("circle", { r: 4, fill: "#43d17a", stroke: "#111", "stroke-width": 2 }));
+  };
+  // from one scale to another the rings grow or shrink in half a second (evenly by ratio, eased; at once for those
+  // who asked for less motion)
+  let anim = 0;
+  const zoomTo = to => {
+    cancelAnimationFrame(anim);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { zoom = to; return drawRings(); }
+    const from = zoom, t0 = performance.now(), ease = t => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t));
+    const step = now => { const t = Math.min(1, (now - t0) / 550); zoom = from * (to / from) ** ease(t); drawRings(); if (t < 1) anim = requestAnimationFrame(step); };
+    anim = requestAnimationFrame(step);
+  };
+  for (const b of document.querySelectorAll(".rng-btn")) b.addEventListener("click", () => {
+    document.querySelectorAll(".rng-btn").forEach(o => o.setAttribute("aria-pressed", o === b));
+    zoomTo(+b.dataset.zoom);
+  });
+  // each spirit's reach (the Guild Wars Wiki's Spirit range page): [reach, units, the skills that make them]
+  const SPIRITS = [
+    ["Spirit range", 2512, [947, 1212, 997, 961, 1725]],
+    ["Large spirit range", 3000, [466, 464, 474, 472, 467, 471, 465, 1730, 477, 476, 870, 470, 469, 475, 1473, 468, 1472, 1213, 463, 462]],
+  ];
+  // skills named in the text become links
+  for (const el of document.querySelectorAll("[data-skill]")) if (SKILLS[el.dataset.skill]) el.outerHTML = LINK.skill(+el.dataset.skill);
+  $("rng-spirits").innerHTML = SPIRITS.map(([name, u, ids]) => `<tr><td class="rng-name">${esc(name)}</td><td class="num">${num(u)}</td><td>${ids.filter(id => SKILLS[id]).sort((a, b) => cmpStr(SKILLS[a].name, SKILLS[b].name)).map(id => LINK.skill(id)).join(" ")}</td></tr>`).join("");
+  drawRows(); drawRings();
+}
+</script>
+</body>
+</html>

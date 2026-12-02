@@ -46,6 +46,7 @@
     ["heroes", "Heroes", "The heroes, how each is recruited, and a build for each.", `${n(Object.keys(GW_HEROES.heroes).length)} heroes`],
     ["armor", "Armor", "Armor sets by profession and campaign, what they cost to craft and where.", `${n(Object.keys(GW_ARMOR.armor).length)} sets · ${n(Object.keys(GW_ARMOR.materials).length)} materials`],
     ["titles", "Titles", "Every title and its ranks, what earns them, and how far each character is along them.", `${n(Object.keys(GW_TITLES.titles).length)} titles`],
+    ["ranges", "Ranges", "How far everything reaches, from touch to the compass, drawn to scale: in game units, against the aggro bubble, and in seconds to walk; which spirits reach further.", "16 ranges"],
   ];
   const box = ([href, name, what, figure]) => `<a class="pbox" href="${href}"><h2>${name}</h2><p>${what}</p><small>${figure}</small></a>`;
   document.getElementById("portal").innerHTML = BOXES.map(box).join("");

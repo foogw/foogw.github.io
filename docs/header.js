@@ -20,7 +20,7 @@
       [["Quests", [["guides?pre", "Pre-Searing Quests"], ["guides?eotnskills", "Eye of the North Skills"], ["guides?fow", "Fissure of Woe Quests"], ["guides?uw", "Underworld Quests"], ...(reverieSoon() ? [["guides?reverie", "Wayfarer's Reverie", "gev"]] : [])]]] ] }],
     ["Game", "world", { cols: [
       [["Places", [["maps", "Maps"], ["areas", "Areas"], ["missions", "Missions"], ["dungeons", "Dungeons"]]], ["Progress", [["storylines", "Storylines"], ["quests", "Quests"], ["titles", "Titles"]]]],
-      [["Skills and gear", [["skills", "Skills"], ["armor", "Armor"]]], ["Friends and foes", [["heroes", "Heroes"], ["bosses", "Bosses"]]]] ] }],
+      [["Skills and gear", [["skills", "Skills"], ["armor", "Armor"]]], ["Friends and foes", [["heroes", "Heroes"], ["bosses", "Bosses"]]], ["Mechanics", [["ranges", "Ranges"]]]] ] }],
   ];
   // a group's pages as one list, whatever the shape
   const pagesOf = pages => (Array.isArray(pages) ? pages : pages.cols.flatMap(col => col.flatMap(([, ps]) => ps)));
