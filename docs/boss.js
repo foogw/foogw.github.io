@@ -241,7 +241,11 @@ VIEWS.boss = (() => {
   // a boss at the end of a dungeon level (its boss mark, data/depths.js): that level's map, marked, in place of the
   // dungeon's whole area
   const bossMaps = b => b._where.flatMap(id => { const d = VIEWS.dungeon?.find(id);
-    return (d?.levels || []).map((v, i) => v.marks.some(m => m[0] === "boss" && m[3] === b.name) ? VIEWS.dungeon.levelMap(d, i) : "").filter(Boolean); }).join("");
+    // (or a thing to do there that names it, "Kill Justiciar Thommis"; a bounty's target no level marks: the dungeon's
+    // last level, where the bounty sends you, the boss at its end)
+    const named = (d?.levels || []).map((v, i) => v.marks.some(m => (m[0] === "boss" && m[3] === b.name) || (m[0] === "do" && String(m[3]).includes(b.name))) ? VIEWS.dungeon.levelMap(d, i) : "").filter(Boolean);
+    const sent = !named.length && d?.levels?.length && (CALENDAR?.rotations || []).some(r => ["zaishen-bounty", "wanted"].includes(r.key) && r.entries.some(e => e.creature === b.id && e.area === id));
+    return sent ? [VIEWS.dungeon.levelMap(d, d.levels.length - 1)] : named; }).join("");
   // a boss with several versions (creatures.js bars): where the version carrying this elite is, by level
   const carriedAt = (b, sid) => { const bars = (b.bars || []).filter(x => x.elites.includes(sid)); if (!b.bars) return "";
     return `<p class="dim bp-where">${bars.length ? `Carried by its level ${listText(bars.map(x => String(x.level)))} version${bars.length > 1 ? "s" : ""}: ${listText(bars.flatMap(x => x.areas).filter(i => AREAS[i] || MISSIONS[i]).map(whereLink))}` : "Not on any version we know."}</p>`; };
