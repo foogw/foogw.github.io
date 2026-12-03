@@ -305,7 +305,7 @@ async function initMap(fig) {
   const tinted = () => [...paths].filter(([id]) => mv.tints[id]).map(([id, pth]) => [pth, mv.tints[id], 2, 1, 0.28]);
   const under = MAP_UNDER.filter(u => u.set === set && [self, ...ids, level?.map].some(i => i != null && u.areas.includes(+i)));
   // (a spot with a picture of its own, pic: a small picture over the map in the dot's place, with no name beside it:
-  // what it is, tip, shows when the pointer is on it; keys: what a page lights it by, mapView.light)
+  // what it is, tip (or tipHtml, our own markup), shows when the pointer is on it; keys: what a page lights it by, mapView.light)
   // (with #drag in the address, the placing tool below, they are plain named dots again, to be dragged and read)
   const placing = location.hash === "#drag";
   const allSpots = JSON.parse(fig.dataset.spots || "[]"), pics = placing ? [] : allSpots.filter(p => p.pic);
@@ -325,7 +325,7 @@ async function initMap(fig) {
   const links = [...win.querySelectorAll(".gmap-mark")];
   // (a picture's names in the site's own tooltip, on hover and on keyboard focus; one that is no link can still be
   // tabbed to; onspot tells the page which is pointed at)
-  win.insertAdjacentHTML("beforeend", pics.map(p => `<a class="gmap-spot"${p.href ? ` href="${esc(p.href)}"` : ' tabindex="0"'}${p.tip ? ` data-tip="${esc(p.tip)}" data-tip-wide` : ""} aria-label="${esc(p.tip || "")}"><img src="${esc(p.pic)}" alt=""></a>`).join(""));
+  win.insertAdjacentHTML("beforeend", pics.map(p => `<a class="gmap-spot"${p.href ? ` href="${esc(p.href)}"` : ' tabindex="0"'}${p.tipHtml ? ` data-tip-html="${esc(p.tipHtml)}" data-tip-wide` : p.tip ? ` data-tip="${esc(p.tip)}" data-tip-wide` : ""} aria-label="${esc(p.tip || "")}"><img src="${esc(p.pic)}" alt=""></a>`).join(""));
   const picEls = [...win.querySelectorAll(".gmap-spot")];
   picEls.forEach((a, i) => {
     for (const on of ["pointerenter", "focus"]) a.addEventListener(on, () => mv.onspot?.(pics[i].keys || []));

@@ -132,7 +132,8 @@ VIEWS.area = (() => {
     const at = new Map();
     for (const id of bossIds) { const ss = hereSpots(id); for (const s of BOSS_PATROLS[id] ? ss.slice(0, 1) : ss) { const k = s[1] + "," + s[2]; at.set(k, [...(at.get(k) || [{ x: s[1], y: s[2] }]), id]); } }
     const bossSpots = [...at.values()].map(([p, ...ids]) => ({ ...p, pic: placePic(ids), keys: ids, href: ids.length === 1 ? HREF.boss(ids[0]) : "",
-      tip: ids.map(id => { const t = manyText(id, hereSpots(id)); return CREATURES[id].name + (t ? ` · ${t}` : ""); }).join("\n") }));
+      ...(lines => ({ tip: lines.map(([, t]) => t).join("\n"), tipHtml: lines.map(([id, t]) => `${profIcon(profOf(id), "qp")} ${esc(t)}`).join("<br>") }))(
+        ids.map(id => { const t = manyText(id, hereSpots(id)); return [id, CREATURES[id].name + (t ? ` · ${t}` : "")]; })) }));
     const bosses = bossRows;
     const quests = questsAt(l.id);
     const questRows = quests.map(q => `<li><span>${LINK.quest(q.id)}${q.travel != null ? ` <span class="tag" title="Takes you to ${campaignName(q.travel)}">To ${CAMP_SHORT[q.travel]}</span>`
