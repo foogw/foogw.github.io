@@ -2077,7 +2077,6 @@ const GW_CREATURES = {
     "102110": {"name": "Ziinjuu Life Crawler", "profession": 3},
     "102112": {"name": "Zwack Ramble", "profession": 5},
     "102113": {"name": "Zyd Pointedbeak", "profession": 3},
-    "102114": {"name": "King Frozenwind", "profession": 3, "elites": [164]},
     "102115": {"name": "Brohn Stoneheart", "profession": 3, "elites": [269]},
     "102116": {"name": "Galigord Stonestrike", "profession": 6},
     "102117": {"name": "Gordac Fleshweaver", "profession": 4},

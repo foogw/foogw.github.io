@@ -4858,7 +4858,6 @@ const GW_SKILLS = {
       "description": "Elite Enchantment Spell. For 25...60 seconds, you are attuned to Air, Fire, Water, and Earth and gain +1...2 to these attributes. You gain 1 Energy plus 50% of the base Energy cost of the skill each time you use magic associated with any of these elements.",
       "concise": "Elite Enchantment Spell. (25...60 seconds.) Your elemental attributes are increased by +1...2. You gain 1 plus 50% of the base Energy cost of any Air, Fire, Water, and Earth Magic skills you use.",
       "acquisition": [
-        {"capture": 102114, "area": 72},
         {"capture": 100279, "area": 121},
         {"capture": 101643, "area": 839},
         {"capture": 100058, "area": 241},

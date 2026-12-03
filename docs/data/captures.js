@@ -30,7 +30,7 @@ const GW_CAPTURES = {
     "146": [{"boss": 100148, "area": 98, "from": 159, "kind": "walk", "ranges": 18.0, "places": 5}],
     "148": [{"boss": 100932, "area": 118, "kind": "mission", "ranges": 12.0, "places": 4}],
     "151": [{"boss": 100125, "area": 97, "from": 155, "kind": "walk", "ranges": 33.0}],
-    "164": [{"boss": 100212, "area": 371, "from": 477, "kind": "walk", "ranges": 3.6}, {"boss": 100279, "area": 121, "from": 35, "kind": "walk", "ranges": 12.0, "places": 3}, {"boss": 102114, "area": 72, "kind": "mission"}],
+    "164": [{"boss": 100212, "area": 371, "from": 477, "kind": "walk", "ranges": 3.6}, {"boss": 100279, "area": 121, "from": 35, "kind": "walk", "ranges": 12.0, "places": 3}],
     "178": [{"boss": 100980, "area": 122, "kind": "mission", "ranges": 17.0, "places": 3}],
     "181": [{"boss": 100934, "area": 118, "kind": "mission", "ranges": 12.0, "places": 4}],
     "185": [{"boss": 100323, "area": 197, "from": 217, "kind": "walk", "ranges": 5.6}, {"boss": 100296, "area": 402, "from": 403, "kind": "walk", "ranges": 7.4}],
