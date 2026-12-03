@@ -448,31 +448,26 @@ $("ch-heroes").addEventListener("click", e => {
   editChar(c => { const id = +b.dataset.hero, hs = new Set(c.heroes || []); if (hs.has(id)) hs.delete(id); else hs.add(id);
     if (hs.size) c.heroes = [...hs]; else delete c.heroes; });
 });
-// (no Add button: a code put in whole is added at once (pasted, dropped, filled in by the keyboard); one typed letter
-// by letter on Enter, as a code can read as one a letter short; a paste or Enter on anything else says so, and a
-// build the character already has isn't added twice)
+// (no Add button: a code put in whole is added at once (pasted, dropped, filled in by the keyboard: the field grows
+// by several letters in one go); one typed letter by letter on Enter, as a code can read as one a letter short; a
+// whole code or Enter on anything else says so, and a build the character already has isn't added twice)
 const buildCode = () => { const code = $("build-code").value.trim().replace(/\s+/g, "");
   try { return code && TemplateCode.decode(code).skills.some(id => SKILLS[id]) ? code : null; } catch { return null; } };
-const addBuild = code => {
+const addBuild = () => {
+  const code = buildCode();
+  if (!code) { if ($("build-code").value.trim()) $("build-err").textContent = "That isn't a skill template code."; return; }
   let twice = false;
   editChar(c => { if ((c.builds || []).includes(code)) twice = true; else c.builds = [...(c.builds || []), code]; });
   if (twice) $("build-err").textContent = "That build is already here.";
 };
+let buildLen = 0;  // (the field's length before this input)
 $("ch-builds").addEventListener("input", e => {
   if (e.target.id !== "build-code") return;
+  const grew = e.target.value.length - buildLen; buildLen = e.target.value.length;
   $("build-err").textContent = "";
-  const typed = e.inputType === "insertText" && (e.data || "").length < 2 || /^(delete|history)/.test(e.inputType || "");
-  if (typed) return;
-  const code = buildCode();
-  if (code) addBuild(code);
-  else if ($("build-code").value.trim()) $("build-err").textContent = "That isn't a skill template code.";
+  if (grew >= 4 || /^insertFrom(Paste|Drop)$/.test(e.inputType)) { addBuild(); buildLen = $("build-code")?.value.length || 0; }
 });
-$("ch-builds").addEventListener("submit", e => {
-  e.preventDefault();
-  const code = buildCode();
-  if (code) addBuild(code);
-  else if ($("build-code").value.trim()) $("build-err").textContent = "That isn't a skill template code.";
-});
+$("ch-builds").addEventListener("submit", e => { e.preventDefault(); addBuild(); buildLen = $("build-code")?.value.length || 0; });
 $("ch-builds").addEventListener("click", async e => {
   const li = e.target.closest("[data-build]");
   if (!li) return;

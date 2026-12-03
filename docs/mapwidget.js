@@ -309,7 +309,7 @@ async function initMap(fig) {
   // (with #drag in the address, the placing tool below, they are plain named dots again, to be dragged and read)
   const placing = location.hash === "#drag";
   const allSpots = JSON.parse(fig.dataset.spots || "[]"), pics = placing ? [] : allSpots.filter(p => p.pic);
-  const spots = allSpots.filter(p => placing || !p.pic).map(p => ({ ...p, name: p.name ?? (p.tip || "").replace(/\n/g, ", "), kind: "spot" }));
+  const spots = allSpots.filter(p => placing || !p.pic).map(p => ({ ...p, ...(placing && p.pic ? { name: (p.tip || "").replace(/\n/g, ", ") } : {}), kind: "spot" }));
   const portals = [], joins = new Map();  // joins: each portal's areas, by "x,y", for its name on hover
   // the game's portals, and those we placed where it has none (data/routing.js, on pages that load it)
   const placed = i => Object.entries(data("GW_ROUTING")?.portals?.[i] || {}).map(([to, at]) => ({ to: +to, at }));
@@ -402,8 +402,9 @@ async function initMap(fig) {
     if (win.title !== t) win.title = t;
   });
 }
+// (done when every window has come to life or failed: one that fails doesn't hold up what waits on the others)
 function initMaps(root = document) {
-  return Promise.all([...root.querySelectorAll(".gmap:not([data-ready])")].map(fig => { fig.dataset.ready = ""; return initMap(fig); }));
+  return Promise.allSettled([...root.querySelectorAll(".gmap:not([data-ready])")].map(fig => { fig.dataset.ready = ""; return initMap(fig); }));
 }
 // the areas to show for an area: its own ground, or an outpost's surroundings (the areas its exits lead to)
 function shownAreas(l) {

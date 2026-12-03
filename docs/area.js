@@ -160,8 +160,7 @@ VIEWS.area = (() => {
     const loops = Object.values(Object.keys(BOSS_PATROLS).map(id => ({ ids: [+id], way: BOSS_PATROLS[id], pts: (data("GW_BOSS_SPOTS")?.spots?.[id] || []).filter(s => s[0] === l.id).map(s => [s[1], s[2]]) })).filter(o => o.pts.length > 1)
       .reduce((m, o) => { const k = o.way + JSON.stringify(o.pts); if (m[k]) m[k].ids.push(...o.ids); else m[k] = o; return m; }, {}));
     // a boss pointed at in the list: its places lit on the map; the loops faint, but the loop of the boss pointed at
-    // (a map that failed to load doesn't stop the others' loops and lighting)
-    maps?.catch(() => {}).then(() => { const view = el.querySelector(".gmap")?.mapView; if (!view || el.dataset.at !== `area=${l.id}`) return;
+    maps?.then(() => { const view = el.querySelector(".gmap")?.mapView; if (!view || el.dataset.at !== `area=${l.id}`) return;
       const base = view.ways || [];
       const show = (on, ids = [on]) => { view.light?.(on);
         view.ways = [...base, ...loops.flatMap(o => { const lit = o.ids.some(i => ids.includes(i)), under = lit ? null : "rgb(0 0 0 / .4)";

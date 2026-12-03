@@ -265,13 +265,14 @@ const WALK_UNITS = 96, COMPASS_UNITS = 5000;
 const compassRanges = px => { const n = px * WALK_UNITS / COMPASS_UNITS; return n < 10 ? Math.round(n * 10) / 10 : Math.round(n); };
 const walkText = px => `~${compassRanges(px)}${CR}`;  // (HTML: common.js CR)
 const walkLength = pts => walkLines(pts).reduce((s, l) => s + l.slice(1).reduce((t, p, i) => t + Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), 0), 0);
-// a portal we closed (data/routing.js closed), whichever side it is written under
+// a portal we closed (data/routing.js closed), whichever side it is written under: for choosing where to start from
+// (boss.js); a walk itself minds only the side it leaves by, walkFrom
 const portalClosed = (i, j) => !!(ROUTING?.closed?.[i]?.includes(j) || ROUTING?.closed?.[j]?.includes(i));
 // where a walk from an area can start: an outpost's portals out to the areas, or any area's whose ground isn't walked
 // over (portals both sides list: the ways you leave it), each on its area's ground; else its marker
 function walkFrom(grid, id, ids) {
-  // (into: an exit to an area here that we didn't close)
-  const l = AREAS[id], into = e => ids.includes(e.to) && grid.bit?.has(e.to) && !portalClosed(id, e.to);
+  // (into: an exit to an area here, not one we closed from this side: closed is one way, data/routing.js)
+  const l = AREAS[id], into = e => ids.includes(e.to) && grid.bit?.has(e.to) && !ROUTING?.closed?.[id]?.includes(e.to);
   const out = e => e.at && into(e) && (AREAS[e.to]?.exits || []).some(x => x.to === id);
   // an area off this map: the portals into it on the own maps of the areas here
   const own = grid.bit?.has(id) ? [] : ids.flatMap(a => grid.bit?.has(a) ? Object.entries(ROUTING?.portals[a] || {}).filter(([to]) => +to === id).map(([, at]) => ({ at, area: a })) : []);
