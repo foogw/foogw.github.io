@@ -9,6 +9,8 @@ const BOSS_ONLY = data("GW_BOSS_SPOTS")?.only || {};
 const BOSS_TOGETHER = new Set(data("GW_BOSS_SPOTS")?.together || []);
 // ours: the bosses walking a loop, by creature id: which way round (cw, ccw, random, unknown); their spots are its points in order
 const BOSS_PATROLS = data("GW_BOSS_SPOTS")?.patrols || {};
+// ours: the bosses that set off from their spot, by creature id: the way they go, points on the area's map
+const BOSS_MARCHES = data("GW_BOSS_SPOTS")?.marches || {};
 const LOOP_COLORS = { cw: "#ffe066", ccw: "#ffe066", random: "#ffe066", unknown: "#ffe066" };  // (the loop itself; the ways to it take the usual colours)
 // explorables with no foes, walked from like an outpost: the Command Post
 const START_AREAS = new Set([436]);
@@ -22,10 +24,11 @@ const spotSpread = ss => Math.max(0, ...ss.flatMap(a => ss.map(b => Math.hypot(a
 // "loop", stands at them all "together", is on "patrol" between places close by, or at "one" of them; "" with one place
 const bossPlaces = (id, ss) => (ss.length < 2 ? "" : BOSS_PATROLS[id] ? "loop" : BOSS_TOGETHER.has(+id) ? "together" : spotSpread(ss) < 1.5 ? "patrol" : "one");
 // chevrons along a loop every few legs, pointing the way it's walked (sized by the loop's extent)
-function loopArrows(pts) {
+// (open: a way walked once, a march, not closing back on its start)
+function loopArrows(pts, open = false) {
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), size = Math.max(5, (Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys)) / 40);
   const lines = [], every = Math.max(1, Math.round(pts.length / 5));
-  for (let i = 0; i < pts.length; i += every) {
+  for (let i = 0; i < pts.length - (open ? 1 : 0); i += every) {
     const a = pts[i], b = pts[(i + 1) % pts.length], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
     const tip = [(a[0] + b[0]) / 2 + ux * size / 2, (a[1] + b[1]) / 2 + uy * size / 2];
     lines.push([[tip[0] - ux * size - uy * size * 0.6, tip[1] - uy * size + ux * size * 0.6], tip, [tip[0] - ux * size + uy * size * 0.6, tip[1] - uy * size - ux * size * 0.6]]);
@@ -39,7 +42,7 @@ const onlyDuring = (b, area) => onlyQuests(b, area).map(q => (typeof q === "numb
 // a boss's spots by area, each a map of its own: [[[area, x, y], ...], ...]
 // (an area's version a quest makes, "(War in Kryta)", a map of its own: the boss is there only then)
 // (a dungeon's levels, each a map of its own)
-const spotSets = b => Object.values((BOSS_SPOTS[b.id] || []).reduce((o, s) => { const l = depthsLevel(s[0], s[1], s[2]); return ((o[s[0] + "|" + (s[3] || "") + "|" + (l ? l.map ?? l.key : "")] ||= []).push(s), o); }, {}));
+const spotSets = b => Object.values((b._spots || BOSS_SPOTS[b.id] || []).reduce((o, s) => { const l = depthsLevel(s[0], s[1], s[2]); return ((o[s[0] + "|" + (s[3] || "") + "|" + (l ? l.map ?? l.key : "")] ||= []).push(s), o); }, {}));
 // the terms it is there under, for a heading: only during a quest (data/bosses.js only), or the wiki's condition on a
 // capture worth it all the same (data/captures.js when)
 const spotWhen = (b, ss) => { const q = ss[0][3] ? [] : onlyDuring(b, ss[0][0]); return q.length ? ` <span class="dim">· only during ${listText(q)}</span>` : whenText(b.id, ss[0][0]) ? ` <span class="dim">· ${whenText(b.id, ss[0][0])}</span>` : ""; };
@@ -91,12 +94,35 @@ async function bossMap(el, b, ss, live = () => true, opts = {}) {
   const patrol = bossPlaces(b.id, ss) === "patrol";  // (one place: a way to the nearest spot)
   // (a loop's points are the line: only a few of them marked; numbered only where the order means something, a direction)
   const every = loop ? Math.max(1, Math.ceil(ss.length / 6)) : 1, numbered = many && !patrol && !["random", "unknown"].includes(loop);
-  const spots = ss.filter((s, k) => k % every === 0).map(s => ({ x: s[1], y: s[2], name: numbered ? String(ss.indexOf(s) + 1) : ss.indexOf(s) ? "" : b.name }));
+  // a target standing for others (bossParts): as on an area's map, each a picture of its profession saying who it is
+  // on hover and lit from the list beside the map, the NPCs placed there with them; the map opens on their places
+  const joint = ss[0][4] != null, pad = joint ? Math.max(40, ...["1", "2"].map(i => (Math.max(...ss.map(s => s[i])) - Math.min(...ss.map(s => s[i]))) * 0.6)) : 0;
+  const open = joint ? [Math.min(...ss.map(s => s[1])) - pad, Math.min(...ss.map(s => s[2])) - pad, Math.max(...ss.map(s => s[1])) + pad, Math.max(...ss.map(s => s[2])) + pad] : null;
+  const spots = joint ? [...ss.map(s => { const m = bossTable().get(s[4]); return { x: s[1], y: s[2], pic: m.prof ? profImg(m.prof) : "img/marks/monster.png", keys: [m.id], href: HREF.boss(m.id), tip: m.name, tipHtml: `${profIcon(m.prof)} ${esc(m.name)}` }; }), ...npcSpots(area)]
+    : ss.filter((s, k) => k % every === 0).map(s => ({ x: s[1], y: s[2], name: numbered ? String(ss.indexOf(s) + 1) : ss.indexOf(s) ? "" : b.name }));
+  // (the whole area's map, opened on that part of it: wide enough to hold it, about its middle; Shift+wheel zooms out)
+  const zoomIn = () => { const v = box.querySelector(".gmap")?.mapView; if (!open || !v?.show) return;
+    const full = v.box, w = Math.max(open[2] - open[0], (open[3] - open[1]) * (full[2] - full[0]) / (full[3] - full[1])), h = w * (full[3] - full[1]) / (full[2] - full[0]);
+    v.show([(open[0] + open[2] - w) / 2, (open[1] + open[3] - h) / 2, (open[0] + open[2] + w) / 2, 0]); };
+  // (the list beside the map and the map's pictures light each other)
+  // (the ways they set off on, BOSS_MARCHES, with arrows: faint, the one pointed at bright)
+  const marches = joint ? ss.map(s => ({ id: s[4], pts: BOSS_MARCHES[s[4]] })).filter(m => m.pts?.length > 1) : [];
+  const wire = () => { const view = box.querySelector(".gmap")?.mapView, rows = [...el.querySelectorAll(".lbosses li[data-boss]")]; if (!view || !rows.length) return;
+    const base = view.ways || [];
+    const show = (ids = []) => { if (!marches.length) return;
+      // (the bright ones last, over the faint: they share stretches)
+      view.ways = [...base, ...[...marches].sort((a, b) => ids.includes(a.id) - ids.includes(b.id)).flatMap(m => { const lit = ids.includes(m.id), under = lit ? null : "rgb(0 0 0 / .4)";
+        return [{ lines: [m.pts], color: lit ? "#ffe066" : "rgb(255 224 102 / .55)", under }, { lines: loopArrows(m.pts, true), color: lit ? "#fff" : "rgb(255 255 255 / .6)", under }]; })];
+      view.draw(); };
+    show();
+    view.onspot = keys => { show(keys || []); for (const li of rows) li.classList.toggle("lbosses-on", !!keys?.includes(+li.dataset.boss)); };
+    for (const li of rows) { li.addEventListener("pointerenter", () => { view.light?.(+li.dataset.boss); show([+li.dataset.boss]); li.classList.add("lbosses-on"); });
+      li.addEventListener("pointerleave", () => { view.light?.(null); show(); li.classList.remove("lbosses-on"); }); } };
   const cell = depthsLevel(area, ss[0][1], ss[0][2]);
   // (the terms it is there under: under the map, and the first line of the ways' legend)
   const when = (ss[0][3] ? [] : onlyDuring(b, area)).length ? `Only during the quest ${listText(onlyDuring(b, area))}` : whenText(b.id, area) ? whenText(b.id, area)[0].toUpperCase() + whenText(b.id, area).slice(1) : "";
   const setWays = html => { el.querySelector(".nways").innerHTML = (when ? `<span class="dim">${when}</span>` : "") + html; };
-  const note = [ss[0][3] && `Only in ${esc(spotTitle(ss))}, the version of the area the quest makes`, when, many && spotsText(b.id, ss.length, patrol),
+  const note = [ss[0][3] && `Only in ${esc(spotTitle(ss))}, the version of the area the quest makes`, when, many && (ss[0][4] ? (ss.some(s => BOSS_MARCHES[s[4]]) ? "Each sets off from its own place, the way the arrows go" : "Each at its own place") : spotsText(b.id, ss.length, patrol)),
     cell && !cell.n && !DEPTHS?.dungeons?.[area] && "On another of its levels"].filter(Boolean).join(" · ");
   // (a mission played on another area's ground (data/missionmaps.js): its window there; another level of an area on
   // the Depths of Tyria: that level's cell. Their spots only)
@@ -153,7 +179,7 @@ async function bossMap(el, b, ss, live = () => true, opts = {}) {
     return;
   }
   // (no elite to capture, or a mission's ground (played, not walked to): its spots only)
-  if (!b._elites.length || isOutpost(AREAS[area]) || MISSIONS[area]) { box.innerHTML = mapHTML([area], { height: 560, spots, note }); await initMaps(box); return noStart(); }
+  if (!b._elites.length || isOutpost(AREAS[area]) || MISSIONS[area]) { box.innerHTML = mapHTML([area], { height: 560, spots, note }); await initMaps(box); wire(); zoomIn(); return noStart(); }
   const near = spotOutposts(area), outposts = opts.from ? near.outposts.filter(id => id === opts.from) : near.outposts, around = near.around;
   const ids = [...new Set([area, ...around.filter(walkable)])];
   const grid = await walkGrid(ids.filter(id => id === area || walkable(id)));
@@ -237,6 +263,16 @@ function captureMap(el, c, live) {
   return bossMap(el, b, ss, live, { from: c.from });
 }
 
+// the NPCs we placed in an area (creatures.js npcs at): each a small picture on its map, named on hover
+const npcSpots = area => Object.entries(NPCS).filter(([, n]) => n.area === +area && n.at).map(([k, n]) => ({ x: n.at[0], y: n.at[1], pic: "img/marks/npc.png", small: true, keys: [`npc${k}`], tip: n.name + (n.note ? ` · ${n.note}` : "") }));
+// the bosses whose spots a boss's page maps: itself; a bounty's target standing for others (creatures.js of): at the
+// very same spots (a couple walking together), one of them under its name; else itself with all their spots, each
+// its creature's (its id a fifth in the spot)
+const bossParts = b => { if (!b.of) return BOSS_SPOTS[b.id] ? [b] : [];
+  const all = b.of.map(i => bossTable().get(i)).filter(p => p && BOSS_SPOTS[p.id]);
+  if (!all.length) return [];
+  if (new Set(all.map(p => JSON.stringify(BOSS_SPOTS[p.id]))).size === 1) return [{ ...all[0], name: b.name }];
+  return [{ ...b, _spots: all.flatMap(p => BOSS_SPOTS[p.id].map(s => [s[0], s[1], s[2], s[3], p.id])) }]; };
 VIEWS.boss = (() => {
   // a boss at the end of a dungeon level (its boss mark, data/depths.js): that level's map, marked, in place of the
   // dungeon's whole area
@@ -251,7 +287,9 @@ VIEWS.boss = (() => {
     return `<p class="dim bp-where">${bars.length ? `Carried by its level ${listText(bars.map(x => String(x.level)))} version${bars.length > 1 ? "s" : ""}: ${listText(bars.flatMap(x => x.areas).filter(i => AREAS[i] || MISSIONS[i]).map(whereLink))}` : "Not on any version we know."}</p>`; };
   function html(b) {
     // a Zaishen Bounty target: when it is next up (or that it is today's)
-    const note = zaishenNote("zaishen-bounty", e => e.creature === b.id, "for this boss");
+    // (a joint target, creatures.js of: on each of its bosses' pages too)
+    const note = zaishenNote("zaishen-bounty", e => e.creature === b.id || CREATURES[e.creature]?.of?.includes(b.id), "for this boss");
+    const parts = bossParts(b), joint = !!b.of;
     const sub = [b.prof && PROFS[b.prof], [...b.camps].sort().map(c => CAMPAIGNS[c]).join(", ")].filter(Boolean).map(esc).join(" · ");
     return `<p class="back"><a href="bosses">← All bosses</a></p>
       <div class="sp-head" style="--pc:${profVar(b.prof)}">
@@ -259,12 +297,12 @@ VIEWS.boss = (() => {
         <div class="sp-title"><h2>${esc(b.name)}</h2><div class="sp-sub">${sub}</div></div>
         ${b.levels.size ? `<div class="lstats"><span class="lstat"><small>Level</small><b>${esc([...b.levels].join(", "))}</b></span></div>` : ""}
       </div>
-      ${note ? `<ul class="lnotes">${noteLi(note)}</ul>` : ""}
+      ${note || joint ? `<ul class="lnotes">${joint ? noteLi(`${b.of.length > 1 ? "One bounty for" : "The bounty is for"} ${listText(b.of.filter(i => bossTable().has(i)).map(i => LINK.boss(i)))}${parts.length === 1 && !parts[0]._spots && b.of.length > 1 ? ", who walk together" : ""}`) : ""}${note ? noteLi(note) : ""}</ul>` : ""}
       <div class="lgrid${b._elites.length ? "" : " solo"}">
         ${b._elites.length ? `<section class="lbox"><h4>Elite to capture</h4>${b._elites.map(s => `<div class="bp-skill">
           ${LINK.skill(s.id).replace("sk-ic sm", "sk-ic")}${eliteTick(s.id, undefined, "Captured")}<span class="dim">${[PROFS[s.profession], ATTRIBUTES[s.attribute]].filter(Boolean).map(esc).join(" · ")}</span>
-          <p class="bp-desc">${richText(s.concise || s.description)}</p>${carriedAt(b, s.id)}</div>`).join("")}</section>` : ""}
-        <section class="lbox"><h4>Where</h4><ul class="lrows">${b._where.map(i => { const n = (BOSS_SPOTS[b.id] || []).filter(s => s[0] === i).length;
+          <p class="bp-desc">${richText(s.concise || s.description)}</p>${carriedAt(b, s.id)}${joint ? `<p class="dim bp-where">Carried by ${listText(b.of.filter(i => bossTable().get(i)?._eliteIds.has(s.id)).map(i => LINK.boss(i)))}</p>` : ""}</div>`).join("")}</section>` : ""}
+        <section class="lbox"><h4>Where</h4><ul class="lrows">${b._where.map(i => { const n = (BOSS_SPOTS[parts[0]?.id ?? b.id] || []).filter(s => s[0] === i).length;
           // (the version of the area a quest makes, "War in Kryta": named here too, as on its map)
           const vs = [...new Set((BOSS_SPOTS[b.id] || []).filter(s => s[0] === i && s[3]).map(s => s[3]))];
           const only = vs.length && (BOSS_SPOTS[b.id] || []).every(s => s[0] !== i || s[3]);
@@ -273,10 +311,13 @@ VIEWS.boss = (() => {
           const bar = barAt(b, i), ver = !bar ? "" : ` · level ${bar.level}${bar.elites.length ? (b._elites.length > 1 ? `, ${esc(listText(bar.elites.map(e => SKILLS[e]?.name).filter(Boolean)))}` : "") : ", no elite here"}`;
           return `<li>${whereLink(i)}<span class="dim">${vs.length ? `${esc(listText(vs))}${only ? " only" : ""} · ` : ""}${MISSIONS[i] ? "Mission" : isDungeon(AREAS[i]) ? dungeonWhere(b, i) : esc(TYPE_LABEL[AREAS[i]?.type] || "")}${n > 1 ? ` · ${n} spots` : ""}${ver}${when}</span></li>`; }).join("")}</ul></section>
       </div>
-      <div class="bmaps">${BOSS_SPOTS[b.id] ? spotSets(b).map((ss, k) => `<section class="lbox bmap" data-k="${k}"><h4>${esc(spotTitle(ss))}${spotWhen(b, ss)}</h4><div class="nmap"></div><div class="nways"></div></section>`).join("")
+      <div class="bmaps">${parts.length ? parts.map((p, j) => spotSets(p).map((ss, k) => `<section class="lbox bmap" data-p="${j}" data-k="${k}"><h4>${esc(spotTitle(ss))}${spotWhen(p, ss)}</h4>${p._spots ? `<div class="bmap-cols"><div class="nmap"></div><div class="bmap-side"><h4>Bosses <span class="dim">${ss.length}</span></h4>
+          <ul class="lrows lbosses">${ss.map(s => bossTable().get(s[4])).map(m => `<li data-boss="${m.id}"><span>${profIcon(m.prof, "qp lbosses-prof")}${LINK.boss(m.id)}</span><span class="dim lbosses-many"></span><span class="dim">${m._elites.map(e => `<a href="${HREF.skill(e.id)}" title="${esc(e.name)}">${skillIcon(e.id, "sk-ic sm")}</a>`).join("")}</span></li>`).join("")}</ul>
+          <p class="dim lhint">Point at a boss to light its place on the map, or at a place to see who stands there. The map opens close on them: hold Shift and turn the wheel to zoom out, drag to move about.</p></div></div>` : '<div class="nmap"></div>'}<div class="nways"></div></section>`).join("")).join("")
         : bossMaps(b) || mapHTML(b._where.filter(i => AREAS[i]))}</div>`;
   }
   // the maps, once on the page: each drawn with its spots and the ways to them
-  function after(el, b) { const live = () => el.dataset.at === `boss=${b.id}`; el.querySelectorAll(".bmap").forEach(m => bossMap(m, b, spotSets(b)[+m.dataset.k], live)); }
+  function after(el, b) { const live = () => el.dataset.at === `boss=${b.id}`; const parts = bossParts(b);
+    el.querySelectorAll(".bmap").forEach(m => { const p = parts[+m.dataset.p]; bossMap(m, p, spotSets(p)[+m.dataset.k], live); }); }
   return { find: id => bossTable().get(+id), title: b => b.name, html, after };
 })();

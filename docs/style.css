@@ -813,6 +813,10 @@ h2 > .h-more + .td-mini { margin-left: 14px; }
 /* a boss's maps, one per area, under its elite and where: the page's full width */
 .bmaps { display: grid; gap: 18px; margin-top: 18px; }
 .bmaps .nways { margin-bottom: 0; }
+/* a target standing for others: its map with the list of them beside it */
+.bmap-cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.bmap-side h4 { margin-top: 0; }
+@media (max-width: 900px) { .bmap-cols { grid-template-columns: minmax(0, 1fr); } }
 .lbox, .lexits { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .ltype { --c: var(--loc-out); font-size: 11px; font-weight: 600; border-radius: 4px; padding: 1px 6px; white-space: nowrap;
   color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--line)); }
@@ -1279,6 +1283,7 @@ a.hchip { text-decoration: none; }
 .gmap-mark:hover, .gmap-mark:focus-visible { box-shadow: 0 0 0 2px #fff; outline: none; }
 /* a spot's small picture over the map (mapwidget.js pic), what it is on hover, and lit from the page (mapView.light) */
 .gmap-spot { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; transition: transform .12s; }
+.gmap-spot.gmap-spot-small { width: 14px; height: 14px; margin: -7px 0 0 -7px; }  /* (an NPC's dot, smaller than a boss's picture) */
 .gmap-spot img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 2px #000) drop-shadow(0 1px 1px #000); }
 .gmap-spot:hover, .gmap-spot:focus-visible, .gmap-spot.gmap-spot-on { transform: scale(1.45); z-index: 2; outline: none; }
 .gmap-spot.gmap-spot-on img { filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 5px #ffe066) drop-shadow(0 0 2px #ffe066); }

@@ -156,6 +156,7 @@ async function main() {
   head("game/creatures.js");
   rule("creature profession", "profession", all(CR.creatures).map(([k, c]) => [`creature ${k}`, c.profession]));
   rule("creature elites", "skill", all(CR.creatures).map(([k, c]) => [`creature ${k}`, c.elites]));
+  rule("joint targets: their bosses", "creature", all(CR.creatures).map(([k, c]) => [`creature ${k}`, c.of]));
   rule("npc area", "area", all(CR.npcs).map(([k, x]) => [`npc ${k}`, x.area]));
   rule("npc region", "region", all(CR.npcs).map(([k, x]) => [`npc ${k}`, x.region]));
   say();
@@ -246,7 +247,7 @@ async function main() {
   rule("quest-only bosses", "creature", Object.keys(BO.only || {}).map(k => [`only ${k}`, k]));
   rule("quest-only bosses: the quests", "quest", all(BO.only).map(([k, q]) => [`only ${k}`, (Array.isArray(q) ? q : Object.values(q).flat()).filter(x => typeof x === "number")]));
   rule("quest-only bosses: the areas", "area", all(BO.only).map(([k, q]) => [`only ${k}`, Array.isArray(q) ? [] : Object.keys(q)]));
-  rule("bosses together, patrols", "creature", [...(BO.together || []).map(id => ["together", id]), ...Object.keys(BO.patrols || {}).map(k => ["patrols", k])]);
+  rule("bosses together, patrols, marches", "creature", [...(BO.together || []).map(id => ["together", id]), ...Object.keys(BO.patrols || {}).map(k => ["patrols", k]), ...Object.keys(BO.marches || {}).map(k => ["marches", k])]);
   say();
   head("data/captures.js");
   const CP = F["data/captures"] || {};

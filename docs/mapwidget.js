@@ -326,7 +326,7 @@ async function initMap(fig) {
   const links = [...win.querySelectorAll(".gmap-mark")];
   // (a picture's names in the site's own tooltip, on hover and on keyboard focus; one that is no link can still be
   // tabbed to; onspot tells the page which is pointed at)
-  win.insertAdjacentHTML("beforeend", pics.map(p => `<a class="gmap-spot"${p.href ? ` href="${esc(p.href)}"` : ' tabindex="0"'}${p.tipHtml ? ` data-tip-html="${esc(p.tipHtml)}" data-tip-wide` : p.tip ? ` data-tip="${esc(p.tip)}" data-tip-wide` : ""} aria-label="${esc(p.tip || "")}"><img src="${esc(p.pic)}" alt=""></a>`).join(""));
+  win.insertAdjacentHTML("beforeend", pics.map(p => `<a class="gmap-spot${p.small ? " gmap-spot-small" : ""}"${p.href ? ` href="${esc(p.href)}"` : ' tabindex="0"'}${p.tipHtml ? ` data-tip-html="${esc(p.tipHtml)}" data-tip-wide` : p.tip ? ` data-tip="${esc(p.tip)}" data-tip-wide` : ""} aria-label="${esc(p.tip || "")}"><img src="${esc(p.pic)}" alt=""></a>`).join(""));
   const picEls = [...win.querySelectorAll(".gmap-spot")];
   // each portal a small picture too (the swirl paintMap draws, drawn once at twice the size): it grows under the
   // pointer and says in the site's tooltip which areas it joins; it can be tabbed to (placed just over the canvas, under the markers and the pictures)
@@ -374,7 +374,7 @@ async function initMap(fig) {
     win.classList.toggle("gmap-lighting", on.some(Boolean)); picEls.forEach((a, i) => a.classList.toggle("gmap-spot-on", on[i])); };
   // lightPortals(a, b): the portals between those two areas stand out (none: all as they were)
   const lightPortals = (a, b) => portalEls.forEach((el, i) => { const s = sides.get(String(portals[i])); el.classList.toggle("gmap-portal-on", a != null && !!s?.has(+a) && s.has(+b)); });
-  const mv = fig.mapView = { set, get box() { return cur; }, path, win, draw, onchange: null, dragged: false, ways: [], tints, light, lightPortals, onspot: null, onportal: null };  // (onspot: called with a pictured spot's keys while the pointer is on it, then null)
+  const mv = fig.mapView = { set, get box() { return cur; }, path, win, draw, onchange: null, dragged: false, ways: [], tints, light, lightPortals, onspot: null, onportal: null, show: b => show(b) };  // (onspot: called with a pictured spot's keys while the pointer is on it, then null)
   const show = b => {
     const w = Math.min(bw, Math.max(bw / 12, b[2] - b[0])), h = w * bh / bw;
     const x0 = Math.min(box[2] - w, Math.max(box[0], b[0])), y0 = Math.min(box[3] - h, Math.max(box[1], b[1]));

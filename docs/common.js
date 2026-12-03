@@ -275,7 +275,8 @@ function bossTable() {
   for (const l of Object.values(AREAS)) for (const id of l.bosses || []) if (CREATURES[id]) bossOf(id).where.add(l.id);
   // the Zaishen bounties' and the Wanted targets, where the bounty sends you (a dungeon: the boss at its end)
   for (const r of CALENDAR?.rotations || []) if (["zaishen-bounty", "wanted"].includes(r.key)) for (const e of r.entries) if (CREATURES[e.creature]) {
-    const b = bossOf(e.creature); if (e.area != null && (AREAS[e.area] || MISSIONS[e.area])) b.where.add(e.area);
+    // (a target standing for others, creatures.js of: they too)
+    for (const b of [e.creature, ...(CREATURES[e.creature].of || []).filter(i => CREATURES[i])].map(bossOf)) if (e.area != null && (AREAS[e.area] || MISSIONS[e.area])) b.where.add(e.area);
   }
   // ours: the bosses whose spots we know (data/bosses.js), in the areas the spots are in
   for (const [id, ss] of Object.entries(data("GW_BOSS_SPOTS")?.spots || {})) if (CREATURES[id]) for (const [a] of ss) bossOf(+id).where.add(a);
@@ -284,9 +285,13 @@ function bossTable() {
     b.where.add(m.id);
     if (x.level) b.levels.add(x.level[1] ? `${x.level[0]} (${x.level[1]})` : String(x.level[0]));
   }
+  // a bounty's joint target (creatures.js of: the bosses it is made of): their elites, places and levels are its own
+  for (const b of [...BOSS.values()]) for (const m of (b.of || []).map(i => BOSS.get(i)).filter(Boolean))
+    for (const k of ["_eliteIds", "where", "levels"]) m[k].forEach(v => b[k].add(v));
   for (const b of BOSS.values()) {
-    // without a profession of its own, a boss is taken to be of its elite's
-    b.prof = b.profession || [...b._eliteIds].map(id => SKILLS[id]?.profession).find(Boolean) || 0;
+    // without a profession of its own, a boss is taken to be of its elite's (a joint target: of none, unless they agree)
+    const ps = [...new Set([...(b.of || []).map(i => BOSS.get(i)?.profession), ...[...b._eliteIds].map(id => SKILLS[id]?.profession)].filter(Boolean))];
+    b.prof = b.profession || (b.of && ps.length > 1 ? 0 : ps[0]) || 0;
     b._elites = [...b._eliteIds].map(id => SKILLS[id]).filter(s => s?.elite).sort((x, y) => cmpStr(x.name, y.name));
     b._where = [...b.where].filter(i => AREAS[i] || MISSIONS[i]).sort((x, y) => cmpStr(areaName(x), areaName(y)));
     b.camps = new Set(b._where.map(i => campaignOf(AREAS[i]) ?? missionCampaign(MISSIONS[i])).filter(c => c != null));
