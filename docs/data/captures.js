@@ -147,7 +147,7 @@ const GW_CAPTURES = {
     "954": [{"boss": 100057, "area": 240, "from": 292, "kind": "walk", "ranges": 4.4}],
     "961": [{"boss": 100010, "area": 244, "from": 272, "kind": "walk", "ranges": 7.1, "places": 2}],
     "987": [{"boss": 100053, "area": 247, "from": 273, "kind": "walk", "ranges": 6.0}],
-    "988": [{"boss": 100333, "area": 203, "from": 289, "kind": "walk", "ranges": 3.1}],
+    "988": [{"boss": 100333, "area": 203, "from": 289, "kind": "walk", "ranges": 3.6}],
     "992": [{"boss": 100055, "area": 240, "from": 303, "kind": "walk", "ranges": 5.4}],
     "993": [{"boss": 100318, "area": 232, "from": 274, "kind": "walk", "ranges": 1.5}],
     "997": [{"boss": 100287, "area": 233, "from": 226, "kind": "walk", "ranges": 6.2}, {"boss": 101330, "area": 261, "kind": "mission", "ranges": 6.8}],
