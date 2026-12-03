@@ -306,8 +306,10 @@ async function initMap(fig) {
   const under = MAP_UNDER.filter(u => u.set === set && [self, ...ids, level?.map].some(i => i != null && u.areas.includes(+i)));
   // (a spot with a picture of its own, pic: a small picture over the map in the dot's place, with no name beside it:
   // what it is, tip, shows when the pointer is on it; keys: what a page lights it by, mapView.light)
-  const allSpots = JSON.parse(fig.dataset.spots || "[]"), pics = allSpots.filter(p => p.pic);
-  const spots = allSpots.filter(p => !p.pic).map(p => ({ ...p, kind: "spot" }));
+  // (with #drag in the address, the placing tool below, they are plain named dots again, to be dragged and read)
+  const placing = location.hash === "#drag";
+  const allSpots = JSON.parse(fig.dataset.spots || "[]"), pics = placing ? [] : allSpots.filter(p => p.pic);
+  const spots = allSpots.filter(p => placing || !p.pic).map(p => ({ ...p, name: p.name ?? (p.tip || "").replace(/\n/g, ", "), kind: "spot" }));
   const portals = [], joins = new Map();  // joins: each portal's areas, by "x,y", for its name on hover
   // the game's portals, and those we placed where it has none (data/routing.js, on pages that load it)
   const placed = i => Object.entries(data("GW_ROUTING")?.portals?.[i] || {}).map(([to, at]) => ({ to: +to, at }));
@@ -375,7 +377,7 @@ async function initMap(fig) {
   let grab = null, drag = null;
   // (#drag in the address, a way to place spots while writing: a spot near the pointer is dragged instead of the map,
   // and every spot's place prints under the map, to copy into the data)
-  const DRAG = location.hash === "#drag", atPointer = e => { const r = win.getBoundingClientRect(), k = (cur[2] - cur[0]) / r.width; return [cur[0] + (e.clientX - r.left) * k, cur[1] + (e.clientY - r.top) * k, k]; };
+  const DRAG = placing, atPointer = e => { const r = win.getBoundingClientRect(), k = (cur[2] - cur[0]) / r.width; return [cur[0] + (e.clientX - r.left) * k, cur[1] + (e.clientY - r.top) * k, k]; };
   const dragSaid = () => { let d = fig.querySelector(".gmap-drag"); if (!d) { d = document.createElement("pre"); d.className = "gmap-drag dim"; fig.append(d); } d.textContent = spots.map(p => `${p.name}: [${Math.round(p.x)}, ${Math.round(p.y)}]`).join("\n"); };
   if (DRAG && spots.length) { win.style.cursor = "crosshair"; dragSaid(); }
   win.addEventListener("pointerdown", e => {

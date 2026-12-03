@@ -265,22 +265,25 @@ const WALK_UNITS = 96, COMPASS_UNITS = 5000;
 const compassRanges = px => { const n = px * WALK_UNITS / COMPASS_UNITS; return n < 10 ? Math.round(n * 10) / 10 : Math.round(n); };
 const walkText = px => `~${compassRanges(px)}${CR}`;  // (HTML: common.js CR)
 const walkLength = pts => walkLines(pts).reduce((s, l) => s + l.slice(1).reduce((t, p, i) => t + Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), 0), 0);
+// a portal we closed (data/routing.js closed), whichever side it is written under
+const portalClosed = (i, j) => !!(ROUTING?.closed?.[i]?.includes(j) || ROUTING?.closed?.[j]?.includes(i));
 // where a walk from an area can start: an outpost's portals out to the areas, or any area's whose ground isn't walked
 // over (portals both sides list: the ways you leave it), each on its area's ground; else its marker
 function walkFrom(grid, id, ids) {
-  const l = AREAS[id], out = e => e.at && ids.includes(e.to) && grid.bit?.has(e.to) && (AREAS[e.to]?.exits || []).some(x => x.to === id)
-    && !ROUTING?.closed?.[id]?.includes(e.to);  // (a portal it can't be left by: ours, data/routing.js)
+  // (into: an exit to an area here that we didn't close)
+  const l = AREAS[id], into = e => ids.includes(e.to) && grid.bit?.has(e.to) && !portalClosed(id, e.to);
+  const out = e => e.at && into(e) && (AREAS[e.to]?.exits || []).some(x => x.to === id);
   // an area off this map: the portals into it on the own maps of the areas here
   const own = grid.bit?.has(id) ? [] : ids.flatMap(a => grid.bit?.has(a) ? Object.entries(ROUTING?.portals[a] || {}).filter(([to]) => +to === id).map(([, at]) => ({ at, area: a })) : []);
   // and its own portals into the areas here (an outpost with both, as Longeye's Ledge: either, the shorter way wins)
   const es = isOutpost(l) || !grid.bit?.has(id) ? (l.exits || []).filter(out) : [];  // (an area not walked over, too: a mission)
   // (an exit the game didn't place (dir only): where the area's own exit back to it is, else the marker; never the
   // marker for an area with no exit into the areas here: a portal the area alone lists, or one we closed, isn't a way in)
-  const loose = isOutpost(l) || !grid.bit?.has(id) ? (l.exits || []).filter(e => !e.at && ids.includes(e.to) && grid.bit?.has(e.to) && !ROUTING?.closed?.[id]?.includes(e.to)) : [];
+  const loose = isOutpost(l) || !grid.bit?.has(id) ? (l.exits || []).filter(e => !e.at && into(e)) : [];
   const back = loose.map(e => ({ at: (AREAS[e.to]?.exits || []).find(x => x.to === id && x.at)?.at, area: e.to })).filter(s => s.at);
   const all = [...own, ...es.map(e => ({ at: e.at, area: e.to })), ...back];
   // (a placed exit the area doesn't list back is still a way in, one way, as Gate of Anguish's: from its marker)
-  const oneWay = (l?.exits || []).some(e => e.at && ids.includes(e.to) && grid.bit?.has(e.to) && !ROUTING?.closed?.[id]?.includes(e.to));
+  const oneWay = (l?.exits || []).some(e => e.at && into(e));
   return all.length ? all : (loose.length || oneWay || !isOutpost(l)) && l?.at ? [l.at] : [];  // (a safe explorable, as the Command Post: its marker)
 }
 // the shortest way from an area (by any of its portals) to a point, or null
