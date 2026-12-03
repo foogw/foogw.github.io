@@ -148,7 +148,7 @@ const veil = document.createElement("canvas");
 /* One view of a map set onto a canvas. v: { set, zoom (CSS px per map pixel), x, y (CSS px of the map's corner),
    dpr, under: underground pictures drawn over the tiles (game/maps.js under), ground(ctx, z): draws over the tiles, lit: Path2D of the ground to keep bright (or null: all bright), clip: Path2D
    the lit ground and its outlines are kept within (or none), dark (0-1), outlines: [[Path2D, color, width, alpha, fill alpha]],
-   marks: [{ x, y, kind, name, self }], portals: [[x, y]], ways: [{ lines: [[[x, y], ...]], color, label: {at: [x, y], text} }] (drawn under the
+   marks: [{ x, y, kind, name, self }], portals: [[x, y]], portalsOn: [[x, y]] (those lit), ways: [{ lines: [[[x, y], ...]], color, label: {at: [x, y], text} }] (drawn under the
    portals and marks), redraw }. */
 function paintMap(ctx, v) {
   const W = ctx.canvas.width, H = ctx.canvas.height, d = v.dpr, z = v.zoom * d;
@@ -204,6 +204,11 @@ function paintMap(ctx, v) {
   const seen = ([x, y]) => x > -40 && y > -40 && x < W + 40 && y < H + 40;  // and the rest skipped
   const swirl = sprite(`swirl:${d}`, 16 * d, (c, m) => drawSwirl(c, m, m, d));
   for (const [x, y] of v.portals || []) { const p = at(x, y); if (seen(p)) ctx.drawImage(swirl, p[0] - swirl.width / 2, p[1] - swirl.height / 2); }
+  // (the portals lit, portalsOn: bigger and glowing, over the rest)
+  for (const [x, y] of v.portalsOn || []) { const p = at(x, y), k = 1.8; if (!seen(p)) continue;
+    ctx.save(); ctx.shadowColor = "#ffe066"; ctx.shadowBlur = 8 * d;
+    for (let i = 0; i < 2; i++) ctx.drawImage(swirl, p[0] - swirl.width * k / 2, p[1] - swirl.height * k / 2, swirl.width * k, swirl.height * k);
+    ctx.restore(); }
   for (const m of v.marks || []) { const p = at(m.x, m.y); if (m.self || seen(p)) drawMark(ctx, m.kind, ...p, d, m.name, m.self, m.icon, m.color); }
 }
 
@@ -310,12 +315,13 @@ async function initMap(fig) {
   const placing = location.hash === "#drag";
   const allSpots = JSON.parse(fig.dataset.spots || "[]"), pics = placing ? [] : allSpots.filter(p => p.pic);
   const spots = allSpots.filter(p => placing || !p.pic).map(p => ({ ...p, ...(placing && p.pic ? { name: (p.tip || "").replace(/\n/g, ", ") } : {}), kind: "spot" }));
-  const portals = [], joins = new Map();  // joins: each portal's areas, by "x,y", for its name on hover
+  const portals = [], joins = new Map(), sides = new Map();  // joins: each portal's areas, by "x,y", for its name on hover; sides: their ids
   // the game's portals, and those we placed where it has none (data/routing.js, on pages that load it)
   const placed = i => Object.entries(data("GW_ROUTING")?.portals?.[i] || {}).map(([to, at]) => ({ to: +to, at }));
   for (const i of ids) for (const e of [...(AREAS[i]?.exits || []), ...placed(i)]) if (e.at) {
     const k = String(e.at);
-    if (!joins.has(k)) { joins.set(k, new Set()); portals.push(e.at); }
+    if (!joins.has(k)) { joins.set(k, new Set()); sides.set(k, new Set()); portals.push(e.at); }
+    sides.get(k).add(+i).add(+e.to);
     for (const n of [AREAS[i]?.name, AREAS[e.to]?.name]) if (n) joins.get(k).add(n);
   }
   for (const p of level?.portals || []) { portals.push(p.at); joins.set(String(p.at), new Set([level.name, p.name])); }
@@ -332,7 +338,7 @@ async function initMap(fig) {
     for (const off of ["pointerleave", "blur"]) a.addEventListener(off, () => mv.onspot?.(null));
   });
   // what is shown: the box, or a part of it (Shift+wheel zooms in, a drag then moves about)
-  let cur = [...box];
+  let cur = [...box], portalsOn = [];
   let raf = 0;
   const draw = () => {
     raf = 0;
@@ -344,7 +350,7 @@ async function initMap(fig) {
     picEls.forEach((a, i) => { a.style.left = `${(100 * (pics[i].x - cur[0]) / cw).toFixed(2)}%`; a.style.top = `${(100 * (pics[i].y - cur[1]) / ch).toFixed(2)}%`; });
     win.classList.toggle("nomarks", hidden());
     paintMap(ctx, { set, zoom, x: -cur[0] * zoom, y: -cur[1] * zoom, dpr: d, lit: path, clip, dark: slider.value / 100, under,
-      outlines: mv.tints ? tinted() : (path ? [[path, MAP_RING, 1.2, 0.8 * slider.value / 100]] : []), portals: hidden() ? [] : portals, marks: hidden() ? [] : [...marks, ...spots], ways: mv.ways,
+      outlines: mv.tints ? tinted() : (path ? [[path, MAP_RING, 1.2, 0.8 * slider.value / 100]] : []), portals: hidden() ? [] : portals, portalsOn: hidden() ? [] : portalsOn, marks: hidden() ? [] : [...marks, ...spots], ways: mv.ways,
       redraw: () => { raf ||= requestAnimationFrame(draw); } });
   };
   slider.addEventListener("input", draw);
@@ -361,7 +367,10 @@ async function initMap(fig) {
   // (lit: the pictures with that key; the rest step back only when one of them is lit)
   const light = key => { const on = pics.map(p => key != null && (p.keys || []).includes(key));
     win.classList.toggle("gmap-lighting", on.some(Boolean)); picEls.forEach((a, i) => a.classList.toggle("gmap-spot-on", on[i])); };
-  const mv = fig.mapView = { set, get box() { return cur; }, path, win, draw, onchange: null, dragged: false, ways: [], tints, light, onspot: null };  // (onspot: called with a pictured spot's keys while the pointer is on it, then null)
+  // lightPortals(a, b): the portals between those two areas stand out (none: all as they were)
+  const lightPortals = (a, b) => { const was = portalsOn.length; portalsOn = a == null ? [] : portals.filter(p => { const s = sides.get(String(p)); return s?.has(+a) && s.has(+b); });
+    if (was || portalsOn.length) draw(); };
+  const mv = fig.mapView = { set, get box() { return cur; }, path, win, draw, onchange: null, dragged: false, ways: [], tints, light, lightPortals, onspot: null };  // (onspot: called with a pictured spot's keys while the pointer is on it, then null)
   const show = b => {
     const w = Math.min(bw, Math.max(bw / 12, b[2] - b[0])), h = w * bh / bw;
     const x0 = Math.min(box[2] - w, Math.max(box[0], b[0])), y0 = Math.min(box[3] - h, Math.max(box[1], b[1]));

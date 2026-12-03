@@ -22,7 +22,7 @@ VIEWS.area = (() => {
     const l = AREAS[id];
     const next = [...new Set((l?.exits || []).map(e => e.to))].filter(n => n !== from && AREAS[n] && shown(AREAS[n]));
     const meta = [TYPE_LABEL[l.type], l.party && `party ${partyReach(l).party}`].filter(Boolean).join(" · ");
-    return `<div class="xcard ${kind(l)}">${areaLink(id)}<div class="xmeta">${esc(meta)}</div>
+    return `<div class="xcard ${kind(l)}" data-exit="${id}">${areaLink(id)}<div class="xmeta">${esc(meta)}</div>
       ${next.length ? `<div class="next">→ ${next.map(areaLink).join(", ")}</div>` : ""}</div>`;
   }
   // exits laid out by compass direction around the area: from where the portal is on the map (the game's, or one we
@@ -178,6 +178,10 @@ VIEWS.area = (() => {
         li.addEventListener("pointerenter", () => { show(+li.dataset.boss); li.classList.add("lbosses-on"); });
         li.addEventListener("pointerleave", () => li.classList.remove("lbosses-on"));
       }
+      // an exit pointed at: its portal stands out on the map (the cards are redrawn, so the box itself listens)
+      const ex = el.querySelector(".exits");
+      ex?.addEventListener("mouseover", e => { const c = e.target.closest("[data-exit]"); if (c) view.lightPortals?.(l.id, +c.dataset.exit); });
+      ex?.addEventListener("mouseout", e => { if (e.target.closest("[data-exit]") && !e.relatedTarget?.closest?.("[data-exit]")) view.lightPortals?.(null); });
       // (unlit only on leaving the list, so going from row to row doesn't flicker the map)
       el.querySelector(".lbosses")?.addEventListener("pointerleave", () => show(null)); });
     // the same ground: the areas whose own walkable ground (an outpost's town, else its rings) is this one's
