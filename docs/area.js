@@ -125,12 +125,16 @@ VIEWS.area = (() => {
       const many = why ? `<span title="${why}">${manyText(id, ss)}</span>` : "";
       return `<li data-boss="${id}"><span>${profIcon(profOf(id), "qp lbosses-prof")}${LINK.boss(id)}${when}</span><span class="dim lbosses-many">${many}</span><span class="dim">${els}${!ss.length ? ' <span title="No place on the map yet">no spot</span>' : ""}</span></li>`; }).join("");
     // each place a small picture on the map, saying on hover who stands there (bosses sharing their places, as the six
-    // Tengu of Mineral Springs, in one), lit from the list; one walking a loop (data/bosses.js patrols) is where the
-    // loop begins, the loop drawn in after()
+    // Tengu of Mineral Springs, in one), lit from the list; one walking a loop (data/bosses.js patrols) is at one
+    // point of it, the loop drawn in after()
     // (the picture: the boss's profession, as in the list, profOf; the monster where bosses of several professions share the place)
     const placePic = ids => { const ps = [...new Set(ids.map(profOf))]; return ps.length === 1 && ps[0] ? profImg(ps[0]) : "img/marks/monster.png"; };
     const at = new Map();
-    for (const id of bossIds) { const ss = hereSpots(id); for (const s of BOSS_PATROLS[id] ? ss.slice(0, 1) : ss) { const k = s[1] + "," + s[2]; at.set(k, [...(at.get(k) || [{ x: s[1], y: s[2] }]), id]); } }
+    // (one walking a loop stands for it at the loop's least crowded point: the one farthest from the other bosses' places)
+    const fixed = bossIds.filter(id => !BOSS_PATROLS[id]).flatMap(hereSpots);
+    const roomiest = ss => ss.reduce((best, s) => { const d = Math.min(...fixed.map(o => Math.hypot(o[1] - s[1], o[2] - s[2])));
+      return d > best[0] ? [d, s] : best; }, [-1, ss[0]])[1];
+    for (const id of bossIds) { const ss = hereSpots(id); for (const s of BOSS_PATROLS[id] ? [roomiest(ss)] : ss) { const k = s[1] + "," + s[2]; at.set(k, [...(at.get(k) || [{ x: s[1], y: s[2] }]), id]); } }
     const bossSpots = [...at.values()].map(([p, ...ids]) => ({ ...p, pic: placePic(ids), keys: ids, href: ids.length === 1 ? HREF.boss(ids[0]) : "",
       ...(lines => ({ tip: lines.map(([, t]) => t).join("\n"), tipHtml: lines.map(([id, t]) => `${profIcon(profOf(id), "qp")} ${esc(t)}`).join("<br>") }))(
         ids.map(id => { const t = manyText(id, hereSpots(id)); return [id, CREATURES[id].name + (t ? ` · ${t}` : "")]; })) }));
