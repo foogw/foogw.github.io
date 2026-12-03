@@ -182,6 +182,8 @@ VIEWS.area = (() => {
       const ex = el.querySelector(".exits");
       ex?.addEventListener("mouseover", e => { const c = e.target.closest("[data-exit]"); if (c) view.lightPortals?.(l.id, +c.dataset.exit); });
       ex?.addEventListener("mouseout", e => { if (e.target.closest("[data-exit]") && !e.relatedTarget?.closest?.("[data-exit]")) view.lightPortals?.(null); });
+      // (and a portal pointed at on the map: its exit's box marked)
+      view.onportal = ids => { for (const c of el.querySelectorAll(".exits [data-exit]")) c.classList.toggle("xcard-on", !!ids?.includes(+c.dataset.exit)); };
       // (unlit only on leaving the list, so going from row to row doesn't flicker the map)
       el.querySelector(".lbosses")?.addEventListener("pointerleave", () => show(null)); });
     // the same ground: the areas whose own walkable ground (an outpost's town, else its rings) is this one's

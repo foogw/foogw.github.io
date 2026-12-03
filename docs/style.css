@@ -844,6 +844,7 @@ h2 > .h-more + .td-mini { margin-left: 14px; }
 .xcard { --c: var(--loc-out); position: relative; min-width: 0; overflow-wrap: anywhere; padding: 8px 10px; border-radius: 8px; background: var(--bg);
   border: 1px solid var(--line); border-left: 3px solid var(--c); font-size: 14px; }
 .xcard.exp { --c: var(--loc-exp); }
+.xcard.xcard-on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c); background: color-mix(in srgb, var(--c) 12%, var(--bg)); }
 .xcard .xdir { display: none; }
 .xcard .xmeta { font-size: 11px; color: var(--muted); margin-top: 2px; }
 .xcard .next { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
@@ -1283,6 +1284,11 @@ a.hchip { text-decoration: none; }
 .gmap-spot.gmap-spot-on img { filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 5px #ffe066) drop-shadow(0 0 2px #ffe066); }
 .gmap-win.gmap-lighting .gmap-spot:not(.gmap-spot-on) { transform: scale(.8); }
 .gmap-win.nomarks .gmap-spot { display: none; }
+.gmap-portal { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; transition: transform .12s; }
+.gmap-portal img { display: block; width: 100%; height: 100%; }
+.gmap-portal:hover, .gmap-portal:focus-visible, .gmap-portal.gmap-portal-on { transform: scale(1.8); z-index: 2; outline: none; }
+.gmap-portal.gmap-portal-on img { filter: drop-shadow(0 0 4px #ffe066) drop-shadow(0 0 2px #ffe066); }
+.gmap-win.nomarks .gmap-portal { display: none; }
 .gmap-hint { position: absolute; left: 8px; bottom: 6px; font-size: 11px; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; pointer-events: none; }
 .gmap-drag { margin: 6px 0 0; font-size: 12px; white-space: pre-wrap; }  /* (#drag: the spots' places, mapwidget.js) */
 .gmap figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; margin-top: 8px; font-size: 12px; }
