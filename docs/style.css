@@ -862,6 +862,7 @@ h2 > .h-more + .td-mini { margin-left: 14px; }
 .lbosses li { display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(44px, auto); }
 .lbosses li > .dim.lbosses-many { font-size: 12px; text-align: left; justify-content: flex-start; white-space: nowrap; }
 .lbosses li > .dim:last-child { justify-content: flex-end; }
+.lbosses-prof { vertical-align: -3px; margin-right: 6px; }
 .lbosses li.lbosses-on { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .lhint { margin: 10px 0 0; font-size: 12px; }
 .nf input { width: min(100%, 560px); font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); margin: 6px 0 10px; }

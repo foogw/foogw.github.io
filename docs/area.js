@@ -121,7 +121,7 @@ VIEWS.area = (() => {
       const why = { loop: "It walks the loop drawn on the map", together: "One at each place marked on the map, all there at once",
         patrol: "It patrols between the places marked on the map", one: "It is at one of the places marked on the map, a different one each time" }[bossPlaces(id, ss)];
       const many = why ? `<span title="${why}">${manyText(id, ss)}</span>` : "";
-      return `<li data-boss="${id}"><span>${LINK.boss(id)}${when}</span><span class="dim lbosses-many">${many}</span><span class="dim">${els}${!ss.length ? ' <span title="No place on the map yet">no spot</span>' : ""}</span></li>`; }).join("");
+      return `<li data-boss="${id}"><span>${profIcon(bossTable().get(id)?.prof ?? c.profession, "qp lbosses-prof")}${LINK.boss(id)}${when}</span><span class="dim lbosses-many">${many}</span><span class="dim">${els}${!ss.length ? ' <span title="No place on the map yet">no spot</span>' : ""}</span></li>`; }).join("");
     // each place a small monster on the map, saying on hover who stands there (bosses sharing their places, as the six
     // Tengu of Mineral Springs, in one), lit from the list; one walking a loop (data/bosses.js patrols) is where the
     // loop begins, the loop drawn in after()
@@ -149,7 +149,7 @@ VIEWS.area = (() => {
       <div class="llinks">${wikiLink(l.wiki)}</div>
       <div class="lgrid">
         <div class="lside"><section class="lexits"><h4>Exits</h4><div class="exits">${exitsHTML(l, l.at)}</div></section>
-        ${box(`Bosses <span class="dim">${bossIds.length || ""}</span>`, bosses && `<ul class="lrows lbosses">${bosses}</ul><p class="dim lhint">Point at a boss to light its places on the map, or at a place to see who stands there; the icons are the elites to capture from it.</p>`)}</div>
+        ${box(`Bosses <span class="dim">${bossIds.length || ""}</span>`, bosses && `<ul class="lrows lbosses">${bosses}</ul><p class="dim lhint">Point at a boss to light its places on the map, or at a place to see who stands there.</p>`)}</div>
         <div class="lside">${side}</div>
       </div>`;
   }
