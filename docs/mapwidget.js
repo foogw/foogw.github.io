@@ -358,7 +358,9 @@ async function initMap(fig) {
   // ways: lines drawn on the map under its markers, [{ lines: [[[x, y], ...]], color }]
   // tints: {area id: colour} as given, changed by the page and drawn again
   // light(key): the pictured spots with that key stand out, the rest fade (none: all as they were)
-  const light = key => { win.classList.toggle("gmap-lighting", key != null); picEls.forEach((a, i) => a.classList.toggle("gmap-spot-on", key != null && (pics[i].keys || []).includes(key))); };
+  // (lit: the pictures with that key; the rest step back only when one of them is lit)
+  const light = key => { const on = pics.map(p => key != null && (p.keys || []).includes(key));
+    win.classList.toggle("gmap-lighting", on.some(Boolean)); picEls.forEach((a, i) => a.classList.toggle("gmap-spot-on", on[i])); };
   const mv = fig.mapView = { set, get box() { return cur; }, path, win, draw, onchange: null, dragged: false, ways: [], tints, light, onspot: null };  // (onspot: called with a pictured spot's keys while the pointer is on it, then null)
   const show = b => {
     const w = Math.min(bw, Math.max(bw / 12, b[2] - b[0])), h = w * bh / bw;
@@ -382,6 +384,7 @@ async function initMap(fig) {
   if (DRAG && spots.length) { win.style.cursor = "crosshair"; dragSaid(); }
   win.addEventListener("pointerdown", e => {
     if (DRAG) { const [x, y, k] = atPointer(e); drag = spots.find(p => Math.hypot(p.x - x, p.y - y) < 12 * k) || null; if (drag) { try { win.setPointerCapture(e.pointerId); } catch { /* not a pointer */ } return; } }
+    if (e.target.closest("a")) return;  // (a press on a marker or a picture is for its link: capturing it here would take the click from it)
     grab = { x: e.clientX, y: e.clientY, cur }; mv.dragged = false; try { win.setPointerCapture(e.pointerId); } catch { /* not a pointer */ } });
   for (const ev of ["pointerup", "pointercancel"]) win.addEventListener(ev, () => { grab = null; drag = null; });
   win.addEventListener("pointermove", e => {
@@ -404,7 +407,8 @@ async function initMap(fig) {
 }
 // (done when every window has come to life or failed: one that fails doesn't hold up what waits on the others)
 function initMaps(root = document) {
-  return Promise.allSettled([...root.querySelectorAll(".gmap:not([data-ready])")].map(fig => { fig.dataset.ready = ""; return initMap(fig); }));
+  return Promise.allSettled([...root.querySelectorAll(".gmap:not([data-ready])")].map(fig => { fig.dataset.ready = ""; return initMap(fig); }))
+    .then(rs => { for (const r of rs) if (r.status === "rejected") console.error(r.reason); return rs; });  // (a failure still says why)
 }
 // the areas to show for an area: its own ground, or an outpost's surroundings (the areas its exits lead to)
 function shownAreas(l) {

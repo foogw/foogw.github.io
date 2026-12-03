@@ -169,9 +169,13 @@
   const num = n => n.toLocaleString("en-US");
   const secs = u => { const s = u / RUN; return s < 10 ? `${s.toFixed(1)}s` : `${Math.round(s)}s`; };
   const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+  // (the ring pointed at stays lit as the rings are redrawn; the others dim only when it is among those drawn)
+  let picked = null;
   const pick = k => {
-    svg.classList.toggle("rng-picking", k != null);
-    svg.querySelectorAll(".rng-g").forEach(g => g.classList.toggle("rng-on", +g.dataset.k === k));
+    picked = k;
+    let on = false;
+    svg.querySelectorAll(".rng-g").forEach(g => { const is = +g.dataset.k === k; on ||= is; g.classList.toggle("rng-on", is); });
+    svg.classList.toggle("rng-picking", on);
     rows.querySelectorAll("tr").forEach(tr => tr.classList.toggle("rng-row-on", +tr.dataset.k === k));
   };
   const drawRows = () => {
@@ -199,6 +203,7 @@
       svg.append(g);
     }
     svg.append(el("circle", { r: 4, fill: "#43d17a", stroke: "#111", "stroke-width": 2 }));
+    if (picked != null) pick(picked);
   };
   // from one scale to another the rings grow or shrink in half a second (evenly by ratio, eased; at once for those
   // who asked for less motion)

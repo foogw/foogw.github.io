@@ -393,6 +393,8 @@ const noteLi = n => `<li>${n}</li>`;
     tip.style.top = `${r.top - h - 6 < 4 ? r.bottom + 6 : r.top - h - 6}px`;
   };
   const hide = () => { if (tip) tip.hidden = true; };
+  // (a click hides it too: a link that redraws the page in place takes what it was on away, with no leaving it)
+  addEventListener("click", hide, true);
   for (const [on, off] of [["mouseover", "mouseout"], ["focusin", "focusout"]]) {
     addEventListener(on, e => { const el = e.target.closest?.("[data-tip], [data-tip-html]"); if (el) show(el); });
     addEventListener(off, e => { if (e.target.closest?.("[data-tip], [data-tip-html]")) hide(); });

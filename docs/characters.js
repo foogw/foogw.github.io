@@ -460,14 +460,14 @@ const addBuild = () => {
   editChar(c => { if ((c.builds || []).includes(code)) twice = true; else c.builds = [...(c.builds || []), code]; });
   if (twice) $("build-err").textContent = "That build is already here.";
 };
-let buildLen = 0;  // (the field's length before this input)
 $("ch-builds").addEventListener("input", e => {
   if (e.target.id !== "build-code") return;
-  const grew = e.target.value.length - buildLen; buildLen = e.target.value.length;
+  // (the field's length before this input is kept on the field: a redrawn tab has a new, empty one)
+  const grew = e.target.value.length - (e.target.lenWas || 0); e.target.lenWas = e.target.value.length;
   $("build-err").textContent = "";
-  if (grew >= 4 || /^insertFrom(Paste|Drop)$/.test(e.inputType)) { addBuild(); buildLen = $("build-code")?.value.length || 0; }
+  if (grew >= 4 || /^insertFrom(Paste|Drop)$/.test(e.inputType)) { addBuild(); }
 });
-$("ch-builds").addEventListener("submit", e => { e.preventDefault(); addBuild(); buildLen = $("build-code")?.value.length || 0; });
+$("ch-builds").addEventListener("submit", e => { e.preventDefault(); addBuild(); });
 $("ch-builds").addEventListener("click", async e => {
   const li = e.target.closest("[data-build]");
   if (!li) return;

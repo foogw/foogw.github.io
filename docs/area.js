@@ -162,7 +162,8 @@ VIEWS.area = (() => {
     // a boss pointed at in the list: its places lit on the map; the loops faint, but the loop of the boss pointed at
     maps?.then(() => { const view = el.querySelector(".gmap")?.mapView; if (!view || el.dataset.at !== `area=${l.id}`) return;
       const base = view.ways || [];
-      const show = (on, ids = [on]) => { view.light?.(on);
+      // (the map redrawn only where there are loops to light or dim: the pictures are lit by their classes alone)
+      const show = (on, ids = [on]) => { view.light?.(on); if (!loops.length) return;
         view.ways = [...base, ...loops.flatMap(o => { const lit = o.ids.some(i => ids.includes(i)), under = lit ? null : "rgb(0 0 0 / .4)";
           return [{ lines: [[...o.pts, o.pts[0]]], color: lit ? LOOP_COLORS[o.way] : "rgb(255 224 102 / .55)", under }, ...(["cw", "ccw"].includes(o.way) ? [{ lines: loopArrows(o.pts), color: lit ? "#fff" : "rgb(255 255 255 / .6)", under }] : [])]; })];
         view.draw(); };
