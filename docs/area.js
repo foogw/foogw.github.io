@@ -173,7 +173,8 @@ VIEWS.area = (() => {
           return [{ lines: [[...o.pts, o.pts[0]]], color: lit ? LOOP_COLORS[o.way] : "rgb(255 224 102 / .55)", under }, ...(["cw", "ccw"].includes(o.way) ? [{ lines: loopArrows(o.pts), color: lit ? "#fff" : "rgb(255 255 255 / .6)", under }] : [])]; })];
         view.draw(); };
       show(null);
-      view.onspot = keys => show(null, keys || []);  // (and the loop of a boss whose picture on the map is pointed at)
+      // (a boss's picture on the map pointed at: its loop, and its row in the list (theirs, where several share the place))
+      view.onspot = keys => { show(null, keys || []); for (const li of el.querySelectorAll(".lbosses li[data-boss]")) li.classList.toggle("lbosses-on", !!keys?.includes(+li.dataset.boss)); };
       for (const li of el.querySelectorAll(".lbosses li[data-boss]")) {
         li.addEventListener("pointerenter", () => { show(+li.dataset.boss); li.classList.add("lbosses-on"); });
         li.addEventListener("pointerleave", () => li.classList.remove("lbosses-on"));
