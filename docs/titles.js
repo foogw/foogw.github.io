@@ -23,6 +23,14 @@ const setsOrder = () => {
   for (let i = 0; i < 4; i++) for (const set of SETS) if (set[i] !== undefined) out.push(set[i]);
   return out;
 };
+// the tab's groups, in order, [key, heading, title ids]: Kind of a Big Deal, Legendary Defender of Ascalon and Survivor
+// first, in no group; the consumable titles; the reputation ones; the campaign sets; Master of the North, alone; the
+// account's, PvE then PvP. A group with a key folds; the folded ones (their keys) are the site's, kept in this browser
+const myGroups = acct => [[null, "", [10, 21, 9]], ["consumable", "Consumable titles", [7, 34, 43]], ["reputation", "Reputation titles", [17, 20, 38, 39, 40, 41]],
+  ["campaign", "Campaign titles", setsOrder()], [null, "", [42]],
+  ["account", `Account titles: ${acct}, shared by its characters`, [45, 46, 15, 16, 5, 6, 44]], ["pvp", "Account titles, PvP", [0, 3, 4, 22, 23, 47]]];
+const FOLDS = "titles.folded";
+const titleFolds = () => { try { const v = JSON.parse(localStorage.getItem(FOLDS)); return Array.isArray(v) ? v : []; } catch { return []; } };
 const myOrder = () => [10, 21, 7, 34, 43, 9, 17, 20, 38, 39, 40, 41, ...setsOrder(), 42, 45, 46, 15, 16, 5, 6, 44, 0, 3, 4, 22, 23, 47];
 // a title links to its page (Luxon to Kurzick / Luxon's), where it has one
 // the titles set rank by rank (▼ rank ▲), not just ticked maxed
@@ -86,7 +94,7 @@ function mineHTML() {
   // (a Melandru's Accord character: its own titles only, the account's not being for it)
   const list = myOrder().map(id => TITLES[id]).filter(t => t && (!pre || t.scope === "account" || PRE_TITLES.has(t.id)) && !(mel && t.scope === "account"));
   const fix = `<label class="my-fix" title="Titles only go up in the game. Ticked, a slip can be fixed: ▼ and unticking, on every title of this tab, until the page is left"><input type="checkbox" id="my-fix"${fixing ? " checked" : ""}> Correction mode</label>`;
-  const section = (label, ts) => (ts.length ? `<h3 class="my-h">${label}${label === "Character titles" ? fix : ""}</h3><table class="my-titles"><tbody>${ts.map(t => {
+  const row = t => {
     const r = titleRankOf(t, c, o), max = titleMax(t), d = DERIVED_TITLES.get(t.id)?.(c, o), big = t.id === 10;
     // Legendary Defender of Ascalon, for a character made in Factions or Nightfall: not to be had (N/A, no tick)
     const na = t.id === 21 && typeof madeIn === "function" && madeIn(c) > 1;
@@ -115,14 +123,21 @@ function mineHTML() {
     const group = t.id === 24 && !pre ? `<button type="button" class="link my-group" title="${byTitle() ? "Group the sets by campaign: Tyria's, Cantha's, Elona's, the Legendary" : "Group the sets by title: the Skill Hunters, the Protectors, ..."}">(toggle grouping)</button>` : "";
     const name = href ? `<a href="${esc(href)}">${esc(nameOf(t))}</a>` : esc(nameOf(t));
     return `<tr><td class="my-name">${name}</td><td class="my-rank">${status}</td><td class="my-how dim"${t.id === 42 ? ' id="motn-how"' : ""}>${how}</td><td class="my-in">${input || group}</td></tr>`;
-  }).join("")}</tbody></table>` : "");
-  const of = (scope, pvp) => list.filter(t => t.scope === scope && !!t.pvp === pvp);
+  };
+  const table = ts => `<table class="my-titles"><tbody>${ts.map(row).join("")}</tbody></table>`;
+  // the titles in their groups (MY_GROUPS): one with a name under its heading, which folds it (kept in this browser, the
+  // same for every character), with how many of its titles are maxed; one without, always there, no heading
+  const shown = new Set(list.map(t => t.id)), folded = titleFolds();
+  const block = ([key, label, ids]) => { const ts = ids.map(id => TITLES[id]).filter(t => t && shown.has(t.id));
+    if (!ts.length) return "";
+    if (!key) return table(ts);
+    const open = !folded.includes(key), maxed = ts.filter(t => titleRankOf(t, c, o) >= titleMax(t)).length;
+    return `<h3 class="my-h"><button type="button" class="my-fold" data-titles-fold="${key}" aria-expanded="${open}">${esc(label)}</button> <span class="my-fold-n">${maxed} / ${ts.length} maxed</span></h3>${open ? table(ts) : ""}`; };
   const acct = o.accounts.find(a => a.id === c.account);
   // the progress boxes (characters.js) first: not for a pre-Searing character
   return `${typeof statsHTML === "function" && !pre ? statsHTML(c) : ""}<section class="t-panel my" style="--c:var(--accent)">
-    ${section("Character titles", of("character", false))}${section("Character titles, PvP", of("character", true))}
-    ${mel ? `<h3 class="my-h">Account titles: ${esc(accountName(acct))}</h3><p class="dim my-mel">Not for a Melandru's Accord character: it can't show them or have their effects, and Kind of a Big Deal doesn't count them. Its account's other characters keep them.</p>`
-      : section(`Account titles: ${esc(accountName(acct))}, shared by its characters`, of("account", false)) + section("Account titles, PvP", of("account", true))}
+    <h3 class="my-h">Character titles${fix}</h3>${myGroups(accountName(acct)).map(block).join("")}
+    ${mel ? `<h3 class="my-h">Account titles: ${esc(accountName(acct))}</h3><p class="dim my-mel">Not for a Melandru's Accord character: it can't show them or have their effects, and Kind of a Big Deal doesn't count them. Its account's other characters keep them.</p>` : ""}
   </section>`;
 }
 const lockedOut = () => User.broken() && (askBroken(), true);
@@ -131,6 +146,13 @@ document.addEventListener("change", e => {
   if (e.target.id !== "my-fix") return;
   fixing = e.target.checked;
   refresh();
+});
+// a group folded, or opened
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-titles-fold]"); if (!b) return;
+  const k = b.dataset.titlesFold, fs = titleFolds(), next = fs.includes(k) ? fs.filter(x => x !== k) : [...fs, k];
+  try { localStorage.setItem(FOLDS, JSON.stringify(next)); } catch { /* storage blocked */ }
+  draw();
 });
 // the sets grouped the other way
 document.addEventListener("click", e => {

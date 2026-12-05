@@ -1710,6 +1710,13 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .my-titles .my-pts { width: 100%; box-sizing: border-box; text-align: right; }
 .my-h { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 18px 0 6px; }
 .my-h:first-child { margin-top: 2px; }
+/* a group of titles: its heading folds it, a small arrow before it; how many are maxed after */
+.my-fold { all: unset; cursor: pointer; }
+.my-fold::before { content: "▶"; display: inline-block; font-size: 9px; margin-right: 6px; vertical-align: 1px; transition: transform .15s; }
+.my-fold[aria-expanded="true"]::before { transform: rotate(90deg); }
+.my-fold:hover, .my-fold:focus-visible { color: var(--text); }
+.my-fold-n { font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: 6px; }
+.my-titles + .my-titles { margin-top: 18px; }
 .my-titles { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
 .my-titles td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .my-titles .my-name { width: 34%; font-weight: 500; }
