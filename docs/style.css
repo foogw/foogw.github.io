@@ -1230,6 +1230,7 @@ a.hchip { text-decoration: none; }
 .gd-table th, .gd-table td { padding: 6px 10px; text-align: left; border-top: 1px solid var(--line); vertical-align: top; }
 .gd-table th { border-top: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
 .gd-table td:first-child { font-weight: 700; }
+.gd-table td.gd-both { text-align: center; }
 .gd-notes { list-style: none; padding-left: 0 !important; font-size: 13px; color: var(--muted); }
 .gd-qa dt { font-weight: 700; margin-top: 12px; }
 .gd-qa dd { margin: 2px 0 0; }

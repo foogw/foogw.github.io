@@ -348,8 +348,9 @@ function blockHTML(x, g) {
   // (said: a line above the map says where the way starts and how long it is, as the capture pages do; filled once drawn)
   if (x.areas) return `<div class="gd-map${x.side ? " side" : ""}"${x.spots ? ` data-way="${esc(JSON.stringify({ ids: x.areas, spots: x.spots.map(p => p.at), from: x.from }))}"` : ""}>${x.said ? '<p class="gd-way-said"></p>' : ""}${mapHTML(x.areas,
     { height: x.height || MAP_MAX_H, crop: x.crop, aspect: x.aspect, spots: x.spots?.map(p => ({ x: p.at[0], y: p.at[1], name: p.name })) })}</div>`;
+  // (a table: a null cell is taken by the cell before it, which spans both columns)
   if (x.table) return `<div class="gd-table"><table><thead><tr>${x.table.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead>
-    <tbody>${x.table.rows.map(r => `<tr>${r.map(c => `<td>${text(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <tbody>${x.table.rows.map(r => `<tr>${r.map((c, i) => c === null ? "" : `<td${r[i + 1] === null ? ' colspan="2" class="gd-both"' : ""}>${text(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
     ${(x.table.notes || []).length ? `<ul class="gd-notes">${x.table.notes.map(n => `<li>${text(n)}</li>`).join("")}</ul>` : ""}`;
   if (x.route) { routeOf(g); return routeHTML(g, x.route); }
   if (x.routeTotal) {
@@ -398,7 +399,7 @@ function guidePageHTML(g) {
 
 /* ---------- the list ---------- */
 // the list, under the group titles in their order
-const GROUPS = [["afk", "AFK guides"], ["solo", "Solo guides"], ["vanq", "Vanquish guides"], ["quests", "Quest guides"]];
+const GROUPS = [["afk", "AFK guides"], ["solo", "Solo guides"], ["vanq", "Vanquish guides"], ["quests", "Quest guides"], ["items", "Item guides"]];
 const guideEntryHTML = g => `<a class="bd-entry" href="guides?${esc(g.id)}">
     <h3>${esc(g.name)}</h3><p>${esc(g.summary)}</p>
     <div class="bd-tags">${(g.tags || []).map(x => `<span class="tag">${esc(x)}</span>`).join("")}</div>
@@ -593,7 +594,11 @@ document.addEventListener("click", e => {
   const tab = e.target.closest(".gd-tabs [data-tab]");
   if (tab) {
     for (const b of document.querySelectorAll(".gd-tabs [data-tab]")) b.setAttribute("aria-selected", b === tab);
-    for (const p of document.querySelectorAll("[data-tab-panel]")) p.hidden = p.dataset.tabPanel !== tab.dataset.tab;
+    // (a shorter panel must not pull the page up under the pointer: it is padded to keep the scroll where it was)
+    const y = window.scrollY;
+    for (const p of document.querySelectorAll("[data-tab-panel]")) { p.hidden = p.dataset.tabPanel !== tab.dataset.tab; p.style.minHeight = ""; }
+    const shown = document.querySelector("[data-tab-panel]:not([hidden])"), short = y + innerHeight - document.documentElement.scrollHeight;
+    if (shown && short > 0) { shown.style.minHeight = `${shown.offsetHeight + short}px`; window.scrollTo(0, y); }
     const q = args(); q.set("tab", tab.dataset.tab);
     history.replaceState(null, "", `?${String(q).replace(/=(?=&|$)/g, "")}`);
   }

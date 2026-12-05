@@ -15,7 +15,7 @@
   const GROUPS = [
     ["Tools", "tools", [["gwamm", "GWAMM route"], ["captures", "Elite captures"], ["anniversary", "Anniversary planner"], ["builds", "Builds"], ["builder", "Skillbar builder"]]],
     ["Guides", "guides", { cols: [
-      [["AFK farms", [["guides?gom", "GoM AFK XP Farm"], ["guides?zos", "Zos Shivros AFK Luxon Farm"]]], ["Vanquishing", [["guides?caravans", "Vanquish Caravans"]]]],
+      [["AFK farms", [["guides?gom", "GoM AFK XP Farm"], ["guides?zos", "Zos Shivros AFK Luxon Farm"]]], ["Vanquishing", [["guides?caravans", "Vanquish Caravans"]]], ["Items", [["guides?weapons", "Weapons, Mods and Inscriptions"]]]],
       [["Solo farms", [["guides?drakes", "Purp Insc Chaos Axe Farm"], ["guides?spidercave", "Solo W/R FoW Spider Cave Farm"], ["guides?vaettir", "Easy 55hp Mo/A Vaettir Farm"], ["guides?augury", "Augury Rock: Beating Your Doppelganger"]]]],
       [["Quests", [["guides?pre", "Pre-Searing Quests"], ["guides?eotnskills", "Eye of the North Skills"], ["guides?fow", "Fissure of Woe Quests"], ["guides?uw", "Underworld Quests"], ...(reverieSoon() ? [["guides?reverie", "Wayfarer's Reverie", "gev"]] : [])]]] ] }],
     ["Game", "world", { cols: [

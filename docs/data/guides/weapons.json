@@ -1,0 +1,663 @@
+{
+ "stats": [
+  [
+   "Inscriptions",
+   "52"
+  ],
+  [
+   "Prefixes",
+   "19"
+  ],
+  [
+   "Suffixes",
+   "16"
+  ]
+ ],
+ "sections": [
+  {
+   "blocks": [
+    {
+     "p": "Weapons are everything held in the hands: martial weapons, wands, staves, focus items and shields. This guide is about what they carry besides their own numbers: what fits an inscribable one, and what only an OS one has."
+    }
+   ]
+  },
+  {
+   "title": "OS and inscribable",
+   "tab": "OS and insc",
+   "blocks": [
+    {
+     "p": "An inscribable weapon has an inscription slot: its bonus is a part that comes out and goes in. An OS weapon has that bonus built in for good. For martial weapons and staves that is the whole difference. Wands, focus items and shields differ entirely."
+    },
+    {
+     "table": {
+      "head": [
+       "Kind",
+       "The same on both",
+       "Inscribable",
+       "OS"
+      ],
+      "rows": [
+       [
+        "Axe, sword, spear, hammer, daggers, scythe, bow",
+        "Prefix and suffix, both changeable",
+        "An inscription, changeable",
+        "One built-in bonus in the inscription's place"
+       ],
+       [
+        "Staff",
+        "Head and wrapping, both changeable. 10 energy and 20% halved recharge",
+        "An inscription, changeable",
+        "One built-in bonus in the inscription's place"
+       ],
+       [
+        "Wand",
+        "Nothing",
+        "An inscription and a wrapping. The wrapping is halved recharge only: of Memory or of Quickening",
+        "Two built-in bonuses. Nothing changes"
+       ],
+       [
+        "Focus item",
+        "Nothing",
+        "An inscription and a core. The core is health (of Fortitude, Devotion, Endurance, Valor) or halved casting (of Aptitude, of Swiftness)",
+        "Two built-in bonuses. Nothing changes"
+       ],
+       [
+        "Shield",
+        "Nothing",
+        "An inscription and a handle. The handle is health only: of Fortitude, Devotion, Endurance or Valor",
+        "Two built-in bonuses. Nothing changes"
+       ]
+      ]
+     }
+    },
+    {
+     "ul": [
+      "The usual martial weapon: Damage +15% while health is above half (\"Strength and Honor\"), with any prefix and of Fortitude.",
+      "The usual caster set, 40/40: a wand with \"Aptitude not Attitude\" and of Memory, a focus item with \"Forget Me Not\" and of Aptitude.",
+      "The usual shield: an armor +10 or a damage reduction inscription, with health on the handle.",
+      "The three inscriptions that name the \"item's attribute\" act on the attribute the requirement is in. You need not meet it."
+     ]
+    },
+    {
+     "h": "Only on OS"
+    },
+    {
+     "p": "Some built-in bonuses exist as no mod at all, and the two bonuses of an OS wand, focus item or shield come in pairs the inscribable slots can't make."
+    },
+    {
+     "table": {
+      "head": [
+       "What",
+       "Why no inscribable one can have it"
+      ],
+      "rows": [
+       [
+        "A shield with two bonuses and no health: armor +10 against piercing with damage -2 while enchanted",
+        "The handle is health only"
+       ],
+       [
+        "A focus item with two bonuses, neither of them health or halved casting",
+        "The core is health or halved casting only"
+       ],
+       [
+        "A wand whose second bonus is not halved recharge",
+        "The wrapping is halved recharge only"
+       ],
+       [
+        "Armor +5 to +10 against a kind of foe (Charr, demons, undead and so on), on shields and focus items",
+        "Inscriptions give armor against a kind of damage, never a kind of foe"
+       ],
+       [
+        "+1, halved casting or halved recharge for an attribute that is not the item's own: a Tactics shield with +1 Illusion Magic",
+        "The inscriptions work for the item's own attribute only"
+       ],
+       [
+        "Dual vamp, dual zeal: damage +15% at health or energy regeneration -1, under a Vampiric or Zealous prefix",
+        "No such inscription"
+       ],
+       [
+        "A condition lasting 20% less on you, on a staff",
+        "Those inscriptions fit focus items and shields only"
+       ],
+       [
+        "Health +30 on a wand",
+        "No wrapping gives health"
+       ],
+       [
+        "Perfect at requirement 7",
+        "Dropped only before Nightfall. Inscribable ones go no lower than 9, or 8 for swords, shields and focus items"
+       ]
+      ]
+     }
+    },
+    {
+     "ul": [
+      "The price: built-in armor is a bonus and stops at the +25 limit, where armor from an inscription counts past it.",
+      "The two bonuses come as they dropped, so a wanted pair can be rarer than either bonus."
+     ]
+    },
+    {
+     "h": "Where each drops"
+    },
+    {
+     "table": {
+      "head": [
+       "",
+       "Drops"
+      ],
+      "rows": [
+       [
+        "Inscribable",
+        "Nightfall and Eye of the North, from foes and all chests. Elsewhere from end chests only: the Chest of Woe, the Underworld Chest, Urgoz's and Kanaxai's chests, Maz's Chest in pre-Searing, the Hall of Heroes chest and the Zaishen Chest. Also PvP weapons and the Bonus Mission Pack rewards"
+       ],
+       [
+        "OS",
+        "Prophecies and Factions, the Fissure of Woe and the Underworld, from foes and regular chests"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "title": "The odd ones",
+   "tab": "Odd ones",
+   "blocks": [
+    {
+     "ul": [
+      "Special Ops missions (Encrypted Charr Battle Plans): Eye of the North missions on Prophecies ground. Their wands and shields take a wrapping or a handle but have no inscription slot.",
+      "Charrslayer weapons, from Jonathan Blunt in the Eye of the North: the shields and focus items have Armor +10 against Charr built in place of the inscription slot, and still take a handle or core. The others have a fixed \"of Charrslaying\" suffix and an empty inscription slot.",
+      "Greens: OS in a way, wherever they drop. Everything is fixed, and nothing goes in or comes out. Four Nightfall shields have Armor +10 against demons: Aegis of Terror, Aegis of Aaaaarrrrrrggghhh, Stygian Defender, Stygian Aegis.",
+      "Anniversary weapons: inscribable golds at requirement 9 in a primary attribute, on a weapon that profession doesn't use. Axe: Energy Storage. Sword: Expertise. Spear: Strength. Hammer: Divine Favor. Daggers: Leadership. Scythe: Soul Reaping. Shortbow: Critical Strikes. Flatbow: Spawning Power. Staff: Mysticism. Shield: Fast Casting. 5 Proofs of Legend each in Embark Beach during the Anniversary Celebration, customized to the buyer.",
+      "Leadership shields: five skins can drop with a Leadership requirement. Bronze Guardian, Hog's Gluttony, Spider's Gluttony, Ominous Aegis, Canthan Targe.",
+      "Some Nightfall collectors' and crafters' staves are OS, with a built-in bonus.",
+      "A very few weapons have a built-in bonus and an inscription slot both, from bugs since fixed.",
+      "The drakes of Kourna: Chaos Axes and Shadow weapons drop from Obsidian Furnace Drakes on Prophecies ground, so they are OS. The quest {quest:100872} brings the drakes into Elona, two of them within easy reach for a farm, where they drop inscribable: the only blue and purple ones. See the {page:guides?drakes|Purp Insc Chaos Axe Farm}."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Inscriptions",
+   "blocks": [
+    {
+     "p": "At their best numbers. Nearly all also exist built in on OS weapons."
+    },
+    {
+     "h": "Any weapon: martial, wand or staff"
+    },
+    {
+     "table": {
+      "head": [
+       "Inscription",
+       "Gives"
+      ],
+      "rows": [
+       [
+        "\"Strength and Honor\"",
+        "Damage +15% while your health is above half"
+       ],
+       [
+        "\"Guided by Fate\"",
+        "Damage +15% while enchanted"
+       ],
+       [
+        "\"Dance with Death\"",
+        "Damage +15% while in a stance"
+       ],
+       [
+        "\"Too Much Information\"",
+        "Damage +15% against hexed foes"
+       ],
+       [
+        "\"To the Pain!\"",
+        "Damage +15%, armor -10 while attacking"
+       ],
+       [
+        "\"Brawn over Brains\"",
+        "Damage +15%, energy -5"
+       ],
+       [
+        "\"Vengeance is Mine\"",
+        "Damage +20% while your health is below half"
+       ],
+       [
+        "\"Don't Fear the Reaper\"",
+        "Damage +20% while hexed"
+       ],
+       [
+        "\"Don't Think Twice\"",
+        "Halved casting time, 10% chance"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Martial weapons only"
+    },
+    {
+     "table": {
+      "head": [
+       "Inscription",
+       "Gives"
+      ],
+      "rows": [
+       [
+        "\"I have the power!\"",
+        "Energy +5"
+       ],
+       [
+        "\"Let the Memory Live Again\"",
+        "Halved recharge of spells, 10% chance"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Wands and staves only"
+    },
+    {
+     "table": {
+      "head": [
+       "Inscription",
+       "Gives"
+      ],
+      "rows": [
+       [
+        "\"Aptitude not Attitude\"",
+        "Halved casting time for spells of the item's attribute, 20% chance"
+       ],
+       [
+        "\"Seize the Day\"",
+        "Energy +15, energy regeneration -1"
+       ],
+       [
+        "\"Hale and Hearty\"",
+        "Energy +5 while your health is above half"
+       ],
+       [
+        "\"Have Faith\"",
+        "Energy +5 while enchanted"
+       ],
+       [
+        "\"Don't call it a comeback!\"",
+        "Energy +7 while your health is below half"
+       ],
+       [
+        "\"I am Sorrow.\"",
+        "Energy +7 while hexed"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Focus items only"
+    },
+    {
+     "table": {
+      "head": [
+       "Inscription",
+       "Gives"
+      ],
+      "rows": [
+       [
+        "\"Forget Me Not\"",
+        "Halved recharge for spells of the item's attribute, 20% chance"
+       ],
+       [
+        "\"Serenity Now\"",
+        "Halved recharge of spells, 10% chance"
+       ],
+       [
+        "\"Live for Today\"",
+        "Energy +15, energy regeneration -1"
+       ],
+       [
+        "\"Faith is My Shield\"",
+        "Armor +5 while enchanted"
+       ],
+       [
+        "\"Hail to the King\"",
+        "Armor +5 while your health is above half"
+       ],
+       [
+        "\"Knowing is Half the Battle\"",
+        "Armor +5 while casting"
+       ],
+       [
+        "\"Might Makes Right\"",
+        "Armor +5 while attacking"
+       ],
+       [
+        "\"Man for All Seasons\"",
+        "Armor +5 against elemental damage"
+       ],
+       [
+        "\"Survival of the Fittest\"",
+        "Armor +5 against physical damage"
+       ],
+       [
+        "\"Ignorance is Bliss\"",
+        "Armor +5, energy -5"
+       ],
+       [
+        "\"Life is Pain\"",
+        "Armor +5, health -20"
+       ],
+       [
+        "\"Down But Not Out\"",
+        "Armor +10 while your health is below half"
+       ],
+       [
+        "\"Be Just and Fear Not\"",
+        "Armor +10 while hexed"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Focus items and shields"
+    },
+    {
+     "table": {
+      "head": [
+       "Inscription",
+       "Gives"
+      ],
+      "rows": [
+       [
+        "\"Master of My Domain!\"",
+        "The item's attribute +1, 20% chance"
+       ],
+       [
+        "\"Luck of the Draw\"",
+        "Physical damage taken -5, 20% chance"
+       ],
+       [
+        "\"Sheltered by Faith\"",
+        "Physical damage taken -2 while enchanted"
+       ],
+       [
+        "\"Run For Your Life!\"",
+        "Physical damage taken -2 while in a stance"
+       ],
+       [
+        "\"Nothing to Fear\"",
+        "Physical damage taken -3 while hexed"
+       ],
+       [
+        "\"Not the Face!\", \"Through Thick and Thin\", \"The Riddle of Steel\"",
+        "Armor +10 against blunt, piercing or slashing damage"
+       ],
+       [
+        "\"Leaf on the Wind\", \"Like a Rolling Stone\", \"Sleep Now in the Fire\", \"Riders on the Storm\"",
+        "Armor +10 against cold, earth, fire or lightning damage"
+       ],
+       [
+        "\"Fear Cuts Deeper\", \"I Can See Clearly Now\", \"Swift as the Wind\", \"Strength of Body\"",
+        "Bleeding, Blind, Crippled or Deep Wound lasts 20% less on you"
+       ],
+       [
+        "\"Cast Out the Unclean\", \"Pure of Heart\", \"Soundness of Mind\", \"Only the Strong Survive\"",
+        "Disease, Poison, Dazed or Weakness lasts 20% less on you"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Anything you can hold"
+    },
+    {
+     "table": {
+      "head": [
+       "Inscription",
+       "Gives"
+      ],
+      "rows": [
+       [
+        "\"Measure for Measure\"",
+        "Salvages into more materials"
+       ],
+       [
+        "\"Show me the money!\"",
+        "Sells for more"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "title": "Prefixes and suffixes",
+   "tab": "Prefix, suffix",
+   "blocks": [
+    {
+     "p": "An OS wand, focus item or shield takes no mod, so wrappings for wands, cores and handles are for inscribable ones only. Everything for martial weapons and staves fits OS and inscribable alike."
+    },
+    {
+     "h": "Prefixes"
+    },
+    {
+     "table": {
+      "head": [
+       "Prefix",
+       "Gives, at its best",
+       "Fits"
+      ],
+      "rows": [
+       [
+        "Barbed, Crippling, Poisonous",
+        "Bleeding, Crippled or Poison lasts 33% longer on foes",
+        "Axe, sword, daggers, scythe, bow, spear"
+       ],
+       [
+        "Cruel",
+        "Deep Wound lasts 33% longer",
+        "All but the bow"
+       ],
+       [
+        "Heavy",
+        "Weakness lasts 33% longer",
+        "Axe, hammer, scythe, spear"
+       ],
+       [
+        "Silencing",
+        "Dazed lasts 33% longer",
+        "Daggers, bow, spear"
+       ],
+       [
+        "Ebon, Fiery, Icy, Shocking",
+        "The weapon deals earth, fire, cold or lightning damage",
+        "Every martial weapon"
+       ],
+       [
+        "Sundering",
+        "Armor penetration +20%, on 20% of hits",
+        "Every martial weapon"
+       ],
+       [
+        "Furious",
+        "Double adrenaline on a hit, 10% chance",
+        "All but the bow"
+       ],
+       [
+        "Vampiric",
+        "Steals 5 health a hit with a hammer, bow or scythe, 3 with the others. Health regeneration -1",
+        "Every martial weapon"
+       ],
+       [
+        "Zealous",
+        "1 energy a hit. Energy regeneration -1",
+        "Every martial weapon"
+       ],
+       [
+        "Adept",
+        "Halved casting time for spells of the staff's attribute, 20% chance",
+        "Staff"
+       ],
+       [
+        "Swift",
+        "Halved casting time, 10% chance",
+        "Staff"
+       ],
+       [
+        "Insightful",
+        "Energy +5",
+        "Staff"
+       ],
+       [
+        "Hale",
+        "Health +30",
+        "Staff"
+       ],
+       [
+        "Defensive",
+        "Armor +5",
+        "Staff"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Suffixes"
+    },
+    {
+     "table": {
+      "head": [
+       "Suffix",
+       "Gives, at its best",
+       "Fits inscribable",
+       "Fits OS"
+      ],
+      "rows": [
+       [
+        "of Fortitude",
+        "Health +30",
+        "Martial weapons, staves, shields, focus items",
+        "Martial weapons and staves"
+       ],
+       [
+        "of Defense",
+        "Armor +5",
+        "Martial weapons, staves",
+        null
+       ],
+       [
+        "of Shelter",
+        "Armor +7 against physical damage",
+        "Martial weapons, staves",
+        null
+       ],
+       [
+        "of Warding",
+        "Armor +7 against elemental damage",
+        "Martial weapons, staves",
+        null
+       ],
+       [
+        "of Enchanting",
+        "Enchantments last 20% longer",
+        "Martial weapons, staves",
+        null
+       ],
+       [
+        "of Devotion",
+        "Health +45 while enchanted",
+        "Staves, shields, focus items",
+        "Staves"
+       ],
+       [
+        "of Endurance",
+        "Health +45 while in a stance",
+        "Staves, shields, focus items",
+        "Staves"
+       ],
+       [
+        "of Valor",
+        "Health +60 while hexed",
+        "Staves, shields, focus items",
+        "Staves"
+       ],
+       [
+        "of Swiftness",
+        "Halved casting time, 10% chance",
+        "Focus items",
+        "None: inscribable only"
+       ],
+       [
+        "of Aptitude",
+        "Halved casting time for spells of the item's attribute, 20% chance",
+        "Focus items",
+        "None: inscribable only"
+       ],
+       [
+        "of Quickening",
+        "Halved recharge of spells, 10% chance",
+        "Wands",
+        "None: inscribable only"
+       ],
+       [
+        "of Memory",
+        "Halved recharge for spells of the item's attribute, 20% chance",
+        "Wands",
+        "None: inscribable only"
+       ],
+       [
+        "of an attribute",
+        "That attribute +1, 20% chance",
+        "Martial weapons: their own attribute. Staves: any caster attribute but Fast Casting, Energy Storage and Spawning Power",
+        null
+       ],
+       [
+        "of Mastery",
+        "The item's attribute +1, 20% chance",
+        "Staves",
+        null
+       ],
+       [
+        "of slaying",
+        "Damage +20% against one kind of foe",
+        "Axes, bows, hammers, swords and staves",
+        null
+       ],
+       [
+        "of the profession",
+        "Lifts that profession's primary attribute to 5 when it is lower. PvE only",
+        "Martial weapons, wands, staves",
+        "Martial weapons and staves"
+       ]
+      ],
+      "notes": [
+       "The kinds of foe for slaying: Charr, demons, dragons, dwarves, giants, ogres, plants (\"of Pruning\"), skeletons, tengu, trolls and undead (\"of Deathbane\").",
+       "Daggers, scythes and spears have no slaying mod. Jonathan Blunt's come with Charrslaying built in."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "title": "Glossary",
+   "blocks": [
+    {
+     "ul": [
+      "OS, old school: no inscription slot. The bonus is built in.",
+      "Insc, inscribable: has the line \"Inscription:\" in its description, with a name or \"None\".",
+      "Inherent: a built-in bonus. It can't be taken out or replaced.",
+      "Mod: a part that moves between weapons: a prefix, a suffix or an inscription.",
+      "Prefix, suffix: the two mod slots, named for their place in the weapon's name. On a staff they are the head and the wrapping. A wand has a wrapping, a focus item a core and a shield a handle, all in the suffix's place.",
+      "q9, req 9: the attribute rank the weapon asks for. Under it the weapon's own numbers drop; its mods and built-in bonuses still work in full.",
+      "Perfect: the highest numbers there are, at requirement 9 or less.",
+      "15^50: damage +15% while health is above 50%.",
+      "HCT, HSR: halves casting time, halves skill recharge, each by chance.",
+      "20/20: 20% of both on one item. 40/40: a wand and a focus item with 20/20 each.",
+      "Dual vamp, dual zeal: an OS weapon with the built-in vampiric or zealous damage bonus under a matching prefix.",
+      "Dual mod: an OS wand, focus item or shield with two built-in bonuses.",
+      "Green, unique: a named boss or quest weapon with fixed bonuses.",
+      "Customized: +20% damage for 10 gold at a weaponsmith. Only that character and their heroes can use it, for good.",
+      "Salvaging: an Expert, Superior or Charr kit takes one mod out and destroys the weapon half the time. A Perfect kit never does. The built-in bonus never comes out."
+     ]
+    }
+   ]
+  }
+ ]
+}
