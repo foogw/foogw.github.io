@@ -30,7 +30,7 @@ const STORAGE_CHART = {
      "start": "5",
      "steps": [
       {
-       "icon": "img/items/rune-of-belt-holding.png",
+       "icon": "img/items/superior-rune-of-holding.png",
        "with": "Rune of Belt Holding",
        "cost": [
         [
