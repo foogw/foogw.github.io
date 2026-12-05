@@ -529,7 +529,8 @@ function pickChar(title, cur = null, accounts = false) {
   });
 }
 globalThis.pickChar = pickChar;
-// the picker, in every [data-highlight-pick] on the page: a button saying the pick, opening its menu: all, the wannabes,
+// the picker, in every [data-highlight-pick] on the page: a button saying the pick, opening its menu: all the active
+// (not hidden, retired or pre-Searing), the wannabes,
 // the current character, its account, "Other character or account…", which asks for one from the list of them all
 // (pickChar; one picked that way is in the menu by its name, before it), and nobody
 // (its word "Highlight" in the to-do links' green, while there is a character to highlight for)
@@ -540,13 +541,16 @@ function highlightPicks() {
   const one = typeof f === "number" ? o?.chars.find(c => c.id === f) : null, acct = /^a\d+$/.test(f) ? o?.accounts.find(a => a.id === +f.slice(1)) : null;
   const cur = o ? User.char(o) : null, at = one || acct ? "one" : typeof f === "number" || /^a\d+$/.test(f) ? "all" : f;
   // [value, its words, a dim word after them]; null: a line between
-  const items = [["all", "All characters"], ["gwamm", "Wannabe GWAMMs"], null, ["current", "Current character", cur?.name],
-    (o?.accounts || []).length > 1 ? ["account", "Current account", cur ? accountName(User.account(o)) : ""] : 0, null,
-    one ? ["one", one.name] : acct ? ["one", accountName(acct), "account"] : 0, ["other", "Other character or account…"], null, ["none", "Nobody"]].filter(x => x !== 0);
-  const says = ([, t, sub]) => `${esc(t)}${sub ? ` <span class="hi-sub">${esc(sub)}</span>` : ""}`;
+  // (how many each takes, after its words; the wannabes only while there is one, or they are the pick)
+  const active = (o?.chars || []).filter(c => !c.hidden && c.aim !== "retired" && !(c.modes || []).includes("presearing"));
+  const n = a => active.filter(c => c.account === a.id).length, wb = active.filter(c => c.aim === "gwamm").length;
+  const items = [["all", "All active", active.length], wb || f === "gwamm" ? ["gwamm", "Wannabe GWAMMs", wb] : 0, null, ["current", "Current character", cur?.name],
+    (o?.accounts || []).length > 1 && cur ? ["account", "Current account", `${accountName(User.account(o))}, ${n(User.account(o))}`] : 0, null,
+    one ? ["one", one.name] : acct ? ["one", accountName(acct), `account, ${n(acct)}`] : 0, ["other", "Other character or account…"], null, ["none", "Nobody"]].filter(x => x !== 0);
+  const says = ([, t, sub]) => `${esc(t)}${sub != null && sub !== "" ? ` <span class="hi-sub">${esc(sub)}</span>` : ""}`;
   // (the button as wide as the widest thing it can say, any character's or account's name too, each lying unseen in
   // it: the pick changing never moves the words before it)
-  const sizers = [...items.filter(Boolean), ...(o?.chars || []).map(c => ["", c.name]), ...(o?.accounts || []).map(a => ["", accountName(a), "account"])]
+  const sizers = [...items.filter(Boolean), ...(o?.chars || []).map(c => ["", c.name]), ...(o?.accounts || []).map(a => ["", accountName(a), `account, ${n(a)}`])]
     .map(x => `<span class="hi-size" aria-hidden="true">${says(x)}</span>`).join("");
   const html = `<span class="hi-pick"><span class="hi-word${highlighted()?.length ? " on" : ""}">Highlight</span> for <span class="hi-drop"><button type="button" class="hi-btn" aria-haspopup="menu" aria-expanded="false"><span>${says(items.find(x => x && x[0] === at))}</span>${sizers}</button>`
     + `<span class="hi-menu" role="menu" hidden>${items.map(x => (x ? `<button type="button" role="menuitemradio" aria-checked="${x[0] === at}" class="hi-item" data-hi="${x[0]}">${says(x)}</button>` : '<span class="hi-sep"></span>')).join("")}</span></span></span>`;
