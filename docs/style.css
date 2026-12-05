@@ -561,6 +561,14 @@ a.lit::after { content: ""; position: absolute; left: calc(100% + 4px); top: 50%
 .td-mini input { font: inherit; font-size: 12px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; color-scheme: dark; }
 .td-mini input:hover, .td-mini input:focus { color: var(--text); border-color: var(--accent); }
 h2 > .h-more + .td-mini { margin-left: 14px; }
+/* whose needs to highlight: a small picker (Today's heading, the Rotations page) */
+.hi-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.hi-pick select { font: inherit; font-size: 15px; font-weight: 600; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1px 4px; color-scheme: dark; max-width: 240px; cursor: pointer; }
+.hi-pick select:hover, .hi-pick select:focus { border-color: var(--accent); }
+.hi-word.on { color: var(--todo); }
+.hi-line { margin: 18px 0 12px; text-align: center; }
+h2 > [data-highlight-pick] { margin: 0 auto; }  /* (in the middle of the heading, between its word and its link) */
+h2 > [data-highlight-pick] + .h-more { margin-left: 0; }
 .td-mini [hidden] { display: none; }
 .hdr-home { gap: 6px; }
 

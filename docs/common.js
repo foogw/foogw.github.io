@@ -331,7 +331,7 @@ const isTickedDungeon = id => USER_ALL_V3.dungeons.includes(+id);
    needs it and what on hover.
    Nothing when no character is marked a wannabe. need(kind, id) gives the hover text, or "". */
 function need(kind, id) {
-  const cs = wannabes(); if (!cs?.length) return [];
+  const cs = highlighted(); if (!cs?.length) return [];
   if (kind === "bonus") { const o = User.data(); return cs.map(c => [c, bonusNeeds(id, c, o).map(x => x.replace(/^.* hasn't maxed the /, "").replace(/ titles?$/, "")).join("; ")]).filter(([, x]) => x); }
   // (a need said short: "NM, HM" for a mission or dungeon; vanquish and elite needs have no words, " ")
   return cs.map(c => [c, NEEDS[kind](c, id)]).filter(([, x]) => x).map(([c, x]) => [c, x.trim()]);
@@ -365,7 +365,7 @@ const noteLi = n => `<li>${n}</li>`;
     card.classList.toggle("qcard", el.classList.contains("qstar"));
     card.classList.toggle("noneed", !rows.length && !note);
     card.innerHTML = (el.dataset.reward ? `<b class="reward">Reward</b>${el.dataset.reward}` : "")
-      + (rows.length ? `<b class="need">Wannabe GWAMMs still need this</b>${chars(rows)}` : "")
+      + (rows.length ? `<b class="need">${esc(highlightSays())} still need${typeof highlightFor() === "number" ? "s" : ""} this</b>${chars(rows)}` : "")
       + (note ? `<b class="free">${esc(note)}</b>` : "")
       + (list?.rows?.length ? `<b class="list">${esc(list.t)}</b>${chars(list.rows)}` : "")
       + (el.dataset.after || "");
@@ -458,10 +458,45 @@ function wannabes() {
   if (User.broken()) return null;
   return User.data().chars.filter(c => c.aim === "gwamm" && !c.hidden && !(c.modes || []).includes("presearing"));
 }
+// the characters whose needs the site highlights (the to-do links, their hover cards, the pills on the pages): the
+// all of them (not hidden, retired or pre-Searing) unless the visitor picked otherwise, the wannabe GWAMMs or one. The pick is the
+// site's, kept in this browser apart from the progress (not in a backup)
+const HIGHLIGHT_KEY = "highlight-for";
+const highlightFor = () => { let v = null; try { v = localStorage.getItem(HIGHLIGHT_KEY); } catch { /* storage blocked */ }
+  return v === "gwamm" ? "gwamm" : /^\d+$/.test(v || "") ? +v : "all"; };
+function highlighted() {
+  if (User.broken()) return null;
+  const f = highlightFor(), cs = User.data().chars;
+  if (f === "gwamm") return wannabes();
+  // (one that is gone: all of them again)
+  const one = typeof f === "number" ? cs.filter(c => c.id === f) : [];
+  return one.length ? one : cs.filter(c => !c.hidden && c.aim !== "retired" && !(c.modes || []).includes("presearing"));
+}
+const highlightSays = () => { const f = highlightFor(), one = typeof f === "number" && !User.broken() && User.data().chars.find(c => c.id === f);
+  return f === "gwamm" ? "Wannabe GWAMMs" : one ? one.name : "Your characters"; };
+// the picker, in every [data-highlight-pick] on the page: the wannabes, all, or a character by its account
+// (its word "Highlight" in the to-do links' green, while there is a character to highlight for)
+function highlightPicks() {
+  const boxes = document.querySelectorAll("[data-highlight-pick]");
+  if (!boxes.length) return;
+  const f = highlightFor(), o = User.broken() ? null : User.data(), cs = (o?.chars || []).filter(c => !c.hidden), one = typeof f === "number" && cs.some(c => c.id === f);
+  const opt = (v, t) => `<option value="${v}"${(v === f) || (v === "all" && typeof f === "number" && !one) ? " selected" : ""}>${esc(t)}</option>`;
+  const html = `<label class="hi-pick"><span class="hi-word${highlighted()?.length ? " on" : ""}">Highlight</span> for <select>${opt("all", "All characters")}${opt("gwamm", "Wannabe GWAMMs")}${(o?.accounts || []).map(a => { const mine = cs.filter(c => c.account === a.id);
+    return mine.length ? `<optgroup label="${esc(a.name || "Account")}">${mine.map(c => opt(c.id, c.name)).join("")}</optgroup>` : ""; }).join("")}</select></label>`;
+  // (a single character, or none: nothing to pick between, no picker)
+  for (const b of boxes) { b.hidden = cs.length < 2; b.innerHTML = cs.length < 2 ? "" : html; }
+}
+document.addEventListener("change", e => {
+  const sel = e.target.closest(".hi-pick select"); if (!sel) return;
+  try { if (sel.value === "all") localStorage.removeItem(HIGHLIGHT_KEY); else localStorage.setItem(HIGHLIGHT_KEY, sel.value); } catch { /* storage blocked */ }
+  dispatchEvent(new Event("userchange"));
+});
+addEventListener("userchange", highlightPicks);
+addEventListener("DOMContentLoaded", highlightPicks);
 // on a mission's, area's, dungeon's or boss's page: the wannabe GWAMMs still needing it (kind: of NEEDS), as pills, in
 // a slot drawn again as the progress changes (a tick there, or in another tab)
-const wannabePills = (kind, id) => { const who = (wannabes() || []).map(c => [c, NEEDS[kind](c, id)]).filter(([, x]) => x);
-  return who.length ? `<span class="dim">Wannabe GWAMMs still needing it:</span> ${who.map(([c, x]) => charPill(c, x.trim())).join("")}` : ""; };
+const wannabePills = (kind, id) => { const who = (highlighted() || []).map(c => [c, NEEDS[kind](c, id)]).filter(([, x]) => x);
+  return who.length ? `<span class="dim">${typeof highlightFor() === "number" ? "Still needs it" : `${esc(highlightSays())} still needing it`}:</span> ${who.map(([c, x]) => charPill(c, x.trim())).join("")}` : ""; };
 const wannabeNeeds = (kind, id) => `<p class="wb-needs" data-wb="${kind}:${id}">${wannabePills(kind, id)}</p>`;
 addEventListener("userchange", () => { for (const p of document.querySelectorAll("[data-wb]")) { const [k, id] = p.dataset.wb.split(":"); p.innerHTML = wannabePills(k, k === "check" ? id : +id); }
 });
