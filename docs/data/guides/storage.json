@@ -1,0 +1,288 @@
+{
+ "name": "Storage",
+ "sub": "From 20 inventory slots to 60, with 20 equipment slots, and up to 350 in the vault",
+ "stats": [
+  [
+   "A new character",
+   "20 inventory slots"
+  ],
+  [
+   "Built up",
+   "60 inventory slots + 20 equipment slots"
+  ],
+  [
+   "Vault",
+   "up to 14 panes, 350 slots"
+  ],
+  [
+   "Each material",
+   "up to 2,500"
+  ]
+ ],
+ "sections": [
+  {
+   "blocks": [
+    {
+     "img": {
+      "src": "img/guides/storage-inventory.png",
+      "side": true,
+      "width": 340,
+      "caption": "The five container slots, under the armor: backpack, belt pouch, two bags and the equipment pack. Click one to see inside."
+     }
+    },
+    {
+     "p": "A character's default backpack has 20 inventory slots. A belt pouch and two bags, upgraded, bring that to 60, and an equipment pack adds up to 20 {why:equipment slots|Slots in an equipment pack. They hold only weapons, armor and costumes, and none customized for another character.}. The account's vault holds up to 350 more, and up to 2,500 of each crafting material."
+    },
+    {
+     "p": "Every step and its price is below. All of it for one character: 1,300 gold and 45 gold Zaishen coins."
+    }
+   ]
+  },
+  {
+   "title": "On the character",
+   "blocks": [
+    {
+     "chart": "storage"
+    },
+    {
+     "h": "In what order"
+    },
+    {
+     "ol": [
+      "A belt pouch and two bags, 300 gold: 35 slots. Any merchant outside pre-Searing sells them; faction merchants take 80 gold each.",
+      "A Rune of Holding on each bag, 1,000 gold: 45 slots. Merchants sell it, faction merchants for 400.",
+      "A Small Equipment Pack, 2,500 gold at a merchant or 5 silver Zaishen coins from Pokhe: 5 equipment slots for the weapon sets you swap between.",
+      "With Zaishen coins, from Jessie Llam: the Light Equipment Pack first, 10 equipment slots for a single coin. Then a Superior Rune of Holding for each bag, which goes on top of the plain rune, the Rune of Belt Holding, and the bigger packs last: the Heavy one costs 15 coins for 10 equipment slots more than the Light."
+     ]
+    },
+    {
+     "note": "Jessie Llam and Pokhe stand in Embark Beach and in the Great Temple of Balthazar. A gold Zaishen coin is 10 silver ones, or 500 copper. Each of their trades also takes 50 or 100 gold, left out here."
+    },
+    {
+     "h": "Bags that start at 10"
+    },
+    {
+     "img": {
+      "src": "img/guides/storage-inventory-found.png",
+      "side": true,
+      "width": 340,
+      "caption": "A Charr Bag (green edge: unique) and Zehtuka's Pack in the bag slots."
+     }
+    },
+    {
+     "p": "Two bags hold 10 with no rune. The Charr Bag drops from Charr bosses in pre-Searing, in the Northlands and the Forsaken Tunnels. Zehtuka's Pack lies on the ground in the Desolation's explorable areas. Either goes in a bag slot, and a Superior Rune of Holding takes it to 15. In the chart, click a bag's picture to swap it for one, or to leave the slot empty."
+    }
+   ]
+  },
+  {
+   "title": "The Xunlai vault",
+   "blocks": [
+    {
+     "imgs": {
+      "srcs": [
+       "img/guides/storage-vault.jpg",
+       "img/guides/storage-materials.jpg"
+      ],
+      "caption": "The vault with every pane, the Anniversary one under the gift box; and the materials tab, under the hammer."
+     }
+    },
+    {
+     "p": "The vault belongs to the account: every character sees the same panes, the same materials and the same gold. Each character pays 50 gold once to open it, at a Xunlai Agent, and 50 more for the materials tab."
+    },
+    {
+     "grow": {
+      "head": [
+       "",
+       "Holds, and what each addition brings it to",
+       "At most"
+      ],
+      "rows": [
+       {
+        "name": "Item panes",
+        "cost": "25 slots a pane",
+        "start": [
+         "1",
+         "25 slots"
+        ],
+        "steps": [
+         {
+          "with": "A pane for each campaign",
+          "cost": "Free, 3 at most",
+          "n": [
+           "4",
+           "100 slots"
+          ]
+         },
+         {
+          "with": "Anniversary pane",
+          "cost": "A Proof of Legend, shown",
+          "n": [
+           "5",
+           "125 slots"
+          ]
+         },
+         {
+          "with": "9 bought panes",
+          "cost": [
+           [
+            "$",
+            "3.99"
+           ],
+           [
+            "t",
+            "each"
+           ]
+          ],
+          "n": [
+           "14",
+           "350 slots"
+          ]
+         }
+        ],
+        "end": [
+         "14",
+         "350 slots"
+        ],
+        "per": [
+         25,
+         "slots"
+        ],
+        "free": true
+       },
+       {
+        "name": "Each material",
+        "cost": [
+         [
+          "g",
+          "50"
+         ],
+         [
+          "t",
+          "a character"
+         ]
+        ],
+        "start": "250",
+        "steps": [
+         {
+          "with": "9 expansions, 250 more each",
+          "cost": [
+           [
+            "$",
+            "3.99"
+           ],
+           [
+            "t",
+            "each"
+           ]
+          ],
+          "n": "2,500"
+         }
+        ],
+        "end": "2,500"
+       }
+      ]
+     }
+    },
+    {
+     "ul": [
+      "The Anniversary pane: during the Anniversary Celebration, show a Proof of Legend to Palora, Sworn to Earth. She gives one voucher an account.",
+      "Materials past the limit go into ordinary slots as stacks.",
+      "Gold: the vault holds up to 1,000 platinum, a character 100.",
+      "Past all of that there are only more characters. A character slot is $5.99 in the store, 26 at most, and each one is 60 inventory slots and 20 equipment slots more: a mule."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Colors",
+   "blocks": [
+    {
+     "img": {
+      "src": "img/guides/storage-dyed.png",
+      "side": true,
+      "width": 340,
+      "caption": "A bag in a pre-nerf mixed color, between red and pink."
+     }
+    },
+    {
+     "p": "The backpack, belt pouches and plain bags take dye. The color shows on the container's icon in your inventory and nowhere else, so it is a way to tell your bags apart at a glance. Only the twelve plain colors work, not mixes."
+    },
+    {
+     "icons": [
+      [
+       "img/items/bag-black.png",
+       "Black"
+      ],
+      [
+       "img/items/bag-blue.png",
+       "Blue"
+      ],
+      [
+       "img/items/bag-brown.png",
+       "Brown"
+      ],
+      [
+       "img/items/bag-gray.png",
+       "Gray"
+      ],
+      [
+       "img/items/bag-green.png",
+       "Green"
+      ],
+      [
+       "img/items/bag-orange.png",
+       "Orange"
+      ],
+      [
+       "img/items/bag-pink.png",
+       "Pink"
+      ],
+      [
+       "img/items/bag-purple.png",
+       "Purple"
+      ],
+      [
+       "img/items/bag-red.png",
+       "Red"
+      ],
+      [
+       "img/items/bag-silver.png",
+       "Silver"
+      ],
+      [
+       "img/items/bag-white.png",
+       "White"
+      ],
+      [
+       "img/items/bag-yellow.png",
+       "Yellow"
+      ]
+     ]
+    },
+    {
+     "p": "Equipment packs accept the dye and stay as they are. A Charr Bag and Zehtuka's Pack don't change either."
+    },
+    {
+     "p": "Pre-nerf colors: before Nightfall, dyes were mixed in the inventory into a vial of mixed dye. Vials mixed back then still exist, and one of them is the only way to give a container a mixed color, like the bag in the picture."
+    }
+   ]
+  },
+  {
+   "title": "Good to know",
+   "blocks": [
+    {
+     "ul": [
+      "A rune stays in its bag for good. It can't be salvaged out.",
+      "Belt pouches and equipment packs take no Rune of Holding, and a Charr Bag or Zehtuka's Pack takes only the superior one.",
+      "A container can be taken off, traded or stored only while empty.",
+      "Equipment slots hold weapons, armor and costumes only, and none customized for another character. Nothing in them can be salvaged, and the all-bags window (F9) leaves them out.",
+      "Each hero holds a weapon and an off-hand item, the off-hand even beside a two-handed weapon: spare room for weapons you keep.",
+      "There is no vault in pre-Searing, and none for a character under Melandru's Accord.",
+      "A Xunlai Chest opens the vault at once, but a new character must first open the account with a Xunlai Agent.",
+      "PvP characters use the vault free, once another character has opened it."
+     ]
+    }
+   ]
+  }
+ ]
+}

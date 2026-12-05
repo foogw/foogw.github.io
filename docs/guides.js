@@ -322,6 +322,11 @@ function blockHTML(x, g) {
   // (size: [width, height] of the picture: its space held before it loads, so the page doesn't jump when it does)
   if (x.img) return `<figure class="gd-fig${x.img.side ? " side" : x.img.center ? " center" : ""}"${(x.img.side || x.img.center) && x.img.width ? ` style="width: min(${+x.img.width}px, ${x.img.side ? 55 : 100}%)"` : ""}><a href="${esc(x.img.src)}" target="_blank"><img src="${esc(x.img.src)}" alt="" loading="lazy"${x.img.size ? ` width="${+x.img.size[0]}" height="${+x.img.size[1]}"` : ""}></a>
     <figcaption>${text(x.img.caption)}</figcaption></figure>`;
+  // a growth chart (grow.js): one given here, or the storage one (data/storage.js), which My Characters' Storage tab shows too
+  if (x.grow) return growHTML(x.grow);
+  if (x.chart === "storage") return growHTML(STORAGE_CHART);
+  // a row of small pictures, each with its word under it ({icons: [[src, word]]})
+  if (x.icons) return `<div class="gd-icons">${x.icons.map(([src, w]) => `<span><img src="${esc(src)}" alt="" loading="lazy">${esc(w)}</span>`).join("")}</div>`;
   if (x.builds) return `<div class="gd-builds">${x.builds.map(buildHTML).join("")}</div>`;
   if (x.capCalc) return capCalcHTML(x.capCalc, g);
   if (x.hpCalc) return hpCalcHTML(x.hpCalc, g);

@@ -106,6 +106,13 @@ const GW_GUIDES = {
       "name": "Weapons, Mods and Inscriptions",
       "summary": "What a weapon carries besides its damage: OS and inscribable, what can be changed on each kind, where each drops and the odd ones out, every inscription, prefix and suffix, and the bonuses only OS weapons have.",
       "tags": ["Weapons", "Inscriptions", "OS", "Mods"]
+    },
+    {
+      "id": "storage",
+      "group": "items",
+      "name": "Storage",
+      "summary": "Every way to hold more and what each costs: bags, belt pouches, runes of holding, equipment packs, the Xunlai vault and its panes, material storage, and dyeing your bags.",
+      "tags": ["Storage", "Bags", "Equipment packs", "Xunlai"]
     }
   ]
 };

@@ -1231,6 +1231,93 @@ a.hchip { text-decoration: none; }
 .gd-table th { border-top: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
 .gd-table td:first-child { font-weight: 700; }
 .gd-table td.gd-both { text-align: center; }
+/* a growth chart (grow.js): a row a thing, its box, its steps each in a column, its size at the end; a sum under them */
+.gd-grow { width: fit-content; max-width: 100%; box-sizing: border-box; overflow-x: auto; display: grid; grid-template-columns: max-content repeat(var(--grow-cols, 1), max-content) max-content; margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 14px; }
+.gd-grow-head, .gd-grow-row { display: contents; }
+.gd-grow-row[hidden] { display: none; }
+.gd-grow-head > span { padding: 6px 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); text-align: right; }
+.gd-grow-row > * { padding: 10px 12px; border-top: 1px solid var(--line); display: flex; align-items: center; min-height: 62px; box-sizing: border-box; }  /* (one height, whatever the row holds: nothing moves when a kind is swapped) */
+.gd-grow-name { gap: 10px; }
+.gd-grow-opt small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+/* (the steps' cell lies over the chart's step columns and hands them on: each step in its column) */
+.gd-grow-steps, .gd-grow-head > span:nth-child(2) { grid-column: 2 / span var(--grow-cols, 1); }
+.gd-grow-row > .gd-grow-steps { display: grid; grid-template-columns: subgrid; align-items: center; }
+/* (the sum's row: Max in the first step column, its coins under the column they are spent in) */
+.gd-grow-all { grid-column: 1; grid-row: 1; }
+.gd-grow-coins { grid-row: 1; padding-left: 6px; font-size: 15px; }
+/* (the row that sizes the columns: there, with no height, unseen) */
+.gd-grow-sizer > * { height: 0; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border: 0 !important; overflow: hidden; visibility: hidden; }
+.gd-grow-n { font-size: 18px; flex: 0 0 auto; min-width: 40px; text-align: center; }
+.gd-grow-add { min-width: 30px; font-size: 15px; text-align: left; white-space: nowrap; }
+/* a step: a box as the thing's own is: what it adds ("+5"), its picture, its name, its price small under it; a click
+   leaves it out, dimmed, or adds it back. The row reads 5 + 5 + 5, its end the sum. The steps share the row's width */
+.gd-grow-arrow { display: flex; align-items: center; gap: 6px; margin-right: 10px; box-sizing: border-box; padding: 4px 8px 4px 6px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
+.gd-grow-arrow:hover, .gd-grow-arrow:focus-visible { background: var(--panel-2); }
+/* (left out: dimmed, but for its price on hover) */
+.gd-grow-arrow[aria-pressed="false"] > b, .gd-grow-arrow[aria-pressed="false"] > img, .gd-grow-arrow[aria-pressed="false"] .gd-grow-with { opacity: .35; }
+.gd-grow-arrow img { width: 28px; height: 28px; }
+.gd-grow-with { font-size: 13px; }
+/* (the thing itself, a box as its steps are: the size it comes with, its picture, its name; one with kinds is a button,
+   each click the next kind) */
+.gd-grow-box { display: flex; align-items: center; gap: 8px; flex: 1; box-sizing: border-box; padding: 4px 10px 4px 6px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; white-space: nowrap; }
+button.gd-grow-box { cursor: pointer; }
+button.gd-grow-box:hover, button.gd-grow-box:focus-visible { background: var(--panel-2); }
+.gd-grow-box .gd-grow-n { min-width: 26px; }
+.gd-grow-box img { width: 28px; height: 28px; }
+.gd-grow-box b:not(.gd-grow-n) { font-size: 13px; }
+.gd-grow-sum .gd-grow-name { padding-left: 18px; }
+.gd-grow-opt .gd-grow-cost { display: block; position: static; padding: 0; border: 0; background: none; box-shadow: none; font-size: 12px; color: var(--muted); }
+/* (a price shows on hover, or with the keyboard on it: a small bubble over its box) */
+.gd-grow-box, .gd-grow-arrow { position: relative; }
+.gd-grow-cost { display: none; position: absolute; left: 8px; bottom: calc(100% + 4px); z-index: 5; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); font-size: 12.5px; font-weight: 400; color: var(--text); white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, .4); }
+.gd-grow-box:hover .gd-grow-cost, .gd-grow-arrow:hover .gd-grow-cost, .gd-grow-box:focus-visible .gd-grow-cost, .gd-grow-arrow:focus-visible .gd-grow-cost { display: block; }
+.ch-storage-said { margin: 0 0 10px; }
+.gd-grow-head > span:nth-child(-n+2) { text-align: left; }
+.gd-grow-n small, .gd-grow-end small { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.gd-grow-alt .gd-grow-name b { font-weight: 400; }
+.gd-grow-opt { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); font-size: 12.5px; line-height: 1.25; }
+.gd-grow-opt img { width: 32px; height: 32px; }
+/* (the options one over the other, the ones not shown kept for their width: the box as wide as the widest, the arrow after it still) */
+.gd-grow-opts { display: grid; }
+.gd-grow-opts > .gd-grow-opt { grid-area: 1 / 1; }
+.gd-grow-opt[hidden] { display: flex; visibility: hidden; }
+.gd-grow-opt { min-height: 46px; box-sizing: border-box; }
+.gd-grow-none .gd-grow-box img { opacity: .3; filter: grayscale(1); }
+.gd-grow-none .gd-grow-box .gd-grow-n { color: var(--muted); }
+.gd-grow-none .gd-grow-name b { font-weight: 400; color: var(--muted); }
+.gd-grow-opt { min-width: var(--grow-arrow); } .gd-grow-opt .gd-grow-n { margin-left: auto; }
+.gd-grow-pick { display: flex; align-items: center; gap: 6px; }
+.gd-grow-pick button { width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; }
+.gd-grow-pick button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.gd-grow-pick button:disabled { opacity: .35; cursor: default; }
+/* a price: gold in its own yellow with the coin, Zaishen coins in theirs, the store's dollars in a chip */
+.gd-cost { white-space: nowrap; font-weight: 700; }
+.gd-cost img { width: 14px !important; height: 14px !important; vertical-align: -2px; margin-left: 2px; display: inline; }
+.gd-cost-g { color: #e8c75a; }
+.gd-cost-z { color: #7fc8ff; } .gd-cost-zs { color: #b9c4cf; }
+.gd-cost-z img, .gd-cost-zs img { width: 16px !important; height: 16px !important; vertical-align: -3px; }
+.gd-cost-usd { color: #8fdc9a; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; font-weight: 400; }
+.gd-grow-end { justify-content: flex-end; font-size: 20px; color: var(--accent); min-width: 3em; }
+.gd-grow-row > .gd-grow-end { flex-direction: column; align-items: flex-end; justify-content: center; }
+.gd-grow-row > .gd-grow-total { white-space: nowrap; }
+/* two columns of ends, under one heading: each row's size over the sum it counts in, the "+" between the two sums */
+.gd-grow-two { grid-template-columns: max-content repeat(var(--grow-cols, 1), max-content) max-content max-content; }
+.gd-grow-two .gd-grow-head > span:last-child { grid-column: span 2; text-align: center; }
+.gd-grow-two .gd-grow-row > .gd-grow-end { align-items: center; }
+.gd-grow-two .gd-grow-end small { text-align: center; }
+.gd-grow-total-plus { position: relative; }
+.gd-grow-total-plus::before { content: "+"; position: absolute; left: -5px; top: 10px; }
+.gd-grow-alt > .gd-grow-end { color: var(--muted); font-size: 16px; }
+.gd-grow-sum > * { background: var(--panel-2); }
+.gd-grow-sum .gd-grow-steps { color: var(--muted); font-size: 13px; }
+.gd-grow-all { display: flex; gap: 6px; }
+.gd-grow-all button { padding: 3px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+.gd-grow-all button:hover { border-color: var(--accent); color: var(--accent); }
+.gd-grow-sum > :first-child { border-bottom-left-radius: 8px; } .gd-grow-sum > :last-child { border-bottom-right-radius: 8px; }
+@media (max-width: 600px) { .gd-grow { grid-template-columns: minmax(0, 1fr) max-content; } .gd-grow-two { grid-template-columns: minmax(0, 1fr) max-content max-content; } .gd-grow-head > span:first-child { display: none; } .gd-grow-steps, .gd-grow-head > span:nth-child(2) { grid-column: 1; } .gd-grow-row > .gd-grow-steps { display: flex; flex-wrap: wrap; } .gd-grow-name { grid-column: 1 / -1; padding-bottom: 0; } .gd-grow-steps, .gd-grow-row > .gd-grow-end, .gd-grow-row > .gd-grow-gap { border-top: 0; } }
+.gd-icons { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0; }
+.gd-icons span { display: flex; flex-direction: column; align-items: center; font-size: 12px; color: var(--muted); }
+.gd-icons img { width: 48px; height: 48px; }
 .gd-notes { list-style: none; padding-left: 0 !important; font-size: 13px; color: var(--muted); }
 .gd-qa dt { font-weight: 700; margin-top: 12px; }
 .gd-qa dd { margin: 2px 0 0; }
