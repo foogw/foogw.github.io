@@ -36,7 +36,6 @@ const GW_GUIDES = {
     {
       "id": "treasure",
       "group": "solo",
-      "wip": true,
       "tabs": true,
       "name": "Nightfall Treasure",
       "summary": "The twelve treasures of Elona and the Realm of Torment on their maps, the way to each, richest first; once a month per character.",
@@ -102,6 +101,7 @@ const GW_GUIDES = {
     {
       "id": "weapons",
       "group": "items",
+      "wip": true,
       "tabs": true,
       "name": "Weapons, Mods and Inscriptions",
       "summary": "What a weapon carries besides its damage: OS and inscribable, what can be changed on each kind, where each drops and the odd ones out, every inscription, prefix and suffix, and the bonuses only OS weapons have.",
