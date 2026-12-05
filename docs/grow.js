@@ -50,9 +50,8 @@ function growHTML(grow) {
   const sizer = `<div class="gd-grow-row gd-grow-sizer" aria-hidden="true"><span class="gd-grow-name">${box({ ...widest, start: "20", cost: "" })}</span><span class="gd-grow-steps">${
     [...Array(cols).keys()].map(k => { const r = stepAt(k); return r ? stepHTML({ lead: k }, { ...r.steps[k - (r.lead || 0)], cost: "" }, 5, 0) : ""; }).join("")}</span>${size("20", "gd-grow-end")}${two ? size("20", "gd-grow-end") : ""}</div>`.replace(/ data-grow-(toggle|kind)\b/g, " tabindex=\"-1\" disabled");
   return `<div class="gd-grow${two ? " gd-grow-two" : ""}" style="--grow-cols: ${cols}"><div class="gd-grow-head">${head.map(h => `<span>${esc(h)}</span>`).join("")}</div>${sizer}${grow.rows.flatMap((r, gi) => (r.variants ? r.variants.map((v, vi) => row(v, vi, gi)) : [row(r, undefined, gi)])).join("")}${grow.sum ?
-    `<div class="gd-grow-row gd-grow-sum"><span class="gd-grow-name"><span><b>${esc(grow.sum.name)}</b> <span class="gd-grow-all">(<button type="button" class="link" data-grow-all="min">min</button>, <button type="button" class="link" data-grow-all="max">max</button>, TODO REMOVE)</span></span></span><span class="gd-grow-steps"><span class="gd-grow-coins" style="grid-column: ${grow.sum.at || 1}">${parts(grow.sum.note || "")}</span></span><b class="gd-grow-end gd-grow-total"><span class="gd-grow-sum-n">${esc(grow.sum.n)}</span>${grow.sum.unit ? `<small>${text(grow.sum.unit)}</small>` : ""}</b>${two ?
+    `<div class="gd-grow-row gd-grow-sum"><span class="gd-grow-name"><span><b>${esc(grow.sum.name)}</b></span></span><span class="gd-grow-steps"><span class="gd-grow-coins" style="grid-column: ${grow.sum.at || 1}">${parts(grow.sum.note || "")}</span></span><b class="gd-grow-end gd-grow-total"><span class="gd-grow-sum-n">${esc(grow.sum.n)}</span>${grow.sum.unit ? `<small>${text(grow.sum.unit)}</small>` : ""}</b>${two ?
       `<b class="gd-grow-end gd-grow-total gd-grow-total-plus"><span class="gd-grow-plus">${esc(grow.sum.plus)}</span>${grow.sum.plusUnit ? `<small>${text(grow.sum.plusUnit)}</small>` : ""}</b>` : ""}</div>` : ""}</div>`; }
-// TODO: remove the sum's "(min, max, TODO REMOVE)" (and data-grow-all below): there to set characters up with
 document.addEventListener("click", e => {
   // a growth chart's pick (the next or the one before) and its steps' switches: the row's end and the chart's sum (its size
   // and its prices) follow
@@ -69,7 +68,7 @@ document.addEventListener("click", e => {
     if (!("free" in next.dataset)) { const last = mine.map(b => b.getAttribute("aria-pressed")).lastIndexOf("true");
       mine.forEach((b, k) => b.setAttribute("aria-pressed", k <= last)); }
     for (const r of all) r.hidden = r !== next;
-    // (the kind last shown, an empty slot aside: the one Max brings back)
+    // (the kind last shown, an empty slot aside: the one an empty slot is filled as it was left)
     if (!next.classList.contains("gd-grow-none")) for (const r of all) r.toggleAttribute("data-grow-last", r === next);
     next.querySelector("[data-grow-kind]").focus();
   }
@@ -85,20 +84,7 @@ document.addEventListener("click", e => {
     growStep.setAttribute("aria-pressed", on);
     if (!("free" in row.dataset)) all.forEach((b, k) => { if (on ? k < i : k > i) b.setAttribute("aria-pressed", on); });
   }
-  // (Min, Max: every slot emptied where it can be, every step off, the smallest pick; or all of it back, each slot with the
-  // kind it last had)
-  const growAll = e.target.closest("[data-grow-all]");
-  if (growAll) {
-    const chart = growAll.closest(".gd-grow"), max = growAll.dataset.growAll === "max", groups = {};
-    for (const r of chart.querySelectorAll("[data-grow-group]")) (groups[r.dataset.growGroup] ||= []).push(r);
-    for (const rows of Object.values(groups)) { const keep = max ? rows.find(r => r.hasAttribute("data-grow-last")) || rows[0] : rows.find(r => r.classList.contains("gd-grow-none")) || rows[0];
-      for (const r of rows) r.hidden = r !== keep; }
-    for (const b of chart.querySelectorAll("[data-grow-toggle]")) b.setAttribute("aria-pressed", max);
-    for (const box of chart.querySelectorAll(".gd-grow-pick")) { const opts = [...box.querySelectorAll(".gd-grow-opt")], now = max ? opts.at(-1) : opts[0];
-      for (const o of opts) o.hidden = o !== now;
-      const [less, more] = box.querySelectorAll("[data-grow-pick]"); less.disabled = !max; more.disabled = max; }
-  }
-  if (pick || growStep || kind || growAll) { const chart = (pick || growStep || kind || growAll).closest(".gd-grow");
+  if (pick || growStep || kind) { const chart = (pick || growStep || kind).closest(".gd-grow");
     growUpdate(chart); chart.dispatchEvent(new CustomEvent("growchange", { bubbles: true })); }
 });
 // the sizes after each step, each row's end and the sum (its size and its prices), from what is shown and switched on

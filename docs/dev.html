@@ -50,6 +50,10 @@
         <button type="button" class="u-btn u-hold danger" id="dev-clear" data-hold="3000" title="Hold 3 seconds: everything the site keeps in this browser goes">Clear all</button>
         <button type="button" class="u-btn u-hold" id="dev-stash-apply" data-hold="2000" title="Hold 2 seconds: the stash replaces what's saved" hidden>Apply the stash</button>
       </div>
+      <!-- changes to the saved progress, every character's at once -->
+      <div class="dev-test"><span class="dev-lbl dev-lbl-danger">Change current user data:</span>
+        <button type="button" class="u-btn u-hold" id="dev-storage" data-hold="1000" title="Hold a second: every character's storage (its Storage tab) is set to the most it can be; a pre-Searing character's to the most pre-Searing gives">Max storage for all characters</button>
+      </div>
       <!-- one stash: the saved progress as it stands, put aside in this browser (nowhere else) and brought back -->
       <div class="dev-test"><span class="dev-lbl" id="dev-stash-lbl">Override stash:</span>
         <button type="button" class="u-btn u-hold" id="dev-stash" data-hold="1000" title="Hold a second: the saved progress is put aside as it stands, in this browser only (one stash: the last one kept)">Stash current</button>
@@ -90,6 +94,18 @@
     said(`Done: ${n} item${n === 1 ? "" : "s"} cleared. The site starts afresh.`);
     dispatchEvent(new Event("userchange")); globalThis.headerChar?.();
     showStash();
+  });
+  // every character's storage at its most: a belt pouch with its rune, two bags with both runes (a Charr Bag or Zehtuka's
+  // Pack it has stays one) and the Heavy Equipment Pack; a pre-Searing character's: a belt pouch, two Charr Bags and the
+  // Small Equipment Pack
+  hold($("dev-storage"), () => {
+    if (User.broken()) return said("The saved progress can't be read: nothing changed.");
+    const o = User.data();
+    for (const c of o.chars) { const st = storageNew(c.storage) || storageNew(STORAGE_NONE);
+      c.storage = isPreSearing(c) ? [[1, 4], [1, 1], [2, 2], [2, 2], 1] : [[1, 4], [1, 2], [st[2][0] || 1, 3], [st[3][0] || 1, 3], 4]; }
+    if (!User.save(o)) return said("The change wasn't saved.");
+    dispatchEvent(new Event("userchange"));
+    said(`Done: the storage of ${o.chars.length} character${o.chars.length === 1 ? "" : "s"} is at its most.`);
   });
   // the stash: the progress as kept, with the picked character, and when; one only
   const STASH = "gw-dev-stash";
