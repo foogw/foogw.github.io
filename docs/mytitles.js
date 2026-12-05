@@ -101,7 +101,11 @@ const MARK = "Marked by hand", TICKS = "From your ticks";
 // comes from
 // Storage maxed: read off the character's storage (the Storage tab), never marked: every container at its largest. A
 // pre-Searing character's largest is what pre-Searing gives: a belt pouch, two Charr Bags, the Small Equipment Pack
-const storageSlots = c => { const st = storageNew(c.storage) || STORAGE_NONE; return [st.slice(0, 4).reduce((n, [t, r]) => n + (t ? r * 5 : 0), 0), st[4] * 5]; };
+// (a character's storage as it is shown: a pre-Searing one's cut down to what pre-Searing gives, as its Storage tab's
+// chart does: a pouch held is the plain one, a bag held a Charr Bag, a pack held the Small one)
+const storageShown = c => { const st = storageNew(c.storage) || STORAGE_NONE;
+  return !isPreSearing(c) ? st : [[1, 4], st[1][0] ? [1, 1] : [0, 0], ...[st[2], st[3]].map(([t]) => (t ? [2, 2] : [0, 0])), st[4] ? 1 : 0]; };
+const storageSlots = c => { const st = storageShown(c); return [st.slice(0, 4).reduce((n, [t, r]) => n + (t ? r * 5 : 0), 0), st[4] * 5]; };
 const storageMost = c => (isPreSearing(c) ? [45, 5] : [60, 20]);
 const storageMaxed = c => { const [inv, eq] = storageSlots(c), [i, e] = storageMost(c); return inv >= i && eq >= e; };
 const STORAGE_ITEM = { id: "storage", name: "Storage maxed", mark: false, known: storageMaxed,

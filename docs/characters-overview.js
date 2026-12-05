@@ -25,19 +25,25 @@
     ["bday", "Birthday", "The day it was made (UTC), or the month or year, as far as its age tells"],
     ["titles", "Titles maxed", "The titles it has maxed, that Kind of a Big Deal counts (coloured by its rank)", "num"],
     ["checks", "Checklist", "Its Checklist tab's items done, by its ticks or marked by hand", "num"],
-    ["bags", "Bags", "Its belt pouch, two bags and equipment pack, as set on its Storage tab. Gray: no rune of holding yet (a plain bag darker: 5 slots). In color: as large as it gets (the pack: the Heavy). A green half frame: a Charr Bag. Sorted by the slots"],
+    ["bags", "Bags", "Its belt pouch, two bags and equipment pack, as set on its Storage tab. Gray: no rune of holding yet (a plain bag darker: 5 slots). In color: as large as it gets (the pack: the Heavy; in pre-Searing: whatever it holds). A green line under it: a Charr Bag. A frame around the four: storage maxed (for a pre-Searing character, all that pre-Searing gives). Sorted by the slots"],
     ["xp", "Experience", "As last typed in on its Edit tab (hover: when)", "num"],
     ["hours", "Hours outside / played", "Hours played outside and in all, as last typed in on its Edit tab, and the share outside; sorted by the share", "num"],
     ["aim", "Aim", "What it's played for, picked on its Edit tab. Wannabe GWAMM: the Zaishen dailies and the pages of what it still needs list it. Retired: no longer played, left out of the Today page's suggestions"]];
   // its bags, four icons: the belt pouch, the two bags, the equipment pack. One not held: a faint place. A pouch or bag
   // short of its runes of holding: gray (a plain bag with none: dark gray); as large as it gets: in color. A Charr Bag
-  // has a green half frame (Zehtuka's Pack looks the same, without). The pack: the one held, gray short of the Heavy.
+  // has a green line under it (Zehtuka's Pack looks the same, without). The pack: the one held, gray short of the Heavy.
+  // A pre-Searing character's: cut down to what pre-Searing gives (storageShown, mytitles.js), and all of that in color.
+  // All of it as large as the character can have (a pre-Searing one: what pre-Searing gives): a frame around the four.
   const PACKS = ["", "Small", "Light", "Large", "Heavy"], BAGS = ["", "Bag", "Charr Bag", "Zehtuka's Pack"];
-  const bagIcon = (img, look, tip, back) => `<span class="ov-bag ov-bag-${look}${back ? ` ov-bag-${back}` : ""}" title="${esc(tip)}"><img src="img/items/${img}.png" alt=""></span>`;
-  const bags = c => { const st = storageNew(c.storage) || STORAGE_NONE, [, [pt, pr], ...two] = st, pack = st[4];
-    return `<span class="ov-bags">${pt ? bagIcon("belt-pouch", pr > 1 ? "full" : "gray", `Belt Pouch, ${pr * 5} slots`) : bagIcon("belt-pouch", "none", "No belt pouch")}${
-      two.slice(0, 2).map(([t, r]) => t ? bagIcon(["", "bag", "charr-bag", "zehtukas-pack"][t], r > 2 ? "full" : r > 1 ? "gray" : "dark", `${BAGS[t]}, ${r * 5} slots`, t === 2 ? "charr" : "") : bagIcon("bag", "none", "No bag")).join("")}${
-      pack ? bagIcon(`${PACKS[pack].toLowerCase()}-equipment-pack`, pack > 3 ? "full" : "gray", `${PACKS[pack]} Equipment Pack, ${pack * 5} slots`) : bagIcon("small-equipment-pack", "none", "No equipment pack")}</span>`; };
+  // (one hover box for the four, the site's own: a line each, its slots first)
+  const bagIcon = (img, look, back) => `<span class="ov-bag ov-bag-${look}${back ? ` ov-bag-${back}` : ""}"><img src="img/items/${img}.png" alt=""></span>`;
+  const bagsTip = c => { const st = storageShown(c);
+    return [st[1][0] ? `${st[1][1] * 5}: Belt Pouch` : "0: (no belt pouch)", ...[st[2], st[3]].map(([t, r]) => (t ? `${r * 5}: ${BAGS[t]}` : "0: (no bag)")),
+      st[4] ? `${st[4] * 5}: ${PACKS[st[4]]} Equipment Pack` : "0: (no equipment pack)"].join("\n"); };
+  const bags = c => { const st = storageShown(c), [, [pt, pr], ...two] = st, pack = st[4], pre = isPreSearing(c);
+    return `<span class="ov-bags${storageMaxed(c) ? " ov-bags-max" : ""}">${pt ? bagIcon("belt-pouch", pre || pr > 1 ? "full" : "gray") : bagIcon("belt-pouch", "none")}${
+      two.slice(0, 2).map(([t, r]) => t ? bagIcon(["", "bag", "charr-bag", "zehtukas-pack"][t], pre || r > 2 ? "full" : r > 1 ? "gray" : "dark", t === 2 ? "charr" : "") : bagIcon("bag", "none")).join("")}${
+      pack ? bagIcon(`${PACKS[pack].toLowerCase()}-equipment-pack`, pre || pack > 3 ? "full" : "gray") : bagIcon("small-equipment-pack", "none")}</span>`; };
   // the share of its hours played outside, once both are typed in
   const outsidePct = c => (c.played && c.playedOutside ? 100 * c.playedOutside[0] / c.played[0] : NaN);
   // a reading typed in on the Edit tab: its amount as there (amountSaid: 12.5m, 12,345), when in the tip
@@ -65,7 +71,7 @@
         <td${bd === "?" ? ' class="dim"' : bdColor(bdKey, bdLo, bdHi)}>${bd === "?" ? edit("Not known closely enough yet: add what /age says on its Edit tab", "?") : go(c, "characters-birthdays", "Its Birthdays row: the age, the range, when to check /age", bd)}</td>
         <td class="num">${go(c, "characters?tab=titles", `Its Titles tab (Kind of a Big Deal rank ${kbd})`, `<span class="u-gwamm" data-rank="${kbd}" style="font-weight: 600">${maxed}</span>`)}</td>
         <td class="num">${go(c, "characters?tab=check", "Its Checklist tab", `<span class="u-gwamm" data-rank="${Math.round(6 * done / total)}" style="font-weight: 600">${done}</span> <span class="dim">/ ${total}</span>`)}</td>
-        <td>${go(c, "characters?tab=storage", "Its Storage tab", bags(c))}</td>
+        <td><a class="ov-go" href="characters?tab=storage" data-go="${c.id}" data-tip="${esc(bagsTip(c))}">${bags(c)}</a></td>
         <td class="num">${edit("Typed in on its Edit tab", reading(c, "xp"))}</td><td class="num">${edit("Typed in on its Edit tab", hours(c))}</td><td>${edit("Picked on its Edit tab", USER_AIMS[c.aim || ""])}</td></tr>`;
       return { id: c.id, i, html, key: { acct: o.accounts.indexOf(acctOf(c)), name: c.name.toLowerCase(), made: made || 9, ...Object.fromEntries(Object.keys(USER_MODES).map(m => [m, (c.modes || []).includes(m) ? 0 : 1])),
         bday: bdKey, titles: maxed, checks: done, bags: storageSlots(c)[0] + storageSlots(c)[1], aim: { gwamm: 0, retired: 2 }[c.aim] ?? 1,
