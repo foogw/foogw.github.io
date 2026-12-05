@@ -72,7 +72,7 @@ const storageChart = c => (isPreSearing(c) ? STORAGE_CHART_PRE : STORAGE_CHART);
 const storageOf = c => storageNew(c.storage) || storageNew(STORAGE_NONE);
 function drawStorage(c) {
   const st = storageOf(c), slot = ([t, r]) => (t ? { id: t, n: r * 5 } : { none: true, n: r * 5 });
-  $("ch-storage").innerHTML = `<p class="dim ch-storage-said">What ${esc(c.name)} carries. Click a container to change it, an upgrade to add it or take it off. The <a href="guides?storage">storage guide</a> has where each comes from.</p>${growHTML(storageChart(c))}`;
+  $("ch-storage").innerHTML = `<p class="dim ch-storage-said">Click a container to change it, an upgrade to add it or take it off.</p>${growHTML(storageChart(c))}`;
   growApply($("ch-storage").querySelector(".gd-grow"), [, slot(st[1]), slot(st[2]), slot(st[3]), st[4] ? { id: st[4] } : { none: true }]);
 }
 const setStorage = (c, st) => { const kept = storageKept(st); if (kept) c.storage = kept; else delete c.storage; };

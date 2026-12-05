@@ -308,18 +308,12 @@ const STORAGE_CHART = {
   }
  ],
  "sum": {
-  "name": "All five",
-  "note": [
-   [
-    "z",
-    "45"
-   ]
-  ],
+  "name": "Total",
+  "note": "",
   "n": "60",
   "plus": "20",
   "unit": "inventory",
-  "plusUnit": "{why:equipment|Slots in an equipment pack. They hold only weapons, armor and costumes, and none customized for another character.}",
-  "at": 2
+  "plusUnit": "{why:equipment|Slots in an equipment pack. They hold only weapons, armor and costumes, and none customized for another character.}"
  },
  "prices": false
 };
@@ -419,7 +413,7 @@ const STORAGE_CHART_PRE = {
   }
  ],
  "sum": {
-  "name": "All five",
+  "name": "Total",
   "note": "",
   "n": "45",
   "unit": "inventory",

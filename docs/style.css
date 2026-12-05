@@ -1250,8 +1250,7 @@ a.hchip { text-decoration: none; }
 /* (the steps' cell lies over the chart's step columns and hands them on: each step in its column) */
 .gd-grow-steps, .gd-grow-head > span:nth-child(2) { grid-column: 2 / span var(--grow-cols, 1); }
 .gd-grow-row > .gd-grow-steps { display: grid; grid-template-columns: subgrid; align-items: center; }
-/* (the sum's row: Max in the first step column, its coins under the column they are spent in) */
-.gd-grow-all { grid-column: 1; grid-row: 1; }
+/* (the sum's row: a note of it under the step column it is about) */
 .gd-grow-coins { grid-row: 1; padding-left: 6px; font-size: 15px; }
 /* (the row that sizes the columns: there, with no height, unseen) */
 .gd-grow-sizer > * { height: 0; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border: 0 !important; overflow: hidden; visibility: hidden; }
@@ -1318,11 +1317,10 @@ button.gd-grow-box:hover, button.gd-grow-box:focus-visible { background: var(--p
 .gd-grow-alt > .gd-grow-end { color: var(--muted); font-size: 16px; }
 .gd-grow-sum > * { background: var(--panel-2); }
 .gd-grow-sum .gd-grow-steps { color: var(--muted); font-size: 13px; }
-.gd-grow-all { display: flex; gap: 6px; }
-.gd-grow-all button { padding: 3px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
-.gd-grow-all button:hover { border-color: var(--accent); color: var(--accent); }
+.gd-grow-all { font-weight: 400; color: var(--muted); }
+.gd-grow-all button { font: inherit; }
 .gd-grow-sum > :first-child { border-bottom-left-radius: 8px; } .gd-grow-sum > :last-child { border-bottom-right-radius: 8px; }
-@media (max-width: 600px) { .gd-grow { grid-template-columns: minmax(0, 1fr) max-content; } .gd-grow-two { grid-template-columns: minmax(0, 1fr) max-content max-content; } .gd-grow-head > span:first-child { display: none; } .gd-grow-steps, .gd-grow-head > span:nth-child(2) { grid-column: 1; } .gd-grow-row > .gd-grow-steps { display: flex; flex-wrap: wrap; } .gd-grow-name { grid-column: 1 / -1; padding-bottom: 0; } .gd-grow-steps, .gd-grow-row > .gd-grow-end, .gd-grow-row > .gd-grow-gap { border-top: 0; } }
+@media (max-width: 600px) { .gd-grow { grid-template-columns: minmax(0, 1fr) max-content; } .gd-grow-two { grid-template-columns: minmax(0, 1fr) max-content max-content; } .gd-grow-head > span:first-child { display: none; } .gd-grow-steps, .gd-grow-head > span:nth-child(2) { grid-column: 1; } .gd-grow-row > .gd-grow-steps { display: flex; flex-wrap: wrap; } .gd-grow-arrow { margin-right: 0; white-space: normal; min-width: 0; } .gd-grow-row > .gd-grow-steps { min-width: 0; } .gd-grow-name { grid-column: 1 / -1; padding-bottom: 0; } .gd-grow-steps, .gd-grow-row > .gd-grow-end, .gd-grow-row > .gd-grow-gap { border-top: 0; } }
 .gd-icons { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0; }
 .gd-icons span { display: flex; flex-direction: column; align-items: center; font-size: 12px; color: var(--muted); }
 .gd-icons img { width: 48px; height: 48px; }
