@@ -31,7 +31,7 @@
      }
     },
     {
-     "p": "A character's default backpack has 20 inventory slots. A belt pouch and two bags, upgraded, bring that to 60, and an equipment pack adds up to 20 {why:equipment slots|Slots in an equipment pack. They hold only weapons, armor and costumes, and none customized for another character.}. The account's vault holds up to 350 more, and up to 2,500 of each crafting material."
+     "p": "A character's default backpack has 20 inventory slots. A belt pouch and two bags, upgraded, bring that to 60, and an equipment pack adds up to 20 {why:equipment slots|Slots in an equipment pack. They hold only weapons, armor and costumes, and none customized for another character. An item can't be traded from there: move it to a bag first.}. The account's vault holds up to 350 more, and up to 2,500 of each crafting material."
     },
     {
      "p": "Every step and its price is below. All of it for one character: 1,300 gold and 45 gold Zaishen coins."
@@ -205,7 +205,7 @@
      }
     },
     {
-     "p": "The backpack, belt pouches and plain bags take dye. The color shows on the container's icon in your inventory and nowhere else, so it is a way to tell your bags apart at a glance. Only the twelve plain colors work, not mixes."
+     "p": "The backpack, belt pouches and plain bags take dye. The color shows on the container's icon in your inventory and nowhere else, so it is a way to tell your bags apart at a glance. A container takes any of the twelve plain colors, or a vial of pre-nerf mixed dye (below)."
     },
     {
      "icons": [
@@ -260,10 +260,13 @@
      ]
     },
     {
-     "p": "Equipment packs accept the dye and stay as they are. A Charr Bag and Zehtuka's Pack don't change either."
+     "p": "Equipment packs accept the dye and stay as they are. A Charr Bag and Zehtuka's Pack don't accept dye at all."
     },
     {
      "p": "Pre-nerf colors: before Nightfall, dyes were mixed in the inventory into a vial of mixed dye. Vials mixed back then still exist, and one of them is the only way to give a container a mixed color, like the bag in the picture."
+    },
+    {
+     "note": "Beware: today's dyes can't be mixed onto a bag, but some mixed-color bags and pouches were made by hacking, not with an old vial."
     }
    ]
   },
@@ -273,7 +276,7 @@
     {
      "ul": [
       "A rune stays in its bag for good. It can't be salvaged out.",
-      "Belt pouches and equipment packs take no Rune of Holding, and a Charr Bag or Zehtuka's Pack takes only the superior one.",
+      "Belt pouches and equipment packs take no Rune of Holding, and a Charr Bag or Zehtuka's Pack takes only the superior one, as it already holds 10.",
       "A container can be taken off, traded or stored only while empty.",
       "Equipment slots hold weapons, armor and costumes only, and none customized for another character. Nothing in them can be salvaged, and the all-bags window (F9) leaves them out.",
       "Each hero holds a weapon and an off-hand item, the off-hand even beside a two-handed weapon: spare room for weapons you keep.",
