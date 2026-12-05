@@ -99,11 +99,23 @@ const MARK = "Marked by hand", TICKS = "From your ticks";
 // when it holds, yours to mark otherwise); needs: (c) => why it can't be marked yet, or ""; mark: it can be marked (its
 // id in USER_CHECKS, kept on the character as checks); hero: its mark is that hero's tick; title: its mark is that title's tick; how: (c) => where the answer
 // comes from
+// Storage maxed: read off the character's storage (the Storage tab), never marked: every container at its largest. A
+// pre-Searing character's largest is what pre-Searing gives: a belt pouch, two Charr Bags, the Small Equipment Pack
+const storageSlots = c => { const st = storageNew(c.storage) || STORAGE_NONE; return [st.slice(0, 4).reduce((n, [t, r]) => n + (t ? r * 5 : 0), 0), st[4] * 5]; };
+const storageMost = c => (isPreSearing(c) ? [45, 5] : [60, 20]);
+const storageMaxed = c => { const [inv, eq] = storageSlots(c), [i, e] = storageMost(c); return inv >= i && eq >= e; };
+const STORAGE_ITEM = { id: "storage", name: "Storage maxed", mark: false, known: storageMaxed,
+  how: c => { const [inv, eq] = storageSlots(c), [i, e] = storageMost(c);
+    return storageMaxed(c) ? `${i} inventory slots and ${e} equipment slots, as set on the Storage tab`
+      : `${inv} of ${i} inventory slots, ${eq} of ${e} equipment slots, as set on the <a href="characters?tab=storage">Storage tab</a>`; } };
 const CHECKLIST = [
   // (the two attribute quests of the campaign it was made in; none named while that isn't set)
   { id: "attr", name: "200 attribute points", mark: true, how: c => { const m = madeIn(c), q = ATTR_QUESTS[m]; return q ? `both ${CAMPAIGNS[m]} attribute quests, ${LINK.quest(q[0])} and ${LINK.quest(q[1])}` : "both attribute quests of its campaign"; } },
+  // (what the character itself has: its attribute points, then its storage; then where it can travel: the ports, the outposts)
+  STORAGE_ITEM,
   // (the three port towns, one a campaign: a character past them can sail anywhere)
   { id: "ports", name: "All port towns unlocked", mark: true, how: () => `${LINK.area(55)}, ${LINK.area(194)} and ${LINK.area(449, "Kamadan")}` },
+  { id: "outposts", name: "All outposts", mark: true, how: () => "every outpost visited (every map travel unlocked)" },
   // (known from the last mission's tick, which means its bonus; a campaign finished without the bonus is marked by hand)
   ...[[1, "Prophecies", "prophecies"], [2, "Factions", "factions"], [3, "Nightfall", "nightfall"], [4, "Eye of the North", "eotn"]].map(([camp, name, id]) => ({ id, name: `${name} completed`, mark: true,
     known: c => !!((c.missions[LAST[camp]] || 0) & 3),
@@ -122,7 +134,6 @@ const CHECKLIST = [
   { id: "deep", name: "The Deep cleared", mark: true, how: () => LINK.mission(307) },
   { id: "urgoz", name: "Urgoz's Warren cleared", mark: true, how: () => LINK.mission(266) },
   { id: "doa", name: "Domain of Anguish cleared, Mallyx beaten", mark: true, how: () => LINK.area(474) },
-  { id: "outposts", name: "All outposts", mark: true, how: () => "every outpost visited (every map travel unlocked)" },
   { id: "skills", name: "All skills", mark: true, needs: c => { const n = capturableElites().filter(id => !(c.elites || []).includes(id)).length; return n ? `${n} elite${n === 1 ? "" : "s"} still to capture` : ""; },
     how: () => `mark it once every elite is captured (<a href="captures">Elite captures</a>) and the rest bought` },
   { id: "heroes", name: "All heroes recruited", known: c => USER_ALL_V3.heroes.every(h => (c.heroes || []).includes(h)),
@@ -133,7 +144,7 @@ const CHECKLIST = [
   { id: "gwamm", name: "God Walking Amongst Mere Mortals", known: c => titleMaxed(10, c, User.data()),
     how: c => { const n = titlesMaxed(c, User.data()); return n >= 30 ? "30 titles maxed, as worked out on the Titles tab" : `${n} of 30 titles maxed, as worked out on the <a href="characters?tab=titles">Titles tab</a>`; } },
 ];
-// a pre-Searing character's own list, all marked by hand: the bags and pack, the collector headgear, the Rune of
+// a pre-Searing character's own list, marked by hand but for its storage: the collector headgear, the Rune of
 // Vigor and the minor runes of its primary profession, every attribute's (PRE_RUNES, by profession: 1 Warrior, 2 Ranger,
 // 3 Monk, 4 Necromancer, 5 Mesmer, 6 Elementalist), one item, how saying which
 const PRE_RUNES = { 1: ["Strength", "Axe Mastery", "Hammer Mastery", "Swordsmanship", "Tactics", "Absorption"], 2: ["Expertise", "Beast Mastery", "Marksmanship", "Wilderness Survival"],
@@ -142,14 +153,14 @@ const PRE_RUNES = { 1: ["Strength", "Axe Mastery", "Hammer Mastery", "Swordsmans
 const PRE_CHECKLIST = [
   // (its own id: the post-Searing list's "outposts" mark would otherwise come along when the character leaves pre-Searing)
   { id: "preoutposts", name: "All outposts" },
-  { id: "pouch", name: "Belt pouch" }, { id: "charrbags", name: "Two Charr bags" }, { id: "eqpack", name: "Equipment pack" },
+  STORAGE_ITEM,
   // (Devona: the mark is the hero's tick, as on the Heroes tab)
   { id: "devona", name: "Devona recruited", hero: 38 },
   { id: "headgear", name: "Collector headgear" },
   { id: "vigor", name: "Rune of Vigor" }, { id: "runes", name: "Profession runes", how: c => (PRE_RUNES[c.profession] || []).join(", ") },
   // (the goal itself, level 20: the mark is the title's tick, as on the Titles tab)
   { id: "ldoa", name: "Legendary Defender of Ascalon", title: 21, how: () => `level 20 reached; the same tick as on the <a href="characters?tab=titles">Titles tab</a>` },
-].map(i => ({ how: () => "", ...i, mark: true }));
+].map(i => ({ how: () => "", mark: true, ...i }));
 // the items for a character: a pre-Searing one's own, else the list above
 const checklistFor = c => (isPreSearing(c) ? PRE_CHECKLIST : CHECKLIST);
 // an item done by a character: by its ticks, or by its mark (a hero's: the hero recruited; a title's: the title maxed)

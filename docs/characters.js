@@ -40,8 +40,8 @@ let showAll = false;
 const shownChars = (o, cur) => { const hs = new Set(hiddenIds(o)); return o.chars.filter(c => showAll || c === cur || !hs.has(c.id)); };
 // the picked character's tabs, [key, label, its panel]: the one shown, the same for every character, kept in this
 // browser (first Titles)
-// (what it has: Titles, Checklist; what it brings: Heroes, Builds; what to do: What's next; then Edit)
-const TABS = [["titles", "Titles", "title"], ["check", "Checklist", "ch-check"], ["heroes", "Heroes", "ch-heroes"], ["builds", "Builds", "ch-builds"], ["next", "What's next", "ch-next"], ["edit", "Edit", "ch-edit"]], TAB = "chars.tab";
+// (what it has: Titles; what it brings: Heroes, Storage; what is left: Checklist; then Builds and Edit)
+const TABS = [["titles", "Titles", "title"], ["heroes", "Heroes", "ch-heroes"], ["storage", "Storage", "ch-storage"], ["check", "Checklist", "ch-check"], ["builds", "Builds", "ch-builds"], ["edit", "Edit", "ch-edit"]], TAB = "chars.tab";
 let tab = (() => { try { const t = localStorage.getItem(TAB); return TABS.some(x => x[0] === t) ? t : "titles"; } catch { return "titles"; } })();
 // the page's view, one of its tabs: About (what characters are for, an example one to try), Accounts, Characters (the one
 // picked); from the address (characters?view=accounts), else Characters (nothing saved yet: the starter examples show)
@@ -56,15 +56,34 @@ const drawTabs = (o = User.data(), cur = User.char(o)) => {
   $("ch-tabs").innerHTML = TABS.map(([k, label]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${label}</button>`).join("");
   for (const [k, , id] of TABS) $(id).hidden = k !== tab;
   if (tab === "titles") redrawTitles();
-  else if (tab === "next") $("ch-next").innerHTML = nextHTML(o, cur);
   else if (tab === "heroes") $("ch-heroes").innerHTML = heroesHTML(cur);
   else if (tab === "builds") $("ch-builds").innerHTML = buildsHTML(cur);
+  else if (tab === "storage") drawStorage(cur);
   else if (tab === "check") $("ch-check").innerHTML = checklistHTML(cur);
   else $("ch-edit").innerHTML = `${questionsHTML(cur)}<table class="u-chars ch-edit-row"><tbody>${charRow(o, cur, null)}</tbody></table>
     <label class="ch-edit-note">Note <input type="text" id="edit-note" maxlength="${USER_NOTE_MAX}" value="${esc(cur.note || "")}"
       placeholder="A line about ${esc(cur.name)}: its role, what it's farming…" autocomplete="off"><span class="dim" id="edit-note-n">${(cur.note || "").length} / ${USER_NOTE_MAX}</span></label>
     ${ageHTML(cur)}${readingsHTML(cur)}`;
 };
+// the Storage tab: the character's containers on the storage guide's chart (data/storage.js, grow.js), each change kept
+// as the character's "storage" (common.js): [type, rows] for the chart's first four rows, the pack's rows alone
+// (a pre-Searing character's chart has only what pre-Searing gives: what it holds beyond that is shown cut down to it)
+const storageChart = c => (isPreSearing(c) ? STORAGE_CHART_PRE : STORAGE_CHART);
+const storageOf = c => storageNew(c.storage) || storageNew(STORAGE_NONE);
+function drawStorage(c) {
+  const st = storageOf(c), slot = ([t, r]) => (t ? { id: t, n: r * 5 } : { none: true, n: r * 5 });
+  $("ch-storage").innerHTML = `<p class="dim ch-storage-said">What ${esc(c.name)} carries. Click a container to change it, an upgrade to add it or take it off. The <a href="guides?storage">storage guide</a> has where each comes from.</p>${growHTML(storageChart(c))}`;
+  growApply($("ch-storage").querySelector(".gd-grow"), [, slot(st[1]), slot(st[2]), slot(st[3]), st[4] ? { id: st[4] } : { none: true }]);
+}
+const setStorage = (c, st) => { const kept = storageKept(st); if (kept) c.storage = kept; else delete c.storage; };
+$("ch-storage").addEventListener("growchange", e => {
+  // (a slot: its type and rows; an empty one: type 0, and the rows it last held when more than the thing comes with)
+  const r = growRead(e.target), slot = x => (x.none ? [0, x.was && x.was.n > x.was.base ? x.was.n / 5 : 0] : [x.id, x.n / 5]);
+  const o = User.data(), c = User.char(o), was = storageMaxed(c);
+  setStorage(c, [[1, 4], slot(r[1]), slot(r[2]), slot(r[3]), r[4].none ? 0 : r[4].id]);
+  // (refused, read-only or broken: the chart back to what is kept; maxed, or no longer: the Checklist's count follows)
+  if (!User.save(o)) drawStorage(User.char()); else if (storageMaxed(c) !== was) dispatchEvent(new Event("userchange"));
+});
 // the titles below draw again (titles.js, once it's in): the character picked, its account, may have changed
 const redrawTitles = () => typeof draw === "function" && draw();
 

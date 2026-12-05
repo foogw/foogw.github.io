@@ -866,7 +866,7 @@ function recruitHTML(h) {
    missionsNM, missionsHM, dungeonsNM, dungeonsHM: [ids done in that mode], titles: {title id: rank}, modes: the optional game modes
    the character is bound to (and our pre-Searing mark), of USER_MODES, gender: "m" or "f" (for how the site speaks of it,
    left out when not set), hidden: true when kept out of My Characters' list (left out when shown), inMenu: true when listed in the top bar's character menu, to pick from (left out otherwise), example: true for a made-up character (the starter ones, or one from My Characters' About tab; "mock" in older backups), to try the site with (left out otherwise), heroes: [hero ids
-   recruited] (or "all"), builds: [skill template codes saved, in the order shown], campaign: the one it was made in (1 Prophecies, 2 Factions, 3
+   recruited] (or "all"), builds: [skill template codes saved, in the order shown], storage: its containers (see storageOk), campaign: the one it was made in (1 Prophecies, 2 Factions, 3
    Nightfall), note: the player's one line about it, aim: "gwamm" (a wannabe GWAMM: the Zaishen dailies and the pages of what it
    still needs list it) or "retired" (no longer played: left out of the Today page's suggestions), left out when played as
    usual (from before, still read: retired: true, as aim "retired"), bornBetween: [the earliest, the latest]
@@ -952,6 +952,21 @@ const roLook = () => { let s = document.getElementById("ro-look");
   s.textContent = `:is(${RO_LOCKED}) { cursor: not-allowed; opacity: .6; }`; };
 roLook();
 addEventListener("storage", roLook);
+// a character's containers, "storage": four of [type, rows] and a number, rows of 5 slots: the backpack, always [1, 4]; the belt
+// pouch (type 1; rows 1 or 2); the two bags (type 1 Bag, rows 1 to 3; 2 Charr Bag or 3 Zehtuka's Pack, rows 2 or 3); the
+// equipment pack, a number alone, its rows: 0 none, 1 Small to 4 Heavy (its slots are counted apart from the rest). Type
+// 0 is an empty slot, [0, 0]; one that held a thing with more rows than it comes with keeps them, to come back to:
+// [0, 3] is no bag, one that had both runes. Left out when nothing is held nor remembered.
+const STORAGE_NONE = [[1, 4], [0, 0], [0, 0], [0, 0], 0];
+const storageOk = s => Array.isArray(s) && s.length === 5 && s.slice(0, 4).every(x => Array.isArray(x) && x.length === 2 && x.every(Number.isInteger))
+  && s[0][0] === 1 && s[0][1] === 4
+  && [0, 1].includes(s[1][0]) && s[1][1] >= s[1][0] && s[1][1] <= 2
+  && [s[2], s[3]].every(([t, r]) => t >= 0 && t <= 3 && r >= [0, 1, 2, 2][t] && r <= 3)
+  && [0, 1, 2, 3, 4].includes(s[4]);
+// (a copy of it; null when it isn't one)
+const storageNew = s => (storageOk(s) ? [...s.slice(0, 4).map(x => [...x]), s[4]] : null);
+// (as it is kept: the five, or null when all of it is as a character starts)
+const storageKept = s => { const n = storageNew(s); return n && JSON.stringify(n) !== JSON.stringify(STORAGE_NONE) ? n : null; };
 const USER_NOTE_MAX = 100;  // a character's note, at most
 /* Kept in this browser apart from the characters, and in a backup with them (the Backup page): the Builder's saved
    builds, the guides' steps ticked and faction cap calculators, and the Rotations page's UTC switch. In a backup, each
@@ -1051,12 +1066,14 @@ const USER_ALL = {
   dungeons: [560,570,573,576,577,578,581,584,604,607,612,615,617,628,630,635,670,704,780,879],
 };
 const USER_KEYS = { 1: ["id", "name", "elites", "missions", "dungeons", "titles", "account", "vanquished"],
-  2: ["id", "name", "account", "profession", "elites", "vanquished", "missionsNM", "missionsHM", "dungeonsNM", "dungeonsHM", "titles", "modes", "gender", "hidden", "inMenu", "example", "mock", "heroes", "builds", "campaign", "note", "bornBetween", "retired", "eotnMap", "xp", "played", "playedOutside", "aim", "checks"] };
+  2: ["id", "name", "account", "profession", "elites", "vanquished", "missionsNM", "missionsHM", "dungeonsNM", "dungeonsHM", "titles", "modes", "gender", "hidden", "inMenu", "example", "mock", "heroes", "builds", "storage", "campaign", "note", "bornBetween", "retired", "eotnMap", "xp", "played", "playedOutside", "aim", "checks"] };
 // the Checklist tab's items a character marks done by hand (the others it works out from the ticks): their ids
 const USER_CHECKS = ["skills", "outposts", "wik", "uw", "fow", "sf", "deep", "urgoz", "doa", "attr", "ports", "prophecies", "factions", "nightfall", "eotn",
   // (a pre-Searing character's: mytitles.js PRE_CHECKLIST; its All outposts is its own item, preoutposts, so leaving pre-Searing
   // doesn't bring the mark along)
-  "preoutposts", "pouch", "charrbags", "eqpack", "headgear", "vigor", "runes"];
+  "preoutposts", "headgear", "vigor", "runes"];
+// (marks from before, now read off the storage: still read in a save, and dropped)
+const USER_CHECKS_OLD = ["pouch", "charrbags", "eqpack"];
 // a character's readings typed in on its Edit tab, each kept with when: [amount, time]
 const USER_READINGS = ["xp", "played", "playedOutside"];
 // an amount said back: round ones short (12.5m, 340k, 1b: to a tenth of the unit), the others in full with commas (12,345)
@@ -1128,6 +1145,7 @@ function userFromKept(o) {
     if (k.titles) c.titles = { ...k.titles };
     if (k.heroes) c.heroes = k.heroes === "all" ? [...USER_ALL_V3.heroes] : [...k.heroes];
     if (k.builds) c.builds = [...k.builds];
+    { const st = storageKept(k.storage); if (st) c.storage = st; }
     if (k.campaign) c.campaign = k.campaign;
     if (k.note) c.note = k.note;
     if (k.bornBetween) c.bornBetween = [...k.bornBetween];
@@ -1164,6 +1182,7 @@ function userToKept(o) {
     if (c.heroes?.length) { const hs = [...new Set(c.heroes)].sort((a, b) => a - b);
       k.heroes = hs.length === USER_ALL_V3.heroes.length && USER_ALL_V3.heroes.every(id => hs.includes(id)) ? "all" : hs; }
     if (c.builds?.length) k.builds = [...c.builds];
+    { const st = storageKept(c.storage); if (st) k.storage = st; }
     if (c.campaign) k.campaign = c.campaign;
     if (c.note?.trim()) k.note = c.note.trim();
     if (c.bornBetween) k.bornBetween = c.bornBetween;
@@ -1272,13 +1291,14 @@ function userCheck(o) {
       if (r !== undefined && !(Array.isArray(r) && r.length === 2 && r.every(t => typeof t === "string" && !isNaN(Date.parse(t))) && Date.parse(r[0]) <= Date.parse(r[1])))
         return `${at}: "bornBetween" should be [the earliest, the latest] time it can have been made.`;
       if (c.campaign !== undefined && ![1, 2, 3].includes(c.campaign)) return `${at}: "campaign" should be 1 (Prophecies), 2 (Factions) or 3 (Nightfall).`;
+      if (c.storage !== undefined && !storageOk(c.storage)) return `${at}: "storage" should be [backpack [1, 4], belt pouch, bag, second bag, each [type, rows], then the equipment pack's rows].`;
       if (c.builds !== undefined && !(Array.isArray(c.builds) && c.builds.every(b => typeof b === "string" && /^[A-Za-z0-9+/]{1,200}$/.test(b)))) return `${at}: "builds" should be a list of skill template codes.`;
       const badR = USER_READINGS.find(r => c[r] !== undefined && !(Array.isArray(c[r]) && c[r].length === 2 && Number.isInteger(c[r][0]) && c[r][0] >= 1
         && typeof c[r][1] === "string" && !isNaN(Date.parse(c[r][1]))));
       if (badR) return `${at}: "${badR}" should be [the amount (a whole number from 1), when it was typed in].`;
       if (c.played && c.playedOutside && c.playedOutside[0] > c.played[0]) return `${at}: "playedOutside" should be no more hours than "played".`;
       if (c.eotnMap !== undefined && !(Number.isInteger(c.eotnMap) && c.eotnMap >= 0)) return `${at}: "eotnMap" should be the Eye of the North map's Master of the North points (a whole number from 0).`;
-      if (c.checks !== undefined && !(Array.isArray(c.checks) && c.checks.every(x => USER_CHECKS.includes(x)) && new Set(c.checks).size === c.checks.length)) return `${at}: "checks" should list Checklist items of ${USER_CHECKS.join(", ")}, each once.`;
+      if (c.checks !== undefined && !(Array.isArray(c.checks) && c.checks.every(x => USER_CHECKS.includes(x) || USER_CHECKS_OLD.includes(x)) && new Set(c.checks).size === c.checks.length)) return `${at}: "checks" should list Checklist items of ${USER_CHECKS.join(", ")}, each once.`;
       const bad = USER_LISTS.find(k => c[k] !== undefined && c[k] !== "all" && !idList(c[k]));
       if (bad) return `${at}: "${bad}" should be "all" or a list of ids, each once.`;
     }
@@ -1306,7 +1326,7 @@ function starterProgress(now = Date.now()) {
       { id: 2, name: "My example Warrior", profession: 1, gender: "m", campaign: 2, aim: "gwamm", inMenu: true, example: true, elites: first(all.elites, 30), vanquished: [], missionsNM: fa, missionsHM: [], dungeonsNM: [], dungeonsHM: [],
         heroes: [13, 14, 15, 16], titles: { 14: 1, 2: 3, 9: 1 }, checks: ["factions"], note: "An example: Cantha done, nothing else yet", bornBetween: range(400, [200, 3.4]), played: [310, at], playedOutside: [20, at] },
       { id: 3, name: "My example Perma", profession: 5, gender: "f", modes: ["presearing"], example: true, elites: [], vanquished: [], missionsNM: [], missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [38],
-        titles: { 21: 1, 34: 1 }, checks: ["preoutposts", "pouch", "charrbags"], note: "An example: stays in pre-Searing Ascalon", bornBetween: range(70.2, [40.3, 2.7]), played: [95, at], playedOutside: [95, at] } ] },
+        titles: { 21: 1, 34: 1 }, checks: ["preoutposts"], storage: [[1, 4], [1, 1], [2, 2], [2, 2], 0], note: "An example: stays in pre-Searing Ascalon", bornBetween: range(70.2, [40.3, 2.7]), played: [95, at], playedOutside: [95, at] } ] },
     { id: 2, name: "My other account", chars: [
       { id: 4, name: "My example Ranger", profession: 2, campaign: 3, aim: "gwamm", inMenu: true, example: true, elites: first(all.elites, 8), vanquished: [], missionsNM: first(nf, 5), missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [1, 2, 3, 6],
         titles: { 17: 4, 9: 3 }, note: "An example: just started in Elona", bornBetween: range(25.4, [20.2, 1.8]), xp: [320000, at], played: [60, at], playedOutside: [2, at] } ] } ] };
