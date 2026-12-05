@@ -365,7 +365,7 @@ const noteLi = n => `<li>${n}</li>`;
     card.classList.toggle("qcard", el.classList.contains("qstar"));
     card.classList.toggle("noneed", !rows.length && !note);
     card.innerHTML = (el.dataset.reward ? `<b class="reward">Reward</b>${el.dataset.reward}` : "")
-      + (rows.length ? `<b class="need">${esc(highlightSays())} still need${typeof highlightFor() === "number" ? "s" : ""} this</b>${chars(rows)}` : "")
+      + (rows.length ? `<b class="need">${esc(highlightSays())} still need${highlightOne() ? "s" : ""} this</b>${chars(rows)}` : "")
       + (note ? `<b class="free">${esc(note)}</b>` : "")
       + (list?.rows?.length ? `<b class="list">${esc(list.t)}</b>${chars(list.rows)}` : "")
       + (el.dataset.after || "");
@@ -459,44 +459,112 @@ function wannabes() {
   return User.data().chars.filter(c => c.aim === "gwamm" && !c.hidden && !(c.modes || []).includes("presearing"));
 }
 // the characters whose needs the site highlights (the to-do links, their hover cards, the pills on the pages): the
-// all of them (not hidden, retired or pre-Searing) unless the visitor picked otherwise, the wannabe GWAMMs or one. The pick is the
+// all of them (not hidden, retired or pre-Searing) unless the visitor picked otherwise: the wannabe GWAMMs, the current
+// character, its account's, another one, or nobody. The pick is the
 // site's, kept in this browser apart from the progress (not in a backup)
 const HIGHLIGHT_KEY = "highlight-for";
+// (what is kept: nothing for all; "gwamm"; "current"; "account", the current character's; "none"; a character's id;
+// "a" and an account's id)
 const highlightFor = () => { let v = null; try { v = localStorage.getItem(HIGHLIGHT_KEY); } catch { /* storage blocked */ }
-  return v === "gwamm" ? "gwamm" : /^\d+$/.test(v || "") ? +v : "all"; };
+  return ["gwamm", "current", "account", "none"].includes(v) || /^a\d+$/.test(v || "") ? v : /^\d+$/.test(v || "") ? +v : "all"; };
+// the single character highlighted for, if the pick is one: the current one (the one shown on My Characters, following
+// it as it changes), or another picked by name; null otherwise (and for a picked one that is gone)
+const highlightOne = () => { if (User.broken()) return null; const f = highlightFor(), o = User.data();
+  return f === "current" ? User.char(o) || null : typeof f === "number" ? o.chars.find(c => c.id === f) || null : null; };
+// the account highlighted for, if the pick is one: the current character's, or another picked by name
+const highlightAcct = () => { if (User.broken()) return null; const f = highlightFor(), o = User.data();
+  return f === "account" ? User.account(o) || null : /^a\d+$/.test(f) ? o.accounts.find(a => a.id === +f.slice(1)) || null : null; };
 function highlighted() {
   if (User.broken()) return null;
   const f = highlightFor(), cs = User.data().chars;
   if (f === "gwamm") return wannabes();
-  // (one that is gone: all of them again)
-  const one = typeof f === "number" ? cs.filter(c => c.id === f) : [];
-  return one.length ? one : cs.filter(c => !c.hidden && c.aim !== "retired" && !(c.modes || []).includes("presearing"));
+  if (f === "none") return [];
+  // (an account: its characters, as "all" takes them; one, or an account, that is gone: all of them again)
+  const one = highlightOne(), acct = highlightAcct();
+  return one ? [one] : cs.filter(c => !c.hidden && c.aim !== "retired" && !(c.modes || []).includes("presearing") && (!acct || c.account === acct.id));
 }
-const highlightSays = () => { const f = highlightFor(), one = typeof f === "number" && !User.broken() && User.data().chars.find(c => c.id === f);
-  return f === "gwamm" ? "Wannabe GWAMMs" : one ? one.name : "Your characters"; };
-// the picker, in every [data-highlight-pick] on the page: the wannabes, all, or a character by its account
+const highlightSays = () => { const one = highlightOne(), acct = highlightAcct();
+  return highlightFor() === "gwamm" ? "Wannabe GWAMMs" : one ? one.name : acct ? `${accountName(acct)}'s characters` : "Your characters"; };
+// any character picked from a list (a dialog: a search box over every character, by account; hidden ones too, dimmed):
+// a promise of its id, or null (Escape, Cancel, a click outside). cur: the one marked in the list. With accounts, an
+// account's name picks the account: "a" and its id
+function pickChar(title, cur = null, accounts = false) {
+  if (asking || User.broken()) return Promise.resolve(null);
+  const o = User.data(), back = document.activeElement, d = document.createElement("dialog");
+  d.className = "ask pc"; d.setAttribute("aria-labelledby", "ask-t");
+  d.innerHTML = `<b id="ask-t">${esc(title)}</b><input type="search" class="ask-input" placeholder="Search by name, profession or account…" aria-label="Search the characters" autocomplete="off"><div class="pc-list"></div><div class="ask-btns"><button type="button" class="u-btn" data-ask="0">Cancel</button></div>`;
+  const inp = d.querySelector("input"), list = d.querySelector(".pc-list");
+  const draw = () => { const q = inp.value.trim().toLowerCase();
+    list.innerHTML = o.accounts.map(a => { const an = accountName(a), all = o.chars.filter(c => c.account === a.id);
+      const cs = all.filter(c => !q || `${c.name} ${PROFS[c.profession] || ""} ${an}`.toLowerCase().includes(q));
+      const head = accounts ? `<button type="button" class="pc-acct${cur === `a${a.id}` ? " cur" : ""}" data-pc="a${a.id}" title="The whole account">${esc(an)} <span class="pc-n">${all.length} character${all.length === 1 ? "" : "s"}</span></button>` : `<div class="pc-acct">${esc(an)}</div>`;
+      return cs.length ? `${head}${cs.map(c => `<button type="button" class="gchar${c.id === cur ? " cur" : ""}${c.hidden ? " pc-hidden" : ""}" data-pc="${c.id}"><img src="${profImg(c.profession)}" alt=""><span class="ch-name">${esc(c.name)}${nameIcons(c)}</span></button>`).join("")}` : ""; }).join("")
+      || '<p class="dim">No character by that.</p>'; };
+  draw(); document.body.append(d);
+  const val = b => (b.dataset.pc[0] === "a" ? b.dataset.pc : +b.dataset.pc);
+  return asking = new Promise(res => {
+    const done = v => { d.close(); d.remove(); asking = null; back?.focus?.(); res(v); };
+    inp.addEventListener("input", draw);
+    // (Enter: the first character listed; the arrows walk the list)
+    d.addEventListener("keydown", e => { const bs = [...list.querySelectorAll("[data-pc]")], at = bs.indexOf(document.activeElement), first = list.querySelector(".gchar[data-pc]");
+      if (e.key === "Enter" && e.target === inp && first) { e.preventDefault(); done(val(first)); }
+      else if (e.key === "ArrowDown" && bs.length) { e.preventDefault(); bs[Math.min(at + 1, bs.length - 1)].focus(); }
+      else if (e.key === "ArrowUp" && at >= 0) { e.preventDefault(); (bs[at - 1] || inp).focus(); } });
+    d.addEventListener("click", e => { const b = e.target.closest("[data-pc]"), r = d.getBoundingClientRect();
+      if (b) done(val(b));
+      else if (e.target.closest("[data-ask]") || (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom))) done(null); });
+    d.addEventListener("cancel", e => { e.preventDefault(); done(null); });
+    d.showModal(); inp.focus();
+  });
+}
+globalThis.pickChar = pickChar;
+// the picker, in every [data-highlight-pick] on the page: a button saying the pick, opening its menu: all, the wannabes,
+// the current character, its account, "Other character or account…", which asks for one from the list of them all
+// (pickChar; one picked that way is in the menu by its name, before it), and nobody
 // (its word "Highlight" in the to-do links' green, while there is a character to highlight for)
 function highlightPicks() {
   const boxes = document.querySelectorAll("[data-highlight-pick]");
   if (!boxes.length) return;
-  const f = highlightFor(), o = User.broken() ? null : User.data(), cs = (o?.chars || []).filter(c => !c.hidden), one = typeof f === "number" && cs.some(c => c.id === f);
-  const opt = (v, t) => `<option value="${v}"${(v === f) || (v === "all" && typeof f === "number" && !one) ? " selected" : ""}>${esc(t)}</option>`;
-  const html = `<label class="hi-pick"><span class="hi-word${highlighted()?.length ? " on" : ""}">Highlight</span> for <select>${opt("all", "All characters")}${opt("gwamm", "Wannabe GWAMMs")}${(o?.accounts || []).map(a => { const mine = cs.filter(c => c.account === a.id);
-    return mine.length ? `<optgroup label="${esc(a.name || "Account")}">${mine.map(c => opt(c.id, c.name)).join("")}</optgroup>` : ""; }).join("")}</select></label>`;
+  const f = highlightFor(), o = User.broken() ? null : User.data(), cs = (o?.chars || []).filter(c => !c.hidden);
+  const one = typeof f === "number" ? o?.chars.find(c => c.id === f) : null, acct = /^a\d+$/.test(f) ? o?.accounts.find(a => a.id === +f.slice(1)) : null;
+  const cur = o ? User.char(o) : null, at = one || acct ? "one" : typeof f === "number" || /^a\d+$/.test(f) ? "all" : f;
+  // [value, its words, a dim word after them]; null: a line between
+  const items = [["all", "All characters"], ["gwamm", "Wannabe GWAMMs"], null, ["current", "Current character", cur?.name],
+    (o?.accounts || []).length > 1 ? ["account", "Current account", cur ? accountName(User.account(o)) : ""] : 0, null,
+    one ? ["one", one.name] : acct ? ["one", accountName(acct), "account"] : 0, ["other", "Other character or account…"], null, ["none", "Nobody"]].filter(x => x !== 0);
+  const says = ([, t, sub]) => `${esc(t)}${sub ? ` <span class="hi-sub">${esc(sub)}</span>` : ""}`;
+  // (the button as wide as the widest thing it can say, any character's or account's name too, each lying unseen in
+  // it: the pick changing never moves the words before it)
+  const sizers = [...items.filter(Boolean), ...(o?.chars || []).map(c => ["", c.name]), ...(o?.accounts || []).map(a => ["", accountName(a), "account"])]
+    .map(x => `<span class="hi-size" aria-hidden="true">${says(x)}</span>`).join("");
+  const html = `<span class="hi-pick"><span class="hi-word${highlighted()?.length ? " on" : ""}">Highlight</span> for <span class="hi-drop"><button type="button" class="hi-btn" aria-haspopup="menu" aria-expanded="false"><span>${says(items.find(x => x && x[0] === at))}</span>${sizers}</button>`
+    + `<span class="hi-menu" role="menu" hidden>${items.map(x => (x ? `<button type="button" role="menuitemradio" aria-checked="${x[0] === at}" class="hi-item" data-hi="${x[0]}">${says(x)}</button>` : '<span class="hi-sep"></span>')).join("")}</span></span></span>`;
   // (a single character, or none: nothing to pick between, no picker)
   for (const b of boxes) { b.hidden = cs.length < 2; b.innerHTML = cs.length < 2 ? "" : html; }
 }
-document.addEventListener("change", e => {
-  const sel = e.target.closest(".hi-pick select"); if (!sel) return;
-  try { if (sel.value === "all") localStorage.removeItem(HIGHLIGHT_KEY); else localStorage.setItem(HIGHLIGHT_KEY, sel.value); } catch { /* storage blocked */ }
+const hiShut = () => { for (const m of document.querySelectorAll(".hi-menu:not([hidden])")) { m.hidden = true; m.previousElementSibling.setAttribute("aria-expanded", "false"); } };
+document.addEventListener("click", async e => {
+  const btn = e.target.closest(".hi-btn"), it = e.target.closest("[data-hi]");
+  if (btn) { const m = btn.nextElementSibling, open = m.hidden; hiShut(); m.hidden = !open; btn.setAttribute("aria-expanded", open); if (open) (m.querySelector('[aria-checked="true"]') || m.firstElementChild).focus(); return; }
+  hiShut(); if (!it) return;
+  let v = it.dataset.hi; if (v === "one") return;
+  // (Other: the one picked from the list; none picked: nothing changes)
+  if (v === "other") { const f = highlightFor(); v = await pickChar("Highlight for which character or account?", f, true); if (v == null) return; }
+  try { if (v === "all") localStorage.removeItem(HIGHLIGHT_KEY); else localStorage.setItem(HIGHLIGHT_KEY, v); } catch { /* storage blocked */ }
   dispatchEvent(new Event("userchange"));
 });
+// (the open menu: Escape shuts it, the arrows walk it)
+document.addEventListener("keydown", e => { const m = document.querySelector(".hi-menu:not([hidden])"); if (!m) return;
+  const bs = [...m.querySelectorAll("[data-hi]")], at = bs.indexOf(document.activeElement);
+  if (e.key === "Escape") { const b = m.previousElementSibling; hiShut(); b.focus(); }
+  else if (e.key === "ArrowDown") { e.preventDefault(); bs[(at + 1) % bs.length].focus(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); bs[(at - 1 + bs.length) % bs.length].focus(); } });
 addEventListener("userchange", highlightPicks);
 addEventListener("DOMContentLoaded", highlightPicks);
 // on a mission's, area's, dungeon's or boss's page: the wannabe GWAMMs still needing it (kind: of NEEDS), as pills, in
 // a slot drawn again as the progress changes (a tick there, or in another tab)
 const wannabePills = (kind, id) => { const who = (highlighted() || []).map(c => [c, NEEDS[kind](c, id)]).filter(([, x]) => x);
-  return who.length ? `<span class="dim">${typeof highlightFor() === "number" ? "Still needs it" : `${esc(highlightSays())} still needing it`}:</span> ${who.map(([c, x]) => charPill(c, x.trim())).join("")}` : ""; };
+  return who.length ? `<span class="dim">${highlightOne() ? "Still needs it" : `${esc(highlightSays())} still needing it`}:</span> ${who.map(([c, x]) => charPill(c, x.trim())).join("")}` : ""; };
 const wannabeNeeds = (kind, id) => `<p class="wb-needs" data-wb="${kind}:${id}">${wannabePills(kind, id)}</p>`;
 addEventListener("userchange", () => { for (const p of document.querySelectorAll("[data-wb]")) { const [k, id] = p.dataset.wb.split(":"); p.innerHTML = wannabePills(k, k === "check" ? id : +id); }
 });

@@ -95,8 +95,13 @@
     const esc = t => String(t).replace(/[&<>"]/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[x]);
     // (a thin line between one account's characters and the next's)
     const items = list.map((c, i) => `${i && c.account !== list[i - 1].account ? '<div class="gsep thin"></div>' : ""}<button type="button" class="gchar${c === cur ? " cur" : ""}" data-pick="${c.id}"><img src="img/prof/${PROF_PIC[c.profession] || "Any"}.png" alt=""><span class="ch-name">${esc(c.name)}${modes(c)}</span></button>`).join("");
-    for (const g of header.querySelectorAll(".gchars")) g.innerHTML = items;
+    // (after them, Other…: any character, from the list of them all (common.js's pickChar), once there are more than the menu holds)
+    const other = globalThis.pickChar && chars.length > list.length ? `${items ? '<div class="gsep thin"></div>' : ""}<button type="button" class="gchar" data-pick-other>Other…</button>` : "";
+    for (const g of header.querySelectorAll(".gchars")) g.innerHTML = items + other;
   };
+  header.addEventListener("click", async e => { if (!e.target.closest("[data-pick-other]")) return; e.preventDefault();
+    const id = await globalThis.pickChar("Switch to which character?", readChars().cur?.id);
+    if (id != null) { User.pick(id); showChar(); } });
   header.addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (!b) return; e.preventDefault();
     if (typeof User !== "undefined") User.pick(+b.dataset.pick); else { try { localStorage.setItem("gw-user-char", b.dataset.pick); } catch { /* storage blocked */ } }
     showChar(); });

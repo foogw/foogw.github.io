@@ -563,8 +563,21 @@ a.lit::after { content: ""; position: absolute; left: calc(100% + 4px); top: 50%
 h2 > .h-more + .td-mini { margin-left: 14px; }
 /* whose needs to highlight: a small picker (Today's heading, the Rotations page) */
 .hi-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
-.hi-pick select { font: inherit; font-size: 15px; font-weight: 600; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1px 4px; color-scheme: dark; max-width: 240px; cursor: pointer; }
-.hi-pick select:hover, .hi-pick select:focus { border-color: var(--accent); }
+/* (its button, saying the pick, and the menu under it) */
+.hi-drop { position: relative; display: inline-block; }
+.hi-btn { display: inline-grid; grid-template-columns: auto auto; align-items: baseline; justify-items: start; column-gap: 6px; font: inherit; font-size: 15px; font-weight: 600; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px 4px 12px; cursor: pointer; white-space: nowrap; }
+.hi-btn > span { grid-area: 1 / 1; }
+.hi-size { visibility: hidden; }
+.hi-btn::after { content: ""; grid-area: 1 / 2; align-self: center; width: 6px; height: 6px; margin: -3px 2px 0 4px; border: solid var(--muted); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); transition: transform .15s; }
+.hi-btn[aria-expanded="true"]::after { transform: rotate(225deg); margin-top: 3px; }
+.hi-btn:hover, .hi-btn:focus-visible, .hi-btn[aria-expanded="true"] { border-color: var(--accent); outline: 0; }
+.hi-sub { font-size: 13px; font-weight: 500; color: var(--muted); }
+.hi-menu { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 20; display: flex; flex-direction: column; min-width: 100%; padding: 5px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgb(0 0 0 / .45); }
+.hi-menu[hidden] { display: none; }
+.hi-item { display: flex; align-items: baseline; gap: 6px; padding: 7px 34px 7px 12px; border: 0; border-radius: 7px; background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 500; text-align: left; white-space: nowrap; cursor: pointer; position: relative; }
+.hi-item:hover, .hi-item:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); outline: 0; }
+.hi-item[aria-checked="true"]::after { content: "✓"; position: absolute; right: 12px; color: var(--accent); font-size: 12px; }
+.hi-sep { border-top: 1px solid var(--line); margin: 4px 6px; }
 .hi-word.on { color: var(--todo); }
 .hi-line { margin: 18px 0 12px; text-align: center; }
 h2 > [data-highlight-pick] { margin: 0 auto; }  /* (in the middle of the heading, between its word and its link) */
@@ -1822,6 +1835,21 @@ a.rep.now::after { content: "⚡"; }
 .ask .u-btn:focus { outline: 2px solid var(--accent); outline-offset: 2px; }  /* (shown after a click too: Enter does the one ringed) */
 .ask-danger { color: #fff; background: var(--sac); border-color: var(--sac); }
 .ask-input { display: block; width: 100%; box-sizing: border-box; margin: 10px 0 2px; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+/* (any character picked from the list of them all, common.js's pickChar: a search box over them, by account) */
+.ask.pc { width: 520px; max-width: calc(100vw - 32px); padding: 22px 24px; }
+.ask.pc > b { font-size: 18px; }
+.ask.pc .ask-input { font-size: 15px; padding: 9px 12px; margin-top: 14px; }
+.pc-list { height: min(60vh, 520px); overflow-y: auto; margin-top: 10px; }
+.pc-list .gchar { font-size: 15px; padding: 8px 12px; }
+.pc-list .gchar img { width: 22px; height: 22px; }
+.pc-acct { display: flex; align-items: baseline; gap: 8px; width: 100%; box-sizing: border-box; margin: 12px 0 2px; padding: 5px 12px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); text-align: left; }
+.pc-acct:first-child { margin-top: 2px; }
+button.pc-acct { cursor: pointer; color: var(--accent); }
+button.pc-acct:hover, button.pc-acct:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); outline: 0; }
+button.pc-acct.cur::after { content: "✓"; margin-left: auto; font-size: 12px; }
+.pc-n { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.pc-list .gchar:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pc-hidden { opacity: .55; }
 .ask.ro { border-color: var(--adren); }
 .ask.ro > b { color: var(--adren); }
 
