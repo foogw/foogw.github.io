@@ -1085,6 +1085,10 @@ const storageOk = s => Array.isArray(s) && s.length === 5 && s.slice(0, 4).every
 const storageNew = s => (storageOk(s) ? [...s.slice(0, 4).map(x => [...x]), s[4]] : null);
 // (as it is kept: the five, or null when all of it is as a character starts)
 const storageKept = s => { const n = storageNew(s); return n && JSON.stringify(n) !== JSON.stringify(STORAGE_NONE) ? n : null; };
+// (made up for an example character, done: how far along it is, 0 to 1: the further, the more it holds; null: none set)
+const exampleStorage = (done, rand = Math.random) => { const at = n => Math.min(n - 1, Math.floor((done + rand() * 0.6) * n));
+  const bag = () => [[0, 0], [1, 1], [1, 2], [rand() < 0.5 ? 2 : 3, 2], [1, 3], [rand() < 0.5 ? 2 : 3, 3]][at(6)];
+  return storageKept([[1, 4], [[0, 0], [1, 1], [1, 2]][at(3)], bag(), bag(), at(5)]); };
 const USER_NOTE_MAX = 100;  // a character's note, at most
 /* Kept in this browser apart from the characters, and in a backup with them (the Backup page): the Builder's saved
    builds, the guides' steps ticked and faction cap calculators, and the Rotations page's UTC switch. In a backup, each
@@ -1426,7 +1430,8 @@ function userCheck(o) {
 }
 const userRaw = () => { try { return `${localStorage.getItem(USER_KEY)}|${localStorage.getItem(USER_CHAR_KEY)}`; } catch { return ""; } };
 /* The starter: what a newcomer sees before anything is saved, so the feature shows itself: two accounts, four example
-   characters (flagged example, so their cards say so and offer to keep or delete them), with progress of every kind, made
+   characters (flagged example, so their cards say so and offer to keep or delete them), with progress of every kind
+   (ticks, titles, checklist marks, bags from a pouch alone to nearly all), made
    for now (the ages as /age readings leave them, the coins); three in the top bar's menu, wannabes far apart in progress,
    so the marks on the pages change with the one picked. In the backup's shape (v3). */
 function starterProgress(now = Date.now()) {
@@ -1439,15 +1444,15 @@ function starterProgress(now = Date.now()) {
     { id: 1, name: "My example account", reforgedCoinClock: 0, titles: { 5: 8, 44: 6, 45: 3, 46: 4 }, chars: [
       { id: 1, name: "My example Necro", profession: 4, gender: "f", campaign: 1, aim: "gwamm", inMenu: true, example: true, elites: first(all.elites, 120), vanquished: first(all.vanquished, 40),
         missionsNM: [...pro, ...fa], missionsHM: first(pro, 12), dungeonsNM: first(all.dungeons, 8), dungeonsHM: first(all.dungeons, 2), heroes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27],
-        titles: { 1: 6, 2: 4, 7: 2, 9: 3, 17: 10, 20: 8, 38: 7, 39: 6, 40: 8, 41: 7, 13: 1, 14: 1, 25: 1, 35: 1 }, checks: ["attr", "ports", "prophecies", "factions", "wik"],
+        titles: { 1: 6, 2: 4, 7: 2, 9: 3, 17: 10, 20: 8, 38: 7, 39: 6, 40: 8, 41: 7, 13: 1, 14: 1, 25: 1, 35: 1 }, checks: ["attr", "ports", "prophecies", "factions", "wik"], storage: [[1, 4], [1, 2], [1, 3], [2, 2], 3],
         builds: ["OAhjUwG6IPnB6CHpuUxk9UFoGA"], note: "An example: a wannabe GWAMM halfway there", bornBetween: range(3 * 365 + 40, [900, 400, 31]), xp: [12400000, at], played: [2100, at], playedOutside: [800, at] },
       { id: 2, name: "My example Warrior", profession: 1, gender: "m", campaign: 2, aim: "gwamm", inMenu: true, example: true, elites: first(all.elites, 30), vanquished: [], missionsNM: fa, missionsHM: [], dungeonsNM: [], dungeonsHM: [],
-        heroes: [13, 14, 15, 16], titles: { 14: 1, 2: 3, 9: 1 }, checks: ["factions"], note: "An example: Cantha done, nothing else yet", bornBetween: range(400, [200, 3.4]), played: [310, at], playedOutside: [20, at] },
+        heroes: [13, 14, 15, 16], titles: { 14: 1, 2: 3, 9: 1 }, checks: ["factions"], storage: [[1, 4], [1, 1], [1, 2], [1, 1], 1], note: "An example: Cantha done, nothing else yet", bornBetween: range(400, [200, 3.4]), played: [310, at], playedOutside: [20, at] },
       { id: 3, name: "My example Perma", profession: 5, gender: "f", modes: ["presearing"], example: true, elites: [], vanquished: [], missionsNM: [], missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [38],
-        titles: { 21: 1, 34: 1 }, checks: ["preoutposts"], storage: [[1, 4], [1, 1], [2, 2], [2, 2], 0], note: "An example: stays in pre-Searing Ascalon", bornBetween: range(70.2, [40.3, 2.7]), played: [95, at], playedOutside: [95, at] } ] },
+        titles: { 21: 1, 34: 1 }, checks: ["preoutposts", "headgear"], storage: [[1, 4], [1, 1], [2, 2], [2, 2], 0], note: "An example: stays in pre-Searing Ascalon", bornBetween: range(70.2, [40.3, 2.7]), played: [95, at], playedOutside: [95, at] } ] },
     { id: 2, name: "My other account", chars: [
       { id: 4, name: "My example Ranger", profession: 2, campaign: 3, aim: "gwamm", inMenu: true, example: true, elites: first(all.elites, 8), vanquished: [], missionsNM: first(nf, 5), missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [1, 2, 3, 6],
-        titles: { 17: 4, 9: 3 }, note: "An example: just started in Elona", bornBetween: range(25.4, [20.2, 1.8]), xp: [320000, at], played: [60, at], playedOutside: [2, at] } ] } ] };
+        titles: { 17: 4, 9: 3 }, storage: [[1, 4], [1, 1], [1, 1], [0, 0], 0], note: "An example: just started in Elona", bornBetween: range(25.4, [20.2, 1.8]), xp: [320000, at], played: [60, at], playedOutside: [2, at] } ] } ] };
 }
 /* A button held for a moment to act (its data-hold: the milliseconds), so nothing goes by a stray click: the fill creeps
    across it while held (class u-hold); let go sooner, nothing happens. From the keyboard (Enter or Space), the site's

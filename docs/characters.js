@@ -73,7 +73,7 @@ const storageChart = c => (isPreSearing(c) ? STORAGE_CHART_PRE : STORAGE_CHART);
 const storageOf = c => storageNew(c.storage) || storageNew(STORAGE_NONE);
 function drawStorage(c) {
   const st = storageOf(c), slot = ([t, r]) => (t ? { id: t, n: r * 5 } : { none: true, n: r * 5 });
-  $("ch-storage").innerHTML = `<p class="dim ch-storage-said">Click a container to change it, an upgrade to add it or take it off.</p>${growHTML(storageChart(c))}`;
+  $("ch-storage").innerHTML = `<p class="dim ch-storage-said">Click a container to change it, an upgrade to add it or take it off.</p>${growHTML(storageChart(c), STORAGE_CHART)}`;
   growApply($("ch-storage").querySelector(".gd-grow"), [, slot(st[1]), slot(st[2]), slot(st[3]), st[4] ? { id: st[4] } : { none: true }]);
 }
 const setStorage = (c, st) => { const kept = storageKept(st); if (kept) c.storage = kept; else delete c.storage; };
@@ -447,7 +447,7 @@ function accountsHTML(o) {
 }
 /* ---------- the About tab ---------- */
 // what characters give, in short, and an example character to try it all with: made up at random (name, profession,
-// gender, progress, a creation day), flagged example so its card says so; deleted as any character. The page then shows it
+// gender, progress, bags, a creation day), flagged example so its card says so; deleted as any character. The page then shows it
 const EXAMPLE_FIRST = ["Aldric", "Mira", "Teodor", "Sabela", "Korin", "Yllis", "Dagny", "Ruven", "Ilsa", "Haron", "Nessa", "Brannoc"];
 const EXAMPLE_LAST = ["Stormcaller", "Ashwalker", "Silverleaf", "Duskbane", "Emberhold", "Greywind", "Thornvale", "of the Dunes", "Frostmantle", "Nightsong"];
 const rnd = n => Math.floor(Math.random() * n), pick = xs => xs[rnd(xs.length)];
@@ -466,6 +466,7 @@ function exampleChar(o) {
   c.missions = {}; for (const id of mNM) c.missions[id] = mHM.includes(id) ? 3 : 1;
   c.dungeons = {}; for (const id of dNM) c.dungeons[id] = dHM.includes(id) ? 3 : 1;
   c.heroes = sample(USER_ALL_V3.heroes, Math.min(1, done * between(0.6, 1.4)));
+  { const st = exampleStorage(done); if (st) c.storage = st; }
   // its own titles, each maxed half the time: Drunkard, Sweet Tooth, Party Animal, the three Cartographers and Survivor
   // are maxed or not at all (the Titles tab ticks them); Sunspear, Lightbringer and the four reputations may sit at a lower
   // rank instead (stepped there). The derived ones are left out

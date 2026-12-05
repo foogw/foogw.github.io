@@ -4,7 +4,8 @@
    Dhuum's Covenant one, a retired one hidden from the list, a plain player, a character just made with nothing filled in,
    an account of alts made up at random, as the About tab's example character is, and an account of wannabes, one at
    each step of the GWAMM route; ten in the top bar's menu, the wannabes among them far apart in progress; account titles and the bell, with
-   coins waiting, taken lately, or no bell; notes, builds and readings. Every character is flagged example, so its card says so.
+   coins waiting, taken lately, or no bell; notes, builds and readings; bags of every kind, from none set to all of them
+   at their largest. Every character is flagged example, so its card says so.
    Everything dated is made for now, exampleProgress(now): the ages are ranges as /age readings leave them (a first reading
    long ago, then the ones given, by how many days ago), some found so the Birthdays page has a window closing, one just
    opened, one at its best check and a short one about to open; the coin clocks and the readings' dates likewise. The
@@ -49,54 +50,54 @@ function exampleProgress(now = Date.now()) {
     { id: 1, name: "Ember Vale", account: 1, profession: 6, gender: "f", campaign: 1, aim: "gwamm", inMenu: true, elites: "all", vanquished: "all", missionsNM: "all", missionsHM: all.missions.filter(m => ![653, 654, 655].includes(m)),
       dungeonsNM: all.dungeons, dungeonsHM: all.dungeons.filter(d => d !== 704 && d !== 701), heroes: "all",
       titles: { 1: 6, 2: 6, 18: 6, 7: 2, 9: 3, 17: 10, 20: 8, 34: 2, 43: 2, 38: 10, 39: 10, 40: 10, 41: 10, 13: 1, 14: 1, 19: 1, 24: 1, 26: 1, 28: 1, 25: 1, 27: 1, 29: 1, 35: 1, 36: 1, 37: 1 },
-      eotnMap: 836136, checks: ["attr", "ports", "prophecies", "factions", "nightfall", "eotn", "wik", "uw", "fow", "sf", "deep", "urgoz", "doa", "outposts"],
+      eotnMap: 836136, checks: ["attr", "ports", "prophecies", "factions", "nightfall", "eotn", "wik", "uw", "fow", "sf", "deep", "urgoz", "doa", "outposts", "skills"], storage: [[1, 4], [1, 2], [1, 3], [3, 3], 4],
       builds: ["OgNDwcrOTRLO1giXEr5LZkXGjA", "OgdCoMzjkSgOn6lm6gu10mBA"], note: "The main: HM on Zaishen days, caps on the way",
       bornBetween: range(3 * 365 + 40, [900, 400, 31]), xp: [41200000, at], played: [6120, at], playedOutside: [2200, at] },
     // the one halfway: NM done, HM begun, most heroes; a range of days at its best check
     { id: 2, name: "Sable Thornwick", account: 1, profession: 4, gender: "m", campaign: 3, aim: "gwamm", inMenu: true, elites: every(all.elites, 2), vanquished: first(all.vanquished, 50),
       missionsNM: [...nf, ...fa, ...first(pro, 16), ...first(eotn, 4)], missionsHM: [...nf, ...first(fa, 5)], dungeonsNM: first(all.dungeons, 9), dungeonsHM: [],
       heroes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27], titles: { 17: 10, 20: 7, 9: 2, 18: 4, 38: 6, 39: 5, 40: 7, 41: 6, 7: 1, 34: 1, 43: 1, 19: 1, 29: 1 },
-      checks: ["attr", "ports", "nightfall", "factions"], builds: ["OAhjUwG6IPnB6CHpuUxk9UFoGA"], note: "Vanquishing Tyria",
+      checks: ["attr", "ports", "nightfall", "factions"], storage: [[1, 4], [1, 2], [1, 3], [3, 2], 2], builds: ["OAhjUwG6IPnB6CHpuUxk9UFoGA"], note: "Vanquishing Tyria",
       bornBetween: worth, xp: [9800000, at], played: [1840, at], playedOutside: [1100, at] },
     // the pre-Searing one, a permanent, Melandru's Accord too; a short window about to open
     { id: 3, name: "Little Wick", account: 1, profession: 5, gender: "f", modes: ["presearing", "melandru"], elites: [], vanquished: [], missionsNM: [], missionsHM: [], dungeonsNM: [], dungeonsHM: [],
-      heroes: [38], titles: { 21: 1, 7: 1, 34: 2, 43: 1 }, checks: ["outposts", "pouch", "charrbags", "eqpack", "headgear", "vigor"], note: "LDoA done, farming the Charr",
+      heroes: [38], titles: { 21: 1, 7: 1, 34: 2, 43: 1 }, checks: ["preoutposts", "headgear", "vigor", "runes"], storage: [[1, 4], [1, 1], [2, 2], [2, 2], 1], note: "LDoA done, farming the Charr",
       bornBetween: soon, played: [410, at], playedOutside: [410, at] },
     // the retired one, hidden from the list; a short window closing within the hour
     { id: 4, name: "Old Grumble", account: 1, profession: 1, gender: "m", campaign: 2, aim: "retired", hidden: true, elites: first(all.elites, 40), vanquished: first(all.vanquished, 12),
-      missionsNM: fa, missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], titles: { 14: 1, 2: 3, 9: 1 }, checks: ["factions"],
+      missionsNM: fa, missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], titles: { 14: 1, 2: 3, 9: 1 }, checks: ["factions"], storage: [[1, 4], [1, 1], [1, 2], [0, 3], 0],
       bornBetween: closing, xp: [2100000, at], played: [600, at], playedOutside: [50, at] },
     // the Dhuum's Covenant one, just begun, a wannabe too; young, one day-reading: a day-wide range
     { id: 5, name: "Dhuum Walker", account: 1, profession: 8, campaign: 2, modes: ["dhuum"], aim: "gwamm", inMenu: true, elites: first(all.elites, 6), vanquished: [], missionsNM: first(fa, 3), missionsHM: [], dungeonsNM: [], dungeonsHM: [],
-      heroes: [], titles: { 9: 3 }, note: "No deaths yet", bornBetween: range(12.3, [3.4]), played: [38, at] },
+      heroes: [], titles: { 9: 3 }, storage: [[1, 4], [1, 1], [0, 0], [0, 0], 0], note: "No deaths yet", bornBetween: range(12.3, [3.4]), played: [38, at] },
     // the second account: a wannabe with Tyria done and little else (a window of hours just opened), and a character
     // just made, nothing filled in (the list ends here; the third account's alts are made up below)
     // (the wannabes in the menu differ in what they've done, so the Zaishen notices change with the one picked)
     { id: 6, name: "Brother Quill", account: 2, profession: 3, gender: "m", campaign: 1, aim: "gwamm", inMenu: true, elites: first(all.elites, 90), vanquished: first(all.vanquished, 30), missionsNM: [...pro, ...first(eotn, 8)], missionsHM: first(pro, 6),
       dungeonsNM: first(all.dungeons, 14), dungeonsHM: first(all.dungeons, 3), heroes: [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 36, 37], titles: { 1: 5, 13: 1, 35: 1, 38: 8, 39: 7, 40: 8, 41: 9, 42: 3, 20: 2, 17: 3 },
-      checks: ["prophecies", "eotn", "attr", "ports"], builds: ["OwUT0Y4+GRj2oM6uvpayEEAA"], bornBetween: rising, xp: [15300000, at], played: [2300, at], playedOutside: [900, at] },
+      checks: ["prophecies", "eotn", "attr", "ports"], storage: [[1, 4], [1, 2], [2, 3], [2, 2], 3], builds: ["OwUT0Y4+GRj2oM6uvpayEEAA"], bornBetween: rising, xp: [15300000, at], played: [2300, at], playedOutside: [900, at] },
     { id: 7, name: "Char7", account: 2, elites: [], vanquished: [], missionsNM: [], missionsHM: [], dungeonsNM: [], dungeonsHM: [] },
     // the fourth account: a wannabe at each step of the GWAMM route (gwamm.js), each a step from the next: made where
     // unknown; one mission short of Lion's Arch; the meta team short of Norgu; two missions left of all; three vanquishes
     // left of all; and all of it done, every title a rank short of its top
     { id: 11, name: "Wannabe Fresh", account: 4, profession: 1, gender: "m", aim: "gwamm", inMenu: true, elites: [], vanquished: [], missionsNM: [], missionsHM: [], dungeonsNM: [], dungeonsHM: [], note: "Just rolled" },
     { id: 12, name: "Wannabe Port", account: 4, profession: 3, gender: "f", campaign: 1, aim: "gwamm", inMenu: true, elites: first(all.elites, 3), vanquished: [], missionsNM: story(1).slice(0, 6), missionsHM: [], dungeonsNM: [], dungeonsHM: [],
-      heroes: [], note: "Gates of Kryta next, then the boats" },
+      heroes: [], storage: [[1, 4], [1, 1], [1, 1], [0, 0], 0], note: "Gates of Kryta next, then the boats" },
     { id: 13, name: "Wannabe Team", account: 4, profession: 6, gender: "m", campaign: 3, aim: "gwamm", inMenu: true, elites: first(all.elites, 20), vanquished: first(all.vanquished, 4), missionsNM: story(3).slice(0, 9), missionsHM: [], dungeonsNM: [], dungeonsHM: [],
-      heroes: [24, 39, 14, 21, 4, 25, 2, 3, 5, 6, 7, 8], checks: ["ports"], note: "Norgu left to get" },
+      heroes: [24, 39, 14, 21, 4, 25, 2, 3, 5, 6, 7, 8], checks: ["ports"], storage: [[1, 4], [1, 1], [1, 2], [1, 1], 1], note: "Norgu left to get" },
     { id: 14, name: "Wannabe Guardian", account: 4, profession: 5, gender: "f", campaign: 2, aim: "gwamm", inMenu: true, elites: first(all.elites, 240), vanquished: first(all.vanquished, 120), missionsNM: all.missions.filter(m => m !== 268), missionsHM: all.missions.filter(m => m !== 268 && m !== 527),
       dungeonsNM: all.dungeons, dungeonsHM: first(all.dungeons, 10), heroes: "all", titles: { 1: 4, 2: 5, 18: 5, 17: 10, 20: 8, 9: 3, 38: 10, 39: 10, 40: 10, 41: 10, 42: 5, 7: 1, 34: 1, 43: 1 },
-      checks: ["attr", "ports", "prophecies", "nightfall", "eotn", "wik"], note: "Two missions left" },
+      checks: ["attr", "ports", "prophecies", "nightfall", "eotn", "wik"], storage: [[1, 4], [1, 2], [1, 3], [1, 2], 3], note: "Two missions left" },
     { id: 15, name: "Wannabe Vanquisher", account: 4, profession: 4, gender: "m", campaign: 1, aim: "gwamm", inMenu: true, elites: all.elites.filter((_, i) => i % 40 !== 0), vanquished: all.vanquished.slice(3), missionsNM: "all", missionsHM: "all",
       dungeonsNM: all.dungeons, dungeonsHM: all.dungeons, heroes: "all", titles: { 1: 6, 2: 6, 18: 6, 17: 10, 20: 8, 9: 3, 38: 10, 39: 10, 40: 10, 41: 10, 42: 5, 7: 2, 34: 2, 43: 2, 13: 1, 14: 1, 19: 1, 24: 1, 26: 1, 28: 1 },
-      checks: ["attr", "ports", "prophecies", "factions", "nightfall", "eotn", "wik", "uw", "fow"], note: "Three vanquishes left" },
+      checks: ["attr", "ports", "prophecies", "factions", "nightfall", "eotn", "wik", "uw", "fow"], storage: [[1, 4], [1, 2], [1, 3], [2, 3], 3], note: "Three vanquishes left" },
     { id: 16, name: "Wannabe Mortal", account: 4, profession: 8, gender: "f", campaign: 3, aim: "gwamm", inMenu: true, elites: "all", vanquished: "all", missionsNM: "all", missionsHM: "all", dungeonsNM: all.dungeons, dungeonsHM: all.dungeons, heroes: "all",
       titles: Object.fromEntries(Object.keys(TITLES).filter(t => TITLES[t].scope === "character" && tmax(t) > 1).map(t => [t, tmax(t) - 1])),
-      checks: ["attr", "ports", "prophecies", "factions", "nightfall", "eotn", "wik", "uw", "fow", "sf", "deep", "urgoz", "doa", "outposts"], note: "Every title a rank from its top" },
+      checks: ["attr", "ports", "prophecies", "factions", "nightfall", "eotn", "wik", "uw", "fow", "sf", "deep", "urgoz", "doa", "outposts", "skills"], storage: [[1, 4], [1, 2], [1, 3], [1, 3], 4], note: "Every title a rank from its top" },
   ];
   // the third account's alts, made up at random (new ones every time): an example character each, as the
   // About tab makes them: profession, gender, campaign, GWAMM as the aim, progress between a little and most of the way,
-  // a few titles, made on some day between its campaign's release and the end of 2012 and read once since
+  // a few titles, its bags (exampleStorage, common.js), made on some day between its campaign's release and the end of 2012 and read once since
   const EXAMPLE_FIRST = ["Aldric", "Mira", "Teodor", "Sabela", "Korin", "Yllis", "Dagny", "Ruven", "Ilsa", "Haron", "Nessa", "Brannoc"];
   const EXAMPLE_LAST = ["Stormcaller", "Ashwalker", "Silverleaf", "Duskbane", "Emberhold", "Greywind", "Thornvale", "of the Dunes", "Frostmantle", "Nightsong"];
   // (random each time, unlike the ranges found above)
@@ -113,6 +114,8 @@ function exampleProgress(now = Date.now()) {
     c.titles = {};
     for (const t of [7, 34, 43, 1, 2, 18, 9]) if (rand() < 0.5) c.titles[t] = tmax(t);
     for (const t of [17, 20, 38, 39, 40, 41]) { const r = rand() < 0.5 ? tmax(t) : Math.floor(rand() * tmax(t)); if (r) c.titles[t] = r; }
+    c.storage = exampleStorage(done, rand);
+    if (!c.storage) delete c.storage;
     const from = [0, Date.UTC(2005, 3, 28), Date.UTC(2006, 3, 28), Date.UTC(2006, 9, 27)][madeIn(c)];
     c.bornBetween = simulate(between(from, Date.UTC(2013, 0, 1)), [now - between(30, 400) * D]);
     return c;
