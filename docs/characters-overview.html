@@ -26,6 +26,13 @@
   /* a cell linking to a page of the character: looks as it did, the pointer and a tip tell */
   .ov a.ov-go { color: inherit; text-decoration: none; cursor: pointer; }
   .ov th button:hover { color: var(--text); }
+  .ov-bags { display: inline-flex; gap: 3px; vertical-align: middle; }
+  .ov-bag { display: block; width: 24px; height: 24px; }
+  .ov-bag img { display: block; width: 24px; height: 24px; }
+  .ov-bag-gray img { filter: grayscale(1); }
+  .ov-bag-dark img { filter: grayscale(1) brightness(.5); }
+  .ov-bag-none img { filter: grayscale(1); opacity: .13; }
+  .ov-bag-charr { border-radius: 5px; box-shadow: -1px 1px 0 0 rgb(63 174 74 / .45); }  /* (a green half frame) */
   .ov-modes { display: inline-flex; gap: 4px; vertical-align: middle; }
   .ov-modes .ch-mode { display: block; vertical-align: 0; }
 </style>
