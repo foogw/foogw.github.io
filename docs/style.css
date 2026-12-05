@@ -1836,14 +1836,20 @@ a.rep.now::after { content: "⚡"; }
 .ask-danger { color: #fff; background: var(--sac); border-color: var(--sac); }
 .ask-input { display: block; width: 100%; box-sizing: border-box; margin: 10px 0 2px; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
 /* (any character picked from the list of them all, common.js's pickChar: a search box over them, by account) */
-.ask.pc { width: 520px; max-width: calc(100vw - 32px); padding: 22px 24px; }
+.ask.pc { max-width: calc(100vw - 32px); box-sizing: border-box; padding: 22px 24px; }
 .ask.pc > b { font-size: 18px; }
 .ask.pc .ask-input { font-size: 15px; padding: 9px 12px; margin-top: 14px; }
-.pc-list { height: min(60vh, 520px); overflow-y: auto; margin-top: 10px; }
-.pc-list .gchar { font-size: 15px; padding: 8px 12px; }
+.pc-list { max-height: calc(100vh - 230px); overflow-y: auto; scrollbar-gutter: stable; margin-top: 12px; }
+.pc-cols { display: flex; align-items: flex-start; gap: 10px; }
+.pc-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+@media (max-width: 640px) { .pc-cols { flex-direction: column; align-items: stretch; } .pc-col:empty { display: none; } }
+.pc-box { box-sizing: border-box; padding: 4px 6px 6px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--text) 3%, transparent); }
+.pc-none { margin: 8px 12px; }
+.pc-grp { display: grid; grid-template-columns: minmax(0, 1fr); }
+.pc-list .gchar .ch-name { overflow: hidden; text-overflow: ellipsis; }
+.pc-list .gchar { font-size: 15px; padding: 7px 12px; min-width: 0; }
 .pc-list .gchar img { width: 22px; height: 22px; }
-.pc-acct { display: flex; align-items: baseline; gap: 8px; width: 100%; box-sizing: border-box; margin: 12px 0 2px; padding: 5px 12px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); text-align: left; }
-.pc-acct:first-child { margin-top: 2px; }
+.pc-acct { display: flex; align-items: baseline; gap: 8px; width: 100%; box-sizing: border-box; margin: 0 0 2px; padding: 5px 12px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); text-align: left; }
 button.pc-acct { cursor: pointer; color: var(--accent); }
 button.pc-acct:hover, button.pc-acct:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); outline: 0; }
 button.pc-acct.cur::after { content: "✓"; margin-left: auto; font-size: 12px; }

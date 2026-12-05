@@ -486,7 +486,7 @@ function highlighted() {
 const highlightSays = () => { const one = highlightOne(), acct = highlightAcct();
   return highlightFor() === "gwamm" ? "Wannabe GWAMMs" : one ? one.name : acct ? `${accountName(acct)}'s characters` : "Your characters"; };
 // any character picked from a list (a dialog: a search box over every character, by account; hidden ones too, dimmed):
-// a promise of its id, or null (Escape, Cancel, a click outside). cur: the one marked in the list. With accounts, an
+// each account in a box of its own, the boxes side by side; a promise of its id, or null (Escape, Cancel, a click outside). cur: the one marked in the list. With accounts, an
 // account's name picks the account: "a" and its id
 function pickChar(title, cur = null, accounts = false) {
   if (asking || User.broken()) return Promise.resolve(null);
@@ -494,12 +494,21 @@ function pickChar(title, cur = null, accounts = false) {
   d.className = "ask pc"; d.setAttribute("aria-labelledby", "ask-t");
   d.innerHTML = `<b id="ask-t">${esc(title)}</b><input type="search" class="ask-input" placeholder="Search by name, profession or account…" aria-label="Search the characters" autocomplete="off"><div class="pc-list"></div><div class="ask-btns"><button type="button" class="u-btn" data-ask="0">Cancel</button></div>`;
   const inp = d.querySelector("input"), list = d.querySelector(".pc-list");
+  // an account's box is one column of its characters; the dialog as wide as the boxes side by side, four at most (more
+  // accounts: the short ones one under another)
+  const wide = Math.min(4, o.accounts.length);
+  d.style.width = `${Math.max(2, wide) * 212 + 72}px`;
   const draw = () => { const q = inp.value.trim().toLowerCase();
-    list.innerHTML = o.accounts.map(a => { const an = accountName(a), all = o.chars.filter(c => c.account === a.id);
+    // (each box to the column standing shortest so far, by its lines: a long account alone, the short ones stacked)
+    const cols = Array.from({ length: wide }, () => ({ h: 0, html: "" }));
+    for (const a of o.accounts) { const an = accountName(a), all = o.chars.filter(c => c.account === a.id);
       const cs = all.filter(c => !q || `${c.name} ${PROFS[c.profession] || ""} ${an}`.toLowerCase().includes(q));
+      if (!cs.length) continue;
       const head = accounts ? `<button type="button" class="pc-acct${cur === `a${a.id}` ? " cur" : ""}" data-pc="a${a.id}" title="The whole account">${esc(an)} <span class="pc-n">${all.length} character${all.length === 1 ? "" : "s"}</span></button>` : `<div class="pc-acct">${esc(an)}</div>`;
-      return cs.length ? `${head}${cs.map(c => `<button type="button" class="gchar${c.id === cur ? " cur" : ""}${c.hidden ? " pc-hidden" : ""}" data-pc="${c.id}"><img src="${profImg(c.profession)}" alt=""><span class="ch-name">${esc(c.name)}${nameIcons(c)}</span></button>`).join("")}` : ""; }).join("")
-      || '<p class="dim">No character by that.</p>'; };
+      const col = cols.reduce((m, c) => (c.h < m.h ? c : m));
+      col.h += cs.length + 1.6;
+      col.html += `<div class="pc-box">${head}<div class="pc-grp">${cs.map(c => `<button type="button" class="gchar${c.id === cur ? " cur" : ""}${c.hidden ? " pc-hidden" : ""}" data-pc="${c.id}"><img src="${profImg(c.profession)}" alt=""><span class="ch-name">${esc(c.name)}${nameIcons(c)}</span></button>`).join("")}</div></div>`; }
+    list.innerHTML = cols.some(c => c.html) ? `<div class="pc-cols">${cols.map(c => `<div class="pc-col">${c.html}</div>`).join("")}</div>` : '<p class="dim pc-none">No character by that.</p>'; };
   draw(); document.body.append(d);
   const val = b => (b.dataset.pc[0] === "a" ? b.dataset.pc : +b.dataset.pc);
   return asking = new Promise(res => {
@@ -515,6 +524,8 @@ function pickChar(title, cur = null, accounts = false) {
       else if (e.target.closest("[data-ask]") || (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom))) done(null); });
     d.addEventListener("cancel", e => { e.preventDefault(); done(null); });
     d.showModal(); inp.focus();
+    // (as tall as all of them, up to its most: a search leaves it that tall)
+    list.style.height = `${list.offsetHeight}px`;
   });
 }
 globalThis.pickChar = pickChar;
