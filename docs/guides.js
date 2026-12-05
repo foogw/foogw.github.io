@@ -330,6 +330,7 @@ function blockHTML(x, g) {
   if (x.builds) return `<div class="gd-builds">${x.builds.map(buildHTML).join("")}</div>`;
   if (x.capCalc) return capCalcHTML(x.capCalc, g);
   if (x.hpCalc) return hpCalcHTML(x.hpCalc, g);
+  if (x.weaponBuilder) return weaponBuilderHTML();  // (weaponbuilder.js)
   // a dungeon's level (data/depths.js): {level: [dungeon map id, its index], to: [x, y]}: the way through it as the
   // dungeon's page has it, or from where you arrive to that point
   if (x.level) {

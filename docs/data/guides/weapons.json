@@ -18,6 +18,15 @@
    "blocks": [
     {
      "p": "Weapons are everything held in the hands: martial weapons, wands, staves, focus items and shields. This guide is about what they carry besides their own numbers: what fits an inscribable one, and what only an OS one has."
+    },
+    {
+     "h": "Build a weapon"
+    },
+    {
+     "p": "Pick a kind, then what goes in each slot. Each slot lists what fits, and under it what can't go there and where that goes instead."
+    },
+    {
+     "weaponBuilder": true
     }
    ]
   },
@@ -52,20 +61,20 @@
        [
         "Wand",
         "Nothing",
-        "An inscription and a wrapping. The wrapping is halved recharge only: of Memory or of Quickening",
-        "Two built-in bonuses. Nothing changes"
+        "An inscription and a wrapping. The wrapping is halved recharge (of Memory or of Quickening), or of a profession",
+        "Up to two built-in bonuses. Nothing changes"
        ],
        [
         "Focus item",
         "Nothing",
-        "An inscription and a core. The core is health (of Fortitude, Devotion, Endurance, Valor) or halved casting (of Aptitude, of Swiftness)",
-        "Two built-in bonuses. Nothing changes"
+        "An inscription and a core. The core is health (of Fortitude, Devotion, Endurance, Valor), halved casting (of Aptitude, of Swiftness), or of a profession",
+        "Up to two built-in bonuses. Nothing changes"
        ],
        [
         "Shield",
         "Nothing",
-        "An inscription and a handle. The handle is health only: of Fortitude, Devotion, Endurance or Valor",
-        "Two built-in bonuses. Nothing changes"
+        "An inscription and a handle. The handle is health (of Fortitude, Devotion, Endurance or Valor), or of a profession",
+        "Up to two built-in bonuses. Nothing changes"
        ]
       ]
      }
@@ -623,7 +632,7 @@
        [
         "of the profession",
         "Lifts that profession's primary attribute to 5 when it is lower. PvE only",
-        "Martial weapons, wands, staves",
+        "Anything, with any profession's",
         "Martial weapons and staves"
        ]
       ],
