@@ -67,7 +67,8 @@ const drawTabs = (o = User.data(), cur = User.char(o)) => {
 };
 // the Storage tab: the character's containers on the storage guide's chart (data/storage.js, grow.js), each change kept
 // as the character's "storage" (common.js): [type, rows] for the chart's first four rows, the pack's rows alone
-// (a pre-Searing character's chart has only what pre-Searing gives: what it holds beyond that is shown cut down to it)
+// (a pre-Searing character's chart has only what pre-Searing gives: what it holds beyond that is shown cut down to it;
+// drawn in the full chart's shape, its columns as wide)
 const storageChart = c => (isPreSearing(c) ? STORAGE_CHART_PRE : STORAGE_CHART);
 const storageOf = c => storageNew(c.storage) || storageNew(STORAGE_NONE);
 function drawStorage(c) {

@@ -19,7 +19,7 @@
 //   the arrows beside it step to the others, and the row's end and the sum follow; nothing is kept)}], sum: {name, note, n, plus: the pick's size, said apart after the rest: "60 + 20"; unit, plusUnit: a word under each}};
 //  a size: a number, or [number, a line under it]; a cost: text, or parts [kind, amount]: "g" gold, "z" gold Zaishen
 //  coins, "zs" silver ones, "$" the store's dollars, each in its own colour with its coin; any other kind is plain text)
-function growHTML(grow) {
+function growHTML(grow, like) {
   const ic = src => (src ? `<img src="${esc(src)}" alt="" loading="lazy">` : "");
   const COIN = { g: ["gold", "Gold"], z: ["gold-zaishen-coin", "Gold Zaishen Coins"], zs: ["silver-zaishen-coin", "Silver Zaishen Coins"] };
   const part = ([k, n]) => (COIN[k] ? `<span class="gd-cost gd-cost-${k}" title="${COIN[k][1]}">${esc(n)}<img src="img/items/${COIN[k][0]}.png" alt=" ${COIN[k][1]}"></span>`
@@ -44,7 +44,8 @@ function growHTML(grow) {
       ${two && (r.options || r.plus) ? GAP : ""}${size(r.end, "gd-grow-end")}${two && !(r.options || r.plus) ? GAP : ""}</div>`;
   // the columns are as wide as the widest thing of any kind, shown or not, so nothing moves when a kind is swapped or a
   // slot emptied: a row of no height holds the longest name, the longest step of each column and the widest ends
-  const all = grow.rows.flatMap(r => r.variants || [r]), cols = Math.max(1, ...all.map(r => (r.lead || 0) + (r.steps || []).length));
+  // (like: another chart whose things count too, so this one stands in its shape: its columns, as wide; its things first, so a tie for the longest falls the same)
+  const all = [like, grow].flatMap(g => (g ? g.rows.flatMap(r => r.variants || [r]) : [])), cols = Math.max(1, ...all.map(r => (r.lead || 0) + (r.steps || []).length));
   const longest = (xs, f) => xs.reduce((a, b) => (!a || f(b).length > f(a).length ? b : a), null);
   const widest = longest(all, r => String(r.name)), stepAt = k => longest(all.filter(r => r.steps?.[k - (r.lead || 0)]), r => r.steps[k - (r.lead || 0)].with);
   const sizer = `<div class="gd-grow-row gd-grow-sizer" aria-hidden="true"><span class="gd-grow-name">${box({ ...widest, start: "20", cost: "" })}</span><span class="gd-grow-steps">${
