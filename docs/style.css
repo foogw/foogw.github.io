@@ -1625,15 +1625,6 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 #title > .ch-stats:first-child { margin-top: 0; }
 /* the Heroes and Builds tabs */
 .ch-tab-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; }
-/* the What's next tab: a row a day (or week), its date then what's due */
-.ch-next { list-style: none; margin: 0; padding: 0; font-size: 14px; }
-.ch-next li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.ch-next-intro { margin: 0 0 10px; }
-.ch-next-done { margin: 1.5em 0 28px; }
-.ch-next li.ch-next-later { border-top: 2px solid var(--muted); }
-.ch-next li:has(+ .ch-next-later) { border-bottom: 0; }
-.ch-next li > span { display: flex; flex-wrap: wrap; gap: 4px 22px; }
-@media (max-width: 560px) { .ch-next li { grid-template-columns: 1fr; gap: 2px; } }
 .ch-hprofs { display: grid; gap: 8px; }
 .ch-hgrid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; align-items: start; }
 .ch-hleft .ch-tab-h { margin-top: 0; }
