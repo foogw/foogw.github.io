@@ -49,7 +49,9 @@ const pretty = (v, ind = "") => {
 // it's kept, when it can't be read
 let laidOut = false;
 const asText = o => (laidOut ? pretty(o) : JSON.stringify(o));
-const keptText = () => (User.broken() ? User.stored() : asText({ ...userToKept(User.data()), ...extrasKept() }));
+// (broken progress that still reads as JSON is laid out too, when asked: its text otherwise as it's kept, to the letter)
+const brokenText = () => { const t = User.stored(); if (!laidOut) return t; try { return pretty(JSON.parse(t)); } catch { return t; } };
+const keptText = () => (User.broken() ? brokenText() : asText({ ...userToKept(User.data()), ...extrasKept() }));
 $("u-layout").addEventListener("click", e => {
   // (the box's text laid out again too: the saved progress, or any progress pasted that reads as JSON)
   const t = els.text.value.trim(), was = keptText().trim();
