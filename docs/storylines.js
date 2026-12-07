@@ -173,7 +173,7 @@ function renderDetail() {
     ${row("Giver", givers.map(n => `${esc(n.name)}${n.area ? ` — ${LINK.area(n.area)}` : ""}`).join("<br>"))}
     ${row("After", nb.prev.map(stepLink).join(", "))}
     ${row("Leads to", nb.next.map(stepLink).join(", "))}
-    ${row("Opens mission", [...(q.missions || []), ...(q.next_missions || [])].filter(i => !nb.next.includes(`m${i}`)).map(whereLink).join(", "))}
+    ${row("Opens mission", [...new Set([...(q.missions || []), ...(q.next_missions || [])])].filter(i => !nb.next.includes(`m${i}`)).map(whereLink).join(", "))}
     ${row("Profession", questProfs(q).map(p => `${profIcon(p)} ${PROFS[p]}`).join(" ") || (q.profession ? PROFS[q.profession] : ""))}
     ${heroes}
     <div class="q-dk" style="margin-top:12px">Rewards</div>${rewardsHTML(q) || '<p class="dim">—</p>'}

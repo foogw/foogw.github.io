@@ -13,8 +13,8 @@ VIEWS.quest = (() => {
     const givers = questGivers(q), areas = q.in ? q.in.map(i => AREAS[i]).filter(Boolean) : questAreas(q), profs = questProfs(q);  // (in: where it plays, else its giver's area)
     const questDungeon = q => q.dungeon || areas.map(l => l.id).map(id => Object.keys(data("GW_DEPTHS")?.dungeons || {}).map(Number).find(d => d === id || data("GW_DEPTHS").dungeons[d].levels.some(v => v.map === id))).find(Boolean);
     const near = storyNear(`q${q.id}`), step = near && [near.story.campaign, `q${q.id}`];
-    // (the missions it opens that aren't said already: not the one it's part of, nor a step it leads to)
-    const opens = (q.next_missions || []).filter(i => !(q.missions || []).includes(i) && !(near?.next || []).includes(`m${i}`));
+    // (the missions it belongs to or opens, less a step it leads to anyway)
+    const opens = [...new Set([...(q.missions || []), ...(q.next_missions || [])])].filter(i => !(near?.next || []).includes(`m${i}`));
     const facts = [
       givers.length && ["Giver", [...new Set(givers.map(n => n.name))].map(esc).join(", ")],
       areas.length && ["Where", areas.map(l => LINK.area(l.id)).join(", ")],
@@ -30,7 +30,6 @@ VIEWS.quest = (() => {
       q.travel != null && ["Takes you to", CAMPAIGNS[q.travel]],
       q.event && ["Event", `<a href="events">${esc(EVENTS[q.event]?.name)}</a>`],
     ].filter(Boolean);
-    if (q.missions?.length) facts.push(["Part of", q.missions.map(whereLink).join(", ")]);
     const empty = !facts.length && !q.objectives?.length && !skills.length && !q.rewards?.length;
     return `<p class="back"><a href="quests">← All quests</a></p>
       <div class="sp-head" style="--pc:var(${CAMP_COLOR[camp]})">
