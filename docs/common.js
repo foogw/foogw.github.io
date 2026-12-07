@@ -151,6 +151,30 @@ const LINK = {
 };
 // an area or mission, linked to whichever page it has
 const whereLink = id => (MISSIONS[id] ? LINK.mission(id) : LINK.area(id));
+// A storyline's steps, missions ("m28") and quests ("q100023") alike, and what stands before and after each: its edges,
+// or (a storyline in parts, Eye of the North) the rows of its part: a row leads to the next, the start's last row to
+// each parallel part's first, each of those's last to the first of "All together". "Leads to" on a mission's and a
+// quest's page is this, so following it step by step reaches the storyline's end.
+const storyKey = n => (n.mission != null ? `m${n.mission}` : `q${n.quest}`);
+const storySteps = s => [...(s.nodes || []), ...(s.parts || []).flatMap(p => p.steps)];
+const storyEdges = s => {
+  if (s.edges_) return s.edges_;
+  const es = (s.edges || []).map(([a, b, inferred]) => ({ from: storyKey(a), to: storyKey(b), inferred }));
+  const rows = p => p.steps.reduce((r, n) => (r.length && r.at(-1)[0].row === n.row ? r.at(-1).push(n) : r.push([n]), r), []);
+  const join = (a, b) => { for (const x of a || []) for (const y of b || []) es.push({ from: storyKey(x), to: storyKey(y) }); };
+  const parts = (s.parts || []).map(p => ({ part: p.part, rows: rows(p) }));
+  const start = parts.find(p => p.part === "Start"), end = parts.find(p => p.part === "All together");
+  for (const p of parts) { p.rows.forEach((r, i) => i && join(p.rows[i - 1], r));
+    if (p !== start && p !== end) { join(start?.rows.at(-1), p.rows[0]); join(p.rows.at(-1), end?.rows[0]); } }
+  return Object.defineProperty(s, "edges_", { value: es }).edges_;
+};
+// the storyline a step is in, and the steps before and after it there (null when it's in none)
+const storyNear = k => {
+  const s = (QUESTDATA?.storylines || []).find(s => storySteps(s).some(n => storyKey(n) === k)); if (!s) return null;
+  const es = storyEdges(s);
+  return { story: s, prev: es.filter(e => e.to === k).map(e => e.from), next: es.filter(e => e.from === k).map(e => e.to) };
+};
+const storyLink = k => (k[0] === "m" ? whereLink(+k.slice(1)) : LINK.quest(+k.slice(1)));
 const heroChip = h => `<a href="${HREF.hero(h.id)}"><img class="ip" src="${profImg(h.profession)}" alt=""> ${esc(h.name)}</a>`;
 
 /* Hand-written text: {skill:id} (with icon), {skillname:id}, {area:id}, {mission:id}, {quest:id}, {hero:id},

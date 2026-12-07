@@ -3,10 +3,10 @@
 const STORYLINES = QUESTDATA.storylines;
 const CAMPS = STORYLINES.map(s => s.campaign);
 // a step of a story: a mission ("m28") or a quest ("q100023")
-const key = n => (n.mission != null ? `m${n.mission}` : `q${n.quest}`);
+const key = storyKey;
 const stepOf = k => (k[0] === "m" ? { mission: MISSIONS[k.slice(1)] || AREAS[k.slice(1)] } : { quest: QUESTS[k.slice(1)] });
 const stepName = k => { const s = stepOf(k); return (s.mission || s.quest)?.name || ""; };
-const allSteps = s => [...(s.nodes || []), ...(s.parts || []).flatMap(p => p.steps)];
+const allSteps = storySteps;
 const MIN_W = 104, MAX_W = 230, NODE_H = 44, GAP_X = 10, GAP_Y = 30;
 const state = { camp: CAMPS[0], sel: null };
 
@@ -14,10 +14,8 @@ const state = { camp: CAMPS[0], sel: null };
 const storyline = () => STORYLINES.find(s => s.campaign === state.camp);
 const NODE = new Map();  // step key -> its node (kind, note) in the current storyline
 const edgesOf = s => (s.edges || []).map(([a, b, inferred]) => ({ from: key(a), to: key(b), inferred }));
-const neighbours = k => {
-  const es = edgesOf(storyline());
-  return { prev: es.filter(e => e.to === k).map(e => e.from), next: es.filter(e => e.from === k).map(e => e.to) };
-};
+const neighbours = k => { const es = storyEdges(storyline());
+  return { prev: es.filter(e => e.to === k).map(e => e.from), next: es.filter(e => e.from === k).map(e => e.to) }; };
 const stepHeroes = k => { const s = stepOf(k); return ((s.mission || s.quest)?.hero || []).map(i => HEROES[i]).filter(Boolean); };
 const heroBadge = (k, style = "") => {
   const hs = stepHeroes(k);
@@ -174,8 +172,8 @@ function renderDetail() {
     ${row("Region", esc(questRegion(q)?.name || ""))}
     ${row("Giver", givers.map(n => `${esc(n.name)}${n.area ? ` — ${LINK.area(n.area)}` : ""}`).join("<br>"))}
     ${row("After", nb.prev.map(stepLink).join(", "))}
-    ${row("Leads to", nb.next.filter(n => n[0] !== "m" || !(q.next_missions || []).includes(+n.slice(1))).map(stepLink).join(", "))}
-    ${row("Opens mission", [...(q.missions || []), ...(q.next_missions || [])].map(whereLink).join(", "))}
+    ${row("Leads to", nb.next.map(stepLink).join(", "))}
+    ${row("Opens mission", [...(q.missions || []), ...(q.next_missions || [])].filter(i => !nb.next.includes(`m${i}`)).map(whereLink).join(", "))}
     ${row("Profession", questProfs(q).map(p => `${profIcon(p)} ${PROFS[p]}`).join(" ") || (q.profession ? PROFS[q.profession] : ""))}
     ${heroes}
     <div class="q-dk" style="margin-top:12px">Rewards</div>${rewardsHTML(q) || '<p class="dim">—</p>'}
