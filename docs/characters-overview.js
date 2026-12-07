@@ -1,7 +1,7 @@
 "use strict";
 /* The Characters overview page: every character, a row each, by account in the saved order (or by a column, its header
    clicked: again, the other way): who it is, its birthday as far as it's known, the titles it has maxed,
-   its bags (four icons), its experience and hours as last typed in, its aim (playing, a wannabe GWAMM, retired). More columns to come. */
+   its storage (four icons), its experience and hours as last typed in, its aim (playing, a wannabe GWAMM, retired). More columns to come. */
 {
   const DAY = 864e5;
   const fmtDay = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -20,15 +20,15 @@
   // a cell as a plain link to a page of the character (picked on the way: data-go), with a tip
   const go = (c, href, tip, body) => `<a class="ov-go" href="${href}" data-go="${c.id}" title="${esc(tip)}">${body}</a>`;
   // (a mode's column: the mode's badge for a header, and the ones bound to it first)
-  const COLS = [["acct", "Account"], ["name", "Character"], ["made", "Made in", "The campaign it was made in: set by its profession or pre-Searing, else picked on its Edit tab"],
-    ...Object.keys(USER_MODES).map(m => [m, badge(m), `Bound to ${USER_MODES[m]}: those first, or last`, "mode"]),
-    ["bday", "Birthday", "The day it was made (UTC), or the month or year, as far as its age tells"],
-    ["titles", "Titles maxed", "The titles it has maxed, that Kind of a Big Deal counts (coloured by its rank)", "num"],
-    ["checks", "Checklist", "Its Checklist tab's items done, by its ticks or marked by hand", "num"],
-    ["bags", "Bags", "Its belt pouch, two bags and equipment pack, as set on its Storage tab. Gray: no rune of holding yet (a plain bag darker: 5 slots). In color: as large as it gets (the pack: the Heavy; in pre-Searing: whatever it holds). A green line under it: a Charr Bag. A frame around the four: storage maxed (for a pre-Searing character, all that pre-Searing gives). Sorted by the slots"],
-    ["xp", "Experience", "As last typed in on its Edit tab (hover: when)", "num"],
-    ["hours", "Hours outside / played", "Hours played outside and in all, as last typed in on its Edit tab, and the share outside; sorted by the share", "num"],
-    ["aim", "Aim", "What it's played for, picked on its Edit tab. Wannabe GWAMM: the Zaishen dailies and the pages of what it still needs list it. Retired: no longer played, left out of the Today page's suggestions"]];
+  const COLS = [["acct", "Account"], ["name", "Character"], ["made", "Made in", "The campaign it was made in"],
+    ...Object.keys(USER_MODES).map(m => [m, badge(m), USER_MODES[m].split(":")[0], "mode"]),
+    ["bday", "Birthday", "The day it was made (UTC), as far as its age tells"],
+    ["titles", "Titles maxed", "Those Kind of a Big Deal counts", "num"],
+    ["checks", "Checklist", "Items done", "num"],
+    ["bags", "Storage", "Belt pouch, two bags, equipment pack\nGray: can still grow\nGreen line: a Charr Bag\nFramed: maxed"],
+    ["xp", "Experience", "As last typed in", "num"],
+    ["hours", "Hours outside / played", "As last typed in, and the share outside", "num"],
+    ["aim", "Aim", "What it's played for\nWannabe GWAMM: listed in the Zaishen dailies and what's still needed\nRetired: left out of Today's suggestions"]];
   // its bags, four icons: the belt pouch, the two bags, the equipment pack. One not held: a faint place. A pouch or bag
   // short of its runes of holding: gray (a plain bag with none: dark gray); as large as it gets: in color. A Charr Bag
   // has a green line under it (Zehtuka's Pack looks the same, without). The pack: the one held, gray short of the Heavy.
@@ -36,6 +36,17 @@
   // All of it as large as the character can have (a pre-Searing one: what pre-Searing gives): a frame around the four.
   const PACKS = ["", "Small", "Light", "Large", "Heavy"], BAGS = ["", "Bag", "Charr Bag", "Zehtuka's Pack"];
   // (one hover box for the four, the site's own: a line each, its slots first)
+  // the gold Zaishen Coins a character's storage has cost, by the storage chart's prices (data/storage.js): the runes
+  // on, the pack held (a pre-Searing character: none, it has nothing to spend them on)
+  const zOf = cost => (Array.isArray(cost) ? cost : []).reduce((n, [k, v]) => n + (k === "z" ? +v : 0), 0);
+  const kindOf = (row, kind) => (row.variants || [row]).find(v => v.kind === kind);
+  const zSpent = st => [1, 2, 3].reduce((n, i) => n + (kindOf(STORAGE_CHART.rows[i], st[i][0])?.steps || []).filter(s => +s.n <= st[i][1] * 5).reduce((m, s) => m + zOf(s.cost), 0), 0)
+    + zOf(kindOf(STORAGE_CHART.rows[4], st[4])?.cost);
+  // the column's hover ends with all the characters' together: the Charr Bags, Zehtuka's Packs and Heavy Equipment
+  // Packs held, then the coins all of it has cost
+  const bagsAll = o => { const sts = o.chars.map(c => [storageShown(c), isPreSearing(c)]), n = f => sts.reduce((m, [st]) => m + f(st), 0), bagsOf = t => n(st => (st[2][0] === t) + (st[3][0] === t));
+    const said = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+    return `${said(bagsOf(2), "Charr Bag", "Charr Bags")}, ${said(bagsOf(3), "Zehtuka's Pack", "Zehtuka's Packs")}, ${said(n(st => +(st[4] === 4)), "Heavy Equipment Pack", "Heavy Equipment Packs")}\n${sts.reduce((m, [st, pre]) => m + (pre ? 0 : zSpent(st)), 0)} gold Zaishen Coins spent in all`; };
   const bagIcon = (img, look, back) => `<span class="ov-bag ov-bag-${look}${back ? ` ov-bag-${back}` : ""}"><img src="img/items/${img}.png" alt=""></span>`;
   const bagsTip = c => { const st = storageShown(c);
     return [st[1][0] ? `${st[1][1] * 5}: Belt Pouch` : "0: (no belt pouch)", ...[st[2], st[3]].map(([t, r]) => (t ? `${r * 5}: ${BAGS[t]}` : "0: (no bag)")),
@@ -85,7 +96,7 @@
     const none = x => Number.isNaN(x.key[sortBy]);
     rows.sort((a, b) => none(a) - none(b) || cmp(a.key[sortBy], b.key[sortBy]) * sortDir || was(a) - was(b));
     prev = rows.map(x => x.id);
-    const head = COLS.map(([k, t, tip, cls]) => `<th class="${cls || ""}"${tip ? ` title="${esc(tip)}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
+    const head = COLS.map(([k, t, tip, cls]) => `<th class="${cls || ""}"${tip ? ` data-tip="${esc(k === "bags" ? `${tip}\n\n${bagsAll(o)}` : tip)}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
     $("ov").innerHTML = `<div class="ov-wrap"><table class="ov"><thead><tr>${head}</tr></thead><tbody>${rows.map(x => x.html).join("")}</tbody></table></div>`;
   }
   // a header clicked: sorted by it (again: the other way); the counts most first
