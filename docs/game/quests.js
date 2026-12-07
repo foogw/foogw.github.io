@@ -21160,7 +21160,8 @@ const GW_QUESTS = {
         {"quest": 100848, "rank": 28},
         {"quest": 100851, "rank": 6},
         {"quest": 100995, "rank": 9},
-        {"quest": 101042, "rank": 20}
+        {"quest": 101042, "rank": 20},
+        {"quest": 101041, "rank": 20}
       ],
       "edges": [
         [{"mission": 515}, {"quest": 100928}],
@@ -21200,7 +21201,7 @@ const GW_QUESTS = {
         [{"quest": 100918}, {"mission": 525}],
         [{"quest": 100857}, {"mission": 524}],
         [{"quest": 101027}, {"quest": 100995}],
-        [{"quest": 100800}, {"quest": 101042}],
+        [{"quest": 100800}, {"quest": 101041}],
         [{"quest": 100888}, {"mission": 516}],
         [{"quest": 100822}, {"quest": 101071}],
         [{"quest": 101059}, {"quest": 101068}],
@@ -21238,7 +21239,8 @@ const GW_QUESTS = {
         [{"quest": 100848}, {"mission": 458}],
         [{"quest": 100851}, {"quest": 100935}],
         [{"quest": 100995}, {"mission": 515}],
-        [{"quest": 101042}, {"mission": 517}]
+        [{"quest": 101042}, {"mission": 517}],
+        [{"quest": 101041}, {"mission": 517}]
       ]
     },
     {
