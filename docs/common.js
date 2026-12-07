@@ -175,6 +175,12 @@ const storyNear = k => {
   return { story: s, prev: es.filter(e => e.to === k).map(e => e.from), next: es.filter(e => e.from === k).map(e => e.to) };
 };
 const storyLink = k => (k[0] === "m" ? whereLink(+k.slice(1)) : LINK.quest(+k.slice(1)));
+// What a quest leads to: its next steps (the storyline's, or its own next quests), then the missions it belongs to or
+// opens that aren't among them; a quest named as one of those missions gives way to it (the same thing, said once).
+const questLeads = (q, next) => {
+  const ms = [...new Set([...(q.missions || []), ...(q.next_missions || [])])].map(i => `m${i}`).filter(k => !next.includes(k));
+  return [...next.filter(k => k[0] === "m" || !ms.some(m => MISSIONS[m.slice(1)]?.name === QUESTS[k.slice(1)]?.name)), ...ms];
+};
 const heroChip = h => `<a href="${HREF.hero(h.id)}"><img class="ip" src="${profImg(h.profession)}" alt=""> ${esc(h.name)}</a>`;
 
 /* Hand-written text: {skill:id} (with icon), {skillname:id}, {area:id}, {mission:id}, {quest:id}, {hero:id},

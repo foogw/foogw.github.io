@@ -13,18 +13,17 @@ VIEWS.quest = (() => {
     const givers = questGivers(q), areas = q.in ? q.in.map(i => AREAS[i]).filter(Boolean) : questAreas(q), profs = questProfs(q);  // (in: where it plays, else its giver's area)
     const questDungeon = q => q.dungeon || areas.map(l => l.id).map(id => Object.keys(data("GW_DEPTHS")?.dungeons || {}).map(Number).find(d => d === id || data("GW_DEPTHS").dungeons[d].levels.some(v => v.map === id))).find(Boolean);
     const near = storyNear(`q${q.id}`), step = near && [near.story.campaign, `q${q.id}`];
-    // (the missions it belongs to or opens, less a step it leads to anyway)
-    const opens = [...new Set([...(q.missions || []), ...(q.next_missions || [])])].filter(i => !(near?.next || []).includes(`m${i}`));
+    // (Leads to: its next steps in the campaign's storyline, a quest in none its own next quests; and its missions)
+    const leads = questLeads(q, near ? near.next : (q.next || []).map(i => `q${i}`));
     const facts = [
       givers.length && ["Giver", [...new Set(givers.map(n => n.name))].map(esc).join(", ")],
       areas.length && ["Where", areas.map(l => LINK.area(l.id)).join(", ")],
       (profs.length || q.profession) && ["Profession", profs.map(p => `${profIcon(p)} ${PROFS[p]}`).join(" ") || PROFS[q.profession]],
       heroes.length && ["Required hero", heroes.map(heroChip).join(" and ")],
-      // (After and Leads to: its steps in the campaign's storyline; a quest in none, by its own fields)
+      // (After: its steps before in the campaign's storyline; a quest in none, by its own fields)
       (near ? near.prev.length || q.requires_other?.length : q.requires?.length || q.requires_missions?.length || q.requires_other?.length) && ["After",
         [...(near ? near.prev.map(storyLink) : [...(q.requires || []).map(i => LINK.quest(i)), ...(q.requires_missions || []).map(whereLink)]), ...(q.requires_other || []).map(esc)].join(", ")],
-      (near ? near.next : q.next)?.length && ["Leads to", near ? near.next.map(storyLink).join(", ") : q.next.map(i => LINK.quest(i)).join(", ")],
-      opens.length && ["Opens mission", opens.map(whereLink).join(", ")],
+      leads.length && ["Leads to", leads.map(storyLink).join(", ")],
       // (the dungeon it's done in: named by the data, else the one its giver stands in, a level resolved to its dungeon)
       questDungeon(q) && ["Dungeon", LINK.area(questDungeon(q))],
       q.travel != null && ["Takes you to", CAMPAIGNS[q.travel]],
