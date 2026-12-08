@@ -15999,7 +15999,7 @@ const GW_QUESTS = {
       "gold": 125,
       "rewards": ["15 Sunspear Promotion Points"],
       "requires": [101059],
-      "next": [101041],
+      "next": [101042],
       "objectives": [
         [0, "Kneel at the Sunspear Crypt to summon the original Sunspear Guard."],
         [0, "See Castellan Puuba for your reward."]
@@ -16014,7 +16014,7 @@ const GW_QUESTS = {
       "gold": 125,
       "rewards": ["15 Sunspear Promotion Points"],
       "requires": [101059],
-      "next": [101041],
+      "next": [101042],
       "objectives": [
         [0, "Speak with Kormir on the Plains of Jarin."],
         [0, "Help Nerashi train the new recruits."],
@@ -16032,7 +16032,7 @@ const GW_QUESTS = {
       "gold": 125,
       "rewards": ["15 Sunspear Promotion Points"],
       "requires": [101059],
-      "next": [101041],
+      "next": [101042],
       "objectives": [
         [0, "Speak with Captain Bolduhr."],
         [0, "Defend the sailors as they complete the ceremony."],
@@ -18385,7 +18385,6 @@ const GW_QUESTS = {
       "givers": [597],
       "xp": 500,
       "requires_missions": [29],
-      "next": [101224],
       "missions": [30],
       "objectives": [
         [0, "Go north of the Wall in the Eastern Frontier and follow the road to Surmia."],
@@ -19993,7 +19992,7 @@ const GW_QUESTS = {
       "givers": [360],
       "xp": 500,
       "gold": 100,
-      "requires": [101382],
+      "requires": [101383],
       "missions": [12],
       "objectives": [
         [0, "Meet up with Gretchen's Scout."],
@@ -20610,7 +20609,6 @@ const GW_QUESTS = {
       "xp": 500,
       "gold": 100,
       "requires": [101383],
-      "next": [101337],
       "objectives": [
         [0, "Speak with Ventari"],
         [0, "Defeat the forces surrounding Ventari's Refuge."],
@@ -20626,7 +20624,7 @@ const GW_QUESTS = {
       "xp": 500,
       "gold": 100,
       "requires_missions": [10],
-      "next": [101382],
+      "next": [101382, 101337],
       "objectives": [
         [0, "Destroy the three groups of White Mantle vanguard marching to Quarrel Falls."],
         [0, "See Councilor Vaylor for your reward."]
