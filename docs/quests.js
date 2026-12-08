@@ -7,6 +7,7 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 // secondary quests the storylines go through
 const STORY = new Set((QUESTDATA.storylines || []).flatMap(s => [...(s.nodes || []), ...(s.parts || []).flatMap(p => p.steps)]).map(n => n.quest).filter(Boolean));
 for (const q of ALL) {
+  q._mis = questLeads(q, storyNear(`q${q.id}`)?.next || (q.next || []).map(i => `q${i}`)).some(k => k[0] === "m");  // (as its page's Leads to)
   q._camp = questCampaign(q);
   q._region = questRegion(q);
   q._giver = [...new Set(questGivers(q).map(n => n.name))].join(", ");
@@ -49,7 +50,7 @@ function update() {
   const ts = terms(els.name);
   const list = ALL.filter(q => ts.every(t => q._k.includes(t)) && (!camps.size || camps.has(String(q._camp)))
     && (!els.type.value || q.type === els.type.value) && (!els.region.value || q._region?.id === +els.region.value)
-    && (!els.skill.checked || q.skills?.length) && (!els.sq.checked || (q.skills?.length && q.type !== "primary")) && (!els.rep.checked || q.repeatable) && (!els.mis.checked || q.missions?.length))
+    && (!els.skill.checked || q.skills?.length) && (!els.sq.checked || (q.skills?.length && q.type !== "primary")) && (!els.rep.checked || q.repeatable) && (!els.mis.checked || q._mis))
     .sort((a, b) => (ts[0] ? (!fold(a.name).startsWith(ts[0])) - (!fold(b.name).startsWith(ts[0])) : 0)
       || TABS.indexOf(a._camp) - TABS.indexOf(b._camp) || cmpStr(a._region?.name, b._region?.name) || typeIdx(a) - typeIdx(b) || cmpStr(a.name, b.name));
   els.count.textContent = `${list.length} / ${ALL.length}`;
