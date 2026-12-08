@@ -23,6 +23,9 @@
   .xp-bd .bd-tag-ask { color: var(--todo); font-weight: 600; }
   .xp-bd .bd-tag-early { color: var(--muted); }
   .xp-bd .chk { width: 340px; }
+  /* (room for two readings and Undo, so setting one leaves the columns where they were; the span holds it on a narrow window too) */
+  .xp-bd .bd-says { width: 300px; }
+  .xp-bd .bd-says span { display: inline-block; min-width: 286px; }
   .xp-bd td[data-f="check"] { font-variant-numeric: tabular-nums; }
   .xp-bd .clk { display: inline-block; min-width: 5ch; }  /* h:mm; with seconds under an hour, 0:mm:ss */
   .xp-bd .clk-s { min-width: 7ch; }

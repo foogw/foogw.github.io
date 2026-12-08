@@ -125,7 +125,7 @@
     if (!rows.length) { shown = []; $("bd").innerHTML = `<p class="dim pg-empty">No character's age known yet: add one on a character's Edit tab, on the <a href="characters">Characters</a> tab.</p>`; return; }
     shown = rows;
     const head = COLS.map(([k, t, tip, cls]) => `<th class="sort${cls ? ` ${cls}` : ""}"${tip ? ` title="${tip}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
-    $("bd").innerHTML = `<table class="xp-bd"><thead><tr>${head}<th>What /age says</th></tr></thead><tbody>${rows.map(x => x.html).join("")}</tbody></table>`;
+    $("bd").innerHTML = `<table class="xp-bd"><thead><tr>${head}<th class="bd-says"><span>What /age says</span></th></tr></thead><tbody>${rows.map(x => x.html).join("")}</tbody></table>`;
     for (const r of rows) r.el = $("bd").querySelector(`tr[data-id="${r.id}"]`);
     reorder();
     lastSort = now;
