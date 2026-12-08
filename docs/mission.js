@@ -83,9 +83,7 @@ VIEWS.mission = (() => {
     const near = storyNear(`m${m.id}`);
     const prev = near ? near.prev.map(storyLink) : before.map(x => LINK.mission(x.id)), next = near ? near.next.map(storyLink) : (m.leads_to || []).map(whereLink);
     const opens = near ? (m.leads_to || []).filter(i => !near.next.includes(`m${i}`)) : [];
-    const story = [
-      prev.length && ["After", prev.join(", ")],
-      next.length && ["Leads to", next.join(", ")],
+    const facts = [
       // (the areas it opens, less a mission it leads to anyway)
       opens.length && ["Opens", opens.map(whereLink).join(", ")],
       // where it starts, and where it's played when that's an area of its own (Factions, Nightfall)
@@ -95,6 +93,7 @@ VIEWS.mission = (() => {
     ].filter(Boolean);
     const notes = [zaishenNote("zaishen-mission", e => e.mission === m.id), missionWhereNote(m.id)].filter(Boolean);
     return `<p class="back"><a href="missions">← All missions</a></p>
+      ${storyStripHTML(prev, next, near && storylineHref(near.story.campaign, { m: m.id }))}
       <div class="sp-head" style="--pc:var(${CAMP_COLOR[camp(m)]})">
         <div class="sp-title"><h2>${esc(m.name)}${hasModes(m) ? doneTicks("missions", m.id, undefined, "Done in") : ""}</h2><div class="sp-sub">${sub}</div>${hasModes(m) ? wannabeNeeds("mission", m.id) : ""}${CHECK_AREAS[m.id] ? wannabeNeeds("check", CHECK_AREAS[m.id]) : ""}</div>
         ${party(m) ? `<div class="lstats"><span class="lstat"><small>Party</small><b>${party(m)}</b></span></div>` : ""}
@@ -102,6 +101,7 @@ VIEWS.mission = (() => {
       ${notes.length ? `<ul class="lnotes">${notes.map(noteLi).join("")}</ul>` : ""}
       <div class="lgrid">
         <div class="lside">
+          ${facts.length ? `<section class="lbox"><h4>Mission</h4><ul class="lrows">${facts.map(([k, v]) => `<li><span class="dim">${k}</span><span>${v}</span></li>`).join("")}</ul></section>` : ""}
           ${m.objectives?.length ? `<section class="lbox"><h4>Objectives</h4><ul class="qp-obj">${m.objectives.map(([d, o, b]) =>
             `<li style="--d:${d}"${b ? ' class="bonus"' : ""}>${b ? "<b>Bonus:</b> " : ""}${esc(o)}</li>`).join("")}</ul></section>` : ""}
           <section class="lbox"><h4>Rewards</h4>${bonus ? `<p class="rgoal"><b>Bonus:</b> ${esc(bonus[1])}</p>` : ""}${rewardsHTML(m.rewards)}</section>
@@ -110,13 +110,12 @@ VIEWS.mission = (() => {
         </div>
         <div class="lside">
           ${m.kind !== "pvp" ? missionMap(m) : ""}
-          ${story.length ? `<section class="lbox"><h4>Story</h4><ul class="lrows">${story.map(([k, v]) => `<li><span class="dim">${k}</span><span>${v}</span></li>`).join("")}</ul></section>` : ""}
           ${teams.length ? `<section class="lbox"><h4>Team builds</h4><ul class="lrows">${teams.map(t =>
             `<li><a href="builds?${esc(t.id)}">${esc(t.name)}</a><span class="dim">${t.builds.length} heroes</span></li>`).join("")}</ul></section>` : ""}
           <section class="lbox"><h4>Allies</h4>${creaturesHTML(m.allies)}</section>
         </div>
       </div>
-      <p class="llinks">${near ? `<a href="${storylineHref(near.story.campaign, { m: m.id })}">In the storyline →</a>` : ""}${wikiLink(m.wiki)}</p>`;
+      <p class="llinks">${wikiLink(m.wiki)}</p>`;
   }
   return { find: id => MISSIONS[id], title: m => m.name, html, after };
 })();

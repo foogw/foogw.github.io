@@ -15,41 +15,39 @@ VIEWS.quest = (() => {
     const near = storyNear(`q${q.id}`), step = near && [near.story.campaign, `q${q.id}`];
     // (Leads to: its next steps in the campaign's storyline, a quest in none its own next quests; and its missions)
     const leads = questLeads(q, near ? near.next : (q.next || []).map(i => `q${i}`));
+    // (After: its steps before in the campaign's storyline, a quest in none by its own fields; then what else it asks)
+    const after = [...(near ? near.prev.map(storyLink) : [...(q.requires || []).map(i => LINK.quest(i)), ...(q.requires_missions || []).map(whereLink)]), ...(q.requires_other || []).map(esc)];
     const facts = [
       givers.length && ["Giver", [...new Set(givers.map(n => n.name))].map(esc).join(", ")],
       areas.length && ["Where", areas.map(l => LINK.area(l.id)).join(", ")],
       (profs.length || q.profession) && ["Profession", profs.map(p => `${profIcon(p)} ${PROFS[p]}`).join(" ") || PROFS[q.profession]],
       heroes.length && ["Required hero", heroes.map(heroChip).join(" and ")],
-      // (After: its steps before in the campaign's storyline; a quest in none, by its own fields)
-      (near ? near.prev.length || q.requires_other?.length : q.requires?.length || q.requires_missions?.length || q.requires_other?.length) && ["After",
-        [...(near ? near.prev.map(storyLink) : [...(q.requires || []).map(i => LINK.quest(i)), ...(q.requires_missions || []).map(whereLink)]), ...(q.requires_other || []).map(esc)].join(", ")],
-      leads.length && ["Leads to", leads.map(storyLink).join(", ")],
       // (the dungeon it's done in: named by the data, else the one its giver stands in, a level resolved to its dungeon)
       questDungeon(q) && ["Dungeon", LINK.area(questDungeon(q))],
       q.travel != null && ["Takes you to", CAMPAIGNS[q.travel]],
       q.event && ["Event", `<a href="events">${esc(EVENTS[q.event]?.name)}</a>`],
     ].filter(Boolean);
+    const map = mapHTML(areas.flatMap(shownAreas), { self: areas[0]?.id, spots: questSpots(q), nomarks: !!q.spots });
     const empty = !facts.length && !q.objectives?.length && !skills.length && !q.rewards?.length;
     return `<p class="back"><a href="quests">← All quests</a></p>
+      ${storyStripHTML(after, leads.map(storyLink), step && storylineHref(step[0], { s: step[1] }))}
       <div class="sp-head" style="--pc:var(${CAMP_COLOR[camp]})">
-        <div class="sp-title"><h2>${esc(q.name)}${q.type === "secondary" && step ? '<span class="tag" title="A secondary quest the campaign\'s storyline goes through">Story</span>' : ""}${q.repeatable ? '<span class="tag">Repeatable</span>' : ""}${q.missions?.length ? '<span class="tag">Leads to a mission</span>' : ""}</h2><div class="sp-sub">${sub}</div></div>
+        <div class="sp-title"><h2>${esc(q.name)}${q.type === "secondary" && step ? '<span class="tag" title="A secondary quest the campaign\'s storyline goes through">Story</span>' : ""}${q.repeatable ? '<span class="tag">Repeatable</span>' : ""}${leads.some(k => k[0] === "m") ? '<span class="tag">Leads to a mission</span>' : ""}</h2><div class="sp-sub">${sub}</div></div>
         ${stats.length ? `<div class="lstats">${stats.map(([k, v]) => `<span class="lstat"><small>${k}</small><b>${esc(v)}</b></span>`).join("")}</div>` : ""}
       </div>
-      <div class="lgrid">
+      <div class="lgrid${map ? "" : " solo"}">
         <div class="lside">
           ${empty ? `<section class="lbox"><p class="dim">Nothing is known of this quest here beyond its name and campaign${q.wiki?.en ? ": its wiki page may say more" : ""}.</p></section>` : ""}
           ${facts.length ? `<section class="lbox"><h4>Quest</h4><ul class="lrows">${facts.map(([k, v]) => `<li><span class="dim">${k}</span><span>${v}</span></li>`).join("")}</ul></section>` : ""}
           ${q.objectives?.length ? `<section class="lbox"><h4>Objectives</h4><ul class="qp-obj">${q.objectives.map(([d, t]) => `<li style="--d:${d}">${esc(t)}</li>`).join("")}</ul></section>` : ""}
-        </div>
-        <div class="lside">
           <section class="lbox"><h4>Rewards</h4>
             ${skills.length ? `<div class="qp-skills">${skills.map(id => LINK.skill(id)).join("")}</div>` : ""}
             ${q.rewards?.length ? `<ul class="qp-rewards">${q.rewards.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
             ${!skills.length && !q.rewards?.length ? `<p class="dim">${q.xp && q.gold ? "Experience and gold only." : q.xp ? "Experience only." : q.gold ? "Gold only." : "—"}</p>` : ""}</section>
-          ${mapHTML(areas.flatMap(shownAreas), { self: areas[0]?.id, spots: questSpots(q), nomarks: !!q.spots })}
         </div>
+        ${map ? `<div class="lside">${map}</div>` : ""}
       </div>
-      <p class="llinks">${step ? `<a href="${storylineHref(step[0], { s: step[1] })}">In the storyline →</a>` : ""}${skills.length && q.type !== "primary" ? `<a href="quests?sq=1">Skill quests →</a>` : ""}${wikiLink(q.wiki)}</p>`;
+      <p class="llinks">${skills.length && q.type !== "primary" ? `<a href="quests?sq=1">Skill quests →</a>` : ""}${wikiLink(q.wiki)}</p>`;
   }
   return { find: id => QUESTS[id], title: q => q.name, html };
 })();

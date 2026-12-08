@@ -793,6 +793,15 @@ h2 > [data-highlight-pick] + .h-more { margin-left: 0; }
 .lnotes { margin: 12px 0 0; padding: 10px 14px 10px 30px; border-radius: 8px; font-size: 14px; line-height: 1.5;
   background: color-mix(in srgb, var(--accent) 7%, var(--panel)); border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line)); }
 .lnotes li + li { margin-top: 4px; }
+/* the strip under a mission's and a quest's title: before it, its storyline, after it */
+.stp { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px 18px; margin-top: 10px; padding: 10px 16px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: 14px; }
+.stp-side { display: grid; gap: 2px; min-width: 0; }
+.stp-side small { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.stp-next { text-align: right; }
+.stp-in { font-size: 13px; text-decoration: none; white-space: nowrap; }
+.stp-in:hover { text-decoration: underline; }
+@media (max-width: 640px) { .stp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .stp-in { grid-row: 2; grid-column: 1 / -1; justify-self: center; } }
 .llinks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; font-size: 13px; }
 .llinks a { text-decoration: none; }
 .llinks a:hover { text-decoration: underline; }

@@ -175,6 +175,13 @@ const storyNear = k => {
   return { story: s, prev: es.filter(e => e.to === k).map(e => e.from), next: es.filter(e => e.from === k).map(e => e.to) };
 };
 const storyLink = k => (k[0] === "m" ? whereLink(+k.slice(1)) : LINK.quest(+k.slice(1)));
+// The strip under a mission's and a quest's title: the steps before it on the left, the steps after it on the right,
+// and its place in the storyline between them. The same on both pages and above their columns, so stepping through a
+// story finds the next link where the last one was. (prev, next: links as HTML; href: the storyline, at this step)
+const storyStripHTML = (prev, next, href) => (prev.length || next.length || href ? `<nav class="stp" aria-label="Before and after">
+  <div class="stp-side">${prev.length ? `<small>After</small><span>${prev.join(", ")}</span>` : ""}</div>
+  ${href ? `<a class="stp-in" href="${href}">In the storyline →</a>` : "<span></span>"}
+  <div class="stp-side stp-next">${next.length ? `<small>Leads to</small><span>${next.join(", ")}</span>` : ""}</div></nav>` : "");
 // What a quest leads to: its next steps (the storyline's, or its own next quests), then the missions it belongs to or
 // opens that aren't among them; a quest named as one of those missions gives way to it (the same thing, said once).
 const questLeads = (q, next) => {
