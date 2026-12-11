@@ -26,6 +26,11 @@ VIEWS.skill = (() => {
 
   // the easiest captures we picked (data/captures.js), the boss's version there carrying the elite (eliteAt, common.js)
   const picksOf = s => (CAPTURES[s.id] || []).filter(c => eliteAt(c.boss, c.area).includes(s.id));
+  // every capture of it we have a spot for: the picks first, then each other boss and area that carries it
+  const optionsOf = s => { const all = picksOf(s), has = (b, a) => all.some(c => c.boss === b && c.area === a);
+    for (const a of s.acquisition || []) if (a.capture && a.area != null && !has(a.capture, a.area) && eliteAt(a.capture, a.area).includes(s.id)
+      && (BOSS_SPOTS[a.capture] || []).some(x => x[0] === a.area && !x[3])) all.push({ boss: a.capture, area: a.area });
+    return all; };
   // how to get it: grouped by way, then by campaign
   function acquisitionHTML(s) {
     // (a PvP version: unlocked on the account as its PvE skill is, or bought with Balthazar faction)
@@ -63,8 +68,8 @@ VIEWS.skill = (() => {
       s.recharge && ["Recharge", `${s.recharge}s`], s.aftercast && ["Aftercast", `${s.aftercast}s`]].filter(Boolean);
     const title = s.title && titleOf(s);
     const used = USED_IN.get(s.id) || [];
-    // the easiest capture(s) we picked (data/captures.js), each with its map and way
-    const captures = isCapturable(s) ? picksOf(s) : [];
+    // its captures, each with its map and way: the easiest we picked (data/captures.js) first, then all the others
+    const captures = isCapturable(s) ? optionsOf(s) : [];
     return `<p class="back"><a href="skills">← All skills</a></p>
       <div class="sp-head${s.elite ? " elite" : ""}" style="--pc:${profVar(s.profession)}">
         <img class="sp-icon" src="img/skills/${s.id}.jpg" alt="" onerror="this.remove()">
@@ -87,9 +92,9 @@ VIEWS.skill = (() => {
       <p class="llinks"><a href="builder?add=${s.id}">Add to builder →</a><span class="dim">Skill ID ${s.id}</span></p>`;
   }
   // the capture maps, once on the page
-  // the maps: the first pick's at once, the folded ones when opened (a hidden map has no size to draw to)
+  // the maps: the first option's at once, the folded ones when opened (a hidden map has no size to draw to)
   function after(el, s) { const live = () => el.dataset.at === `skill=${s.id}`;
-    const draw = root => root.querySelectorAll(".bmap:not([data-drawn])").forEach(m => { if (m.closest("details:not([open])")) return; m.dataset.drawn = "1"; captureMap(m, picksOf(s)[+m.dataset.k], live); });
+    const draw = root => root.querySelectorAll(".bmap:not([data-drawn])").forEach(m => { if (m.closest("details:not([open])")) return; m.dataset.drawn = "1"; captureMap(m, optionsOf(s)[+m.dataset.k], live); });
     draw(el); el.querySelector(".bmore")?.addEventListener("toggle", e => draw(e.target)); }
   return { find: id => SKILLS[id], title: s => s.name, html, after };
 })();
