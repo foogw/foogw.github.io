@@ -1,4 +1,5 @@
 "use strict";
+(() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 
 /* The Maps page: the regions of the old Maps page, by group (Pre-Searing, Tyria, ...), each a view on its map (a
    continent's whole painting, or a picture of its own) with every area's walkable ground. A continent's regions are
@@ -327,3 +328,4 @@ $("zfit").addEventListener("click", () => fit());
 dark.addEventListener("input", schedule);
 new ResizeObserver(resize).observe(stage);
 fromArgs();
+})();

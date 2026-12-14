@@ -1,4 +1,5 @@
 "use strict";
+(() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 
 const ALL = Object.values(SKILLS);
 // the title whose rank a PvE skill scales with (the Kurzick and Luxon titles share one entry)
@@ -135,3 +136,4 @@ render();
 stickHeadBelowFilters();
 onRoute(render);
 addEventListener("userchange", render);
+})();

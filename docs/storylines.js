@@ -1,4 +1,5 @@
 "use strict";
+(() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 
 const STORYLINES = QUESTDATA.storylines;
 const CAMPS = STORYLINES.map(s => s.campaign);
@@ -216,3 +217,4 @@ let timer;
 window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(render, 120); });
 show();
 onRoute(show);
+})();

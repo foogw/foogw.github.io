@@ -1,4 +1,5 @@
 "use strict";
+(() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 
 const ROT = ROTATIONS;
 const DAILY = ["zaishen-mission", "zaishen-vanquish", "zaishen-bounty", "zaishen-combat", "wanted",
@@ -183,3 +184,4 @@ addEventListener("userchange", () => { if (!$("browse").hidden) render(); });
 for (const b of document.querySelectorAll("[data-more]")) {
   b.addEventListener("click", () => { expanded[b.dataset.more] *= 2; render(); });
 }
+})();

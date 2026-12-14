@@ -1,4 +1,5 @@
 "use strict";
+(() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 /* Elite captures: for the character picked (User, common.js), the elites it hasn't captured, each with the easiest
    capture we picked (data/captures.js): the boss, where, the start to walk from and how far, drawn on the boss's map
    with the way there (captureMap, boss.js). Two views: Next (one elite at a time, as a run to do, with its maps) and
@@ -176,3 +177,4 @@ document.addEventListener("keydown", e => {
   else if (e.key === "l") els.main.querySelector("[data-later]")?.click();
 });
 render();
+})();

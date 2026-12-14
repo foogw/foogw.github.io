@@ -1,4 +1,5 @@
 "use strict";
+(() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 
 const ALL = Object.values(QUESTS);
 const TABS = [1, 2, 3, 4, 0];
@@ -73,3 +74,4 @@ function readArgs() {
 readArgs();
 stickHeadBelowFilters();
 onRoute(readArgs);
+})();

@@ -1,4 +1,5 @@
 "use strict";
+(() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 
 const ALL = Object.values(HEROES);
 // the diagram's groups and boxes go by campaign names
@@ -93,3 +94,4 @@ function renderList() {
 renderVenn();
 renderList();
 
+})();

@@ -1,4 +1,5 @@
 "use strict";
+(() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 
 // the list (data/guides.js); a guide's own content comes from its file when it's opened (loadGuide)
 const GUIDES = data("GW_GUIDES").guides;
@@ -642,3 +643,4 @@ function refreshKeyed() {
 }
 addEventListener("userchange", refreshKeyed);
 render();
+})();

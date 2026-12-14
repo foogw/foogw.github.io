@@ -1,4 +1,5 @@
 "use strict";
+(() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 
 // every area in the game, each with a page on the front page (area.js)
 const ALL_AREAS = Object.values(AREAS);
@@ -140,3 +141,4 @@ els.name.addEventListener("keydown", e => {
 searchKeys(els.name, update);
 onRoute(readArgs);
 readArgs();
+})();

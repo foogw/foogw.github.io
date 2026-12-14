@@ -1,4 +1,5 @@
 "use strict";
+(() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 /* The Titles page: every title with a page of its own (title.js, on the front page), as cards by kind: the ones that
    power PvE skills, then the character's, then the account's; with the picked character's rank on each. */
 // [heading, its rows: title ids in order, or the titles that belong]: the skill titles in the campaigns' order (Kurzick /
@@ -22,3 +23,4 @@ function draw() {
 }
 draw();
 addEventListener("userchange", draw);
+})();

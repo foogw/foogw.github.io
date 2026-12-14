@@ -1,4 +1,5 @@
 "use strict";
+(() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 
 const { teams: TEAMS, singles: SINGLES = [], players: PLAYERS = [] } = BUILDDATA;
 const BUILD = BUILDS;
@@ -195,3 +196,4 @@ document.addEventListener("click", e => {
 });
 onRoute(render);
 render();
+})();

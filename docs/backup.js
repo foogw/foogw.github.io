@@ -1,4 +1,5 @@
 "use strict";
+(() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 /* The Backup page: the progress the site keeps in this browser (User, in common.js) as text to copy, download, or paste
    or load back in place of it. Saved progress the site can't read is shown as it is, to be copied, then replaced or
    reset. (The characters and accounts are on My Characters.) */
@@ -153,3 +154,4 @@ addEventListener("load", showReadOnly);
 // changed in another tab
 addEventListener("userchange", render);
 render();
+})();

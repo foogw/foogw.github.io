@@ -1,4 +1,5 @@
 "use strict";
+(() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 
 const ALL = [...bossTable().values()];
 
@@ -50,3 +51,4 @@ render();
 stickHeadBelowFilters();
 onRoute(render);
 addEventListener("userchange", render);
+})();

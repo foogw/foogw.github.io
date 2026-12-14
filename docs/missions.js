@@ -1,4 +1,5 @@
 "use strict";
+(() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 
 const ALL = Object.values(MISSIONS);
 const KINDS = { story: "Mission", challenge: "Challenge", competitive: "Competitive", elite: "Elite mission", pvp: "PvP" };
@@ -132,3 +133,4 @@ render();
 stickHeadBelowFilters();
 onRoute(render);
 addEventListener("userchange", render);
+})();

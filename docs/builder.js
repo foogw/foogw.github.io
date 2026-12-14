@@ -1,4 +1,5 @@
 "use strict";
+(() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 
 // the skills as this page reads them: profession, attribute (or "<title> rank"), type and campaign by name
 const titleName = s => (TITLES[s.title] || Object.values(TITLES).find(t => t.also === s.title))?.name;
@@ -620,4 +621,5 @@ els.saved.addEventListener("click", e => {
   renderProfs();
   renderSaved();
   render();
+})();
 })();

@@ -1,4 +1,5 @@
 "use strict";
+(() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 
 // the armor data with names in place of ids, and each tier's set total summed from its pieces
 const ARMORDATA = data("GW_ARMOR"), MATS = ARMORDATA.materials;
@@ -353,3 +354,4 @@ readArgs();
 update();
 window.addEventListener("resize", () => { $("head").style.top = headerHeight() + $("filters").offsetHeight + "px"; });
 if (state.open) els.list.querySelector(".row.open")?.scrollIntoView({ block: "center" });
+})();
