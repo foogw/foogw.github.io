@@ -162,7 +162,7 @@ mark { background: var(--hl); color: inherit; border-radius: 2px; }
 .chip { border: 1px solid var(--line); background: var(--panel-2); border-radius: 999px; padding: 2px 9px; font-size: 12px; cursor: pointer; color: var(--text); font: inherit; font-size: 12px; }
 .chip:hover { border-color: var(--accent); }
 /* small muted capitals: column and group labels */
-table.npcs td.grp, .mlabel, .b-ahead, .r-title, .h-list h3, .lregion h3, #area h4, .lstat small {
+table.npcs td.grp, .mlabel, .b-ahead, .h-list h3, #area h4, .lstat small {
   text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
 }
 .empty { padding: 40px 0; text-align: center; color: var(--muted); }
@@ -469,11 +469,6 @@ table.npcs td.grp { font-size: 12px; padding-top: 8px; }
 h2:has(> .h-more) { display: flex; align-items: baseline; gap: 12px; }
 button.h-more { user-select: none; }  /* a button's label is no text to copy */
 .h-more { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 13px; }
-.r-now { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
-.r-card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
-.r-title { font-size: 11px; }
-.r-val { font-weight: 600; margin: 3px 0; }
-.r-val .dim { font-weight: 400; }
 .r-left { font-size: 12px; }
 .r-from { display: inline-block; min-width: 5.4em; color: var(--muted); white-space: nowrap; margin-right: 12px; }
 table td.r-own, table th.r-own { border-left: 1px solid var(--line); padding-left: 10px; }
@@ -492,28 +487,13 @@ table td.r-own, table th.r-own { border-left: 1px solid var(--line); padding-lef
 
 /* compact rotation list (home and rotations pages) */
 .rnd { display: grid; gap: 12px; }
-.rnd-builds { display: grid; gap: 8px; }
-.rnd-card > a { display: flex; align-items: center; gap: 4px 12px; color: inherit; text-decoration: none; flex: 1; min-width: 0; }
-.rnd-card > a b, .rnd-card > a .dim { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.rnd-card > a .rnd-bar { flex-wrap: nowrap; flex-shrink: 0; }
 @media (max-width: 640px) { .rnd-card > a { flex-wrap: wrap; } }
-button.rnd-copy { margin-left: auto; white-space: nowrap; color: var(--muted); font-size: 13px; }
-button.rnd-copy:hover { color: var(--text); }
-.rnd-card { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 7px 12px; border: 1px solid var(--line); border-left: 3px solid var(--pc);
-  border-radius: 8px; background: var(--panel); color: var(--text); text-decoration: none; }
-.rnd-card:hover { border-color: var(--pc); }
-.rnd-card small, .rnd-map small { color: var(--muted); font-size: 12px; }
-.rnd-card small { width: 78px; flex-shrink: 0; }
-.rnd-card b { font-size: 15px; }
-.rnd-bar { display: flex; flex-wrap: wrap; gap: 3px; }
-.rnd-ic { width: 30px; height: 30px; border-radius: 3px; display: block; }
+.rnd-map small { color: var(--muted); font-size: 12px; }
 .rnd-map small { display: block; margin-bottom: 6px; }
 .rnd-maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 20px; }
 .rnd-map { min-width: 0; }
 .rnd-maps .gmap figcaption { display: none; }  /* (the home page's maps: no Darkness or Hide markers) */
 #rnd-nick .nways { display: none; }  /* (the home page's Nicholas map: the ways drawn, their lengths left to Rotations) */
-.rnd-again { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; user-select: none; }
-.rnd-paren { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 13px; color: var(--muted); }
 .r-more { display: block; margin: 6px 0 0; font-size: 13px; }
 .r-left { color: color-mix(in srgb, var(--muted) 60%, var(--bg, #000)); font-weight: 400; white-space: nowrap; }
 .r-more[hidden] { display: none; }
@@ -586,9 +566,6 @@ h2 > [data-highlight-pick] + .h-more { margin-left: 0; }
 .hdr-home { gap: 6px; }
 
 /* quests */
-.q-tabs { display: flex; gap: 4px; margin: 4px 0 12px; border-bottom: 1px solid var(--line); }
-.q-tabs a { padding: 6px 12px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.q-tabs a[aria-current=page] { color: var(--text); border-bottom-color: var(--accent); }
 .q-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .q-controls select {
   background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit;
@@ -615,15 +592,13 @@ h2 > [data-highlight-pick] + .h-more { margin-left: 0; }
   padding: 3px 8px; font: inherit; font-size: 12px; cursor: pointer; overflow: hidden;
 }
 .qn:hover { border-color: var(--accent); }
-.qn.sel, .qc.sel, .eotn-step.sel, .hchip.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+.qn.sel, .eotn-step.sel, .hchip.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
 .qn.mission, .eotn-step.mission { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
 .qn.other { border-style: dashed; }
 .qn.skill { border: 2px solid var(--q-skill); flex-direction: row; align-items: center; gap: 6px; }
 .qn.more { border: 1px dashed var(--q-skill); color: var(--q-skill); text-align: center; align-items: center; }
 .qn-t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qn-s { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.qn-icons { display: flex; gap: 2px; flex: none; }
-.qn-icons img { width: 22px; height: 22px; border-radius: 3px; }
 .q-detail {
   position: sticky; top: calc(var(--hdr-h, 0px) + 12px); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; font-size: 13px;
 }
@@ -635,14 +610,6 @@ h2 > [data-highlight-pick] + .h-more { margin-left: 0; }
 .q-skill.elite { color: var(--elite); }
 .q-skill img { width: 24px; height: 24px; border-radius: 3px; }
 @media (max-width: 900px) { .q-layout { grid-template-columns: 1fr; } .q-detail { position: static; } }
-.qc {
-  position: absolute; display: flex; align-items: center; gap: 5px; text-align: left;
-  background: color-mix(in srgb, var(--q-skill) 12%, var(--panel)); color: var(--text);
-  border: 1px solid var(--q-skill); border-radius: 5px; padding: 0 6px; font: inherit; font-size: 11px; cursor: pointer; overflow: hidden;
-}
-.qc span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.qc:hover { border-width: 2px; }
-.qc.more { border-style: dashed; color: var(--q-skill); justify-content: center; background: none; }
 .qp { width: 16px; height: 16px; flex: none; }
 .q-detail .qp { vertical-align: -3px; }
 
@@ -697,7 +664,7 @@ h2 > [data-highlight-pick] + .h-more { margin-left: 0; }
 .sk-ic.sm { width: 18px; height: 18px; border-radius: 3px; vertical-align: -4px; margin-right: 5px; }
 .echip .sk-ic.sm { margin-right: 4px; vertical-align: 0; }
 .hit .sk-ic.sm { margin-right: 7px; }
-.r-card, .today { box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+.today { box-shadow: 0 1px 0 rgba(0,0,0,.25); }
 
 /* attribute-point quests in the story flow */
 .qn.attribute { border: 2px solid var(--q-attr); background: color-mix(in srgb, var(--q-attr) 14%, var(--panel)); }
@@ -765,15 +732,6 @@ h2 > [data-highlight-pick] + .h-more { margin-left: 0; }
 .qn-hero.lg-hero { position: static; padding: 1px 2px; }
 
 /* areas */
-.lregion { margin: 18px 0 6px; }
-.lregion h3 { margin: 0 0 8px; font-size: 13px; }
-.lregion h3 .lcamp { text-transform: none; letter-spacing: 0; font-weight: 400; }
-.lchips { display: flex; flex-wrap: wrap; gap: 6px; }
-.lchips + .lchips { margin-top: 8px; }
-.lchip { --c: var(--loc-out); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--line)); border-radius: 999px; padding: 3px 10px;
-  font-size: 13px; font-weight: 500; text-decoration: none; color: var(--c); background: color-mix(in srgb, var(--c) 8%, transparent); }
-.lchip.exp { --c: var(--loc-exp); }
-.lchip:hover { border-color: var(--c); }
 #area { padding: 6px 0 20px; }
 .areas .q-controls { margin: 4px 0 10px; }
 #area .back { margin: 10px 0 0; font-size: 13px; }
@@ -881,7 +839,6 @@ h4.ms-lvh { margin: 0 0 -6px; }
   border: 1px solid var(--line); border-left: 3px solid var(--c); font-size: 14px; }
 .xcard.exp { --c: var(--loc-exp); }
 .xcard.xcard-on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c); background: color-mix(in srgb, var(--c) 12%, var(--bg)); }
-.xcard .xdir { display: none; }
 .xcard .xmeta { font-size: 11px; color: var(--muted); margin-top: 2px; }
 .xcard .next { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
 .xloose { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 10px; }
@@ -911,7 +868,6 @@ h4.ms-lvh { margin: 0 0 -6px; }
 @media (max-width: 600px) {
   .compass { grid-template-columns: minmax(0, 1fr); }
   .compass .cell.none, .compass .cell.here { display: none; }
-  .xcard .xdir { display: inline-block; min-width: 2.2em; font-size: 11px; color: var(--muted); }
   .lhead h2 { font-size: 22px; }
 }
 
@@ -1032,9 +988,7 @@ a.hchip { text-decoration: none; }
 .bd-entry:hover { border-color: var(--accent); }
 .bd-entry h3 { margin: 0 0 6px; font-size: 17px; color: var(--accent); }  /* (the World portal's gold) */
 .bd-entry p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
-.bd-entry-profs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.bd-entry-profs span { display: inline-flex; gap: 1px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
-.bd-entry-profs img, .bd-prof { width: 18px; height: 18px; }
+.bd-prof { width: 18px; height: 18px; }
 .bd-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .bd-tags .tag { margin-left: 0; }
 .bd-head { margin-top: 10px; padding: 14px 16px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px;
@@ -1053,8 +1007,6 @@ a.hchip { text-decoration: none; }
 .bd-title .dim { font-size: 12px; }
 .bd-mode { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); white-space: nowrap; }
 .bd-mode.fight { color: var(--sac); border-color: color-mix(in srgb, var(--sac) 50%, var(--line)); }
-.bd-mode.guard { color: var(--energy); border-color: color-mix(in srgb, var(--energy) 50%, var(--line)); }
-.bd-mode.avoid { color: var(--loc-exp); border-color: color-mix(in srgb, var(--loc-exp) 50%, var(--line)); }
 .bd-mode.you { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
 .bd-sum { margin: 8px 0 10px; font-size: 14px; }
 .bd-bar { display: grid; grid-template-columns: repeat(8, minmax(0, 64px)); justify-content: start; gap: 2px; }
@@ -1410,7 +1362,6 @@ button.gd-grow-box:hover, button.gd-grow-box:focus-visible { background: var(--p
 .gmap-portal:hover, .gmap-portal:focus-visible, .gmap-portal.gmap-portal-on { transform: scale(1.8); z-index: 2; outline: none; }
 .gmap-portal.gmap-portal-on img { filter: drop-shadow(0 0 4px #ffe066) drop-shadow(0 0 2px #ffe066); }
 .gmap-win.nomarks .gmap-portal { display: none; }
-.gmap-hint { position: absolute; left: 8px; bottom: 6px; font-size: 11px; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; pointer-events: none; }
 .gmap-drag { margin: 6px 0 0; font-size: 12px; white-space: pre-wrap; }  /* (#drag: the spots' places, mapwidget.js) */
 .gmap figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; margin-top: 8px; font-size: 12px; }
 .gmap figcaption label { display: flex; align-items: center; gap: 8px; }
@@ -1525,9 +1476,6 @@ button.gd-grow-box:hover, button.gd-grow-box:focus-visible { background: var(--p
 .gd-cap tfoot .dim { font-weight: 400; }
 
 /* dev: hand-drawn points on the Maps page */
-.dev-pts { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
-.dev-pts textarea { flex: 1; font: 12px ui-monospace, monospace; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
-.dev-pts button { font: inherit; font-size: 12px; padding: 4px 8px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
 
 /* Nicholas the Traveler's map (nicholas.js): each way's colour and length under it */
 .nways { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; margin: 8px 0; }
@@ -1590,7 +1538,6 @@ tr[data-id] .u-move { margin-right: 14px; }  /* (a character row: the arrows, th
 .u-slot { display: inline-flex; justify-content: flex-end; min-width: 68px; vertical-align: middle; }
 .u-move button:hover:not(:disabled) { border-color: var(--accent); }
 .u-move button:disabled { opacity: .3; cursor: default; }
-.u-chars tr.u-acct-foot td { text-align: right; width: auto; border-bottom: 0; padding: 8px 0 4px; }
 .characters .u-broken { margin: 10px 0; }
 .u-name { display: flex; align-items: center; gap: 6px; }
 .u-chars .u-name input[type=text] { width: calc(19ch + 14px); flex: none; }  /* the game's names are up to 19 characters; the badges follow right after */
@@ -1610,10 +1557,6 @@ tr[data-id] .u-move { margin-right: 14px; }  /* (a character row: the arrows, th
 .u-prof-menu button { padding: 3px; border: 1px solid transparent; border-radius: 6px; background: none; cursor: pointer; }
 .u-prof-menu button:hover, .u-prof-menu button[aria-current] { border-color: var(--accent); }
 .u-chars .u-acct-row input[type=text] { font-weight: 600; font-size: 17px; max-width: 240px; }
-.u-fold { all: unset; cursor: pointer; width: 22px; text-align: center; color: var(--muted); font-size: 17px; line-height: 1; }
-.u-fold::before { content: "▶"; display: inline-block; transition: transform .15s; }
-.u-fold[aria-expanded="true"]::before { transform: rotate(90deg); }
-.u-fold:hover, .u-fold:focus-visible { color: var(--text); }
 .u-chars .u-acct-row input::placeholder { color: var(--text); opacity: .75; }
 .u-chars select { font: inherit; font-size: 13px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; }
 .u-chars input[type=text] { font: inherit; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 3px 6px; width: 100%; max-width: 260px; }
@@ -1809,8 +1752,6 @@ button.link.my-group:hover { color: var(--text); text-decoration: none; }
 /* on a phone: Edit's rows stack (the name, its profession, badges and gender, then its buttons at the right); the
    progress boxes two to a row, their labels wrapping; a title's rank table tighter, its names wrapping */
 @media (max-width: 560px) {
-  .u-chars tr:not(.u-acct):not(.u-acct-foot) td { display: block; width: auto; border-bottom: 0; padding: 4px 0; }
-  .u-chars tr:not(.u-acct):not(.u-acct-foot) td:last-child { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
   .u-chars td:first-child { white-space: normal; }
   .u-name { flex-wrap: wrap; }
   .u-chars .u-name input[type=text] { width: auto; flex: 1 1 140px; }
@@ -1839,7 +1780,6 @@ button.link.my-group:hover { color: var(--text); text-decoration: none; }
 /* a character as a pill (charPill, common.js), what it needs inside it */
 .c-pill { display: inline-flex; align-items: center; gap: 4px; margin: 0 4px 4px 0; padding: 1px 8px 1px 4px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); text-decoration: none; font-size: 13px; white-space: nowrap; }
 a.c-pill:hover { border-color: var(--accent); }
-.td-hint { margin: 6px 0 0; font-size: 13px; }
 .wb-needs { margin: 8px 0 0; font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .wb-needs:empty { display: none; }
 .todo-card b.free { color: var(--loc-exp); }
@@ -1872,13 +1812,7 @@ a.rep.now::after { content: "⚡"; }
 .td-pick [hidden] { display: none; }
 .td-pick input { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; color-scheme: dark; }
 .td h2 { font-size: 18px; margin: 34px 0 8px; padding-top: 18px; border-top: 2px solid var(--muted); }
-.td-t { width: 100%; border-collapse: collapse; font-size: 14px; }
-.td-t td { padding: 7px 14px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-.td-t td:first-child { width: 90px; white-space: nowrap; color: var(--muted); }
-.td-t .e { width: 280px; }
-.td-t .n { color: var(--muted); font-size: 12px; white-space: nowrap; text-align: right; }
 .td .rnd-maps { margin: 14px 0 6px; }
-.td-left { display: block; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* read-only mode: its switch (Backup), and the notice a change gets (readOnlyBlocks, common.js) */
 .u-ro { display: flex; align-items: center; gap: 8px; margin: 6px 0; cursor: pointer; }
 /* the site's question (ask, common.js), and the read-only notice on it */
@@ -2023,7 +1957,6 @@ button.pc-acct.cur::after { content: "✓"; margin-left: auto; font-size: 12px; 
 .gw-path { margin: 4px 0 0 0; font-size: 13px; } .gw-path > li { padding: 2px 0; border: 0; } .gw-path .gw-either > ul { padding-left: 10px; }
 .gw-paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 24px; }
 .gw-path-col h3 { margin-top: 8px; }
-.gw-wait { margin-top: 18px; }
 .gw-main section + section { margin-top: 10px; }
 .gw-gwamm { font-size: 17px; color: var(--text); margin-bottom: 14px; } .gw-gwamm b { color: var(--accent); }
 .gw-about { margin-top: 34px; padding-top: 14px; border-top: 1px solid var(--line); } .gw-about h2 { font-size: 17px; margin: 0 0 8px; }
