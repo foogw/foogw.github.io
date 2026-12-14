@@ -583,7 +583,9 @@ document.addEventListener("click", async e => {
   User.save(o); render();
 });
 // (the coins counted again as the day turns)
-setInterval(() => { if (view === "chars" && !User.broken()) { const o = User.data(); $("ch-list").innerHTML = sideHTML(o, User.char(o), o.accounts.length > 1); } }, 60000);
+// (drawn only when it differs, and the picked character marked again: a list drawn afresh carries no mark)
+setInterval(() => { if (view !== "chars" || User.broken()) return; const o = User.data(), cur = User.char(o), side = sideHTML(o, cur);
+  if (side !== lastSide) { $("ch-list").innerHTML = side; lastSide = side; markPicked(cur); } }, 60000);
 $("ch-select").addEventListener("change", e => { User.pick(+e.target.value); render(); });
 /* ---------- characters ---------- */
 const rowChar = (o, el) => o.chars.find(c => c.id === +el.closest("tr").dataset.id);
