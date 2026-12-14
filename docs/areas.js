@@ -38,7 +38,7 @@ for (const l of ALL_AREAS) l._k = fold([l.name, regionOf(l)?.name, TYPE_LABEL[l.
 
 /* ---------- index ---------- */
 // the columns, every one always shown: [key, label, sort value, cell]
-const storyKey = l => {
+const areaStoryKey = l => {
   const camps = state.camp === "all" ? TABS : [...[state.camp].flat(), ...TABS.filter(c => !inCamps(c))];
   return [(camps.indexOf(campaignOf(l)) + 1 || 99), regionIdx(l.region), l.order ?? 999];
 };
@@ -60,7 +60,7 @@ function renderIndex(ts) {
   const hits = all.filter(l => ts.every(w => l._k.includes(w)));
   els.count.textContent = `${hits.length} / ${all.length}`;
   els.empty.hidden = hits.length > 0;
-  const story = (a, b) => { const x = storyKey(a), y = storyKey(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || cmpStr(a.name, b.name); };
+  const story = (a, b) => { const x = areaStoryKey(a), y = areaStoryKey(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || cmpStr(a.name, b.name); };
   const key = COLS.find(c => c[0] === state.sort)?.[2];
   const cmp = key ? (a, b) => { const x = key(a), y = key(b); return (typeof x === "number" ? x - y : x.localeCompare(y)) || story(a, b); } : story;
   const rows = hits.sort(cmp);
