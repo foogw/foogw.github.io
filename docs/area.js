@@ -146,7 +146,7 @@ VIEWS.area = (() => {
       : q.type !== "secondary" ? ` <span class="tag">${esc(q.type[0].toUpperCase() + q.type.slice(1))}</span>` : STORY.has(q.id) ? ' <span class="tag" title="A secondary quest the campaign\'s storyline goes through">Story</span>' : ""}</span>${
       q.skills?.length ? `<span class="qsk">${q.skills.filter(id => SKILLS[id]).map(id => `<a href="${HREF.skill(id)}" title="${esc(SKILLS[id].name)}">${skillIcon(id, "sk-ic sm")}</a>`).join("")}</span>` : ""}</li>`).join("");
     // a mission's own area (not its outpost) is drawn where the mission is played, where we marked it
-    const side = ([14, 17].includes(l.type) && missionMapHTML(l.id, l.name, { spots: mapSpots })) || mapHTML(shownAreas(l), { self: isOutpost(l) ? l.id : null, town: isOutpost(l) ? l.id : null, spots: mapSpots })
+    const side = (MISSIONS[l.id] && VIEWS.mission?.levelsMap(l.id)) || ([14, 17].includes(l.type) && missionMapHTML(l.id, l.name, { spots: mapSpots })) || mapHTML(shownAreas(l), { self: isOutpost(l) ? l.id : null, town: isOutpost(l) ? l.id : null, spots: mapSpots })
       + box("Services", services && `<ul class="lrows">${services}</ul>`)
       + box(`Quests <span class="dim">${quests.length || ""}</span>`, questRows && `<ul class="lrows lquests">${questRows}</ul>`);
     const c = campaignOf(l);

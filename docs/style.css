@@ -840,6 +840,8 @@ h2 > [data-highlight-pick] + .h-more { margin-left: 0; }
 @media (max-width: 560px) { .loctable .c-party { display: none; } }
 @media (max-width: 400px) { .loctable .c-type { display: none; } }
 .lside { display: grid; gap: 14px; min-width: 0; }
+/* a mission through a dungeon: each level's name over its map */
+h4.ms-lvh { margin: 0 0 -6px; }
 /* a boss's maps, one per area, under its elite and where: the page's full width */
 .bmaps { display: grid; gap: 18px; margin-top: 18px; }
 .bmaps .nways { margin-bottom: 0; }

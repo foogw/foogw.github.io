@@ -44,7 +44,15 @@ VIEWS.mission = (() => {
   // turn drawn after the map is made (ways), the legs numbered where each begins
   const ordered = m => { const o = data("GW_MISSION_MAPS")?.order?.[m.id]; return o?.length && data("GW_MISSION_MAPS")?.starts?.[m.id] ? o : null; };
   const LEG_COLOR = NICK_COLORS[0];
+  // a mission played through a dungeon's levels (itself the dungeon, or one it names: data/missionmaps.js through): each
+  // level's map, as the dungeon's page draws it (another dungeon's: without that dungeon's own steps and boss); else ""
+  function levelsMap(id) {
+    const MM = data("GW_MISSION_MAPS"), own = VIEWS.dungeon?.find(id), d = own?.levels.length ? own : VIEWS.dungeon?.find(MM?.through?.[id]);
+    return d?.levels.length ? d.levels.map((v, i) => `<h4 class="ms-lvh">${esc(v.name || `Level ${i + 1}`)}</h4>` + VIEWS.dungeon.levelMap(d, i, { bare: d !== own })).join("") + `<p class="llinks"><a href="${HREF.dungeon(d.id)}">${d === own ? "The way through its levels" : `${esc(AREAS[d.id].name)}, the dungeon on the same levels`} →</a></p>` : "";
+  }
   function missionMap(m) {
+    const levels = levelsMap(m.id);
+    if (levels) return levels;
     const order = ordered(m);
     const all = Object.entries(data("GW_BOSS_SPOTS")?.spots || {}).map(([c, ss]) => [c, CREATURES[c]?.name.replace(/\s*\(boss\)$/, "") || "", ss.filter(s => s[0] === m.id && !s[3])]).filter(([, , ss]) => ss.length);
     if (order) all.sort((a, b) => (order.indexOf(+a[0]) + 1 || 99) - (order.indexOf(+b[0]) + 1 || 99));
@@ -117,5 +125,5 @@ VIEWS.mission = (() => {
       </div>
       <p class="llinks">${wikiLink(m.wiki)}</p>`;
   }
-  return { find: id => MISSIONS[id], title: m => m.name, html, after };
+  return { find: id => MISSIONS[id], title: m => m.name, html, after, levelsMap };
 })();

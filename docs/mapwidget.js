@@ -217,7 +217,8 @@ function missionMapHTML(id, name, opts = {}) {
 }
 // where a mission (or its copy) is played, when that's another area's place: a sentence, or ""
 function missionWhereNote(id) {
-  const b = data("GW_MISSION_MAPS")?.missions?.[id];
+  const b = data("GW_MISSION_MAPS")?.missions?.[id], through = data("GW_MISSION_MAPS")?.through?.[id];
+  if (through && AREAS[through]) return `Played through the levels of ${LINK.area(through)}.`;
   if (b?.note) return text(b.note);
   return b?.in != null && AREAS[b.in] ? `Played in the same place as ${LINK.area(b.in)}: the mission's map is that area's.` : "";
 }

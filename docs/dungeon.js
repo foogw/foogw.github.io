@@ -68,12 +68,13 @@ VIEWS.dungeon = (() => {
     return Object.entries(spots).filter(([id, ss]) => CREATURES[id] && ss.some(s => (s[0] === d.id || s[0] === v.map) && inside(s[1], s[2]))).map(([id]) => +id)
       .sort((a, b) => cmpStr(CREATURES[a].name, CREATURES[b].name));
   }
-  // a level's map: its ground, its ways out, the steps on it by their number in the list (and more spots: [{x, y, name}])
-  function levelMap(d, i, { height = 340, more = [] } = {}) {
+  // a level's map: its ground, its ways out, the steps on it by their number in the list (and more spots: [{x, y, name}];
+  // bare: only where you arrive, without the dungeon's own steps and boss, for a mission played on the same levels)
+  function levelMap(d, i, { height = 340, more = [], bare = false } = {}) {
     const v = d.levels[i], ways = v.marks.filter(m => m[0] === "portal" || m[0] === "down");
     const level = { name: levelName(d, i), map: v.map, walk: (v.walk ?? DEPTHS.cells[v.cell]), area: v.area,
       portals: ways.map(m => ({ at: [m[1], m[2]], name: m[0] === "down" ? (m[3] ? levelName(d, d.levels.findIndex(x => x.map === m[3])) : v.marks.filter(x => x[0] === "down").length > 1 ? "Stairs down" : levelName(d, i + 1)) : AREAS[m[3]]?.name || "" })) };
-    const spots = v.marks.filter(m => !ways.includes(m)).map(m => ({ x: m[1], y: m[2],
+    const spots = v.marks.filter(m => !ways.includes(m) && (!bare || m[0] === "start")).map(m => ({ x: m[1], y: m[2],
       name: m[0] === "start" ? "Arrive" : STOP.includes(m[0]) ? `${stops(v).indexOf(m) + 1}. ${m[3]}` : m[3] }));
     return mapHTML([], { level, spots: [...spots, ...more], height });
   }
