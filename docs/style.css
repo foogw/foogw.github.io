@@ -1008,6 +1008,8 @@ a.hchip { text-decoration: none; }
 .bd-mode { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); white-space: nowrap; }
 .bd-mode.fight { color: var(--sac); border-color: color-mix(in srgb, var(--sac) 50%, var(--line)); }
 .bd-mode.you { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.bd-mode.guard { color: var(--energy); border-color: color-mix(in srgb, var(--energy) 50%, var(--line)); }
+.bd-mode.avoid { color: var(--loc-exp); border-color: color-mix(in srgb, var(--loc-exp) 50%, var(--line)); }
 .bd-sum { margin: 8px 0 10px; font-size: 14px; }
 .bd-bar { display: grid; grid-template-columns: repeat(8, minmax(0, 64px)); justify-content: start; gap: 2px; }
 .bd-skill { display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: var(--text); font-size: 10.5px; line-height: 1.2; text-align: center; min-width: 0; }
