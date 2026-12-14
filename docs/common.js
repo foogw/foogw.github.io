@@ -355,10 +355,6 @@ const Rotation = {
 // what a rotation entry names, as text and as a link
 const entryName = e => (e.item || (e.creature && CREATURES[e.creature]?.name) || (e.quest && QUESTS[e.quest]?.name)
   || (e.bonus && BONUSES[e.bonus]?.name) || (e.mission && (MISSIONS[e.mission]?.name || areaName(e.mission))) || (e.area && areaName(e.area)) || e.name || "");
-// the marks and notes of what the picked character has left to do show only once it has a name of its own (not the
-// default Char<id>), as the top bar names it (header.js): before that, nothing says whose they'd be; nor for a
-// pre-Searing character, which has none of it to do
-const userNamed = () => { if (User.broken()) return false; const c = User.char(); return !!c?.name.trim() && c.name !== `Char${c.id}` && !isPreSearing(c); };
 // the dungeons ticked done: the Eye of the North's (Secret Lair of the Snowmen too; not Destruction's Depths, a mission,
 // nor the Piken Square ones)
 const isTickedDungeon = id => USER_ALL_V3.dungeons.includes(+id);
@@ -381,7 +377,6 @@ const todoRows = rows => esc(JSON.stringify(rows.map(([c, x]) => [c.name, c.prof
 // card naming them on hover
 const todoClass = () => "todo";
 const todoLink = (html, kind, id) => { const rows = need(kind, id); return rows.length ? html.replace(/^<a /, `<a class="${todoClass(rows)}" data-todo="${todoRows(rows)}" `) : html; };
-const missionMarks = () => "", vanqMark = () => "", modeMarks = () => "", bonusMark = () => "";  // (gone: the styling above)
 // a page's note as a list item
 const noteLi = n => `<li>${n}</li>`;
 // [data-todo] (or [data-note], [data-list], [data-reward]): a card below the pointer, "Wannabe GWAMMs still need this:", a row per
@@ -478,18 +473,6 @@ const NEEDS = {
   // a Checklist item (mytitles.js), by its id: an elite area not cleared
   check: (c, id) => { const i = typeof CHECKLIST !== "undefined" && CHECKLIST.find(x => x.id === id); return !i || checkDone(c, i) ? "" : " "; },
 };
-// a Zaishen daily's characters still needing it, of cs, [character, note] each: a mission (NM, HM), an area to vanquish,
-// a bounty's dungeon (NM, HM) or elite area to clear (its boss's elite isn't a need: elites are captured on the way);
-// null when the daily isn't one tracked
-function dailyNeeds(key, e, cs) {
-  const dgn = key === "zaishen-bounty" && e.area && isTickedDungeon(e.area);
-  // (a bounty in an elite area: the area to clear, the Checklist's item)
-  const chk = key === "zaishen-bounty" && e.area && typeof CHECK_AREAS !== "undefined" ? CHECK_AREAS[e.area] : null;
-  const f = key === "zaishen-mission" ? hasModes(MISSIONS[e.mission]) && (c => NEEDS.mission(c, e.mission))
-    : key === "zaishen-vanquish" ? AREAS[e.area]?.foes && (c => NEEDS.vanquish(c, e.area))
-    : key === "zaishen-bounty" && (dgn || chk) ? c => [dgn && NEEDS.dungeon(c, e.area), chk && NEEDS.check(c, chk) && "clear"].filter(Boolean).join(", ") : null;
-  return f ? cs.map(c => [c, f(c)]).filter(([, x]) => x).map(([c, x]) => [c, x.trim()]) : null;
-}
 // the wannabe GWAMMs (not pre-Searing, nor hidden), in the order kept: null with no progress kept
 function wannabes() {
   if (User.broken()) return null;
@@ -710,15 +693,6 @@ function partyReach(l) {
   const r = PARTY_REACH[l.id], ps = Object.keys(r.best).map(Number).filter(p => p > r.party).sort((a, b) => a - b);
   return { party: r.party, ups: ps.filter(p => ps.every(q => q <= p || r.best[q].d > r.best[p].d)).map(p => ({ party: p, from: r.best[p].from })) };
 }
-// a weekly bonus's pills: the characters of cs, then the accounts, whose titles it helps, each with those titles
-function bonusPills(bonus, o, cs) {
-  const left = x => x[0].replace(/^.* hasn't maxed the /, "").replace(/ titles?$/, "");
-  const chars = cs.map(c => [c, bonusNeeds(bonus, c, o, "character")]).filter(([, x]) => x.length).map(([c, x]) => charPill(c, left(x)));
-  const accts = o.accounts.map(a => [a, o.chars.find(c => c.account === a.id)]).filter(([, c]) => c)
-    .map(([a, c]) => [a, bonusNeeds(bonus, c, o, "account")]).filter(([, x]) => x.length)
-    .map(([a, x]) => `<span class="c-pill">${esc(accountName(a))}<span class="dim">${esc(left(x))}</span></span>`);
-  return [...chars, ...accts];
-}
 /* A character's age, from what /age says. /age gives the age in whole days while the character is under two months
    old (two twelfths of the game's 365-day year: 60 days 20 hours), then in whole months: a reading of N at time t puts
    its making in [t − (N+1) units, t − N units], clipped to the ages that unit is used for. Only the range it can have
@@ -830,12 +804,6 @@ document.addEventListener("click", e => {
     if (User.save(o)) dispatchEvent(new Event("userchange"));
   }
 });
-// the next birthday of a character made in [lo, hi], at t: between from and to; now, when some of the range has had it
-// already (it is falling due); years: which one
-function ageBirthday(lo, hi, t = Date.now()) {
-  const kHi = Math.floor((t - hi) / AGE_YEAR) + 1, kLo = Math.floor((t - lo) / AGE_YEAR) + 1;
-  return kLo === kHi ? { from: lo + kHi * AGE_YEAR, to: hi + kHi * AGE_YEAR, now: false, years: kHi } : { from: t, to: hi + kHi * AGE_YEAR, now: true, years: kHi };
-}
 // (a weekly bonus's link carries its bonus and week (at), so a Zaishen reward's hover can light the week that doubles it)
 function entryLink(e, at) {
   if (e.mission) return hasModes(MISSIONS[e.mission]) ? quickLink(LINK.mission(e.mission), "mission", e.mission, n => coinAfter(e, at, n)) : LINK.mission(e.mission);

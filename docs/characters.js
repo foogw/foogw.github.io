@@ -330,7 +330,6 @@ $("ch-check").addEventListener("click", e => {
 // the heroes it has recruited, each a button to tick, by profession (Razah, of none, last); all ticked or none at once
 // the heroes a character can recruit: a pre-Searing one, only Devona (the others shown, but not to tick; what's saved
 // is left as it is)
-const isPre = c => (c.modes || []).includes("presearing");
 // the heroes' order among their profession's pills
 const PILL_ORDER = ["Goren", "Koss", "Jora", "Devona", "Acolyte Jin", "Margrid the Sly", "Pyre Fierceshot", "Tahlkora", "Dunkoro",
   "Ogden Stonehealer", "Master of Whispers", "Olias", "Livia", "Norgu", "Gwen", "Ghost of Althea", "Acolyte Sousuke", "Zhed Shadowhoof",

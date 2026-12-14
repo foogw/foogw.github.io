@@ -3,7 +3,6 @@
    use it. */
 
 VIEWS.skill = (() => {
-  const PVE_OF = new Map(Object.values(SKILLS).filter(s => s.pvp_version).map(s => [s.pvp_version, s.id]));
   // the title whose rank a PvE skill scales with (the Kurzick and Luxon titles share one entry)
   const titleOf = s => TITLES[s.title] || Object.values(TITLES).find(t => t.also === s.title);
   const attrName = s => (s.title ? `${titleOf(s)?.name || "Title"} rank` : ATTRIBUTES[s.attribute] || "No attribute");

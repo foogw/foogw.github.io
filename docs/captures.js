@@ -14,7 +14,6 @@ const DIFF = { easy: ["Easy", "a sure spawn, standing still, within 6 ranges of 
 // how hard a pick is: easy a sure spawn close to its start; hard one of several places (all walked), a dungeon, or
 // unmeasured; medium the rest (a longer walk, a mission)
 const diffOf = p => (p.places || p.kind === "dungeon" || p.ranges == null ? "hard" : p.kind === "walk" && p.ranges <= 6 && !p.loop ? "easy" : "medium");
-const startName = p => (p.from ? AREAS[p.from]?.name || "?" : MISSIONS[p.area] ? "the mission" : "the dungeon");
 const startLink = p => (p.from ? whereLink(p.from) : MISSIONS[p.area] ? `the mission ${whereLink(p.area)}` : `the dungeon ${whereLink(p.area)}`);
 const rangesText = p => (p.ranges != null ? `${p.ranges}${CR}` : p.kind === "mission" ? "not measured" : "");
 // what else to know of a pick: a loop, a patrol, several places, a dungeon's level, the wiki's conditions

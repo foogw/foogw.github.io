@@ -100,7 +100,7 @@ function growUpdate(chart) {
     if (counts) add(row);
     if (opt) { if (counts) add(opt); }
     else {
-      row.querySelectorAll("[data-grow-toggle]").forEach((b, k) => { const on = b.getAttribute("aria-pressed") === "true";
+      row.querySelectorAll("[data-grow-toggle]").forEach(b => { const on = b.getAttribute("aria-pressed") === "true";
         if (on) { v += +b.dataset.d; if (counts) add(b); }
          }); }
     put(row.querySelector(".gd-grow-end"), v);

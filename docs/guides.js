@@ -153,7 +153,6 @@ const hpGear = (c, s) => [s.sup ? `${s.sup} superior rune${s.sup > 1 ? "s" : ""}
 function hpOptions(c, s, want = [1, 1]) {
   // (and never under c.minHealth: too little health to live on, 2 damage a packet is safer)
   const ok = t => hpOf(c, t) >= (c.minHealth || 0) && hpHit(hpOf(c, t), s.lb) === want[0] && hpHit(hpOf(c, t) + c.morale, s.lb) === want[1]; let out = [];
-  const slots = s.derv ? null : 5;  // (a rune per armor piece: superior ones, and major ones (c.major) to fine-tune)
   for (let sup = 0; sup <= 5; sup++) for (let maj = 0; maj <= (c.major ? 5 - sup : 0); maj++) for (let m = 0; m < 32; m++) for (const off of ["none", "focus", "cesta"]) for (const chest of s.derv ? [true, false] : [true]) {
     const t = { lb: s.lb, derv: s.derv, morale: false, sup, maj, pieces: HP_PIECES.filter((p, i) => m & (1 << i)), off, chest };
     // (with no chest piece, no rune or insignia on it either)

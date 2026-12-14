@@ -185,7 +185,7 @@ function paintMap(ctx, v) {
   ctx.restore(); ctx.globalAlpha = 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.lineCap = "round";
-  for (const w of v.ways || []) for (const [k, width, color] of [[0, 6, w.under || "rgb(0 0 0 / .7)"], [1, 3, w.color]]) {  // (under: the dark edge's colour, for a faint way)
+  for (const w of v.ways || []) for (const [width, color] of [[6, w.under || "rgb(0 0 0 / .7)"], [3, w.color]]) {  // (under: the dark edge's colour, for a faint way)
     ctx.lineWidth = width * d; ctx.strokeStyle = color;
     for (const l of w.lines) {
       ctx.beginPath();

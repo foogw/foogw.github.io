@@ -57,7 +57,7 @@ VIEWS.mission = (() => {
     const all = Object.entries(data("GW_BOSS_SPOTS")?.spots || {}).map(([c, ss]) => [c, CREATURES[c]?.name.replace(/\s*\(boss\)$/, "") || "", ss.filter(s => s[0] === m.id && !s[3])]).filter(([, , ss]) => ss.length);
     if (order) all.sort((a, b) => (order.indexOf(+a[0]) + 1 || 99) - (order.indexOf(+b[0]) + 1 || 99));
     // (in order: its profession's icon in the dot's place; its number where its leg begins, and with its name in the list under the map)
-    const spots = all.flatMap(([c, name, ss], k) => ss.map(s => ({ x: s[1], y: s[2], ...(ss.length > 1 ? { name: "" } : order?.includes(+c) ? { name: "", icon: profImg(CREATURES[c]?.profession) } : { name }) })));
+    const spots = all.flatMap(([c, name, ss]) => ss.map(s => ({ x: s[1], y: s[2], ...(ss.length > 1 ? { name: "" } : order?.includes(+c) ? { name: "", icon: profImg(CREATURES[c]?.profession) } : { name }) })));
     const note = all.filter(([, , ss]) => ss.length > 1).map(([c, name, ss]) => `${esc(name)}: ${spotsText(c, ss.length)}`).join(" · ");
     const portals = order ? (data("GW_ROUTING")?.teleports?.[m.id] || []).map(([x, y], n) => ({ at: [x, y], name: `Portal, opens when boss ${n + 1} dies` })).filter((p, n) => n >= 1 && n <= order.length) : null;
     if (portals) portals.unshift({ at: data("GW_ROUTING").teleports[m.id][0].slice(0, 2), name: "Portal from the start" });
