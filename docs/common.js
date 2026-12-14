@@ -600,8 +600,8 @@ addEventListener("DOMContentLoaded", highlightPicks);
 // a slot drawn again as the progress changes (a tick there, or in another tab)
 const wannabePills = (kind, id) => { const who = (highlighted() || []).map(c => [c, NEEDS[kind](c, id)]).filter(([, x]) => x);
   return who.length ? `<span class="dim">${highlightOne() ? "Still needs it" : `${esc(highlightSays())} still needing it`}:</span> ${who.map(([c, x]) => charPill(c, x.trim())).join("")}` : ""; };
-const wannabeNeeds = (kind, id) => `<p class="wb-needs" data-wb="${kind}:${id}">${wannabePills(kind, id)}</p>`;
-addEventListener("userchange", () => { for (const p of document.querySelectorAll("[data-wb]")) { const [k, id] = p.dataset.wb.split(":"); p.innerHTML = wannabePills(k, k === "check" ? id : +id); }
+const wannabeNeeds = (kind, id) => `<p class="wb-needs" data-wannabe="${kind}:${id}">${wannabePills(kind, id)}</p>`;
+addEventListener("userchange", () => { for (const p of document.querySelectorAll("[data-wannabe]")) { const [k, id] = p.dataset.wannabe.split(":"); p.innerHTML = wannabePills(k, k === "check" ? id : +id); }
 });
 // a daily that's quick or cheap, marked with a star after its name, the why on the star's hover; apart from whether a
 // wannabe needs it, which is the link's own colour: Augury Rock, the Doppelganger alone; Zen Daijun (the explorable
