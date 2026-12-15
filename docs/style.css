@@ -542,24 +542,7 @@ a.lit::after { content: ""; position: absolute; left: calc(100% + 4px); top: 50%
 .td-mini input:hover, .td-mini input:focus { color: var(--text); border-color: var(--accent); }
 h2 > .h-more + .td-mini { margin-left: 14px; }
 /* whose needs to highlight: a small picker (Today's heading, the Rotations page) */
-.hi-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
 /* (its button, saying the pick, and the menu under it) */
-.hi-drop { position: relative; display: inline-block; }
-.hi-btn { display: inline-grid; grid-template-columns: auto auto; align-items: baseline; justify-items: start; column-gap: 6px; font: inherit; font-size: 15px; font-weight: 600; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px 4px 12px; cursor: pointer; white-space: nowrap; }
-.hi-btn > span { grid-area: 1 / 1; }
-.hi-size { visibility: hidden; }
-.hi-btn::after { content: ""; grid-area: 1 / 2; align-self: center; width: 6px; height: 6px; margin: -3px 2px 0 4px; border: solid var(--muted); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); transition: transform .15s; }
-.hi-btn[aria-expanded="true"]::after { transform: rotate(225deg); margin-top: 3px; }
-.hi-btn:hover, .hi-btn:focus-visible, .hi-btn[aria-expanded="true"] { border-color: var(--accent); outline: 0; }
-.hi-sub { font-size: 13px; font-weight: 500; color: var(--muted); }
-.hi-menu { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 20; display: flex; flex-direction: column; min-width: 100%; padding: 5px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgb(0 0 0 / .45); }
-.hi-menu[hidden] { display: none; }
-.hi-item { display: flex; align-items: baseline; gap: 6px; padding: 7px 34px 7px 12px; border: 0; border-radius: 7px; background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 500; text-align: left; white-space: nowrap; cursor: pointer; position: relative; }
-.hi-item:hover, .hi-item:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); outline: 0; }
-.hi-item[aria-checked="true"]::after { content: "✓"; position: absolute; right: 12px; color: var(--accent); font-size: 12px; }
-.hi-sep { border-top: 1px solid var(--line); margin: 4px 6px; }
-.hi-word.on { color: var(--todo); }
-.hi-line { margin: 18px 0 12px; text-align: center; }
 h2 > [data-highlight-pick] { margin: 0 auto; }  /* (in the middle of the heading, between its word and its link) */
 h2 > [data-highlight-pick] + .h-more { margin-left: 0; }
 .td-mini [hidden] { display: none; }
@@ -1664,7 +1647,7 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ch-qs { list-style: none; margin: 10px 0 0; padding: 0; } .ch-qs li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin-top: 6px; }
 .ch-qs-top { margin: 0 0 12px; } .ch-qa { display: flex; flex-wrap: wrap; gap: 6px; } .ch-qa .u-btn { text-decoration: none; }
 .ch-edit-row { margin-top: 0; }
-.ch-edit-camp, .ch-edit-aim, .ch-edit-menu { display: inline-flex; align-items: center; gap: 8px; margin-left: 10px; font-size: 14px; color: var(--muted); }
+.ch-edit-camp, .ch-edit-menu { display: inline-flex; align-items: center; gap: 8px; margin-left: 10px; font-size: 14px; color: var(--muted); }
 .ch-edit-menu input { margin: 0; }
 .ch-edit-hr { margin: 18px 0 14px; border: 0; border-top: 1px solid var(--line); }
 .ch-edit-age { margin-top: 0; font-size: 14px; color: var(--muted); }
@@ -1683,7 +1666,7 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ch-edit-note { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--muted); }
 .ch-edit-note input { flex: 1; max-width: 640px; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
 .ch-edit-note .dim { font-size: 12px; min-width: 60px; }
-.ch-edit-camp select, .ch-edit-aim select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; }
+.ch-edit-camp select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; }
 .ch-build-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
 .ch-build-add input { flex: 1 1 260px; max-width: 420px; padding: 5px 8px; font: inherit; font-family: ui-monospace, monospace; font-size: 13px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
 .ch-builds { list-style: none; margin: 0; padding: 0; }
@@ -1842,10 +1825,6 @@ a.rep.now::after { content: "⚡"; }
 .pc-list .gchar { font-size: 15px; padding: 7px 12px; min-width: 0; }
 .pc-list .gchar img { width: 22px; height: 22px; }
 .pc-acct { display: flex; align-items: baseline; gap: 8px; width: 100%; box-sizing: border-box; margin: 0 0 2px; padding: 5px 12px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); text-align: left; }
-button.pc-acct { cursor: pointer; color: var(--accent); }
-button.pc-acct:hover, button.pc-acct:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); outline: 0; }
-button.pc-acct.cur::after { content: "✓"; margin-left: auto; font-size: 12px; }
-.pc-n { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
 .pc-list .gchar:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .pc-hidden { opacity: .55; }
 .ask.ro { border-color: var(--adren); }
@@ -1912,6 +1891,17 @@ button.pc-acct.cur::after { content: "✓"; margin-left: auto; font-size: 12px; 
 .age-known { padding: 5px 0; border: 1px solid transparent; display: inline-block; }  /* (as tall as a button: a row keeps its height) */
 /* the Checklist tab (characters.js): the character's milestones, one line each with its tick */
 .ck-who { margin: 0 0 6px; }
+/* the Goals tab: the count over the list, a heading a group; a goal's row is a Checklist row */
+.gl-count { margin: 0 0 4px; font-size: 15px; }
+/* (what the count is enough for, on a line of its own: the lines above the list stay as many, whatever is picked) */
+.gl-top { display: block; font-size: 13px; }
+.gl-all { margin: 0 0 10px; font-size: 13px; }
+.gl-group { margin: 16px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+/* (the goals and their Checklist side by side; one under the other on a narrow window) */
+.gl-cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 32px; align-items: start; }
+.gl-cols[hidden] { display: none; }
+.gl-head { margin-top: 0; }
+@media (max-width: 900px) { .gl-cols { grid-template-columns: 1fr; gap: 24px 0; } }
 .ck-list { list-style: none; margin: 0; padding: 0; }
 .ck-list li { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .ck-list li:last-child { border-bottom: 0; }
@@ -1923,8 +1913,9 @@ button.pc-acct.cur::after { content: "✓"; margin-left: auto; font-size: 12px; 
 .ck-list li.ck-mark:hover .ck-name { color: var(--accent); }
 .ck-list li.on .ck-name { color: var(--loc-exp); }
 .ck-list li.locked .ck-name { color: var(--muted); }
+/* (where the answer comes from: one line, cut where it runs out, the whole of it in the hover's tip; so every row is
+   as tall as the next, for any character, and none changes under the pointer) */
 .ck-how { font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ck-list li:hover .ck-how { white-space: normal; }
 .u-pre .ck-list .utick { display: inline-flex; }  /* (a pre-Searing character has a checklist of its own: its ticks stay) */
 
 /* the GWAMM route (gwamm.html) */

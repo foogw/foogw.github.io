@@ -153,7 +153,7 @@ VIEWS.area = (() => {
     return `
       <p class="back"><a href="areas${c == null ? "" : query({ c })}">← All ${c == null ? "" : `${campaignName(c)} `}areas</a></p>
       <div class="lhead ${kind(l)}">
-        <div><h2>${esc(l.name)}${l.foes ? vanqTick(l.id, undefined, "Vanquished") : ""}</h2><div class="lsub">${typeTag(l)} <span>${[regionLink(regionOf(l)), campaignName(c)].filter(Boolean).join(" · ")}</span></div>${l.foes ? wannabeNeeds("vanquish", l.id) : ""}${CHECK_AREAS[l.id] ? wannabeNeeds("check", CHECK_AREAS[l.id]) : ""}</div>
+        <div><h2>${esc(l.name)}${l.foes ? vanqTick(l.id, undefined, "Vanquished") : ""}</h2><div class="lsub">${typeTag(l)} <span>${[regionLink(regionOf(l)), campaignName(c)].filter(Boolean).join(" · ")}</span></div>${l.foes ? needsLine("vanquish", l.id) : ""}${CHECK_AREAS[l.id] ? needsLine("check", CHECK_AREAS[l.id]) : ""}</div>
         ${stats ? `<div class="lstats">${stats}</div>` : ""}
       </div>
       ${notesHTML(l)}

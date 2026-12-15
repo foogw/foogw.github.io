@@ -253,8 +253,8 @@
   function render() {
     if (!ckUser()) { els.who.innerHTML = ""; els.goals.innerHTML = ""; els.main.innerHTML = `<p class="dim pg-empty">Your saved progress can't be read: see the <a href="backup">Backup</a> page to keep a copy of it and fix it.</p>`; return; }
     const o = User.data(), c = User.char(o);
-    // (the other wannabe GWAMMs to pick here; anyone else in the top bar)
-    const others = (wannabes() || []).filter(x => x.id !== c.id);
+    // (the other characters with goals still to reach to pick here, not the hidden or pre-Searing; anyone else in the top bar)
+    const others = o.chars.filter(x => x.id !== c.id && !x.hidden && !isPreSearing(x) && goalsLeft(x, o).length);
     els.who.innerHTML = `<span class="cap-who">For ${charPill(c)}</span> <span class="dim">${others.length ? `or ${others.map(x => `<button type="button" class="link" data-pick="${x.id}">${charLabel(x)}</button>`).join(", ")}; anyone else in the top bar` : "pick another in the top bar"}</span>`;
     // (a pre-Searing character: Legendary Defender of Ascalon, then the Searing, or staying)
     if (isPreSearing(c)) { const ldoa = !!(c.titles || {})[21];
@@ -269,7 +269,7 @@
       : stageLeft.hunt(c) ? huntHTML(c, o) : stageLeft.north(c, o) ? northHTML(c, o) : stageLeft.rest(c, o) ? restHTML(c, o) : "";
     els.main.innerHTML = html || `<p class="dim">Nothing left on the route: every title it covers is at its top.</p>`;
   }
-  // another wannabe picked: the page is its now (the top bar follows)
+  // another character picked: the page is its now (the top bar follows)
   els.who.addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (b) { User.pick(+b.dataset.pick); render(); } });
   // the buttons: the campaign it was made in (as on the Edit tab), the port towns mark (as on the Checklist tab)
   els.main.addEventListener("click", e => {

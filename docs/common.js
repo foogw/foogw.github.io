@@ -359,27 +359,28 @@ const entryName = e => (e.item || (e.creature && CREATURES[e.creature]?.name) ||
 // nor the Piken Square ones)
 const isTickedDungeon = id => USER_ALL_V3.dungeons.includes(+id);
 // a mission or dungeon ("missions" or "dungeons") the picked character hasn't completed: † in normal mode, ‡ in hard mode
-/* A thing a wannabe GWAMM still needs (a mission or dungeon not done in NM or HM, an area not vanquished, a bonus
-   week's titles not maxed; not an elite: those are captured on the way): its link styled so (class todo), with who
-   needs it and what on hover.
-   Nothing when no character is marked a wannabe. need(kind, id) gives the hover text, or "". */
+/* A thing a character's goals still need (mytitles.js goalNeed: a mission or dungeon not done in NM or HM, an area not
+   vanquished, a bonus week's titles not maxed): its link styled so (class todo), with who needs it and what on hover.
+   Nothing when no character has a goal that needs it. need(kind, id) gives the rows, [character, what]. */
 function need(kind, id) {
-  const cs = highlighted(); if (!cs?.length) return [];
-  if (kind === "bonus") { const o = User.data(); return cs.map(c => [c, bonusNeeds(id, c, o).map(x => x.replace(/^.* hasn't maxed the /, "").replace(/ titles?$/, "")).join("; ")]).filter(([, x]) => x); }
+  const cs = goalChars(); if (!cs?.length) return [];
+  // (a bonus week: the titles it doubles that a character's goals are after; its account's too, said of a character
+  // that still has goals to reach, not of one with none left: it is after nothing)
+  if (kind === "bonus") { const o = User.data(); return cs.filter(c => typeof goalsLeft === "function" && goalsLeft(c, o).length).map(c => [c, bonusNeeds(id, c, o).map(x => x.replace(/^.* hasn't maxed the /, "").replace(/ titles?$/, "")).join("; ")]).filter(([, x]) => x); }
   // (a need said short: "NM, HM" for a mission or dungeon; vanquish and elite needs have no words, " ")
   return cs.map(c => [c, NEEDS[kind](c, id)]).filter(([, x]) => x).map(([c, x]) => [c, x.trim()]);
 }
-// the hover card's rows: each wannabe with its profession and what it still needs, kept on the link (data-todo); its
+// the hover card's rows: each character with its profession and what it still needs, kept on the link (data-todo); its
 // account's name too, the rows grouped under it (with more than one account); and the modes shown after its name
 const acctOf = c => { const o = User.broken() ? null : User.data(); return o && o.accounts.length > 1 ? accountName(o.accounts.find(a => a.id === c.account) || { id: c.account }) : ""; };
 const todoRows = rows => esc(JSON.stringify(rows.map(([c, x]) => [c.name, c.profession || 0, x, acctOf(c), nameModes(c)])));
-// a link, styled as a thing to do when any wannabe needs it (the picked character or another: one green), with the
+// a link, styled as a thing to do when any character's goals need it (the picked character or another: one green), with the
 // card naming them on hover
 const todoClass = () => "todo";
 const todoLink = (html, kind, id) => { const rows = need(kind, id); return rows.length ? html.replace(/^<a /, `<a class="${todoClass(rows)}" data-todo="${todoRows(rows)}" `) : html; };
 // a page's note as a list item
 const noteLi = n => `<li>${n}</li>`;
-// [data-todo] (or [data-note], [data-list], [data-reward]): a card below the pointer, "Wannabe GWAMMs still need this:", a row per
+// [data-todo] (or [data-note], [data-list], [data-reward]): a card below the pointer, "Still needed by", a row per
 // character with its profession; the note (a quick star's, QUICK, in the star's colour); a titled list of characters
 // (QUICK_LIST: who Augury Rock is available for, the Canthan characters), one a line; with data-plain, the note alone,
 // small and plain; a Zaishen quest's reward (data-reward, common.js coinLines) first, a star's total (data-after) last. The card never goes past the window: cut off at its foot when the list is that long
@@ -397,7 +398,7 @@ const noteLi = n => `<li>${n}</li>`;
     card.classList.toggle("qcard", el.classList.contains("qstar"));
     card.classList.toggle("noneed", !rows.length && !note);
     card.innerHTML = (el.dataset.reward ? `<b class="reward">Reward</b>${el.dataset.reward}` : "")
-      + (rows.length ? `<b class="need">${esc(highlightSays())} still need${highlightOne() ? "s" : ""} this</b>${chars(rows)}` : "")
+      + (rows.length ? `<b class="need">Still needed by</b>${chars(rows)}` : "")
       + (note ? `<b class="free">${esc(note)}</b>` : "")
       + (list?.rows?.length ? `<b class="list">${esc(list.t)}</b>${chars(list.rows)}` : "")
       + (el.dataset.after || "");
@@ -448,7 +449,9 @@ const acctSaid = (o, c) => { const a = o.accounts.find(x => x.id === c.account);
 // (only the character's titles, or only its account's, when scope says so; several bonuses at once, as a list of ids)
 function bonusNeeds(id, c, o, scope = null) {
   if (typeof titleKept !== "function") return [];
-  const left = [id].flat().flatMap(b => BONUS_TITLES[b] || []).map(t => TITLES[t]).filter(t => t && (!scope || t.scope === scope) && titleKept(t, c, o) < titleMax(t));
+  // (a character's own title: only while a goal of its is after it; an account's: as ever, accounts have no goals)
+  const left = [id].flat().flatMap(b => BONUS_TITLES[b] || []).map(t => TITLES[t]).filter(t => t && (!scope || t.scope === scope) && titleKept(t, c, o) < titleMax(t)
+    && (t.scope !== "character" || goalsLeft(c, o).some(g => (g.titles || []).includes(t.id))));
   const say = (ts, who) => ts.length && `${who} hasn't maxed the ${andList(ts.map(t => t.own_name || t.name))} title${ts.length > 1 ? "s" : ""}`;
   return [say(left.filter(t => t.scope === "character"), c.name), say(left.filter(t => t.scope === "account"), acctSaid(o, c))].filter(Boolean);
 }
@@ -462,53 +465,17 @@ const nameIcons = c => modeIcons(nameModes(c));
 const charLabel = c => `<span class="ch-name">${esc(c.name)}${nameIcons(c)}</span>`;
 const charPill = (c, x = "") => `<a class="c-pill" href="characters" data-go="${c.id}"><img src="${profImg(c.profession || 0)}" alt="">${charLabel(c)}${x ? `<span class="dim">${esc(x)}</span>` : ""}</a>`;
 document.addEventListener("click", e => { const a = e.target.closest?.("[data-go]"); if (a && typeof User !== "undefined") User.pick(+a.dataset.go); });
-// what a character still needs of a thing, said short ("" when nothing): a mission or dungeon not done in NM or HM (said
-// which), an area not vanquished, an elite not captured
+// what a character's goals still need of a thing, said short ("" when nothing: done, or no goal of its is after it):
+// a mission or dungeon not done in NM or HM (said which), an area not vanquished, an elite not captured, a Checklist
+// item (an elite area not cleared), by its id (goalNeed, mytitles.js; nothing where that isn't loaded)
 const modesLeft = (c, part, id) => { const d = c[part][id] || 0; return [!(d & 1) && "NM", !(d & 2) && "HM"].filter(Boolean).join(", "); };
-const NEEDS = {
-  mission: (c, id) => modesLeft(c, "missions", id),
-  dungeon: (c, id) => modesLeft(c, "dungeons", id),
-  vanquish: (c, id) => ((c.vanquished || []).includes(id) ? "" : " "),
-  elite: (c, id) => ((c.elites || []).includes(+id) ? "" : " "),
-  // a Checklist item (mytitles.js), by its id: an elite area not cleared
-  check: (c, id) => { const i = typeof CHECKLIST !== "undefined" && CHECKLIST.find(x => x.id === id); return !i || checkDone(c, i) ? "" : " "; },
-};
-// the wannabe GWAMMs (not pre-Searing, nor hidden), in the order kept: null with no progress kept
-function wannabes() {
-  if (User.broken()) return null;
-  return User.data().chars.filter(c => c.aim === "gwamm" && !c.hidden && !(c.modes || []).includes("presearing"));
-}
-// the characters whose needs the site highlights (the to-do links, their hover cards, the pills on the pages): the
-// all of them (not hidden, retired or pre-Searing) unless the visitor picked otherwise: the wannabe GWAMMs, the current
-// character, its account's, another one, or nobody. The pick is the
-// site's, kept in this browser apart from the progress (not in a backup)
-const HIGHLIGHT_KEY = "highlight-for";
-// (what is kept: nothing for all; "gwamm"; "current"; "account", the current character's; "none"; a character's id;
-// "a" and an account's id)
-const highlightFor = () => { let v = null; try { v = localStorage.getItem(HIGHLIGHT_KEY); } catch { /* storage blocked */ }
-  return ["gwamm", "current", "account", "none"].includes(v) || /^a\d+$/.test(v || "") ? v : /^\d+$/.test(v || "") ? +v : "all"; };
-// the single character highlighted for, if the pick is one: the current one (the one shown on My Characters, following
-// it as it changes), or another picked by name; null otherwise (and for a picked one that is gone)
-const highlightOne = () => { if (User.broken()) return null; const f = highlightFor(), o = User.data();
-  return f === "current" ? User.char(o) || null : typeof f === "number" ? o.chars.find(c => c.id === f) || null : null; };
-// the account highlighted for, if the pick is one: the current character's, or another picked by name
-const highlightAcct = () => { if (User.broken()) return null; const f = highlightFor(), o = User.data();
-  return f === "account" ? User.account(o) || null : /^a\d+$/.test(f) ? o.accounts.find(a => a.id === +f.slice(1)) || null : null; };
-function highlighted() {
-  if (User.broken()) return null;
-  const f = highlightFor(), cs = User.data().chars;
-  if (f === "gwamm") return wannabes();
-  if (f === "none") return [];
-  // (an account: its characters, as "all" takes them; one, or an account, that is gone: all of them again)
-  const one = highlightOne(), acct = highlightAcct();
-  return one ? [one] : cs.filter(c => !c.hidden && c.aim !== "retired" && !(c.modes || []).includes("presearing") && (!acct || c.account === acct.id));
-}
-const highlightSays = () => { const one = highlightOne(), acct = highlightAcct();
-  return highlightFor() === "gwamm" ? "Wannabe GWAMMs" : one ? one.name : acct ? `${accountName(acct)}'s characters` : "Your characters"; };
+const NEEDS = Object.fromEntries(["mission", "dungeon", "vanquish", "elite", "check"].map(k => [k, (c, id) => (typeof goalNeed === "function" ? goalNeed(k, c, id) : "")]));
+// the characters whose needs the site lists (the to-do links, their hover cards, the pills on the pages): all but the
+// hidden ones, each asked by its goals; null with no progress kept
+const goalChars = () => (User.broken() ? null : User.data().chars.filter(c => !c.hidden));
 // any character picked from a list (a dialog: a search box over every character, by account; hidden ones too, dimmed):
-// each account in a box of its own, the boxes side by side; a promise of its id, or null (Escape, Cancel, a click outside). cur: the one marked in the list. With accounts, an
-// account's name picks the account: "a" and its id
-function pickChar(title, cur = null, accounts = false) {
+// each account in a box of its own, the boxes side by side; a promise of its id, or null (Escape, Cancel, a click outside). cur: the one marked in the list
+function pickChar(title, cur = null) {
   if (asking || User.broken()) return Promise.resolve(null);
   const o = User.data(), back = document.activeElement, d = document.createElement("dialog");
   d.className = "ask pc"; d.setAttribute("aria-labelledby", "ask-t");
@@ -524,13 +491,13 @@ function pickChar(title, cur = null, accounts = false) {
     for (const a of o.accounts) { const an = accountName(a), all = o.chars.filter(c => c.account === a.id);
       const cs = all.filter(c => !q || `${c.name} ${PROFS[c.profession] || ""} ${an}`.toLowerCase().includes(q));
       if (!cs.length) continue;
-      const head = accounts ? `<button type="button" class="pc-acct${cur === `a${a.id}` ? " cur" : ""}" data-pc="a${a.id}" title="The whole account">${esc(an)} <span class="pc-n">${all.length} character${all.length === 1 ? "" : "s"}</span></button>` : `<div class="pc-acct">${esc(an)}</div>`;
+      const head = `<div class="pc-acct">${esc(an)}</div>`;
       const col = cols.reduce((m, c) => (c.h < m.h ? c : m));
       col.h += cs.length + 1.6;
       col.html += `<div class="pc-box">${head}<div class="pc-grp">${cs.map(c => `<button type="button" class="gchar${c.id === cur ? " cur" : ""}${c.hidden ? " pc-hidden" : ""}" data-pc="${c.id}"><img src="${profImg(c.profession)}" alt=""><span class="ch-name">${esc(c.name)}${nameIcons(c)}</span></button>`).join("")}</div></div>`; }
     list.innerHTML = cols.some(c => c.html) ? `<div class="pc-cols">${cols.map(c => `<div class="pc-col">${c.html}</div>`).join("")}</div>` : '<p class="dim pc-none">No character by that.</p>'; };
   draw(); document.body.append(d);
-  const val = b => (b.dataset.pc[0] === "a" ? b.dataset.pc : +b.dataset.pc);
+  const val = b => +b.dataset.pc;
   return asking = new Promise(res => {
     const done = v => { d.close(); d.remove(); asking = null; back?.focus?.(); res(v); };
     inp.addEventListener("input", draw);
@@ -549,62 +516,15 @@ function pickChar(title, cur = null, accounts = false) {
   });
 }
 globalThis.pickChar = pickChar;
-// the picker, in every [data-highlight-pick] on the page: a button saying the pick, opening its menu: all the active
-// (not hidden, retired or pre-Searing), the wannabes,
-// the current character, its account, "Other character or account…", which asks for one from the list of them all
-// (pickChar; one picked that way is in the menu by its name, before it), and nobody
-// (its word "Highlight" in the to-do links' green, while there is a character to highlight for)
-function highlightPicks() {
-  const boxes = document.querySelectorAll("[data-highlight-pick]");
-  if (!boxes.length) return;
-  const f = highlightFor(), o = User.broken() ? null : User.data(), cs = (o?.chars || []).filter(c => !c.hidden);
-  const one = typeof f === "number" ? o?.chars.find(c => c.id === f) : null, acct = /^a\d+$/.test(f) ? o?.accounts.find(a => a.id === +f.slice(1)) : null;
-  const cur = o ? User.char(o) : null, at = one || acct ? "one" : typeof f === "number" || /^a\d+$/.test(f) ? "all" : f;
-  // [value, its words, a dim word after them]; null: a line between
-  // (how many each takes, after its words; the wannabes only while there is one, or they are the pick)
-  const active = (o?.chars || []).filter(c => !c.hidden && c.aim !== "retired" && !(c.modes || []).includes("presearing"));
-  const n = a => active.filter(c => c.account === a.id).length, wb = active.filter(c => c.aim === "gwamm").length;
-  const items = [["all", "All active", active.length], wb || f === "gwamm" ? ["gwamm", "Wannabe GWAMMs", wb] : 0, null, ["current", "Current character", cur?.name],
-    (o?.accounts || []).length > 1 && cur ? ["account", "Current account", `${accountName(User.account(o))}, ${n(User.account(o))}`] : 0, null,
-    one ? ["one", one.name] : acct ? ["one", accountName(acct), `account, ${n(acct)}`] : 0, ["other", "Other character or account…"], null, ["none", "Nobody"]].filter(x => x !== 0);
-  const says = ([, t, sub]) => `${esc(t)}${sub != null && sub !== "" ? ` <span class="hi-sub">${esc(sub)}</span>` : ""}`;
-  // (the button as wide as the widest thing it can say, any character's or account's name too, each lying unseen in
-  // it: the pick changing never moves the words before it)
-  const sizers = [...items.filter(Boolean), ...(o?.chars || []).map(c => ["", c.name]), ...(o?.accounts || []).map(a => ["", accountName(a), `account, ${n(a)}`])]
-    .map(x => `<span class="hi-size" aria-hidden="true">${says(x)}</span>`).join("");
-  const html = `<span class="hi-pick"><span class="hi-word${highlighted()?.length ? " on" : ""}">Highlight</span> for <span class="hi-drop"><button type="button" class="hi-btn" aria-haspopup="menu" aria-expanded="false"><span>${says(items.find(x => x && x[0] === at))}</span>${sizers}</button>`
-    + `<span class="hi-menu" role="menu" hidden>${items.map(x => (x ? `<button type="button" role="menuitemradio" aria-checked="${x[0] === at}" class="hi-item" data-hi="${x[0]}">${says(x)}</button>` : '<span class="hi-sep"></span>')).join("")}</span></span></span>`;
-  // (a single character, or none: nothing to pick between, no picker)
-  for (const b of boxes) { b.hidden = cs.length < 2; b.innerHTML = cs.length < 2 ? "" : html; }
-}
-const hiShut = () => { for (const m of document.querySelectorAll(".hi-menu:not([hidden])")) { m.hidden = true; m.previousElementSibling.setAttribute("aria-expanded", "false"); } };
-document.addEventListener("click", async e => {
-  const btn = e.target.closest(".hi-btn"), it = e.target.closest("[data-hi]");
-  if (btn) { const m = btn.nextElementSibling, open = m.hidden; hiShut(); m.hidden = !open; btn.setAttribute("aria-expanded", open); if (open) (m.querySelector('[aria-checked="true"]') || m.firstElementChild).focus(); return; }
-  hiShut(); if (!it) return;
-  let v = it.dataset.hi; if (v === "one") return;
-  // (Other: the one picked from the list; none picked: nothing changes)
-  if (v === "other") { const f = highlightFor(); v = await pickChar("Highlight for which character or account?", f, true); if (v == null) return; }
-  try { if (v === "all") localStorage.removeItem(HIGHLIGHT_KEY); else localStorage.setItem(HIGHLIGHT_KEY, v); } catch { /* storage blocked */ }
-  dispatchEvent(new Event("userchange"));
-});
-// (the open menu: Escape shuts it, the arrows walk it)
-document.addEventListener("keydown", e => { const m = document.querySelector(".hi-menu:not([hidden])"); if (!m) return;
-  const bs = [...m.querySelectorAll("[data-hi]")], at = bs.indexOf(document.activeElement);
-  if (e.key === "Escape") { const b = m.previousElementSibling; hiShut(); b.focus(); }
-  else if (e.key === "ArrowDown") { e.preventDefault(); bs[(at + 1) % bs.length].focus(); }
-  else if (e.key === "ArrowUp") { e.preventDefault(); bs[(at - 1 + bs.length) % bs.length].focus(); } });
-addEventListener("userchange", highlightPicks);
-addEventListener("DOMContentLoaded", highlightPicks);
-// on a mission's, area's, dungeon's or boss's page: the wannabe GWAMMs still needing it (kind: of NEEDS), as pills, in
+// on a mission's, area's, dungeon's or boss's page: the characters whose goals still need it (kind: of NEEDS), as pills, in
 // a slot drawn again as the progress changes (a tick there, or in another tab)
-const wannabePills = (kind, id) => { const who = (highlighted() || []).map(c => [c, NEEDS[kind](c, id)]).filter(([, x]) => x);
-  return who.length ? `<span class="dim">${highlightOne() ? "Still needs it" : `${esc(highlightSays())} still needing it`}:</span> ${who.map(([c, x]) => charPill(c, x.trim())).join("")}` : ""; };
-const wannabeNeeds = (kind, id) => `<p class="wb-needs" data-wannabe="${kind}:${id}">${wannabePills(kind, id)}</p>`;
-addEventListener("userchange", () => { for (const p of document.querySelectorAll("[data-wannabe]")) { const [k, id] = p.dataset.wannabe.split(":"); p.innerHTML = wannabePills(k, k === "check" ? id : +id); }
+const needPills = (kind, id) => { const who = (goalChars() || []).map(c => [c, NEEDS[kind](c, id)]).filter(([, x]) => x);
+  return who.length ? `<span class="dim">Still needed by:</span> ${who.map(([c, x]) => charPill(c, x.trim())).join("")}` : ""; };
+const needsLine = (kind, id) => `<p class="wb-needs" data-needs="${kind}:${id}">${needPills(kind, id)}</p>`;
+addEventListener("userchange", () => { for (const p of document.querySelectorAll("[data-needs]")) { const [k, id] = p.dataset.needs.split(":"); p.innerHTML = needPills(k, k === "check" ? id : +id); }
 });
 // a daily that's quick or cheap, marked with a star after its name, the why on the star's hover; apart from whether a
-// wannabe needs it, which is the link's own colour: Augury Rock, the Doppelganger alone; Zen Daijun (the explorable
+// character's goals need it, which is the link's own colour: Augury Rock, the Doppelganger alone; Zen Daijun (the explorable
 // area, 246), where a party of Canthan characters alone (An Unwelcome Guest done, Winds of Change not under way)
 // vanquishes by killing or charming one animal, so your Canthan characters (not pre-Searing, hidden or not, whatever they
 // aim at, vanquished it or not) are listed (QUICK_LIST); Nicholas Sandford's Charr Carving days, the chance to get rid of them
@@ -643,7 +563,7 @@ const QUICK_LIST = {
 };
 const quickList = (kind, id) => QUICK_LIST[kind]?.[id]?.();
 const quickStar = (note, list = "", after = "") => (note ? `<span class="qstar" data-note="${esc(note)}"${list}${after} tabindex="0" role="img" aria-label="${esc(note)}">&nbsp;✦</span>` : "");
-// a to-do link (when a wannabe needs it), the star after it (when it's quick), with its list and (a Zaishen quest's)
+// a to-do link (when a character's goals need it), the star after it (when it's quick), with its list and (a Zaishen quest's)
 // total at its foot: the two apart
 const quickLink = (html, kind, id, after = () => "") => { const l = quickList(kind, id); return todoLink(html, kind, id) + quickStar(quickNote(kind, id), listAttr(l), after(l?.rows.length || 0)); };
 // a Zaishen vanquish of an area in one of the Vanquish Caravans (the guide, data/guides/caravans.json, fetched once): a
@@ -811,7 +731,7 @@ function entryLink(e, at) {
   // (a Zaishen bonus week: no star; its note (hand in the quests you kept) on the link's own hover card)
   if (e.bonus) { const note = quickNote("bonus", e.bonus);
     return todoLink(`<a href="rotations${query({ bonus: e.bonus })}" data-bonus="${e.bonus}"${note ? ` data-note="${esc(note)}"` : ""}>${esc(entryName(e))}</a>`, "bonus", e.bonus); }
-  // a bounty's boss: a link to its page, a thing to do while a wannabe lacks its dungeon or (an elite area) the
+  // a bounty's boss: a link to its page, a thing to do while a character's goals lack its dungeon or (an elite area) the
   // Checklist's clear (not its elite: those are captured on the way)
   if (e.creature && bossTable().has(+e.creature)) { const dgn = e.area && isTickedDungeon(e.area);
     const chk = e.area && typeof CHECK_AREAS !== "undefined" ? CHECK_AREAS[e.area] : null;
@@ -990,9 +910,9 @@ function recruitHTML(h) {
    the character is bound to (and our pre-Searing mark), of USER_MODES, gender: "m" or "f" (for how the site speaks of it,
    left out when not set), hidden: true when kept out of My Characters' list (left out when shown), inMenu: true when listed in the top bar's character menu, to pick from (left out otherwise), example: true for a made-up character (the starter ones, or one from My Characters' About tab; "mock" in older backups), to try the site with (left out otherwise), heroes: [hero ids
    recruited] (or "all"), builds: [skill template codes saved, in the order shown], storage: its containers (see storageOk), campaign: the one it was made in (1 Prophecies, 2 Factions, 3
-   Nightfall), note: the player's one line about it, aim: "gwamm" (a wannabe GWAMM: the Zaishen dailies and the pages of what it
-   still needs list it) or "retired" (no longer played: left out of the Today page's suggestions), left out when played as
-   usual (from before, still read: retired: true, as aim "retired"), bornBetween: [the earliest, the latest]
+   Nightfall), note: the player's one line about it, goals: [the ids of the goals it is after or has reached, of GOALS] (or "all": every one
+   it can have; the pages list what its goals still need; from before goals, still read: aim "gwamm", as all of them,
+   aim "retired" or retired: true, as none, neither, as the usual two), bornBetween: [the earliest, the latest]
    time it can have been made, narrowed by the ages /age gave (My Characters' Edit), eotnMap: the percent of the Eye of the North map
    explored, as worked out on My Characters from Master of the North's points, xp, played, playedOutside: its experience,
    hours played and hours played outside, each the last typed in (My Characters' Edit), a whole number, and when: [amount, "2026-11-10T13:16Z"],
@@ -1193,7 +1113,7 @@ const USER_ALL = {
   dungeons: [560,570,573,576,577,578,581,584,604,607,612,615,617,628,630,635,670,704,780,879],
 };
 const USER_KEYS = { 1: ["id", "name", "elites", "missions", "dungeons", "titles", "account", "vanquished"],
-  2: ["id", "name", "account", "profession", "elites", "vanquished", "missionsNM", "missionsHM", "dungeonsNM", "dungeonsHM", "titles", "modes", "gender", "hidden", "inMenu", "example", "mock", "heroes", "builds", "storage", "campaign", "note", "bornBetween", "retired", "eotnMap", "xp", "played", "playedOutside", "aim", "checks"] };
+  2: ["id", "name", "account", "profession", "elites", "vanquished", "missionsNM", "missionsHM", "dungeonsNM", "dungeonsHM", "titles", "modes", "gender", "hidden", "inMenu", "example", "mock", "heroes", "builds", "storage", "campaign", "note", "bornBetween", "retired", "eotnMap", "xp", "played", "playedOutside", "aim", "checks", "goals"] };
 // the Checklist tab's items a character marks done by hand (the others it works out from the ticks): their ids
 const USER_CHECKS = ["skills", "outposts", "wik", "uw", "fow", "sf", "deep", "urgoz", "doa", "attr", "ports", "prophecies", "factions", "nightfall", "eotn",
   // (a pre-Searing character's: mytitles.js PRE_CHECKLIST; its All outposts is its own item, preoutposts, so leaving pre-Searing
@@ -1212,8 +1132,6 @@ const userFlat = o => (o.v !== 3 ? o : { v: 2, chars: o.accounts.flatMap(a => a.
   accounts: o.accounts.map(({ chars, ...a }) => a) });
 // the optional game modes (Guild Wars Reforged): a character bound to one wears its badge beside its name; and our own
 // "pre-Searing", a character that stays in pre-Searing Ascalon, with the Tapestry Shred as its badge
-// what a character is played for (its "aim"): played as usual when none
-const USER_AIMS = { "": "Playing", gwamm: "Wannabe GWAMM", retired: "Retired" };
 const USER_MODES = { presearing: "Pre-Searing: stays in pre-Searing Ascalon", melandru: "Melandru's Accord", dhuum: "Dhuum's Covenant" };
 // a pre-Searing character's own titles: the only ones it can work on there (Kind of a Big Deal, Drunkard, Sweet Tooth,
 // Party Animal, Survivor, Legendary Defender of Ascalon); its account's all the same
@@ -1227,6 +1145,40 @@ const PRE_HEROES = ["Devona"];
 const canRecruit = c => ((c.modes || []).includes("presearing") ? PRE_HEROES.map(n => Object.values(HEROES).find(h => h.name === n)).filter(Boolean) : Object.values(HEROES));
 const PRE_TITLES = new Set([10, 7, 34, 43, 9, 21]);
 const isPreSearing = c => (c.modes || []).includes("presearing");
+/* A character's goals: what it is after, picked on My Characters' Goals tab; the pages list what the goals still need,
+   and the Checklist holds their items. Each: id, group, name, titles: the titles it stands for (all of them maxed: the
+   goal reached), checks: its Checklist items (mytitles.js CHECKLIST; preChecks: a pre-Searing character's, of
+   PRE_CHECKLIST), pre: true for one a pre-Searing character can have too, "only" for one only it can. An item can be
+   several goals': it shows for any of them (the follow-up stories' lines are hero ticks, so All heroes' too; the three
+   campaigns' are Legendary Guardian's too, which can't be reached without them). A goal is the whole
+   group: no single title where there is a Legendary one over it. No account titles: an account has no goals. */
+const GOALS = [
+  { id: "attr", group: "Basics", name: "200 attribute points", checks: ["attr"] },
+  { id: "storage", group: "Basics", name: "Storage maxed", checks: ["storage"], pre: true },
+  { id: "travel", group: "Basics", name: "Travel", checks: ["ports", "outposts"], preChecks: ["preoutposts"], pre: true },
+  { id: "heroes", group: "Basics", name: "All heroes", checks: ["heroes", "wik", "hotn", "woc", "wochm"], preChecks: ["devona"], pre: true },
+  { id: "gear", group: "Basics", name: "Gear", preChecks: ["headgear", "vigor", "runes"], pre: "only" },
+  { id: "skills", group: "Basics", name: "All skills", checks: ["skills"] },
+  { id: "campaigns", group: "Stories", name: "Campaigns completed", checks: ["prophecies", "factions", "nightfall", "eotn"] },
+  { id: "wik", group: "Stories", name: "War in Kryta and Hearts of the North", checks: ["wik", "hotn"] },
+  { id: "woc", group: "Stories", name: "Winds of Change", checks: ["woc", "wochm"] },
+  { id: "elite", group: "Stories", name: "Elite areas completed", checks: ["uw", "fow", "sf", "deep", "urgoz", "doa"] },
+  { id: "ldoa", group: "Titles", name: "Legendary Defender of Ascalon", titles: [21], preChecks: ["ldoa"], pre: "only" },
+  { id: "lcarto", group: "Titles", name: "Legendary Cartographer", titles: [1, 2, 18, 30] },
+  { id: "lguardian", group: "Titles", name: "Legendary Guardian", titles: [13, 14, 19, 35, 36, 37, 31], checks: ["prophecies", "factions", "nightfall"] },
+  { id: "lsh", group: "Titles", name: "Legendary Skill Hunter", titles: [24, 26, 28, 32] },
+  { id: "lvanq", group: "Titles", name: "Legendary Vanquisher", titles: [25, 27, 29, 33] },
+  { id: "sunspear", group: "Titles", name: "Sunspear", titles: [17] },
+  { id: "lightbringer", group: "Titles", name: "Lightbringer", titles: [20] },
+  { id: "eotnrep", group: "Titles", name: "Eye of the North reputation", titles: [38, 39, 40, 41] },
+  { id: "motn", group: "Titles", name: "Master of the North", titles: [42] },
+  { id: "consumables", group: "Titles", name: "Consumable titles", titles: [7, 34, 43], pre: true },
+  { id: "survivor", group: "Titles", name: "Legendary Survivor", titles: [9], pre: true },
+];
+// the goals a character can have: a pre-Searing one's, or the others'
+const goalsFor = c => GOALS.filter(g => (isPreSearing(c) ? g.pre : g.pre !== "only"));
+// the ones a character starts with (a new one, or one from before goals that wasn't a wannabe GWAMM nor retired)
+const GOAL_DEFAULT = ["attr", "campaigns"], goalDefault = c => (isPreSearing(c) ? ["ldoa"] : [...GOAL_DEFAULT]);
 const USER_LISTS = ["elites", "vanquished", "missionsNM", "missionsHM", "dungeonsNM", "dungeonsHM"];
 // what "all" stands for in version 3: the same, but the elites are the 300 there are to capture (not the Eye of the
 // North's blessings, Ursan, Volfen and Raven: title skills, taken from no boss, counted by no Skill Hunter title; kept
@@ -1237,7 +1189,7 @@ const USER_LISTS = ["elites", "vanquished", "missionsNM", "missionsHM", "dungeon
 const USER_ALL_V3 = { ...USER_ALL, elites: USER_ALL.elites.filter(id => ![2374, 2379, 2384].includes(id)), missions: USER_ALL.missions.filter(id => id !== 266 && id !== 307), dungeons: [560, 570, 573, 576, 577, 578, 581, 584, 604, 607, 612, 615, 617, 628, 630, 635, 701, 704],
   heroes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 36, 37, 38, 39] };
 const allOf = (k, v = 3) => (v < 3 ? USER_ALL : USER_ALL_V3)[k.replace(/[NH]M$/, "")];
-const newUserChar = (id, account = 1) => ({ id, name: `Char${id}`, account, elites: [], vanquished: [], missions: {}, dungeons: {} });
+const newUserChar = (id, account = 1) => ({ id, name: `Char${id}`, account, elites: [], vanquished: [], missions: {}, dungeons: {}, goals: [...GOAL_DEFAULT] });
 // what's kept (version 1, 2 or 3, checked) as the pages see it
 // In the top bar's menu by default: while the record names no one (progress from before the flag, or every tick taken
 // off), the first three characters shown, in their order; once anyone is marked, only those. A new character is marked
@@ -1276,7 +1228,11 @@ function userFromKept(o) {
     if (k.campaign) c.campaign = k.campaign;
     if (k.note) c.note = k.note;
     if (k.bornBetween) c.bornBetween = [...k.bornBetween];
-    if (k.aim) c.aim = k.aim; else if (k.retired) c.aim = "retired";
+    // (its goals, those it can have; from before goals, 2026-12-14: a wannabe GWAMM's are all of them, a retired
+    // character's none, another's the usual ones)
+    { const can = goalsFor(c).map(g => g.id);
+      c.goals = k.goals === "all" || (k.goals === undefined && k.aim === "gwamm") ? can : Array.isArray(k.goals) ? can.filter(id => k.goals.includes(id))
+        : k.aim === "retired" || k.retired ? [] : goalDefault(c); }
     if (k.eotnMap !== undefined) c.eotnMap = k.eotnMap;
     for (const r of USER_READINGS) if (k[r]) c[r] = [...k[r]];
     // (a pre-Searing character's All outposts mark from before it had its own id, 2026-11-27: moved to it)
@@ -1313,7 +1269,10 @@ function userToKept(o) {
     if (c.campaign) k.campaign = c.campaign;
     if (c.note?.trim()) k.note = c.note.trim();
     if (c.bornBetween) k.bornBetween = c.bornBetween;
-    if (c.aim) k.aim = c.aim;
+    // (always kept, an empty list too: a character with none is not one from before goals. A goal it has reached is
+    // its goal, picked or not: what it got is among what it was after; worked out where mytitles.js is loaded)
+    { const can = goalsFor(c), has = can.filter(g => (c.goals || []).includes(g.id) || (typeof goalDone === "function" && goalDone(g, c, o))).map(g => g.id);
+      k.goals = can.length && has.length === can.length ? "all" : has; }
     if (c.eotnMap !== undefined) k.eotnMap = c.eotnMap;
     for (const r of USER_READINGS) if (c[r]) k[r] = c[r];
     if (c.checks?.length) k.checks = USER_CHECKS.filter(x => c.checks.includes(x));
@@ -1413,7 +1372,9 @@ function userCheck(o) {
       if (c.heroes !== undefined && c.heroes !== "all" && !idList(c.heroes)) return `${at}: "heroes" should be "all" or a list of hero ids, each once.`;
       if (c.note !== undefined && !(typeof c.note === "string" && c.note.length <= USER_NOTE_MAX && !/\n/.test(c.note))) return `${at}: "note" should be one line, at most ${USER_NOTE_MAX} characters.`;
       if (c.retired !== undefined && c.retired !== true) return `${at}: "retired" should be true (or left out).`;
-      if (c.aim !== undefined && !(c.aim && USER_AIMS[c.aim])) return `${at}: "aim" should be "gwamm" or "retired" (or left out).`;
+      if (c.aim !== undefined && !["gwamm", "retired"].includes(c.aim)) return `${at}: "aim" should be "gwamm" or "retired" (or left out).`;
+      if (c.goals !== undefined && c.goals !== "all" && !(Array.isArray(c.goals) && c.goals.every(g => GOALS.some(x => x.id === g)) && new Set(c.goals).size === c.goals.length))
+        return `${at}: "goals" should be "all" or a list of goal ids, each once (${GOALS.map(g => g.id).join(", ")}).`;
       const r = c.bornBetween;
       if (r !== undefined && !(Array.isArray(r) && r.length === 2 && r.every(t => typeof t === "string" && !isNaN(Date.parse(t))) && Date.parse(r[0]) <= Date.parse(r[1])))
         return `${at}: "bornBetween" should be [the earliest, the latest] time it can have been made.`;
@@ -1437,7 +1398,7 @@ const userRaw = () => { try { return `${localStorage.getItem(USER_KEY)}|${localS
 /* The starter: what a newcomer sees before anything is saved, so the feature shows itself: two accounts, four example
    characters (flagged example, so their cards say so and offer to keep or delete them), with progress of every kind
    (ticks, titles, checklist marks, bags from a pouch alone to nearly all), made
-   for now (the ages as /age readings leave them, the coins); three in the top bar's menu, wannabes far apart in progress,
+   for now (the ages as /age readings leave them, the coins); three in the top bar's menu, far apart in progress,
    so the marks on the pages change with the one picked. In the backup's shape (v3). */
 function starterProgress(now = Date.now()) {
   const D = 864e5, iso = t => new Date(t).toISOString().slice(0, 19) + "Z", all = USER_ALL_V3, first = (xs, n) => xs.slice(0, n);
@@ -1447,16 +1408,16 @@ function starterProgress(now = Date.now()) {
   const pro = [28, 38, 10, 11, 12, 14, 15, 16, 19, 21, 22, 23, 24, 25, 29, 30, 32, 73, 116, 117, 118, 120, 122, 123, 124];
   return { v: 3, accounts: [
     { id: 1, name: "My example account", reforgedCoinClock: 0, titles: { 5: 8, 44: 6, 45: 3, 46: 4 }, chars: [
-      { id: 1, name: "My example Necro", profession: 4, gender: "f", campaign: 1, aim: "gwamm", inMenu: true, example: true, elites: first(all.elites, 120), vanquished: first(all.vanquished, 40),
+      { id: 1, name: "My example Necro", profession: 4, gender: "f", campaign: 1, goals: "all", inMenu: true, example: true, elites: first(all.elites, 120), vanquished: first(all.vanquished, 40),
         missionsNM: [...pro, ...fa], missionsHM: first(pro, 12), dungeonsNM: first(all.dungeons, 8), dungeonsHM: first(all.dungeons, 2), heroes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27],
         titles: { 1: 6, 2: 4, 7: 2, 9: 3, 17: 10, 20: 8, 38: 7, 39: 6, 40: 8, 41: 7, 13: 1, 14: 1, 25: 1, 35: 1 }, checks: ["attr", "ports", "prophecies", "factions", "wik"], storage: [[1, 4], [1, 2], [1, 3], [2, 2], 3],
-        builds: ["OAhjUwG6IPnB6CHpuUxk9UFoGA"], note: "An example: a wannabe GWAMM halfway there", bornBetween: range(3 * 365 + 40, [900, 400, 31]), xp: [12400000, at], played: [2100, at], playedOutside: [800, at] },
-      { id: 2, name: "My example Warrior", profession: 1, gender: "m", campaign: 2, aim: "gwamm", inMenu: true, example: true, elites: first(all.elites, 30), vanquished: [], missionsNM: fa, missionsHM: [], dungeonsNM: [], dungeonsHM: [],
+        builds: ["OAhjUwG6IPnB6CHpuUxk9UFoGA"], note: "An example: after every goal, halfway there", bornBetween: range(3 * 365 + 40, [900, 400, 31]), xp: [12400000, at], played: [2100, at], playedOutside: [800, at] },
+      { id: 2, name: "My example Warrior", profession: 1, gender: "m", campaign: 2, goals: ["attr", "campaigns", "lcarto", "lguardian"], inMenu: true, example: true, elites: first(all.elites, 30), vanquished: [], missionsNM: fa, missionsHM: [], dungeonsNM: [], dungeonsHM: [],
         heroes: [13, 14, 15, 16], titles: { 14: 1, 2: 3, 9: 1 }, checks: ["factions"], storage: [[1, 4], [1, 1], [1, 2], [1, 1], 1], note: "An example: Cantha done, nothing else yet", bornBetween: range(400, [200, 3.4]), played: [310, at], playedOutside: [20, at] },
-      { id: 3, name: "My example Perma", profession: 5, gender: "f", modes: ["presearing"], example: true, elites: [], vanquished: [], missionsNM: [], missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [38],
+      { id: 3, name: "My example Perma", profession: 5, gender: "f", modes: ["presearing"], goals: ["storage", "gear", "ldoa", "consumables"], example: true, elites: [], vanquished: [], missionsNM: [], missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [38],
         titles: { 21: 1, 34: 1 }, checks: ["preoutposts", "headgear"], storage: [[1, 4], [1, 1], [2, 2], [2, 2], 0], note: "An example: stays in pre-Searing Ascalon", bornBetween: range(70.2, [40.3, 2.7]), played: [95, at], playedOutside: [95, at] } ] },
     { id: 2, name: "My other account", chars: [
-      { id: 4, name: "My example Ranger", profession: 2, campaign: 3, aim: "gwamm", inMenu: true, example: true, elites: first(all.elites, 8), vanquished: [], missionsNM: first(nf, 5), missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [1, 2, 3, 6],
+      { id: 4, name: "My example Ranger", profession: 2, campaign: 3, goals: ["attr", "campaigns", "sunspear", "lightbringer"], inMenu: true, example: true, elites: first(all.elites, 8), vanquished: [], missionsNM: first(nf, 5), missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [1, 2, 3, 6],
         titles: { 17: 4, 9: 3 }, storage: [[1, 4], [1, 1], [1, 1], [0, 0], 0], note: "An example: just started in Elona", bornBetween: range(25.4, [20.2, 1.8]), xp: [320000, at], played: [60, at], playedOutside: [2, at] } ] } ] };
 }
 /* A button held for a moment to act (its data-hold: the milliseconds), so nothing goes by a stray click: the fill creeps
@@ -1502,6 +1463,7 @@ const User = {
     try { localStorage.setItem(USER_KEY, JSON.stringify(userToKept(userNormalize(o)))); }
     catch { saveFailed(); return false; }
     userSeen = userRaw();
+    globalThis.goalsChanged?.();
     globalThis.headerChar?.();
     return true;
   },

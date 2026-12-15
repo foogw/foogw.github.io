@@ -77,11 +77,10 @@ const missingOf = c => { const got = new Set(c.elites); return ALL_ELITES.filter
 const charKept = () => !User.broken();
 // a character with every elite: nothing to capture, so none of the page; the other characters still at it instead
 function doneHTML(c) {
-  // (the wannabe GWAMMs still capturing; with none, the characters played as usual. Not the retired, hidden or pre-Searing)
-  const o = User.data(), still = aim => o.chars.filter(x => x.id !== c.id && (x.aim || "") === aim && !x.hidden && !(x.modes || []).includes("presearing")).map(x => [x, missingOf(x)]).filter(([, n]) => n).sort((a, b) => a[1] - b[1]);
-  const wb = still("gwamm"), others = wb.length ? wb : still("");
+  // (the characters whose goals still want elites, Legendary Skill Hunter or All skills; not the hidden ones)
+  const o = User.data(), others = o.chars.filter(x => x.id !== c.id && !x.hidden && goalsLeft(x, o).some(g => ["lsh", "skills"].includes(g.id))).map(x => [x, missingOf(x)]).filter(([, n]) => n).sort((a, b) => a[1] - b[1]);
   return `<div class="cap-who cap-alldone"><img class="ip" src="${profImg(c.profession)}" alt=""> <b>${charLabel(c)}</b> has captured every elite: all ${ALL_ELITES.length} there are to capture, the three Skill Hunter titles done.</div>
-    <div class="cap-done">${others.length ? `<p class="dim">${wb.length ? "Wannabe GWAMMs still capturing" : "Still capturing"}:</p> ${others.map(([x, n]) => `<a class="c-pill" href="captures${stateQuery(state.view)}" data-go="${x.id}"><img src="${profImg(x.profession || 0)}" alt="">${charLabel(x)}<span class="dim">${n} missing</span></a>`).join("")}` : `<p class="dim">No other character is after them.</p>`} <p><a href="characters">My Characters</a></p></div>`;
+    <div class="cap-done">${others.length ? `<p class="dim">Still capturing, by their goals:</p> ${others.map(([x, n]) => `<a class="c-pill" href="captures${stateQuery(state.view)}" data-go="${x.id}"><img src="${profImg(x.profession || 0)}" alt="">${charLabel(x)}<span class="dim">${n} missing</span></a>`).join("")}` : `<p class="dim">No other character is after them.</p>`} <p><a href="characters">My Characters</a></p></div>`;
 }
 function summaryHTML() {
   const c = User.char(), got = new Set(c.elites), kept = charKept();

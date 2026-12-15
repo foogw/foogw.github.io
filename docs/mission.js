@@ -103,7 +103,7 @@ VIEWS.mission = (() => {
     return `<p class="back"><a href="missions">← All missions</a></p>
       ${storyStripHTML(prev, next, near && storylineHref(near.story.campaign, { m: m.id }))}
       <div class="sp-head" style="--pc:var(${CAMP_COLOR[camp(m)]})">
-        <div class="sp-title"><h2>${esc(m.name)}${hasModes(m) ? doneTicks("missions", m.id, undefined, "Done in") : ""}</h2><div class="sp-sub">${sub}</div>${hasModes(m) ? wannabeNeeds("mission", m.id) : ""}${CHECK_AREAS[m.id] ? wannabeNeeds("check", CHECK_AREAS[m.id]) : ""}</div>
+        <div class="sp-title"><h2>${esc(m.name)}${hasModes(m) ? doneTicks("missions", m.id, undefined, "Done in") : ""}</h2><div class="sp-sub">${sub}</div>${hasModes(m) ? needsLine("mission", m.id) : ""}${CHECK_AREAS[m.id] ? needsLine("check", CHECK_AREAS[m.id]) : ""}</div>
         ${party(m) ? `<div class="lstats"><span class="lstat"><small>Party</small><b>${party(m)}</b></span></div>` : ""}
       </div>
       ${notes.length ? `<ul class="lnotes">${notes.map(noteLi).join("")}</ul>` : ""}

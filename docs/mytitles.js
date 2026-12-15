@@ -140,9 +140,6 @@ const CHECKLIST = [
     // (the missing ones named, three at most; the rest on the Heroes tab)
     how: c => { const left = USER_ALL_V3.heroes.filter(h => !(c.heroes || []).includes(h));
       return left.length ? `still to recruit: ${left.slice(0, 3).map(h => LINK.hero(h)).join(", ")}${left.length > 3 ? ` and <a href="characters?tab=heroes">${left.length - 3} more</a>` : ""}` : "every hero, as ticked on the Heroes tab"; } },
-  // (the goal itself: Kind of a Big Deal's last rank, 30 other titles maxed, as worked out on the Titles tab)
-  { id: "gwamm", name: "God Walking Amongst Mere Mortals", known: c => titleMaxed(10, c, User.data()),
-    how: c => { const n = titlesMaxed(c, User.data()); return n >= 30 ? "30 titles maxed, as worked out on the Titles tab" : `${n} of 30 titles maxed, as worked out on the <a href="characters?tab=titles">Titles tab</a>`; } },
 ];
 // a pre-Searing character's own list, marked by hand but for its storage: the collector headgear, the Rune of
 // Vigor and the minor runes of its primary profession, every attribute's (PRE_RUNES, by profession: 1 Warrior, 2 Ranger,
@@ -161,8 +158,55 @@ const PRE_CHECKLIST = [
   // (the goal itself, level 20: the mark is the title's tick, as on the Titles tab)
   { id: "ldoa", name: "Legendary Defender of Ascalon", title: 21, how: () => `level 20 reached; the same tick as on the <a href="characters?tab=titles">Titles tab</a>` },
 ].map(i => ({ how: () => "", mark: true, ...i }));
-// the items for a character: a pre-Searing one's own, else the list above
-const checklistFor = c => (isPreSearing(c) ? PRE_CHECKLIST : CHECKLIST);
+/* ---------- goals (common.js GOALS): what a character is after ---------- */
+// a goal's Checklist items for a character (a pre-Searing one's own), as ids
+const goalItems = (g, c) => (isPreSearing(c) ? g.preChecks : g.checks) || [];
+// the goals a character has, of those it can have
+const goalsOf = c => goalsFor(c).filter(g => (c.goals || []).includes(g.id));
+// the items for a character: those of its goals, and of the goals it has reached without picking them (what is done
+// stays on its list), of a pre-Searing one's own list, else of the list above
+const checklistFor = c => { const ids = new Set(goalsFor(c).filter(g => (c.goals || []).includes(g.id) || (goalItems(g, c).length && goalDone(g, c, goalData()))).flatMap(g => goalItems(g, c)));
+  return (isPreSearing(c) ? PRE_CHECKLIST : CHECKLIST).filter(i => ids.has(i.id)); };
+// a goal reached: its titles maxed and its items done (whether the character is after it or not)
+const goalDone = (g, c, o) => (g.titles || []).every(t => titleMaxed(t, c, o))
+  && goalItems(g, c).every(id => { const i = (isPreSearing(c) ? PRE_CHECKLIST : CHECKLIST).find(x => x.id === id); return !i || checkDone(c, i); });
+// the goals a character still has to reach. Kept by the character's id while the page draws (every link asks, of
+// every character, and the saved data is read afresh each time): until the draw is over, or a save (common.js User.save)
+let GOALS_LEFT = null, GOALS_DATA = null;
+globalThis.goalsChanged = () => { GOALS_LEFT = GOALS_DATA = null; };
+const goalsLeft = (c, o) => { if (!GOALS_LEFT) { GOALS_LEFT = new Map(); queueMicrotask(globalThis.goalsChanged); }
+  return GOALS_LEFT.get(c.id) || GOALS_LEFT.set(c.id, goalsOf(c).filter(g => !goalDone(g, c, o))).get(c.id); };
+// (the saved data for the same while: for the accounts' titles)
+const goalData = () => { if (!GOALS_DATA) { GOALS_DATA = User.data(); queueMicrotask(globalThis.goalsChanged); } return GOALS_DATA; };
+// the titles a character will have maxed once its goals are reached: those it has now, and its goals' others
+const titlesAfterGoals = (c, o) => titlesMaxed(c, o) + new Set(goalsLeft(c, o).flatMap(g => g.titles || []).filter(t => !titleMaxed(t, c, o))).size;
+// what a character's goals still need of a thing ("" when nothing: common.js NEEDS):
+// a story mission, in the modes not done: the three campaigns' for Legendary Guardian, the Eye of the North's for
+// Master of the North; a campaign's last one, not done in either mode, for Campaigns completed while that campaign
+// isn't (the campaign is completed by its last mission, in any mode);
+// a dungeon, in the modes not done, for Master of the North;
+// an area not vanquished: the three campaigns' for Legendary Vanquisher, the Eye of the North's for Master of the North;
+// an elite not captured: for All skills, or for Legendary Skill Hunter while its campaign's Skill Hunter isn't maxed (a
+// Core one: while any isn't);
+// a Checklist item not done (an elite area), for the goal that holds it
+function goalNeed(kind, c, id) {
+  const o = goalData(), left = new Set(goalsLeft(c, o).map(g => g.id));
+  if (!left.size) return "";
+  const camp = AREAS[id]?.campaign;
+  if (kind === "mission") { const d = c.missions[id] || 0;
+    if (!hasModes(MISSIONS[id]) || (d & 3) === 3) return "";
+    if ([1, 2, 3].includes(camp) ? left.has("lguardian") : camp === 4 && left.has("motn")) return modesLeft(c, "missions", id);
+    const item = CHECKLIST.find(i => i.id === ["prophecies", "factions", "nightfall", "eotn"][camp - 1]);
+    return left.has("campaigns") && +id === LAST[camp] && !d && item && !checkDone(c, item) ? "any mode" : ""; }
+  if (kind === "dungeon") return left.has("motn") ? modesLeft(c, "dungeons", id) : "";
+  if (kind === "vanquish") return (c.vanquished || []).includes(+id) || !([1, 2, 3].includes(camp) ? left.has("lvanq") : camp === 4 && left.has("motn")) ? "" : " ";
+  if (kind === "elite") { if ((c.elites || []).includes(+id) || !isCapturable(SKILLS[id])) return "";
+    const k = SKILLS[id].campaign, hunters = { 1: 24, 2: 26, 3: 28 };
+    return left.has("skills") || (left.has("lsh") && (hunters[k] ? [hunters[k]] : Object.values(hunters)).some(t => !titleMaxed(t, c, o))) ? " " : ""; }
+  if (kind === "check") { const item = CHECKLIST.find(x => x.id === id);
+    return item && !checkDone(c, item) && goalsLeft(c, o).some(g => goalItems(g, c).includes(id)) ? " " : ""; }
+  return "";
+}
 // an item done by a character: by its ticks, or by its mark (a hero's: the hero recruited; a title's: the title maxed)
 const checkDone = (c, i) => !!((i.known && i.known(c)) || (i.hero ? (c.heroes || []).includes(i.hero) : i.title ? titleMaxed(i.title, c, User.data()) : i.mark && (c.checks || []).includes(i.id)));
 // how many of its items a character has

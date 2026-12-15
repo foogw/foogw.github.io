@@ -2,7 +2,7 @@
 /* My Characters: the accounts and characters whose progress the site keeps in this browser (User, in common.js). At the
    left, the characters to pick from (the one picked is the one the whole site shows the ticks of); at the right, the one
    picked: its card, its progress and its titles (titles.js), and its Edit tab: its name, profession, game modes, gender,
-   campaign, aim, order, hidden from the view or deleted, its note, age and readings. That is the Characters tab;
+   campaign, order, hidden from the view or deleted, its note, age and readings. That is the Characters tab;
    the page's other views (view, in the code, from the address: characters?view=accounts) are About, what characters give
    and an example one to try with, where a newcomer lands, and Accounts: each named, with the bell, in order, deleted once
    empty, new ones. */
@@ -40,16 +40,18 @@ let showAll = false;
 const shownChars = (o, cur) => { const hs = new Set(hiddenIds(o)); return o.chars.filter(c => showAll || c === cur || !hs.has(c.id)); };
 // the picked character's tabs, [key, label, its panel]: the one shown, the same for every character, kept in this
 // browser (first Titles)
-// (what it has: Titles; what it brings: Heroes, Storage; what is left: Checklist; then Builds and Edit)
-const TABS = [["titles", "Titles", "title"], ["heroes", "Heroes", "ch-heroes"], ["storage", "Storage", "ch-storage"], ["check", "Checklist", "ch-check"], ["builds", "Builds", "ch-builds"], ["edit", "Edit", "ch-edit"]], TAB = "chars.tab";
-let tab = (() => { try { const t = localStorage.getItem(TAB); return TABS.some(x => x[0] === t) ? t : "titles"; } catch { return "titles"; } })();
+// (what it has: Titles; what it is after: Goals, with their Checklist beside them; what it brings: Heroes, Storage; then Builds and Edit)
+const TABS = [["titles", "Titles", "title"], ["goals", "Goals", "ch-goalwrap"], ["heroes", "Heroes", "ch-heroes"], ["storage", "Storage", "ch-storage"], ["builds", "Builds", "ch-builds"], ["edit", "Edit", "ch-edit"]], TAB = "chars.tab";
+// (the Checklist had a tab of its own until 2026-12-14: asked for, or kept, it is the Goals tab)
+const tabNamed = t => (t === "check" ? "goals" : t);
+let tab = (() => { try { const t = tabNamed(localStorage.getItem(TAB)); return TABS.some(x => x[0] === t) ? t : "titles"; } catch { return "titles"; } })();
 // the page's view, one of its tabs: About (what characters are for, an example one to try), Accounts, Characters (the one
 // picked); from the address (characters?view=accounts), else Characters (nothing saved yet: the starter examples show)
 const PAGE_VIEWS = ["about", "accounts", "chars"];
 let view = (() => { const v = new URLSearchParams(location.search).get("view"); return PAGE_VIEWS.includes(v) ? v : "chars"; })();
 // a tab asked for in the address (characters?tab=edit, from Today's birthdays): picked, kept, and taken off the address
 // (the view, if any, stays in it)
-{ const q = new URLSearchParams(location.search), t = q.get("tab");
+{ const q = new URLSearchParams(location.search), t = tabNamed(q.get("tab"));
   if (TABS.some(x => x[0] === t)) { tab = t; try { localStorage.setItem(TAB, t); } catch { /* storage blocked */ } q.delete("tab"); history.replaceState(null, "", location.pathname + (q.toString() ? `?${q}` : "")); } }
 // the tabs, and the one shown drawn (only it: the others are drawn when picked)
 const drawTabs = (o = User.data(), cur = User.char(o)) => {
@@ -59,7 +61,7 @@ const drawTabs = (o = User.data(), cur = User.char(o)) => {
   else if (tab === "heroes") $("ch-heroes").innerHTML = heroesHTML(cur);
   else if (tab === "builds") $("ch-builds").innerHTML = buildsHTML(cur);
   else if (tab === "storage") drawStorage(cur);
-  else if (tab === "check") $("ch-check").innerHTML = checklistHTML(cur);
+  else if (tab === "goals") { $("ch-goals").innerHTML = goalsHTML(o, cur); $("ch-check").innerHTML = checklistHTML(cur); }
   else $("ch-edit").innerHTML = `${questionsHTML(cur)}<table class="u-chars ch-edit-row"><tbody>${charRow(o, cur, null)}</tbody></table>
     <label class="ch-edit-note">Note <input type="text" id="edit-note" maxlength="${USER_NOTE_MAX}" value="${esc(cur.note || "")}"
       placeholder="A line about ${esc(cur.name)}: its role, what it's farming…" autocomplete="off"><span class="dim" id="edit-note-n">${(cur.note || "").length} / ${USER_NOTE_MAX}</span></label>
@@ -240,7 +242,6 @@ $("ch-edit").addEventListener("click", e => {
 });
 // the campaign it was made in, picked in the Edit tab; and its note, saved once it's left (or Enter), its length counted
 $("ch-edit").addEventListener("change", e => {
-  if (e.target.id === "edit-aim") editChar(c => { if (e.target.value) c.aim = e.target.value; else delete c.aim; });
   if (e.target.id === "edit-inmenu") editChar(c => { if (e.target.checked) c.inMenu = true; else delete c.inMenu; });
   if (e.target.id === "edit-campaign") editChar(c => { const v = +e.target.value; if (v) c.campaign = v; else delete c.campaign; });
   if (e.target.id === "edit-note") editChar(c => { const v = e.target.value.trim(); if (v) c.note = v; else delete c.note; });
@@ -300,7 +301,8 @@ function checklistHTML(c) {
   const items = checklistFor(c), done = checklistDone(c);
   // one line each: its tick (a fact from the ticks, a mark to make, or locked until the ticks allow), its name, and where
   // the answer comes from
-  return `<p class="ck-who dim">${done} of ${items.length} done${isPreSearing(c) ? ", in pre-Searing" : ""}</p><ul class="ck-list">${items.map(i => {
+  if (!items.length) return `<h3 class="gl-group gl-head">Checklist</h3><p class="dim">Nothing to tick: the items here are those of its goals.</p>`;
+  return `<h3 class="gl-group gl-head">Checklist</h3><p class="ck-who dim">${done} of ${items.length} done${isPreSearing(c) ? ", in pre-Searing" : ""}: the items of its goals, and of those reached</p><ul class="ck-list">${items.map(i => {
     const fact = i.known && i.known(c), need = !fact && i.needs ? i.needs(c) : "", on = checkDone(c, i);
     const tick = fact ? `<span class="utick ck-fact" aria-pressed="true" title="${TICKS}">✓</span>`
       : !i.mark ? `<span class="utick ck-fact" aria-pressed="false" title="${TICKS}"></span>`
@@ -308,7 +310,7 @@ function checklistHTML(c) {
       : `<button type="button" class="utick ck" aria-pressed="${on}" title="${MARK}">✓</button>`;
     // (a mark to make: the whole line takes the click, but a link in it)
     const markable = i.mark && !fact && !need;
-    return `<li class="${on ? "on" : ""}${need ? " locked" : ""}${markable ? " ck-mark" : ""}"${markable ? ` data-check="${i.id}"` : ""}>${tick}<span class="ck-name">${esc(i.name)}</span><span class="dim ck-how">${need ? `needs ${esc(need)}` : i.how(c)}</span></li>`; }).join("")}</ul>`;
+    return `<li class="${on ? "on" : ""}${need ? " locked" : ""}${markable ? " ck-mark" : ""}"${markable ? ` data-check="${i.id}"` : ""}>${tick}<span class="ck-name">${esc(i.name)}</span><span class="dim ck-how" data-tip="${esc((need ? `needs ${need}` : i.how(c)).replace(/<[^>]*>/g, ""))}">${need ? `needs ${esc(need)}` : i.how(c)}</span></li>`; }).join("")}</ul>`;
 }
 // a mark: on or off, kept on the character
 $("ch-check").addEventListener("click", e => {
@@ -323,6 +325,33 @@ $("ch-check").addEventListener("click", e => {
     if (item?.title) { const t = TITLES[item.title]; c.titles = c.titles || {}; if (c.titles[t.id] >= titleMax(t)) delete c.titles[t.id]; else c.titles[t.id] = titleMax(t); if (!Object.keys(c.titles).length) delete c.titles; return; }
     if (hero) { const hs = new Set(c.heroes || []); if (hs.has(hero)) hs.delete(hero); else hs.add(hero); if (hs.size) c.heroes = [...hs]; else delete c.heroes; return; }
     const s = new Set(c.checks || []); if (s.has(id)) s.delete(id); else s.add(id); c.checks = USER_CHECKS.filter(x => s.has(x)); if (!c.checks.length) delete c.checks; });
+});
+
+/* ---------- goals tab ----------
+   What the character is after (common.js GOALS): the goals it can have and hasn't reached, by group, each ticked or
+   not, with how far along it is; one reached is gone from the list. Over them, the titles it has maxed and how many
+   it will have once the ticked goals are reached. The goals are kept on the character; the pages list what they
+   still need, and the Checklist holds their items. */
+function goalsHTML(o, c) {
+  const has = new Set(c.goals || []), open = goalsFor(c).filter(g => !goalDone(g, c, o));
+  const now = titlesMaxed(c, o), after = titlesAfterGoals(c, o), top = TITLES[10].rank_names.at(-1);
+  // how far along a goal is: its titles maxed (one title: its rank), its Checklist items done
+  const far = g => { const ts = g.titles || [], ids = goalItems(g, c), list = isPreSearing(c) ? PRE_CHECKLIST : CHECKLIST;
+    const t = ts.length > 1 ? `${ts.filter(x => titleMaxed(x, c, o)).length} of ${ts.length} titles` : ts.length ? `rank ${titleRankOf(TITLES[ts[0]], c, o)} of ${titleMax(TITLES[ts[0]])}` : "";
+    const k = ids.length && !ts.length ? `${ids.filter(id => { const i = list.find(x => x.id === id); return i && checkDone(c, i); }).length} of ${ids.length} done` : "";
+    return t ? `<button type="button" class="link" data-tab="titles">${t}</button>` : k; };
+  const row = g => `<li class="ck-mark${has.has(g.id) ? " on" : ""}" data-goal="${g.id}"><button type="button" class="utick ck" aria-pressed="${has.has(g.id)}" title="A goal of its, or not">✓</button><span class="ck-name">${esc(g.name)}</span><span class="dim ck-how">${far(g)}</span></li>`;
+  const groups = [...new Set(open.map(g => g.group))].map(name => `<h3 class="gl-group">${esc(name)}</h3><ul class="ck-list">${open.filter(g => g.group === name).map(row).join("")}</ul>`).join("");
+  return `<h3 class="gl-group gl-head">Goals</h3><p class="gl-count"><b>${now}</b> title${now === 1 ? "" : "s"} maxed now, <b>${after}</b> once its goals are reached${isPreSearing(c) ? "" : `<span class="dim gl-top">${after >= 30 ? `enough for ${esc(top)}` : `${30 - after} short of ${esc(top)}`}</span>`}</p>
+    ${open.length ? `<p class="gl-all dim">${open.filter(g => has.has(g.id)).length} of ${open.length} picked · <button type="button" class="link" data-goals="all">All</button> · <button type="button" class="link" data-goals="none">None</button></p>${groups}`
+      : '<p class="dim">Every goal it can have is reached.</p>'}`;
+}
+// a goal: on or off, kept on the character in the goals' own order; All and None: every one it can have, or none
+$("ch-goals").addEventListener("click", e => {
+  if (e.target.closest("[data-tab]") || getSelection().toString()) return;
+  const all = e.target.closest("[data-goals]"), b = e.target.closest("[data-goal]");
+  if (all) return editChar(c => { c.goals = all.dataset.goals === "all" ? goalsFor(c).map(g => g.id) : []; });
+  if (b) editChar(c => { const s = new Set(c.goals || []); if (s.has(b.dataset.goal)) s.delete(b.dataset.goal); else s.add(b.dataset.goal); c.goals = GOALS.map(g => g.id).filter(id => s.has(id)); });
 });
 
 /* ---------- heroes and builds tabs ---------- */
@@ -421,17 +450,13 @@ function statsHTML(c) {
 // the campaign it was made in, to pick (on the Edit tab's row, after its gender)
 const campPick = c => `<label class="ch-edit-camp">Made in <select id="edit-campaign"${fixedCampaign(c) ? ` disabled title="${PROF_CAMPAIGN[c.profession] ? `A ${PROFS[c.profession]} can only be made in ${CAMPAIGNS[PROF_CAMPAIGN[c.profession]]}` : "A pre-Searing character is a Prophecies one"}"` : ""}>${[[0, "Not set"], [1, "Prophecies"], [2, "Factions"], [3, "Nightfall"]].map(([v, n]) =>
   `<option value="${v}"${(madeIn(c) || 0) === v ? " selected" : ""}>${n}</option>`).join("")}</select></label>`;
-// what it's played for, to pick (after the campaign): as usual, a wannabe GWAMM (the Zaishen dailies and the pages of
-// what it still needs list it), or retired (left out of the front page's suggestions)
-const aimPick = c => `<label class="ch-edit-aim" title="Wannabe GWAMM: the front page's Zaishen dailies and the pages of what it still needs list it. Retired: no longer played, left out of the front page's suggestions">Aim <select id="edit-aim">${Object.entries(USER_AIMS).map(([v, n]) =>
-  `<option value="${v}"${(c.aim || "") === v ? " selected" : ""}>${n}</option>`).join("")}</select></label>`;
-// listed in the top bar's character menu, to pick from there (after the aim)
+// listed in the top bar's character menu, to pick from there (after the campaign)
 const menuPick = c => `<label class="ch-edit-menu" title="Listed in the top bar's character menu, to pick it from any page"><input type="checkbox" id="edit-inmenu"${c.inMenu ? " checked" : ""}> In the menu</label>`;
-// the character's row on its Edit tab: its profession, name, mode badges, He / She, where it was made, its aim, the menu;
+// the character's row on its Edit tab: its profession, name, mode badges, He / She, where it was made, the menu;
 // then its order among its account's, Hide (from the view) and Delete (once hidden)
 const charRow = (o, c, cur) => { const sib = o.chars.filter(x => x.account === c.account), hid = !!c.hidden, one = o.chars.length < 2 && !c.example, lone = sib.length < 2;
   return `<tr class="${[c === cur && "cur", hid && "u-hid"].filter(Boolean).join(" ")}" data-id="${c.id}">
-    <td><div class="u-name">${profPick(c)}<input type="text" maxlength="40" value="${esc(c.name)}" aria-label="Name">${modeBadges(c)}${genderBtn(c)}${campPick(c)}${aimPick(c)}${menuPick(c)}</div></td>
+    <td><div class="u-name">${profPick(c)}<input type="text" maxlength="40" value="${esc(c.name)}" aria-label="Name">${modeBadges(c)}${genderBtn(c)}${campPick(c)}${menuPick(c)}</div></td>
     <td>${moveBtns(lone, lone)}<button type="button" class="u-btn u-show" data-hide aria-pressed="${hid}" title="${hid ? "Hidden from the view: show it" : "Hide it from the view"}">${hid ? "Show" : "Hide"}</button><span class="u-slot${one || !hid ? " u-why" : ""}" ${one || !hid ? `data-tip="${one ? "The last character can't be deleted" : "Hide a character before deleting it, so it isn't done by mistake"}" tabindex="0"` : ""}><button type="button" class="u-btn danger" data-delete${one || !hid ? " disabled" : ""}>Delete</button></span></td></tr>`; };
 // the Accounts view: a row each, in the kept order: its name (none: its number), how many characters, the bell (its
 // Reforged Coins counted), its coins, its order, and Delete once it has no characters
@@ -456,7 +481,7 @@ function exampleChar(o) {
   const c = newUserChar(Math.max(0, ...o.chars.map(c => c.id)) + 1, User.char(o)?.account ?? o.accounts[0].id);
   c.example = true; c.name = `${pick(EXAMPLE_FIRST)} ${pick(EXAMPLE_LAST)}`; c.profession = 1 + rnd(10); c.gender = pick(["m", "f"]);
   if (!fixedCampaign(c)) c.campaign = 1 + rnd(3);
-  c.aim = "gwamm";
+  c.goals = goalsFor(c).map(g => g.id);
   const done = between(0.15, 0.7);
   c.elites = sample(capturableElites(), done * between(0.4, 0.9));
   c.vanquished = sample(USER_ALL.vanquished, done * between(0.2, 0.8));
@@ -486,7 +511,7 @@ function aboutHTML() {
     <p><a href="characters">Add a character</a>, then:</p>
     <ul>
       <li><b>Tick off</b> its title ranks, elites, missions and dungeons in NM and HM, vanquishes — <b>and see</b> how far it is from completing each title, and from GWAMM, with lists of what's still missing.</li>
-      <li><b>Set its aim</b> to GWAMM — <b>and the site points out</b> what it still needs, wherever that is: an elite on a skill or boss page, a mission, an area to vanquish, a Zaishen daily or bonus week on the <a href="./">front page</a> and <a href="rotations">Rotations</a>.</li>
+      <li><b>Pick its goals</b> on its Goals tab — <b>and the site points out</b> what they still need, wherever that is: an elite on a skill or boss page, a mission, an area to vanquish, a Zaishen daily or bonus week on the <a href="./">front page</a> and <a href="rotations">Rotations</a>.</li>
       <li><b>Note</b> what /age says, its XP, its heroes and builds — <b>and see</b> what it could do next, today's dailies and events worth its while, and all your characters side by side.</li>
       <li><b>Add</b> its account — <b>and keep</b> account titles and Reforged Coins across its characters; a top-bar menu switches characters from any page.</li>
     </ul>
@@ -593,7 +618,7 @@ const rowAccount = (o, el) => o.accounts.find(a => a.id === +el.closest("tr").da
 // the Edit list's handlers, and the Edit tab's (its one row)
 const onEdit = (type, f) => { els.accts.addEventListener(type, f); $("ch-edit").addEventListener(type, f); };
 onEdit("change", e => {
-  if (!e.target.closest("tr") || ["edit-campaign", "edit-aim", "edit-inmenu"].includes(e.target.id)) return;  // (not a row's name: the Edit tab's campaign, aim)
+  if (!e.target.closest("tr") || ["edit-campaign", "edit-inmenu"].includes(e.target.id)) return;  // (not a row's name: the Edit tab's campaign)
   const o = User.data();
   // an account's new name (none: its number)
   if (e.target.closest(".u-acct")) {
@@ -665,6 +690,8 @@ onEdit("click", async e => {
     const o = User.data(), c = rowChar(o, mode), m = mode.dataset.mode, set = new Set(c.modes || []);
     if (set.has(m)) set.delete(m); else set.add(m);
     if (set.size) c.modes = [...set]; else delete c.modes;
+    // (into pre-Searing or out of it: the goals it can no longer have dropped, the usual ones of where it now is added)
+    if (m === "presearing") { const can = goalsFor(c).map(x => x.id); c.goals = can.filter(id => (c.goals || []).includes(id) || goalDefault(c).includes(id)); }
     User.save(o); return render();
   }
   if (e.target.closest("[data-delete-account]")) {

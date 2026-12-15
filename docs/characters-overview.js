@@ -1,7 +1,7 @@
 "use strict";
 /* The Characters overview page: every character, a row each, by account in the saved order (or by a column, its header
    clicked: again, the other way): who it is, its birthday as far as it's known, the titles it has maxed,
-   its storage (four icons), its experience and hours as last typed in, its aim (playing, a wannabe GWAMM, retired). More columns to come. */
+   its storage (four icons), its experience and hours as last typed in, its goals still to reach. More columns to come. */
 {
   const DAY = 864e5;
   const fmtDay = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -28,7 +28,7 @@
     ["bags", "Storage", "Belt pouch, two bags, equipment pack\nGray: can still grow\nGreen line: a Charr Bag\nFramed: maxed"],
     ["xp", "Experience", "As last typed in", "num"],
     ["hours", "Hours outside / played", "As last typed in, and the share outside", "num"],
-    ["aim", "Aim", "What it's played for\nWannabe GWAMM: listed in the Zaishen dailies and what's still needed\nRetired: left out of Today's suggestions"]];
+    ["goals", "Goals left", "The goals it is after and hasn't reached\nThe pages list what they still need\nPicked on its Goals tab", "num"]];
   // its bags, four icons: the belt pouch, the two bags, the equipment pack. One not held: a faint place. A pouch or bag
   // short of its runes of holding: gray (a plain bag with none: dark gray); as large as it gets: in color. A Charr Bag
   // has a green line under it (Zehtuka's Pack looks the same, without). The pack: the one held, gray short of the Heavy.
@@ -75,17 +75,17 @@
     for (const c of o.chars) { const m = bday(c)[1]; if (!Number.isNaN(m) && !(m >= oldest[c.account])) oldest[c.account] = m; }
     const rows = o.chars.map((c, i) => {
       const [bd, bdKey] = bday(c), made = madeIn(c), maxed = titlesMaxed(c, o), kbd = titleRankOf(TITLES[10], c, o), done = checklistDone(c), total = checklistFor(c).length;
-      const edit = (tip, body) => go(c, "characters?tab=edit", tip, body);
+      const edit = (tip, body) => go(c, "characters?tab=edit", tip, body), left = goalsLeft(c, o);
       const html = `<tr><td${c.account in oldest ? bdColor(oldest[c.account], bdLo, bdHi) : ' class="dim"'}>${esc(accountName(acctOf(c)))}</td>
         <td><a class="n" href="characters" data-go="${c.id}"><img src="${profImg(c.profession || 0)}" alt="">${esc(c.name)}</a></td>
         <td>${made ? `<span style="color: var(${CAMP_COLOR[made]})">${esc(CAMPAIGNS[made])}</span>` : edit("Not set: pick it on its Edit tab", '<span class="dim">?</span>')}</td>${Object.keys(USER_MODES).map(m => `<td class="mode">${lit(c, m)}</td>`).join("")}
         <td${bd === "?" ? ' class="dim"' : bdColor(bdKey, bdLo, bdHi)}>${bd === "?" ? edit("Not known closely enough yet: add what /age says on its Edit tab", "?") : go(c, "characters-birthdays", "Its Birthdays row: the age, the range, when to check /age", bd)}</td>
         <td class="num">${go(c, "characters?tab=titles", `Its Titles tab (Kind of a Big Deal rank ${kbd})`, `<span class="u-gwamm" data-rank="${kbd}" style="font-weight: 600">${maxed}</span>`)}</td>
-        <td class="num">${go(c, "characters?tab=check", "Its Checklist tab", `<span class="u-gwamm" data-rank="${Math.round(6 * done / total)}" style="font-weight: 600">${done}</span> <span class="dim">/ ${total}</span>`)}</td>
+        <td class="num">${go(c, "characters?tab=goals", "Its Checklist, on its Goals tab", total ? `<span class="u-gwamm" data-rank="${Math.round(6 * done / total)}" style="font-weight: 600">${done}</span> <span class="dim">/ ${total}</span>` : '<span class="dim">–</span>')}</td>
         <td><a class="ov-go" href="characters?tab=storage" data-go="${c.id}" data-tip="${esc(bagsTip(c))}">${bags(c)}</a></td>
-        <td class="num">${edit("Typed in on its Edit tab", reading(c, "xp"))}</td><td class="num">${edit("Typed in on its Edit tab", hours(c))}</td><td>${edit("Picked on its Edit tab", USER_AIMS[c.aim || ""])}</td></tr>`;
+        <td class="num">${edit("Typed in on its Edit tab", reading(c, "xp"))}</td><td class="num">${edit("Typed in on its Edit tab", hours(c))}</td><td class="num">${go(c, "characters?tab=goals", left.length ? left.map(g => g.name).join("\n") : (c.goals || []).length ? "Every goal reached" : "No goals picked", left.length ? String(left.length) : '<span class="dim">–</span>')}</td></tr>`;
       return { id: c.id, i, html, key: { acct: o.accounts.indexOf(acctOf(c)), name: c.name.toLowerCase(), made: made || 9, ...Object.fromEntries(Object.keys(USER_MODES).map(m => [m, (c.modes || []).includes(m) ? 0 : 1])),
-        bday: bdKey, titles: maxed, checks: done, bags: storageSlots(c)[0] + storageSlots(c)[1], aim: { gwamm: 0, retired: 2 }[c.aim] ?? 1,
+        bday: bdKey, titles: maxed, checks: done, bags: storageSlots(c)[0] + storageSlots(c)[1], goals: left.length,
         // (not typed in: last, either way)
         xp: c.xp ? c.xp[0] : NaN, hours: outsidePct(c) } };
     });
