@@ -660,8 +660,17 @@ function ageAt(made, t = Date.now()) {
 /* The /age reading controls for a character (the Birthdays page's last column, the Edit tab's age box): what /age can
    say now, a button each when a few (held for a moment to set it, so a stray click does nothing), a box to type in
    when many (a wide range, or none yet); "nothing to learn yet" with one; "Known to the minute" once there. A reading
-   set can be undone for five minutes (this page only, not kept). The handlers below serve every page. */
-const AGE_UNDO_FOR = 5 * 6e4, ageUndo = new Map();  // by character id: { made: the range before, until, said }
+   set can be undone for five minutes (this page only, not kept). Watching a window, /age asked each minute: only
+   the first reading and the one it turns into need setting; the second then offers "Just turned <the second>"
+   (while its undo lasts), which narrows the range as the first reading set a minute before the second would have.
+   The handlers below serve every page. */
+const AGE_UNDO_FOR = 5 * 6e4, ageUndo = new Map();  // by character id: { made: the range before, until, said, ago: the reading offered as a minute before, at }
+const ageSaw = new Map();  // by character id: the reading last set in this page load
+// the range the offered reading leaves, when it fits and narrows it (else null); the full minute it leaves kept to
+// 60 s (not the second or two more the ends' rounding adds), so it's known to the minute
+const ageAgoRange = (c, u) => { const r = u?.ago && ageNarrow(c.bornBetween, u.ago.n, u.ago.u, u.at - 6e4);
+  if (r && r[1] - r[0] > 6e4 && r[1] - r[0] <= 62e3) r[0] = r[1] - 6e4;
+  return r && r[1] - r[0] < Date.parse(c.bornBetween[1]) - Date.parse(c.bornBetween[0]) ? r : null; };
 function ageAddHTML(c, t = Date.now(), said = true) {  // (said: the readings led by "/age says"; off under a header saying so)
   const u = ageUndo.get(c.id); if (u && u.until <= t) ageUndo.delete(c.id);
   const box = ph => `<input type="text" class="age-box" data-age="${c.id}" maxlength="12" placeholder="${ph}" aria-label="What /age says for ${esc(c.name)}"><button type="button" class="u-btn" data-age-add="${c.id}">Add</button>`;
@@ -674,7 +683,10 @@ function ageAddHTML(c, t = Date.now(), said = true) {  // (said: the readings le
       : vals.length <= 4 ? `${said ? `<span class="dim">/age says</span> ` : ""}${vals.map(v => `<button type="button" class="u-btn age-hold" data-age-set="${c.id}:${v.n}:${v.u}" title="Hold to set it">${ageReadingSaid(v)}</button>`).join(` <span class="dim">or</span> `)}`
       : box(`X ${t - (lo + hi) / 2 < AGE_TWO ? "days" : "months"}`);
   }
-  return main + (u && u.until > t ? ` <button type="button" class="u-btn age-undo" data-age-undo="${c.id}" title="Back to the range before ${esc(u.said)}: for ${Math.ceil((u.until - t) / 6e4)} min">Undo</button>` : "");
+  const ago = u && u.until > t && ageAgoRange(c, u) ? ` <button type="button" class="u-btn age-hold" data-age-ago="${c.id}" title="Hold to set it: it still said ${ageReadingSaid(u.ago)} within the minute before you set ${esc(u.said)}">Just turned ${esc(u.said)}</button>` : "";
+  // (the offer in place of "nothing to learn yet", so the cell keeps to a line)
+  if (ago && main.includes("nothing to learn yet")) main = "";
+  return main + ago.slice(main ? 0 : 1) + (u && u.until > t ? ` <button type="button" class="u-btn age-undo" data-age-undo="${c.id}" title="Back to the range before ${esc(u.said)}: for ${Math.ceil((u.until - t) / 6e4)} min">Undo</button>` : "");
 }
 // a reading of n in unit u for character id: the range narrowed (the one before kept, to undo); one /age couldn't say
 // now refused (the box told). The pages redraw on userchange
@@ -682,8 +694,20 @@ function ageSet(id, n, u, box) {
   if (User.broken()) return;
   const t = Date.now(), o = User.data(), c = o.chars.find(x => x.id === id), r = ageNarrow(c.bornBetween, n, u, t);
   if (!r) { if (box) { box.value = ""; box.placeholder = "Doesn't fit: check again"; } return; }
-  ageUndo.set(id, { made: c.bornBetween, until: t + AGE_UNDO_FOR, said: ageReadingSaid({ n, u }) });
+  // (another reading than the one set before in this page load: that one offered as a minute ago)
+  const saw = ageSaw.get(id);
+  ageUndo.set(id, { made: c.bornBetween, until: t + AGE_UNDO_FOR, said: ageReadingSaid({ n, u }), at: t,
+    ago: saw && (saw.n !== n || saw.u !== u) ? saw : null });
+  ageSaw.set(id, { n, u });
   c.bornBetween = r.map(ageIso);
+  if (User.save(o)) dispatchEvent(new Event("userchange"));
+}
+// the reading offered as a minute before the last one, taken: the range narrowed by it (the undo still back to before both)
+function ageAgo(id) {
+  if (User.broken()) return;
+  const o = User.data(), c = o.chars.find(x => x.id === id), u = ageUndo.get(id), r = c && ageAgoRange(c, u);
+  if (!r) return;
+  u.ago = null; c.bornBetween = r.map(ageIso);
   if (User.save(o)) dispatchEvent(new Event("userchange"));
 }
 // (a reading's button is held for a moment: a fill shows the wait; let go early, or move off, and nothing happens. The
@@ -693,15 +717,15 @@ const ageHolding = () => !!ageHold;
 const ageHoldEnd = () => { if (!ageHold) return; clearTimeout(ageHold.timer); ageHold.btn.classList.remove("holding"); ageHold = null; };
 const ageHoldStart = btn => {
   if (ageHold || User.broken()) return;
-  const [id, n, u] = btn.dataset.ageSet.split(":");
+  const [id, n, u] = (btn.dataset.ageSet || "").split(":"), ago = btn.dataset.ageAgo;
   btn.classList.add("holding");
-  ageHold = { btn, timer: setTimeout(() => { ageHoldEnd(); ageSet(+id, +n, u); }, 800) };
+  ageHold = { btn, timer: setTimeout(() => { ageHoldEnd(); if (ago) ageAgo(+ago); else ageSet(+id, +n, u); }, 800) };
 };
-document.addEventListener("pointerdown", e => { const btn = e.target.closest?.("[data-age-set]"); if (btn && e.button === 0) { e.preventDefault(); ageHoldStart(btn); } });
+document.addEventListener("pointerdown", e => { const btn = e.target.closest?.("[data-age-set], [data-age-ago]"); if (btn && e.button === 0) { e.preventDefault(); ageHoldStart(btn); } });
 for (const ev of ["pointerup", "pointercancel"]) document.addEventListener(ev, ageHoldEnd);
 document.addEventListener("pointerout", e => { if (ageHold && e.target === ageHold.btn) ageHoldEnd(); });
 document.addEventListener("keydown", e => {
-  const btn = e.target.closest?.("[data-age-set]");
+  const btn = e.target.closest?.("[data-age-set], [data-age-ago]");
   if (btn && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (!e.repeat) ageHoldStart(btn); }
   else if (e.target.matches?.("[data-age]") && e.key === "Enter") document.querySelector(`[data-age-add="${e.target.dataset.age}"]`)?.click();
 });
