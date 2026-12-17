@@ -117,9 +117,11 @@
   function reorder(fresh = false) {
     if (fresh || !order) {
       const last = sortBy === "check", was = x => { const i = (fresh ? order : prev).indexOf(x.id); return i < 0 ? 1e9 : i; };
-      // (by account: the kept order outright; by a column: ties as they were)
+      // (by account: the kept order outright; by a column: ties as they were; the ones with no range, which have
+      // nothing in most columns, apart from the rest, so the order among the rest holds)
+      const bare = sortBy !== "name";
       shown.sort((a, b) => sortBy === "acct" ? a.i - b.i
-        : (last && a.done !== b.done ? a.done - b.done : 0) || (a.key[sortBy] < b.key[sortBy] ? -1 : a.key[sortBy] > b.key[sortBy] ? 1 : 0) || was(a) - was(b) || a.i - b.i);
+        : (bare && a.none !== b.none ? a.none - b.none : 0) || (last && a.done !== b.done ? a.done - b.done : 0) || (a.key[sortBy] < b.key[sortBy] ? -1 : a.key[sortBy] > b.key[sortBy] ? 1 : 0) || was(a) - was(b) || a.i - b.i);
       if (sortDir < 0) shown.reverse();  // (the other way: the whole table turned round, ties and all)
       order = shown.map(x => x.id);
     } else { const at = x => { const i = order.indexOf(x.id); return i < 0 ? order.length : i; }; shown.sort((a, b) => at(a) - at(b)); }
