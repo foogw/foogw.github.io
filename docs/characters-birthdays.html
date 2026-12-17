@@ -27,6 +27,9 @@
   .xp-bd .bd-says { width: 300px; }
   .xp-bd .bd-says span { display: inline-block; min-width: 286px; }
   .xp-bd td[data-f="check"] { font-variant-numeric: tabular-nums; }
+  /* (room for a day and time in UTC, the longest it says, so flipping the times leaves the columns where they were) */
+  .xp-bd td[data-f="created"] { min-width: 185px; font-variant-numeric: tabular-nums; }
+  .bd-tz { font-size: 14px; } .bd-tz a { cursor: pointer; }  /* (which time the page is in, and the link to flip it: as on Yearly Events) */
   /* when it was made: the better known, the brighter */
   .xp-bd .bd-made-0 { opacity: 0.25; } .xp-bd .bd-made-1 { opacity: 0.4; } .xp-bd .bd-made-2 { opacity: 0.58; }
   .xp-bd .bd-made-3 { opacity: 0.78; }
@@ -40,7 +43,7 @@
 <body>
 <div class="wrap">
   <header class="top"></header><script src="header.js"></script>
-  <div class="page-title"><h1>My Characters</h1><p>When your characters were made, how old they are, and when a check of /age narrows it</p></div>
+  <div class="page-title"><h1>My Characters</h1><p>When your characters were made, how old they are, and when a check of /age narrows it. <span class="bd-tz" id="bd-tz"></span></p></div>
   <!-- My Characters' pages, as tabs under its title: the characters one by one, all of them at a glance, their birthdays -->
   <nav class="pg-tabs"><a href="characters?view=about">About</a><a href="characters?view=accounts">Accounts</a><a href="characters">Characters</a><a href="characters-overview">Overview</a><a href="characters-birthdays" aria-current="page">Birthdays</a></nav>
   <p class="dim xp-help">/age tells a character's age in whole months, or whole days while it is under two months old. Each reading

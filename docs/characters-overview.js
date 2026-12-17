@@ -3,16 +3,15 @@
    clicked: again, the other way): who it is, its birthday as far as it's known, the titles it has maxed,
    its storage (four icons), its experience and hours as last typed in, its goals still to reach. More columns to come. */
 {
-  const DAY = 864e5;
-  const fmtDay = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-  const fmtMonth = new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric", timeZone: "UTC" });
-  // its birthday, as far as the range it was made in tells (UTC): the day, the month, the year, or not known; sorted by
+  const fmtDay = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
+  const fmtMonth = new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric" });
+  // its birthday, as far as the range it was made in tells (your own time, as on the Birthdays page): the day, the month, the year, or not known; sorted by
   // the range's middle all the same (no range at all: last)
   const bday = c => {
     if (!c.bornBetween) return ["?", NaN];
     const [lo, hi] = c.bornBetween.map(Date.parse), a = new Date(lo), b = new Date(hi), mid = (lo + hi) / 2;
-    const y = a.getUTCFullYear() === b.getUTCFullYear(), m = y && a.getUTCMonth() === b.getUTCMonth();
-    return [Math.floor(lo / DAY) === Math.floor(hi / DAY) ? fmtDay.format(lo) : m ? fmtMonth.format(lo) : y ? String(a.getUTCFullYear()) : "?", mid];
+    const y = a.getFullYear() === b.getFullYear(), m = y && a.getMonth() === b.getMonth();
+    return [m && a.getDate() === b.getDate() ? fmtDay.format(lo) : m ? fmtMonth.format(lo) : y ? String(a.getFullYear()) : "?", mid];
   };
   // a mode's badge (the column header too, as the mode's icon), or its empty place, so they line up down the column
   const badge = m => `<img class="ch-mode" src="img/modes/${m}.png" alt="${esc(USER_MODES[m])}">`;

@@ -8,7 +8,17 @@
 // redrawn; sorted by a check column, the rows are put in order again each minute
 {
   const DAY = AGE_DAY, MONTH = AGE_MO;
-  const fmtWhen = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  // the page's times: in your own time, or in UTC (the title's line flips it, as on Yearly Events; remembered in this
+  // browser, the one choice Yearly Events and Rotations keep: "events-utc"); the formats made again for it, a time in UTC saying so
+  let utc = false, fmtWhen, fmtDay, fmtDayTime, fmtMonth;
+  try { utc = localStorage.getItem("events-utc") === "1"; } catch { /* (no storage: your time) */ }
+  const setZone = () => { const f = o => { const d = new Intl.DateTimeFormat(undefined, { ...o, ...(utc ? { timeZone: "UTC", ...(o.hour ? { hourCycle: "h23" } : {}) } : {}) });
+      return { format: t => d.format(t) + (utc && o.hour ? " UTC" : "") }; };
+    fmtWhen = f({ weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    fmtDay = f({ day: "numeric", month: "short", year: "numeric" });
+    fmtDayTime = f({ day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+    fmtMonth = f({ month: "short", year: "numeric" }); };
+  setZone();
   // its age: "4 years" when the range leaves no doubt, "~4 years" when it may be 3 or 4 (by the middle); years from a
   // year, months from a month, days below
   const ageSaid = (lo, hi, now) => {
@@ -19,15 +29,12 @@
   };
   // when it was made, in your own time, as far as it's known: "2019–2021" while the year isn't, then the year, the
   // month, the day, and with the time once known to the minute; the better known, the brighter (bd-made-0 to 4); the tip: the whole range
-  const fmtDay = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
-  const fmtDayTime = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
-  const fmtMonth = new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric" });
   const madeSaid = (lo, hi) => {
-    const a = new Date(lo), b = new Date(hi), same = get => get(a) === get(b);
+    const a = new Date(lo), b = new Date(hi), year = d => (utc ? d.getUTCFullYear() : d.getFullYear()), same = get => get(a) === get(b);
     const [level, text] = hi - lo <= 6e4 ? [4, fmtDayTime.format(lo)]
-      : !same(d => d.getFullYear()) ? [0, `${a.getFullYear()}–${b.getFullYear()}`]
-      : !same(d => d.getMonth()) ? [1, a.getFullYear()]
-      : !same(d => d.getDate()) ? [2, fmtMonth.format(lo)] : [3, fmtDay.format(lo)];
+      : !same(year) ? [0, `${year(a)}–${year(b)}`]
+      : !same(d => (utc ? d.getUTCMonth() : d.getMonth())) ? [1, year(a)]
+      : !same(d => (utc ? d.getUTCDate() : d.getDate())) ? [2, fmtMonth.format(lo)] : [3, fmtDay.format(lo)];
     return `<span class="bd-made-${level}"${level < 4 ? ` title="${fmtDayTime.format(lo)} – ${fmtDayTime.format(hi)}"` : ""}>${text}</span>`;
   };
   // a length of time, in its largest unit and the next: "3d 5h", "7h 40m", "12m 30s" (a second unit of none left out)
@@ -68,7 +75,7 @@
   // redone each minute
   let order = null, prev = [], sortBy = "acct", sortDir = 1;
   const COLS = [["acct", "Account"], ["name", "Character"], ["age", "Age", "How old it is: ~ when the range leaves a doubt"],
-    ["created", "Created", "When it was made (your time), as far as it is known: a span of years, then the year, the month, the day, and the time once known to the minute; brighter the better it is known"],
+    ["created", "Created", "When it was made (your time, or UTC: the line under the title flips it), as far as it is known: a span of years, then the year, the month, the day, and the time once known to the minute; brighter the better it is known"],
     ["range", "Window", "How long the time it can have been made in still is, in its largest unit and the next; readings of /age help for that long each time", "num"],
     ["check", "Opens in", "When readings of /age help: the window opening in so long, or open now with what's left and how far through (the best check at 50%). Sorted by urgency: the windows open and at least 2/7 through, the soonest to close first (then the longer one, then the nearest its 30% target); then the ones too early to ask; then the windows not open, by their next target", "chk"]];
   // the rows shown, by character id: what the second-by-second refresh works from
@@ -161,6 +168,12 @@
   });
   // a character's name: My Characters, with it picked
   document.addEventListener("click", e => { const a = e.target.closest("[data-go]"); if (a) User.pick(+a.dataset.go); });
+  // the title's line: which time the page is in, and its link to flip it
+  const zoneSaid = () => { $("bd-tz").innerHTML = utc ? `Times are in UTC (<a id="bd-tzflip">change to your time</a>).` : `Times are in your time (<a id="bd-tzflip">change to UTC</a>).`; };
+  $("bd-tz").addEventListener("click", e => { if (!e.target.closest("#bd-tzflip")) return;
+    utc = !utc; try { localStorage.setItem("events-utc", utc ? "1" : "0"); } catch { /* (not remembered) */ }
+    setZone(); zoneSaid(); render(); });
+  zoneSaid();
   render();
   addEventListener("userchange", render);
   setInterval(tick, 1000);
