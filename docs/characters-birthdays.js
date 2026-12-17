@@ -37,14 +37,14 @@
   const length = ms => {
     const pair = (n, per, a, b) => `${Math.floor(n / per)}${a}${n % per ? ` ${n % per}${b}` : ""}`;
     const h = Math.round(ms / 36e5), m = Math.round(ms / 6e4), s = Math.max(1, Math.round(ms / 1000));
-    return ms >= DAY ? pair(h, 24, "d", "h") : m >= 60 ? pair(m, 60, "h", "m") : pair(s, 60, "m", "s").replace(/^0m /, "");
+    return m >= 1440 ? pair(h, 24, "d", "h") : m >= 60 ? pair(m, 60, "h", "m") : pair(s, 60, "m", "s").replace(/^0m /, "");
   };
   // a stretch of time: "20d 4h" from a day on, else a clock, "5:04", with seconds under an hour, "0:04:09"; under ten
   // minutes, in red
   const two = n => String(n).padStart(2, "0");
   const clock = ms => { const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}:${two(m)}` : `0:${two(m)}:${two(s % 60)}`; };
-  // (its digits are of one width, so the cell does not move as it counts down)
-  const stretch = ms => (ms >= DAY ? length(ms) : `<span class="clk${ms < 36e5 ? " clk-s" : ""}${ms < 6e5 ? " soon" : ""}">${clock(ms)}</span>`);
+  // (the column's digits are of one width, so the cell does not move as it counts down)
+  const stretch = ms => (ms >= DAY ? length(ms) : `<span class="clk${ms < 6e5 ? " soon" : ""}">${clock(ms)}</span>`);
   // the check, one sentence: under the "Opens in" header, "13:14", or "Open now for 0:38:59 (64%⭣)" (its length is the Window column) with what's left
   // of it and how far through it is, rising to the best check at 50%, falling after, the arrow raised (the tip: when the
   // best check is, and how much of the range a reading cuts off now at least); then its reason for standing out, if it does

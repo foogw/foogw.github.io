@@ -30,7 +30,6 @@
   /* when it was made: the better known, the brighter */
   .xp-bd .bd-made-0 { opacity: 0.25; } .xp-bd .bd-made-1 { opacity: 0.38; } .xp-bd .bd-made-2 { opacity: 0.52; }
   .xp-bd .bd-made-3 { opacity: 0.68; } .xp-bd .bd-made-4 { opacity: 0.84; }
-  .xp-bd .clk { font-variant-numeric: tabular-nums; }  /* h:mm; with seconds under an hour, 0:mm:ss: digits of one width, so the cell doesn't move as it counts */
   .xp-bd th button { all: unset; cursor: pointer; }
   .xp-bd th button:hover { color: var(--text); }
   .xp-bd .add { display: flex; gap: 6px; align-items: center; }
@@ -46,7 +45,9 @@
   <nav class="pg-tabs"><a href="characters?view=about">About</a><a href="characters?view=accounts">Accounts</a><a href="characters">Characters</a><a href="characters-overview">Overview</a><a href="characters-birthdays" aria-current="page">Birthdays</a></nav>
   <p class="dim xp-help">/age tells a character's age in whole months, or whole days while it is under two months old. Each reading
     narrows the time it can have been made in; it helps while that age is about to tick over somewhere inside that time. Hold a
-    reading's button to set it; Undo takes it back for five minutes.</p>
+    reading's button to set it; Undo takes it back for five minutes. A character with no age yet has a box: type what /age
+    says. Watching a window, set the reading once, check /age each minute, and set the new one when it turns: "Just
+    turned" then pins it to the minute, if the old reading still showed a minute before.</p>
   <div id="bd"></div>
   <footer class="site-footer"><a href="about">About</a> · <a href="thanks">Thanks</a> · <a href="contact">Contact</a> · <a href="license">License &amp; credits</a> · Code MIT · Data CC BY-NC-SA 4.0 from GuildWiki.de · Not affiliated with ArenaNet or NCSOFT</footer>
 </div>

@@ -666,7 +666,7 @@ function ageAt(made, t = Date.now()) {
    the first reading and the one it turns into need setting; the second then offers "Just turned <the second>"
    (while its undo lasts), which narrows the range as the first reading set a minute before the second would have.
    The handlers below serve every page. */
-const AGE_UNDO_FOR = 5 * 6e4, ageUndo = new Map();  // by character id: { made: the range before, until, said, ago: the reading offered as a minute before, at }
+const AGE_UNDO_FOR = 5 * 6e4, ageUndo = new Map();  // by character id: { made: the range before, until, said, ago: the reading offered as a minute before, at, saw: the reading set before it }
 const ageSaw = new Map();  // by character id: the reading last set in this page load
 // the range the offered reading leaves, when it fits and narrows it (else null); the full minute it leaves kept to
 // 60 s (not the second or two more the ends' rounding adds), so it's known to the minute
@@ -698,7 +698,7 @@ function ageSet(id, n, u, box) {
   if (!r) { if (box) { box.value = ""; box.placeholder = !c.bornBetween && t - n * (u === "d" ? AGE_DAY : AGE_MO) < AGE_FIRST ? "Too old" : "Doesn't fit: check again"; } return; }
   // (another reading than the one set before in this page load: that one offered as a minute ago)
   const saw = ageSaw.get(id);
-  ageUndo.set(id, { made: c.bornBetween, until: t + AGE_UNDO_FOR, said: ageReadingSaid({ n, u }), at: t,
+  ageUndo.set(id, { made: c.bornBetween, until: t + AGE_UNDO_FOR, said: ageReadingSaid({ n, u }), at: t, saw,
     ago: saw && (saw.n !== n || saw.u !== u) ? saw : null });
   ageSaw.set(id, { n, u });
   c.bornBetween = r.map(ageIso);
@@ -744,6 +744,7 @@ document.addEventListener("click", e => {
     const id = +un.dataset.ageUndo, u = ageUndo.get(id); if (!u) return;
     const o = User.data(), c = o.chars.find(x => x.id === id);
     c.bornBetween = u.made; ageUndo.delete(id);
+    if (u.saw) ageSaw.set(id, u.saw); else ageSaw.delete(id);  // (the reading set before it remembered again)
     if (User.save(o)) dispatchEvent(new Event("userchange"));
   }
 });
