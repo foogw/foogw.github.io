@@ -27,8 +27,10 @@
   .xp-bd .bd-says { width: 300px; }
   .xp-bd .bd-says span { display: inline-block; min-width: 286px; }
   .xp-bd td[data-f="check"] { font-variant-numeric: tabular-nums; }
-  .xp-bd .clk { display: inline-block; min-width: 5ch; }  /* h:mm; with seconds under an hour, 0:mm:ss */
-  .xp-bd .clk-s { min-width: 7ch; }
+  /* when it was made: the better known, the brighter */
+  .xp-bd .bd-made-0 { opacity: 0.25; } .xp-bd .bd-made-1 { opacity: 0.38; } .xp-bd .bd-made-2 { opacity: 0.52; }
+  .xp-bd .bd-made-3 { opacity: 0.68; } .xp-bd .bd-made-4 { opacity: 0.84; }
+  .xp-bd .clk { font-variant-numeric: tabular-nums; }  /* h:mm; with seconds under an hour, 0:mm:ss: digits of one width, so the cell doesn't move as it counts */
   .xp-bd th button { all: unset; cursor: pointer; }
   .xp-bd th button:hover { color: var(--text); }
   .xp-bd .add { display: flex; gap: 6px; align-items: center; }

@@ -17,26 +17,41 @@
     const n = Math.floor(mid / unit), sure = Math.floor(young / unit) === Math.floor(old / unit);
     return `${sure ? "" : "~"}${n} ${word}${n === 1 ? "" : "s"}`;
   };
-  // when it was made, in your own time: once known to the day; with the time once known to the minute; else nothing
+  // when it was made, in your own time, as far as it's known: "2019–2021" while the year isn't, then the year, the
+  // month, the day, the hour, the minute; the better known, the brighter (bd-made-0 to 5); the tip: the whole range
   const fmtDay = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
   const fmtDayTime = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
-  const madeSaid = (lo, hi) => hi - lo <= 6e4 ? fmtDayTime.format(lo)
-    : new Date(lo).toDateString() === new Date(hi).toDateString() ? `<span title="${fmtDayTime.format(lo)} – ${fmtDayTime.format(hi)}">${fmtDay.format(lo)}</span>` : "";
-  // a stretch of time: "20d" from a day on, else a clock, "5:04", with seconds under an hour, "0:04:09"; under ten
+  const fmtMonth = new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric" });
+  // (known to the hour: the time with its minutes as "??", "17:??")
+  const dayHour = t => fmtDayTime.formatToParts(t).map(p => (p.type === "minute" ? "??" : p.value)).join("");
+  const madeSaid = (lo, hi) => {
+    const a = new Date(lo), b = new Date(hi), same = get => get(a) === get(b);
+    const [level, text] = hi - lo <= 6e4 ? [5, fmtDayTime.format(lo)]
+      : !same(d => d.getFullYear()) ? [0, `${a.getFullYear()}–${b.getFullYear()}`]
+      : !same(d => d.getMonth()) ? [1, a.getFullYear()]
+      : !same(d => d.getDate()) ? [2, fmtMonth.format(lo)]
+      : !same(d => d.getHours()) ? [3, fmtDay.format(lo)] : [4, dayHour(lo)];
+    return `<span class="bd-made-${level}"${level < 5 ? ` title="${fmtDayTime.format(lo)} – ${fmtDayTime.format(hi)}"` : ""}>${text}</span>`;
+  };
+  // a length of time, in its largest unit and the next: "3d 5h", "7h 40m", "12m 30s" (a second unit of none left out)
+  const length = ms => {
+    const pair = (n, per, a, b) => `${Math.floor(n / per)}${a}${n % per ? ` ${n % per}${b}` : ""}`;
+    const h = Math.round(ms / 36e5), m = Math.round(ms / 6e4), s = Math.max(1, Math.round(ms / 1000));
+    return ms >= DAY ? pair(h, 24, "d", "h") : m >= 60 ? pair(m, 60, "h", "m") : pair(s, 60, "m", "s").replace(/^0m /, "");
+  };
+  // a stretch of time: "20d 4h" from a day on, else a clock, "5:04", with seconds under an hour, "0:04:09"; under ten
   // minutes, in red
   const two = n => String(n).padStart(2, "0");
   const clock = ms => { const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}:${two(m)}` : `0:${two(m)}:${two(s % 60)}`; };
-  // (a clock keeps a fixed width, so the cell doesn't move as it counts down)
-  const stretch = ms => (ms >= DAY ? `${Math.round(ms / DAY)}d` : `<span class="clk${ms < 36e5 ? " clk-s" : ""}${ms < 6e5 ? " soon" : ""}">${clock(ms)}</span>`);
-  // a window's length: "6d", "3h", "40m"
-  const length = ms => (ms >= DAY ? `${Math.round(ms / DAY)}d` : ms >= 36e5 ? `${Math.round(ms / 36e5)}h` : `${Math.max(1, Math.round(ms / 6e4))}m`);
-  // the check, one sentence: "3h window opens in 13:14", or "3h window is open now for 0:38:59 (64%⭣)" with what's left
+  // (its digits are of one width, so the cell does not move as it counts down)
+  const stretch = ms => (ms >= DAY ? length(ms) : `<span class="clk${ms < 36e5 ? " clk-s" : ""}${ms < 6e5 ? " soon" : ""}">${clock(ms)}</span>`);
+  // the check, one sentence: under the "Opens in" header, "13:14", or "Open now for 0:38:59 (64%⭣)" (its length is the Window column) with what's left
   // of it and how far through it is, rising to the best check at 50%, falling after, the arrow raised (the tip: when the
   // best check is, and how much of the range a reading cuts off now at least); then its reason for standing out, if it does
   const checkSaid = (a, now, best, why) => (a.inside
-    ? `<span title="Best check ${fmtWhen.format(best)}; a reading now cuts off ${Math.round(100 * a.side / (a.hi - a.lo)) || "<1"}% at least">${length(a.hi - a.lo)} window <span class="now">is open now</span>${a.end === Infinity ? ""
+    ? `<span title="Best check ${fmtWhen.format(best)}; a reading now cuts off ${Math.round(100 * a.side / (a.hi - a.lo)) || "<1"}% at least"><span class="now">Open now</span>${a.end === Infinity ? ""
       : ` for ${stretch(a.end - now)} (${Math.round(100 * (1 - (a.end - now) / (a.hi - a.lo)))}%<sup class="arr">${a.rising ? "⭡" : "⭣"}</sup>)`}</span>`
-    : `<span title="Best check ${fmtWhen.format(best)}; readings help from ${fmtWhen.format(a.start)}">${length(a.hi - a.lo)} window opens in ${stretch(a.start - now)}</span>`)
+    : `<span title="Best check ${fmtWhen.format(best)}; readings help from ${fmtWhen.format(a.start)}">${stretch(a.start - now)}</span>`)
     + (why ? ` <span class="bd-tag bd-tag-${why.split(" ")[0]}">${why}</span>` : "");
   // the order of the check column, by urgency (the sort notes): a window is "active" from 2/7 of the way (about 29%) through it to
   // its end, and those come first, the soonest to close first; two closing within a few hours of each other, the one
@@ -56,9 +71,9 @@
   // redone each minute
   let order = null, prev = [], sortBy = "acct", sortDir = 1;
   const COLS = [["acct", "Account"], ["name", "Character"], ["age", "Age", "How old it is: ~ when the range leaves a doubt"],
-    ["created", "Created", "When it was made (your time), once known to the day; with the time once known to the minute"],
-    ["range", "Range", "How long the time it can have been made in still is (rounded up): days, then hours, then minutes", "num"],
-    ["check", "Check window", "How long readings of /age help for, and when: opening in so long, or open now with what's left and how far through (the best check at 50%). Sorted by urgency: the windows open and at least 2/7 through, the soonest to close first (then the longer one, then the nearest its 30% target); then the ones too early to ask; then the windows not open, by their next target", "chk"]];
+    ["created", "Created", "When it was made (your time), as far as it is known: a span of years, then the year, the month, the day, the hour, the minute; brighter the better it is known"],
+    ["range", "Window", "How long the time it can have been made in still is, in its largest unit and the next; readings of /age help for that long each time", "num"],
+    ["check", "Opens in", "When readings of /age help: the window opening in so long, or open now with what's left and how far through (the best check at 50%). Sorted by urgency: the windows open and at least 2/7 through, the soonest to close first (then the longer one, then the nearest its 30% target); then the ones too early to ask; then the windows not open, by their next target", "chk"]];
   // the rows shown, by character id: what the second-by-second refresh works from
   let shown = [];
   // an age's colour, as on the Overview: a gradient over the characters shown, oldest to newest (one character: none)
@@ -71,7 +86,7 @@
     const best = a.next >= now ? a.next : mid + ageNextX(now - mid), [tier, within, why] = opportunity(a, now);
     const add = ageAddHTML(r.c, now, false);  // (the column header says "/age says")
     return { age: `<span${ageColor(mid)}>${ageSaid(lo, hi, now)}</span>`, created: madeSaid(lo, hi),
-      range: done ? "" : a.said(Math.max(1, Math.ceil((hi - lo) / a.unit))),
+      range: done ? "" : length(hi - lo),
       check: done ? "" : checkSaid(a, now, best, why),
       add, key: { acct: r.acctAt, name: r.name.toLowerCase(), age: now - mid, created: lo, range: hi - lo, check: tier * 1e15 + within } };
   }
@@ -119,7 +134,7 @@
       const r = { id: c.id, i: o.chars.indexOf(c), c, name: c.name, acct: c.account, acctAt: o.accounts.findIndex(a => a.id === c.account), made: c.bornBetween, lo, hi, done: hi - lo <= 6e4, mid: (lo + hi) / 2, was: {} };
       r.key = cells(r, now).key;
       r.html = `<tr data-id="${c.id}"><td${ageColor(oldest[c.account]) || ' class="dim"'}>${esc(acct(c))}</td><td><a class="n" href="characters" data-go="${c.id}"><img src="${profImg(c.profession || 0)}" alt="">${esc(c.name)}</a></td>
-        <td data-f="age"></td><td class="dim" data-f="created"></td><td class="num" data-f="range"></td><td class="dim" data-f="check"></td><td class="add" data-f="add"></td></tr>`;
+        <td data-f="age"></td><td data-f="created"></td><td class="num" data-f="range"></td><td class="dim" data-f="check"></td><td class="add" data-f="add"></td></tr>`;
       return r;
     });
     if (!rows.length) { shown = []; $("bd").innerHTML = `<p class="dim pg-empty">No character's age known yet: add one on a character's Edit tab, on the <a href="characters">Characters</a> tab.</p>`; return; }

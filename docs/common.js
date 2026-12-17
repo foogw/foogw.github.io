@@ -642,23 +642,20 @@ function ageNarrow(made, n, u, t = Date.now()) {
   return v && [Math.floor(v.lo / 1000) * 1000, Math.ceil(v.hi / 1000) * 1000];
 }
 const ageIso = t => new Date(t).toISOString().slice(0, 19) + "Z";
-// a character's range at a moment: the unit it's said in (days while it covers more than two dates, then hours, then
-// minutes) and said(n); its readings now; inside: a boundary within it, so a reading narrows it now, by side at least
+// a character's range at a moment: its readings now; inside: a boundary within it, so a reading narrows it now, by side at least
 // (the range less the largest piece); next: when a boundary is at its middle (the best check; past, when one inside
 // has gone by it); start: when a reading starts to help (now, while inside); end: till when the one inside helps
 // (never, with more than one); rising: the boundary nearest the middle still short of it; done: known to the minute
 function ageAt(made, t = Date.now()) {
-  const [lo, hi] = made.map(Date.parse), dates = Math.floor(hi / AGE_DAY) - Math.floor(lo / AGE_DAY) + 1, mid = (lo + hi) / 2;
-  const [unit, word] = dates > 2 ? [AGE_DAY, "day"] : hi - lo >= 36e5 ? [36e5, "hour"] : [6e4, "minute"];
+  const [lo, hi] = made.map(Date.parse), mid = (lo + hi) / 2;
   const readings = ageReadings(lo, hi, t), inside = readings.length > 1;
   const side = inside ? hi - lo - Math.max(...readings.map(v => v.hi - v.lo)) : 0;
   const near = readings.slice(1).map(v => v.hi).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0];
   // (a boundary within a second of the latest-made end is reaching it now: the second the ends are kept to)
   const start = inside ? t : lo + ageNextX(t - lo - 1000);
-  return { lo, hi, dates, unit, word, mid, readings, inside, side, done: hi - lo <= 6e4, rising: inside && near < mid,
+  return { lo, hi, mid, readings, inside, side, done: hi - lo <= 6e4, rising: inside && near < mid,
     next: inside ? t + (mid - near) : start + (mid - lo), start,
-    end: readings.length > 2 ? Infinity : inside ? t + (hi - near) : t,
-    said: n => `${n} ${word}${n === 1 ? "" : "s"}` };
+    end: readings.length > 2 ? Infinity : inside ? t + (hi - near) : t };
 }
 /* The /age reading controls for a character (the Birthdays page's last column, the Edit tab's age box): what /age can
    say now, a button each when a few (held for a moment to set it, so a stray click does nothing), a box to type in
