@@ -1,8 +1,8 @@
 "use strict";
-/* The Characters Birthdays page (characters-birthdays; birthdays leads here): every character with a range it was made in ("bornBetween", narrowed here or on My Characters'
-   Edit tab), its age and, once known to the day, when it was made, and when a check of /age narrows the range. */
-// every character with a range it was made in ("bornBetween", narrowed on My Characters' Edit tab), oldest first (by the
-// range's middle; the others left out). What /age can say for it now (ageReadings, common.js): a button each, held to
+/* The Characters Birthdays page (characters-birthdays; birthdays leads here): every character, with the range it was made in ("bornBetween", narrowed here or on My Characters'
+   Edit tab), its age and when it was made as far as known, and when a check of /age narrows the range. */
+// every character, with the range it was made in ("bornBetween"), oldest first (by the range's middle; one with no
+// range yet has only the box for its first reading, and sorts last). What /age can say for it now (ageReadings, common.js): a button each, held to
 // set it (ageAddHTML, common.js); the range then narrowed to the piece that reading leaves. The table is built when the characters or the
 // order change; its times, counts and readings are refreshed in place every second, so nothing under the pointer is
 // redrawn; sorted by a check column, the rows are put in order again each minute
@@ -81,6 +81,8 @@
   const ageColor = mid => (bdHi === bdLo ? "" : ` style="color: color-mix(in oklab, var(--gw6) ${Math.round(100 * (mid - bdLo) / (bdHi - bdLo))}%, var(--gw3))"`);
   // what a row's live cells say now: its age, when it was made, the range, the check, and the readings /age can give
   function cells(r, now) {
+    // (no range yet: only the box to type its first reading in)
+    if (r.none) return { age: "", created: "", range: "", check: "", add: ageAddHTML(r.c, now, false), key: { acct: r.acctAt, name: r.name.toLowerCase() } };
     const { lo, hi, done } = r, a = ageAt(r.made, now), mid = (lo + hi) / 2;
     // (the best check is when a boundary is at the middle, the next time if the one inside has passed it)
     const best = a.next >= now ? a.next : mid + ageNextX(now - mid), [tier, within, why] = opportunity(a, now);
@@ -117,6 +119,8 @@
       if (sortDir < 0) shown.reverse();  // (the other way: the whole table turned round, ties and all)
       order = shown.map(x => x.id);
     } else { const at = x => { const i = order.indexOf(x.id); return i < 0 ? order.length : i; }; shown.sort((a, b) => at(a) - at(b)); }
+    // (by a column they have nothing in, the ones with no range yet stay last, either way round)
+    if (sortBy !== "acct" && sortBy !== "name") { shown = [...shown.filter(x => !x.none), ...shown.filter(x => x.none)]; order = shown.map(x => x.id); }
     const body = $("bd").querySelector("tbody");
     if (body) for (const r of shown) if (r.el && r.el.parentElement === body) body.append(r.el);
   }
@@ -128,16 +132,16 @@
     // an account's name in the colour of its oldest character's age
     const oldest = {};
     for (const c of o.chars) if (c.bornBetween) { const m = c.bornBetween.map(Date.parse).reduce((a, b) => a + b) / 2; if (!(c.account in oldest) || m < oldest[c.account]) oldest[c.account] = m; }
-    const now = Date.now(), rows = o.chars.filter(c => c.bornBetween).map(c => {
-      const [lo, hi] = c.bornBetween.map(Date.parse);
+    const now = Date.now(), rows = o.chars.map(c => {
+      const none = !c.bornBetween, [lo, hi] = none ? [0, 0] : c.bornBetween.map(Date.parse);
       // down to a minute, it's known: nothing more to check (i: its place as kept, the order at first and the last tie-break)
-      const r = { id: c.id, i: o.chars.indexOf(c), c, name: c.name, acct: c.account, acctAt: o.accounts.findIndex(a => a.id === c.account), made: c.bornBetween, lo, hi, done: hi - lo <= 6e4, mid: (lo + hi) / 2, was: {} };
+      const r = { id: c.id, i: o.chars.indexOf(c), c, name: c.name, acct: c.account, acctAt: o.accounts.findIndex(a => a.id === c.account), made: c.bornBetween, none, lo, hi, done: !none && hi - lo <= 6e4, mid: (lo + hi) / 2, was: {} };
       r.key = cells(r, now).key;
-      r.html = `<tr data-id="${c.id}"><td${ageColor(oldest[c.account]) || ' class="dim"'}>${esc(acct(c))}</td><td><a class="n" href="characters" data-go="${c.id}"><img src="${profImg(c.profession || 0)}" alt="">${esc(c.name)}</a></td>
+      r.html = `<tr data-id="${c.id}"><td${(c.account in oldest && ageColor(oldest[c.account])) || ' class="dim"'}>${esc(acct(c))}</td><td><a class="n" href="characters" data-go="${c.id}"><img src="${profImg(c.profession || 0)}" alt="">${esc(c.name)}</a></td>
         <td data-f="age"></td><td data-f="created"></td><td class="num" data-f="range"></td><td class="dim" data-f="check"></td><td class="add" data-f="add"></td></tr>`;
       return r;
     });
-    if (!rows.length) { shown = []; $("bd").innerHTML = `<p class="dim pg-empty">No character's age known yet: add one on a character's Edit tab, on the <a href="characters">Characters</a> tab.</p>`; return; }
+    if (!rows.length) { shown = []; $("bd").innerHTML = `<p class="dim pg-empty">No characters yet: add one on the <a href="characters">Characters</a> tab.</p>`; return; }
     shown = rows;
     const head = COLS.map(([k, t, tip, cls]) => `<th class="sort${cls ? ` ${cls}` : ""}"${tip ? ` title="${tip}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
     $("bd").innerHTML = `<table class="xp-bd"><thead><tr>${head}<th class="bd-says"><span>What /age says</span></th></tr></thead><tbody>${rows.map(x => x.html).join("")}</tbody></table>`;
