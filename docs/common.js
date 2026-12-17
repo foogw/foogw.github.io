@@ -634,10 +634,12 @@ const ageReadingSaid = r => `${r.n} ${r.u === "d" ? "day" : "month"}${r.n === 1 
 // the readings' boundaries move with time: one is at a character made X before now, X a whole day (under two months),
 // the two-month mark, or a whole month. The next X past an age a: when a boundary reaches a character of that age
 const ageNextX = a => (a < AGE_TWO ? Math.min((Math.floor(a / AGE_DAY) + 1) * AGE_DAY, AGE_TWO) : (Math.floor(a / AGE_MO) + 1) * AGE_MO);
-// a reading of n in unit u at t, on a range (none: any time up to t): the range it leaves, [lo, hi] to the second (the
+// (the earliest a character can have been made: the game's release, 28 April 2005, with two months to spare)
+const AGE_FIRST = Date.UTC(2005, 1, 28);
+// a reading of n in unit u at t, on a range (none: any time from AGE_FIRST up to t): the range it leaves, [lo, hi] to the second (the
 // earliest end down, the latest up), or null when /age couldn't say that now
 function ageNarrow(made, n, u, t = Date.now()) {
-  const [lo, hi] = made ? made.map(Date.parse) : [t - 40 * AGE_YEAR, t];
+  const [lo, hi] = made ? made.map(Date.parse) : [AGE_FIRST, t];
   const v = ageReadings(lo, hi, t).find(v => v.n === n && v.u === u);
   return v && [Math.floor(v.lo / 1000) * 1000, Math.ceil(v.hi / 1000) * 1000];
 }
@@ -693,7 +695,7 @@ function ageAddHTML(c, t = Date.now(), said = true) {  // (said: the readings le
 function ageSet(id, n, u, box) {
   if (User.broken()) return;
   const t = Date.now(), o = User.data(), c = o.chars.find(x => x.id === id), r = ageNarrow(c.bornBetween, n, u, t);
-  if (!r) { if (box) { box.value = ""; box.placeholder = "Doesn't fit: check again"; } return; }
+  if (!r) { if (box) { box.value = ""; box.placeholder = !c.bornBetween && t - n * (u === "d" ? AGE_DAY : AGE_MO) < AGE_FIRST ? "Too old" : "Doesn't fit: check again"; } return; }
   // (another reading than the one set before in this page load: that one offered as a minute ago)
   const saw = ageSaw.get(id);
   ageUndo.set(id, { made: c.bornBetween, until: t + AGE_UNDO_FOR, said: ageReadingSaid({ n, u }), at: t,
