@@ -18,20 +18,17 @@
     return `${sure ? "" : "~"}${n} ${word}${n === 1 ? "" : "s"}`;
   };
   // when it was made, in your own time, as far as it's known: "2019–2021" while the year isn't, then the year, the
-  // month, the day, the hour, the minute; the better known, the brighter (bd-made-0 to 5); the tip: the whole range
+  // month, the day, and with the time once known to the minute; the better known, the brighter (bd-made-0 to 4); the tip: the whole range
   const fmtDay = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
   const fmtDayTime = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
   const fmtMonth = new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric" });
-  // (known to the hour: the time with its minutes as "??", "17:??")
-  const dayHour = t => fmtDayTime.formatToParts(t).map(p => (p.type === "minute" ? "??" : p.value)).join("");
   const madeSaid = (lo, hi) => {
     const a = new Date(lo), b = new Date(hi), same = get => get(a) === get(b);
-    const [level, text] = hi - lo <= 6e4 ? [5, fmtDayTime.format(lo)]
+    const [level, text] = hi - lo <= 6e4 ? [4, fmtDayTime.format(lo)]
       : !same(d => d.getFullYear()) ? [0, `${a.getFullYear()}–${b.getFullYear()}`]
       : !same(d => d.getMonth()) ? [1, a.getFullYear()]
-      : !same(d => d.getDate()) ? [2, fmtMonth.format(lo)]
-      : !same(d => d.getHours()) ? [3, fmtDay.format(lo)] : [4, dayHour(lo)];
-    return `<span class="bd-made-${level}"${level < 5 ? ` title="${fmtDayTime.format(lo)} – ${fmtDayTime.format(hi)}"` : ""}>${text}</span>`;
+      : !same(d => d.getDate()) ? [2, fmtMonth.format(lo)] : [3, fmtDay.format(lo)];
+    return `<span class="bd-made-${level}"${level < 4 ? ` title="${fmtDayTime.format(lo)} – ${fmtDayTime.format(hi)}"` : ""}>${text}</span>`;
   };
   // a length of time, in its largest unit and the next: "3d 5h", "7h 40m", "12m 30s" (a second unit of none left out)
   const length = ms => {
@@ -71,7 +68,7 @@
   // redone each minute
   let order = null, prev = [], sortBy = "acct", sortDir = 1;
   const COLS = [["acct", "Account"], ["name", "Character"], ["age", "Age", "How old it is: ~ when the range leaves a doubt"],
-    ["created", "Created", "When it was made (your time), as far as it is known: a span of years, then the year, the month, the day, the hour, the minute; brighter the better it is known"],
+    ["created", "Created", "When it was made (your time), as far as it is known: a span of years, then the year, the month, the day, and the time once known to the minute; brighter the better it is known"],
     ["range", "Window", "How long the time it can have been made in still is, in its largest unit and the next; readings of /age help for that long each time", "num"],
     ["check", "Opens in", "When readings of /age help: the window opening in so long, or open now with what's left and how far through (the best check at 50%). Sorted by urgency: the windows open and at least 2/7 through, the soonest to close first (then the longer one, then the nearest its 30% target); then the ones too early to ask; then the windows not open, by their next target", "chk"]];
   // the rows shown, by character id: what the second-by-second refresh works from
