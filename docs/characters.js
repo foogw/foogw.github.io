@@ -47,7 +47,7 @@ const tabNamed = t => (t === "check" ? "goals" : t);
 let tab = (() => { try { const t = tabNamed(localStorage.getItem(TAB)); return TABS.some(x => x[0] === t) ? t : "titles"; } catch { return "titles"; } })();
 // the page's view, one of its tabs: About (what characters are for, an example one to try), Accounts, Characters (the one
 // picked); from the address (characters?view=accounts), else Characters (nothing saved yet: the starter examples show)
-const PAGE_VIEWS = ["about", "accounts", "acctover", "chars"];
+const PAGE_VIEWS = ["about", "accounts", "chars"];
 let view = (() => { const v = new URLSearchParams(location.search).get("view"); return PAGE_VIEWS.includes(v) ? v : "chars"; })();
 // a tab asked for in the address (characters?tab=edit, from Today's birthdays): picked, kept, and taken off the address
 // (the view, if any, stays in it)
@@ -458,10 +458,11 @@ const charRow = (o, c, cur) => { const sib = o.chars.filter(x => x.account === c
   return `<tr class="${[c === cur && "cur", hid && "u-hid"].filter(Boolean).join(" ")}" data-id="${c.id}">
     <td><div class="u-name">${profPick(c)}<input type="text" maxlength="40" value="${esc(c.name)}" aria-label="Name">${modeBadges(c)}${genderBtn(c)}${campPick(c)}${menuPick(c)}</div></td>
     <td>${moveBtns(lone, lone)}<button type="button" class="u-btn u-show" data-hide aria-pressed="${hid}" title="${hid ? "Hidden from the view: show it" : "Hide it from the view"}">${hid ? "Show" : "Hide"}</button><span class="u-slot${one || !hid ? " u-why" : ""}" ${one || !hid ? `data-tip="${one ? "The last character can't be deleted" : "Hide a character before deleting it, so it isn't done by mistake"}" tabindex="0"` : ""}><button type="button" class="u-btn danger" data-delete${one || !hid ? " disabled" : ""}>Delete</button></span></td></tr>`; };
-/* ---------- the Accounts view: the accounts at the left, the one picked at the right, with its tabs ---------- */
-// the account picked (kept in this browser; none yet, or gone: the picked character's), and its tab: its characters,
-// its account titles, its festival hats, what it has bought, Edit
-const ACCT = "chars.acct", ATABS = [["chars", "Characters", "ac-chars"], ["titles", "Titles", "ac-titles"], ["hats", "Hats", "ac-hats"], ["upgrades", "Upgrades", "ac-upgrades"], ["edit", "Edit", "ac-edit"]], ATAB = "chars.atab";
+/* ---------- the Accounts view: every account a row at the top, the one picked under it, with its tabs ---------- */
+// the account picked (kept in this browser; none yet, or gone: the picked character's), and its tab: its characters
+// (the All character stats table, its own only), their birthdays (the All birthdays table, likewise), its account titles, its
+// festival hats, what it has bought, Edit
+const ACCT = "chars.acct", ATABS = [["chars", "Character stats", "ac-chars"], ["bdays", "Birthdays", "ac-bdays"], ["titles", "Titles", "ac-titles"], ["hats", "Hats", "ac-hats"], ["upgrades", "Upgrades", "ac-upgrades"], ["edit", "Edit", "ac-edit"]], ATAB = "chars.atab";
 let acctId = (() => { try { return +localStorage.getItem(ACCT) || 0; } catch { return 0; } })();
 let atab = (() => { try { const t = localStorage.getItem(ATAB); return ATABS.some(x => x[0] === t) ? t : "chars"; } catch { return "chars"; } })();
 // (a tab asked for in the address: characters?view=accounts&tab=hats)
@@ -469,149 +470,187 @@ let atab = (() => { try { const t = localStorage.getItem(ATAB); return ATABS.som
   if (view === "accounts" && ATABS.some(x => x[0] === t)) { atab = t; try { localStorage.setItem(ATAB, t); } catch { /* storage blocked */ } q.delete("tab"); history.replaceState(null, "", `${location.pathname}?${q}`); } }
 const acctPicked = (o, cur) => o.accounts.find(a => a.id === acctId) || o.accounts.find(a => a.id === cur.account) || o.accounts[0];
 const acctPick = id => { acctId = id; try { localStorage.setItem(ACCT, id); } catch { /* storage blocked */ } };
-// the hats an account should get next: of each event, its best ones not had, as many as a year of it still gives
-// (one fewer for each of its quests done this year)
-const hatsNextOf = (a, ev) => { const got = new Set(a.hats || []); return ev.rank.filter(id => !got.has(id)).slice(0, Math.max(0, ev.tokens - ev.quests.filter(q => hatQuestDone(a, ev, q)).length)); };
+// (the All character stats and All birthdays tables, drawn here in the account's tabs: its characters only)
+globalThis.acctOnly = () => (view === "accounts" && !User.broken() ? acctPicked(User.data(), User.char()).id : null);
+// a festival with hats and its window: the one on, or the next
+const hatWindow = (ev, now = new Date()) => eventWindow(CALENDAR.events[ev.event], now);
+// the festival whose hats are to get now: from a week before it to a week after (its collectors' last day), or none
+const WEEK = 7 * 864e5;
+// (a week after: for one with tokens, its hat collectors staying on; its quest givers don't)
+const hatSpan = ev => hatWindow(ev, new Date(Date.now() - (ev.token ? WEEK : 0)));
+const hatCurrent = () => HATS.events.find(ev => Date.now() >= hatSpan(ev)[0] - WEEK);
+// a town, linked, by its short name
+const townLink = id => LINK.area(id, AREAS[id]?.name.split(",")[0]);
+// the time to a festival: under two days, counted down, "41:07:30" hours, minutes and seconds
+const hatAway = ms => { const p = n => String(Math.floor(n)).padStart(2, "0");
+  return ms >= 2 * 864e5 ? eventAway(ms).replace(/^in /, "") : `${p(ms / 36e5)}:${p(ms % 36e5 / 6e4)}:${p(ms % 6e4 / 1e3)}`; };
+// the hats an account should get next: of each festival, its best ones not had, as many as a year of it gives
+const hatsNextOf = (a, ev) => { const got = new Set(a.hats || []); return ev.rank.filter(id => !got.has(id)).slice(0, ev.tokens); };
+// (and its grab bags: a token with no hat left to buy buys the festival's bag)
+const hatBagsOf = (a, ev) => (ev.bag ? ev.tokens - hatsNextOf(a, ev).length : 0);
+const hatBagSaid = ev => `${ev.bag.name}: every ${ev.name} hat had, a token buys the bag. ${ev.bag.what}`;
 const hatsNext = a => HATS.events.flatMap(ev => hatsNextOf(a, ev));
-// the festival with hats that is on (its collectors still there counts) or comes next, and its window
-const hatEventNext = () => { const now = new Date();
-  return HATS.events.map(ev => { const e = CALENDAR.events[ev.event], was = eventWindow(e, new Date(now - 10 * 864e5)); return [ev, was[2] && now < was[2] ? was : eventWindow(e, now)]; }).sort((x, y) => x[1][0] - y[1][0])[0]; };
-// a festival's hat quest done for the year: marked since the festival's latest run began (the one on, else the last)
-const hatRun = ev => { const w = eventWindow(CALENDAR.events[ev.event])[0], now = new Date();
-  return now >= w ? w : new Date(Date.UTC(w.getUTCFullYear() - 1, w.getUTCMonth(), w.getUTCDate(), w.getUTCHours(), w.getUTCMinutes())); };
-const hatQuestDone = (a, ev, q) => { const t = a.hatQuests?.[q]; return !!t && Date.parse(t) >= hatRun(ev); };
-// the Accounts overview: every account a row: its characters, account titles maxed, festival hats (had, and the ones
-// to get at the next festival), the most titles one of its characters has maxed, its coins, what it has bought (a column each), its chest; its name opens it
-function acctOverHTML(o) {
+// the festival with hats to look to: the current one, else the next
+const hatEventNext = () => { const cur = hatCurrent(); return cur ? [cur, hatSpan(cur)] : HATS.events.map(ev => [ev, hatWindow(ev)]).sort((x, y) => x[1][0] - y[1][0])[0]; };
+// an account's age: its oldest character's (by the middle of the time it was made in), or none known
+const acctOldest = cs => cs.filter(c => c.bornBetween).map(c => { const [lo, hi] = c.bornBetween.map(Date.parse); return { c, lo, hi, mid: (lo + hi) / 2 }; }).sort((x, y) => x.mid - y.mid)[0];
+const acctAge = cs => { const old = acctOldest(cs); return old ? `<span title="${esc(old.c.name)}, its oldest character">${ageSaid(old.lo, old.hi, Date.now())}</span>` : ""; };
+// the accounts, a row each (the picked one marked; a row clicked picks it): its characters counted, its
+// age, the most titles one of its characters has maxed, its own maxed titles, its festival hats (had, and the ones to
+// get at the festival on or next), the bell and its coins, what it has bought (a column each), its chest
+// (what an account has, a column each: its key, the column's title, its name)
+const ACCT_COLS = [["eotn", "EotN", "Eye of the North"], ["kits", "Kits", "Infinite Identification and Salvage Kits"], ["rations", "Ration + Compass", "Infinite Stalker's Ration and Bird's Eye Compass"]];
+function acctOverHTML(o, picked) {
   const ts = Object.values(TITLES).filter(t => t.scope === "account" && !t.pvp), byId = Object.fromEntries(HATS.hats.map(h => [h.id, h]));
   const [ev, w] = hatEventNext(), on = Date.now() >= w[0];
-  const why = `${ev.name} is ${on ? "on" : `the next festival with hats (${eventAway(w[0] - Date.now())})`}. It gives ${ev.tokens === 1 ? "a hat" : `${ev.tokens} hats`} a year, one for each of its quests: here, the best ones the account lacks, one fewer for each quest ticked done on its Hats tab.`;
-  const yes = (on, name) => (on ? `<span class="hat-yes" title="${esc(name)}">✓</span>` : "");
+  const why = `${ev.name} is ${on ? (Date.now() < w[1] ? "on" : "over, its collectors still there") : `the next festival with hats (${eventAway(w[0] - Date.now())})`}. It gives ${ev.tokens === 1 ? "a hat" : `${ev.tokens} hats`} a year, one for each of its quests: here, the best ones the account lacks, its Hats tab says how.`;
+  const yes = (has, name) => (has ? `<span class="hat-yes" title="${esc(name)}">✓</span>` : "");
   const row = a => { const has = new Set(a.has || []), panes = 4 + (a.panes || 0) + has.has("anniversary"), next = hatsNextOf(a, ev), bell = a.reforgedCoinClock !== undefined;
     // (its character with the most titles maxed, as Kind of a Big Deal counts them)
     const cs = o.chars.filter(c => c.account === a.id), top = cs.map(c => [titlesMaxed(c, o), c]).sort((x, y) => y[0] - x[0])[0];
-    return `<tr><th><button type="button" class="link" data-ao-pick="${a.id}">${esc(accountName(a))}</button></th>
+    return `<tr data-ac-pick="${a.id}"${a === picked ? ' class="cur" aria-current="true"' : ""}><th><button type="button" class="link">${esc(accountName(a))}</button></th>
       <td class="num">${cs.length}</td>
+      <td>${acctAge(cs)}</td>
       <td class="num"${top ? ` title="${esc(top[1].name)}: the most titles maxed among its characters"` : ""}>${top ? top[0] : ""}</td>
       <td class="num">${ts.filter(t => (a.titles?.[t.id] || 0) >= titleMax(t)).length} <span class="dim">/ ${ts.length}</span></td>
       <td class="num">${(a.hats || []).length} <span class="dim">/ ${HATS.hats.length}</span></td>
-      <td class="ao-next">${next.map(id => `<img src="${byId[id].icon}" alt="${esc(byId[id].name)}" title="${esc(byId[id].name)}">`).join("") || `<span class="dim" title="Nothing to get at ${esc(ev.name)}: it has them all, or its quests are done">—</span>`}</td>
+      <td class="ao-next">${next.map(id => `<img src="${byId[id].icon}" alt="${esc(byId[id].name)}" title="${esc(byId[id].name)}">`).join("") + `<img src="${ev.bag?.icon}" alt="${esc(ev.bag?.name)}" data-tip="${esc(ev.bag ? hatBagSaid(ev) : "")}">`.repeat(hatBagsOf(a, ev)) || `<span class="dim" title="Nothing to get at ${esc(ev.name)}: it has them all, or its quests are done">—</span>`}</td>
       <td class="ao-c">${bell ? `<span class="ao-bell" title="Has the Purveyor's Bell">${BELL}</span>` : ""}</td>
       <td>${coinsPill(a)}</td>
       ${ACCT_COLS.map(([k, , name]) => `<td class="ao-c">${yes(has.has(k), name)}</td>`).join("")}
       <td class="num">${a.mercs || ""}</td>
       <td class="num" title="${panes * 25} slots, ${(250 * (1 + (a.materials || 0))).toLocaleString("en")} of each material">${panes}</td></tr>`; };
-  return `<div class="ao-wrap"><table class="ao-table"><thead><tr><th>Account</th><th>Characters</th><th title="The most titles maxed by one of its characters, as Kind of a Big Deal counts them">Most titles maxed</th><th title="Account titles maxed, the PvP ones aside">Maxed titles</th><th>Festival hats</th><th tabindex="0" data-tip="${esc(why)}">Hats to get: ${esc(ev.name)}</th><th>Bell</th><th>Reforged Coins</th>${ACCT_COLS.map(([, short, name]) => `<th title="${esc(name)}">${esc(short)}</th>`).join("")}<th title="Mercenary hero slots">Mercs</th><th title="Xunlai chest panes">Panes</th></tr></thead>
+  return `<div class="ao-wrap"><table class="ao-table"><thead><tr><th>Account</th><th>Characters</th><th title="Its oldest character's">Age</th><th title="The most titles maxed by one of its characters, as Kind of a Big Deal counts them">Most titles maxed</th><th title="Account titles maxed, the PvP ones aside">Maxed titles</th><th>Festival hats</th><th tabindex="0" data-tip="${esc(why)}">Hats to get: ${esc(ev.name)}</th><th>Bell</th><th>Reforged Coins</th>${ACCT_COLS.map(([, short, name]) => `<th title="${esc(name)}">${esc(short)}</th>`).join("")}<th title="Mercenary hero slots">Mercs</th><th title="Xunlai chest panes">Panes</th></tr></thead>
     <tbody>${o.accounts.map(row).join("")}</tbody></table></div>`;
 }
-// (what an account has, a column each: its key, the column's title, its name)
-const ACCT_COLS = [["eotn", "EotN", "Eye of the North"], ["kits", "Kits", "Infinite Identification and Salvage Kits"], ["rations", "Ration + Compass", "Infinite Stalker's Ration and Bird's Eye Compass"]];
-$("ac-over").addEventListener("click", e => { const p = e.target.closest("[data-ao-pick]"); if (p) { acctPick(+p.dataset.aoPick); setView("accounts"); } });
-// the Hats tab: the festival hats (data/hats.js) the account has, by festival; a click ticks one; each festival's hat
-// quests, ticked once done for the year
-function hatsHTML(o, a) {
-  const got = new Set(a.hats || []), next = new Set(hatsNext(a));
-  const btn = h => `<button type="button" class="hat-one${got.has(h.id) ? " got" : next.has(h.id) ? " hat-next" : ""}" data-hat="${h.id}" aria-pressed="${got.has(h.id)}" title="${esc(h.name)}${h.year ? ` (${h.year})` : ""}${next.has(h.id) ? ": the one to get next" : ""}"><img src="${h.icon}" alt=""><span>${esc(h.name)}</span>${next.has(h.id) ? `<span class="hat-tag">Get next</span>` : ""}</button>`;
-  return `<div class="ch-tab-head"><span><b>${got.size}</b> <span class="dim">/ ${HATS.hats.length} festival hats, shared by the account's characters. Click one it has.</span></span></div>
-    ${HATS.groups.map((g, i) => { const hs = HATS.hats.filter(h => h.group === i), ev = HATS.events[g.event], first = ev && HATS.groups.findIndex(x => x.event === g.event) === i;
-      // (a festival's quests above its first group: each gives a token a year)
-      const quests = first ? `<div class="hat-quests"><span class="dim">${esc(ev.name)}'s token quest${ev.quests.length > 1 ? "s" : ""}, once a year:</span>${ev.quests.map(q => { const done = hatQuestDone(a, ev, q);
-        return `<label${done ? ` title="Marked done ${esc(new Date(a.hatQuests[q]).toLocaleDateString())}"` : ""}><input type="checkbox" data-hat-quest="${q}"${done ? " checked" : ""}> <a href="${HREF.quest(q)}">${esc(QUESTS[q]?.name || `Quest ${q}`)}</a></label>`; }).join("")}</div>` : "";
-      return `${quests}<section class="hat-group"><h3>${esc(g.name)} <span class="dim">${hs.filter(h => got.has(h.id)).length} / ${hs.length}</span></h3><p class="dim">${esc(g.how)}</p><div class="hat-row">${hs.map(btn).join("")}</div></section>`; }).join("")}`;
+// the Hats tab: the festival hats (data/hats.js) the account has, a line a festival's group, a column a year, a picture each (its name
+// on hover); a click ticks one; the ones to get next framed. Under them, how to get the current festival's.
+function hatsHTML(a) {
+  const got = new Set(a.hats || []), next = new Set(hatsNext(a)), cur = hatCurrent();
+  const btn = h => `<button type="button" class="hat-one${got.has(h.id) ? " got" : next.has(h.id) ? " hat-next" : ""}" data-hat="${h.id}" aria-pressed="${got.has(h.id)}" aria-label="${esc(h.name)}" data-tip="${esc(h.name)}${h.year ? ` (${h.year})` : ""}${next.has(h.id) ? "\nThe one to get next" : ""}"><img src="${h.icon}" alt=""></button>`;
+  const w = cur && hatSpan(cur), now = Date.now();
+  // (a column a year, the hats under the year they first came in)
+  const picks = cur ? hatsNextOf(a, cur) : [];
+  const years = [...new Set(HATS.hats.map(h => h.year))].sort();
+  // (how to get them: a line a quest of the current festival: what its token should buy, a hat while the account
+  // lacks one, then the festival's bag, and what it asks for, of whom, where; the time to its start counted down)
+  const count = at => `<span class="hat-count" data-hat-at="${+at}">${hatAway(at - now)}</span>`;
+  const when = now < w?.[0] ? `starts in ${count(w[0])}` : now < w?.[1] ? "is on" : "is over, its collectors still there";
+  const what = n => (n < picks.length ? `a <b>missing ${esc(cur.name)} hat</b>` : `a <b tabindex="0" data-tip="${esc(hatBagSaid(cur))}">${esc(cur.bag.name)}</b>`), an = cur && /^[AEIOU]/.test(cur.token || "") ? "an" : "a";
+  const who = (cur?.collectors || []).map(([n, at]) => `${esc(n)}${at ? ` (${townLink(at)})` : ""}`).join(" or ");
+  // (its finales, where it has them: the next one, of how many, counted down; after the last: over)
+  const finale = () => { const f = cur.finales, [h, m] = f.first[2].split(":").map(Number), first = Date.UTC(w[1].getUTCFullYear(), f.first[0] - 1, f.first[1], h, m);
+    const n = Math.max(0, Math.ceil((now - first) / (f.every * 6e4)));
+    return n < f.count ? ` Finale ${n + 1} / ${f.count} starts in ${count(first + n * f.every * 6e4)}.` : " The finales are over."; };
+  // (the week after it: the quest givers gone, a token still held can be exchanged)
+  const lines = !cur ? "" : now >= w[1] ? `<div>Exchange ${an} ${esc(cur.token)} you still hold with ${who} for ${what(0)}.</div>`
+    : `${cur.task ? `<div>${text(cur.task)}${cur.finales ? finale() : ""}</div>` : ""}${cur.quests.map((q, i) => { const [items, npc, towns] = cur.needs[q];
+      return `<div>Trade ${esc(items)} with ${esc(npc)} in ${towns.map(townLink).join(" or ")} for ${an} ${esc(cur.token)}, and exchange it with ${who} for ${what(i)}. <a class="dim" href="${HREF.quest(q)}">${esc(QUESTS[q]?.name || `Quest ${q}`)}</a></div>`; }).join("")}`;
+  const quests = cur ? `<div class="hat-quests"><div><a href="events">${esc(cur.name)}</a> ${when}:</div>${lines}</div>` : "";
+  return `<div class="ch-tab-head"><span><b class="hat-n">${got.size}</b> <span class="dim">/ ${HATS.hats.length} festival hats, shared by the account's characters. Click one it has; framed: the ones to get next.</span></span></div>
+    <div class="hat-wrap"><div class="hat-grid" style="--hat-years: ${years.length}"><div></div>${years.map(y => `<div class="hat-y dim">${y}</div>`).join("")}${HATS.groups.map((g, i) => { const hs = HATS.hats.filter(h => h.group === i);
+      return `<div class="hat-g" tabindex="0" data-tip="${esc(g.how)}">${esc(g.name).replace(/^[^:]+/, n => `<a href="events">${n}</a>`)} <span class="dim">${hs.filter(h => got.has(h.id)).length} / ${hs.length}</span></div>${years.map(y => `<div class="hat-row">${hs.filter(h => h.year === y).map(btn).join("")}</div>`).join("")}`; }).join("")}</div></div>${quests}`;
 }
-$("ac-hats").addEventListener("change", e => {
-  const b = e.target.closest("[data-hat-quest]");
-  if (!b) return;
-  if (User.broken() || readOnlyBlocks()) { b.checked = !b.checked; return; }
-  const o = User.data(), a = acctPicked(o, User.char(o)), q = b.dataset.hatQuest, qs = { ...a.hatQuests };
-  if (b.checked) qs[q] = new Date().toISOString().slice(0, 16) + "Z"; else delete qs[q];
-  if (Object.keys(qs).length) a.hatQuests = qs; else delete a.hatQuests;
-  User.save(o); render();
-});
-// the Titles tab: the account's titles, each with its rank to step (the PvP ones after the others)
+// the Titles tab: the account's titles, as on a character's Titles tab: the rank, and its stepper (down, as there,
+// only in Correction mode, for the page's life)
+let acctFixing = false;
 function acctTitlesHTML(a) {
-  const ts = Object.values(TITLES).filter(t => t.scope === "account").sort((x, y) => !!x.pvp - !!y.pvp || cmpStr(x.name, y.name));
-  const row = t => { const r = a.titles?.[t.id] || 0, max = titleMax(t), page = t.id === 6 ? 5 : t.id;
-    return `<tr${r >= max ? ' class="ac-maxed"' : ""}><td>${VIEWS.title.hasPage(page) ? `<a href="${HREF.title(page)}">${esc(t.name)}</a>` : esc(t.name)}${t.pvp ? ' <span class="dim">PvP</span>' : ""}</td><td class="dim">${esc(r ? t.rank_names?.[r - 1] || "" : "")}</td>
-      <td><span class="my-step"><button type="button" data-ac-step="-1" data-ac-title="${t.id}" aria-label="Rank down"${r ? "" : ' class="my-gone" disabled'}>▼</button><span class="my-num">${r} / ${max}</span><button type="button" data-ac-step="1" data-ac-title="${t.id}" aria-label="Rank up"${r < max ? "" : ' class="my-gone" disabled'}>▲</button></span></td></tr>`; };
-  return `<div class="ch-tab-head"><span><b>${ts.filter(t => (a.titles?.[t.id] || 0) >= titleMax(t)).length}</b> <span class="dim">/ ${ts.length} account titles maxed: the account's, shared by its characters (the same as on a character's Titles tab)</span></span></div>
-    <table class="ac-titles"><tbody>${ts.map(row).join("")}</tbody></table>`;
+  if (typeof myOrder !== "function") return "";  // (titles.js, read after this file: drawn once it is, below)
+  const maxed = ts => ts.filter(t => (a.titles?.[t.id] || 0) >= titleMax(t)).length, folded = titleFolds();
+  const row = t => { const r = a.titles?.[t.id] || 0, max = titleMax(t), page = t.id === 6 ? 5 : t.id, rn = r && t.rank_names?.[r - 1], tip = rn ? ` tabindex="0" data-tip="${esc(rn)}"` : "";
+    const status = r >= max ? `<b class="my-max"${tip}>Max</b>` : r ? `<span${tip}>Rank ${r} of ${max}</span>` : `<span class="dim">—</span>`;
+    const how = GUIDE_ROW[t.id] && r < max ? `<a href="guides?${GUIDE_ROW[t.id][0]}">${GUIDE_ROW[t.id][1]}</a>` : t.pvp ? "PvP" : "";
+    const name = VIEWS.title.hasPage(page) ? `<a href="${esc(HREF.title(page))}">${esc(nameOf(t))}</a>` : esc(nameOf(t));
+    return `<tr><td class="my-name">${name}</td><td class="my-rank">${status}</td><td class="my-how dim">${how}</td><td class="my-in"><span class="my-step"${acctFixing ? "" : ` tabindex="0" data-tip="${FIX_TIP}"`}><button type="button" data-ac-step="-1" data-ac-title="${t.id}" aria-label="Rank down"${acctFixing && r ? "" : ' class="my-gone" disabled'}>▼</button>`
+      + `<span class="my-num">${r}</span><button type="button" data-ac-step="1" data-ac-title="${t.id}" aria-label="Rank up"${r < max ? "" : ' class="my-gone" disabled'}>▲</button></span></td></tr>`; };
+  // (its groups, as there: the account's titles, then the PvP ones, each folded by its heading, the same fold kept)
+  const fix = `<label class="my-fix" title="Titles only go up in the game. Ticked, a slip can be fixed: ▼, on every title of this tab, until the page is left"><input type="checkbox" id="ac-fix"${acctFixing ? " checked" : ""}> Correction mode</label>`;
+  const block = ([key, label, ids], i) => { const ts = ids.map(id => TITLES[id]).filter(t => t?.scope === "account"), open = !folded.includes(key);
+    return `<h3 class="my-h"><button type="button" class="my-fold" data-titles-fold="${key}" aria-expanded="${open}">${esc(label)}</button> <span class="my-fold-n">${maxed(ts)} / ${ts.length} maxed</span>${i ? "" : fix}</h3>${open ? `<table class="my-titles"><tbody>${ts.map(row).join("")}</tbody></table>` : ""}`; };
+  return `<section class="t-panel my" style="--c:var(--accent)">${myGroups(accountName(a)).filter(g => g[0] === "account" || g[0] === "pvp").map(block).join("")}</section>`;
 }
-// the Upgrades tab: what the account has bought (the store's), ticked or counted, and the storage that makes
-const ACCT_HAS = { eotn: ["Eye of the North", "The expansion: its areas, heroes, dungeons and titles"], bmp: ["Bonus Mission Pack", "The four missions of Durmand's book, and their weapons"],
-  kits: ["Infinite Identification and Salvage Kits", "Kits that never run out"], rations: ["Infinite Stalker's Ration and Bird's Eye Compass", "For vanquishing and cartography"],
-  anniversary: ["Anniversary storage pane", "The Xunlai chest's extra pane, from the voucher"] };
-const ACCT_COUNTS = { panes: ["Storage panes bought", "25 slots each, on top of the four every account has"], materials: ["Material storage expansions", "250 more of each material, each"], mercs: ["Mercenary hero slots", ""] };
+// the Upgrades tab: what the account has bought (the store's), a row each, ticked or stepped, as the titles are
+// [key, name, what it is; a count: the most there is]
+const ACCT_UPS = [["eotn", "Eye of the North", "The expansion: its areas, heroes, dungeons and titles"], ["bmp", "Bonus Mission Pack", "The four missions of Durmand's book, and their weapons"],
+  ["panes", "Storage panes", "Bought, 25 slots each, on top of the four every account has", 9], ["anniversary", "Anniversary storage pane", "The chest's extra pane, from the voucher"],
+  ["materials", "Material storage expansions", "250 more of each material, each", 9], ["mercs", "Mercenary hero slots", "", 8],
+  ["bell", "Purveyor's Bell", "Summons the Purveyor; its Reforged Coins are counted"],
+  ["kits", "Infinite Identification and Salvage Kits", "Kits that never run out"], ["rations", "Infinite Stalker's Ration and Bird's Eye Compass", "For vanquishing and cartography"]];
 function upgradesHTML(a) {
-  const has = new Set(a.has || []), bell = a.reforgedCoinClock !== undefined, panes = 4 + (a.panes || 0) + has.has("anniversary");
-  const tick = (attr, on, [name, what]) => `<li><label><input type="checkbox" ${attr}${on ? " checked" : ""}> ${esc(name)}</label>${what ? `<span class="dim">${esc(what)}</span>` : ""}</li>`;
-  return `<div class="ch-tab-head"><span class="dim">What the account has bought, shared by its characters. Its Xunlai chest: <b>${panes}</b> panes (${panes * 25} slots), ${(250 * (1 + (a.materials || 0))).toLocaleString("en")} of each material.</span></div>
-    <ul class="ac-ups">${USER_ACCT_HAS.slice(0, 2).map(k => tick(`data-ac-has="${k}"`, has.has(k), ACCT_HAS[k])).join("")}
-      ${tick("data-ac-bell", bell, ["Purveyor's Bell", "Summons the Purveyor; its Reforged Coins are counted"])}
-      ${USER_ACCT_HAS.slice(2).map(k => tick(`data-ac-has="${k}"`, has.has(k), ACCT_HAS[k])).join("")}
-      ${Object.entries(ACCT_COUNTS).map(([k, [name, what]]) => `<li><label><input type="number" class="calc-in ac-count" data-ac-count="${k}" min="0" max="${USER_ACCT_COUNTS[k]}" value="${a[k] || 0}"> ${esc(name)}</label><span class="dim">${esc([what, `at most ${USER_ACCT_COUNTS[k]}`].filter(Boolean).join("; "))}</span></li>`).join("")}</ul>`;
+  const has = new Set(a.has || []), panes = 4 + (a.panes || 0) + has.has("anniversary");
+  const row = ([k, name, what, max]) => { const n = max ? a[k] || 0 : 0, on = max ? n > 0 : k === "bell" ? a.reforgedCoinClock !== undefined : has.has(k);
+    return `<tr><td class="my-name">${esc(name)}</td><td class="my-rank">${max ? (n ? `${n} of ${max}` : '<span class="dim">—</span>') : on ? '<b class="my-max">Has it</b>' : '<span class="dim">—</span>'}</td><td class="my-how dim">${esc(what)}</td>
+      <td class="my-in">${max ? `<span class="my-step"><button type="button" data-ac-count="${k}" data-ac-step="-1" aria-label="One fewer"${n ? "" : ' class="my-gone" disabled'}>▼</button><span class="my-num">${n}</span><button type="button" data-ac-count="${k}" data-ac-step="1" aria-label="One more"${n < max ? "" : ' class="my-gone" disabled'}>▲</button></span>`
+        : `<label class="my-tick"><input type="checkbox" ${k === "bell" ? "data-ac-bell" : `data-ac-has="${k}"`}${on ? " checked" : ""}> Has it</label>`}</td></tr>`; };
+  return `<section class="t-panel my" style="--c:var(--accent)"><h3 class="my-h">Bought for the account, shared by its characters</h3>
+    <table class="my-titles"><tbody>${ACCT_UPS.map(row).join("")}</tbody></table>
+    <p class="dim ac-chest">Its Xunlai chest: <b>${panes}</b> panes (${panes * 25} slots), ${(250 * (1 + (a.materials || 0))).toLocaleString("en")} of each material.</p></section>`;
 }
 // a change to the picked account, saved and drawn again
 const editAcct = f => { if (User.broken() || readOnlyBlocks()) return render(); const o = User.data(); f(acctPicked(o, User.char(o))); User.save(o); render(); };
 $("ac-titles").addEventListener("click", e => {
+  // (a group folded or opened: titles.js keeps it, at the document; drawn again after)
+  if (e.target.closest("[data-titles-fold]")) return void setTimeout(render);
   const b = e.target.closest("[data-ac-step]");
   if (b) editAcct(a => { const t = TITLES[b.dataset.acTitle], r = Math.max(0, Math.min(titleMax(t), (a.titles?.[t.id] || 0) + +b.dataset.acStep));
     a.titles = { ...a.titles }; if (r) a.titles[t.id] = r; else delete a.titles[t.id];
     if (!Object.keys(a.titles).length) delete a.titles; });
 });
+addEventListener("DOMContentLoaded", () => { if (view === "accounts" && atab === "titles") render(); });
+$("ac-titles").addEventListener("change", e => { if (e.target.id === "ac-fix") { acctFixing = e.target.checked; render(); } });
 $("ac-upgrades").addEventListener("change", e => {
-  const h = e.target.closest("[data-ac-has]"), c = e.target.closest("[data-ac-count]");
+  const h = e.target.closest("[data-ac-has]");
   if (h) editAcct(a => { const s = new Set(a.has || []); if (h.checked) s.add(h.dataset.acHas); else s.delete(h.dataset.acHas);
     const list = USER_ACCT_HAS.filter(k => s.has(k)); if (list.length) a.has = list; else delete a.has; });
   else if (e.target.closest("[data-ac-bell]")) editAcct(a => { if (a.reforgedCoinClock === undefined) a.reforgedCoinClock = 0; else delete a.reforgedCoinClock; });
-  else if (c) editAcct(a => { const k = c.dataset.acCount, n = Math.max(0, Math.min(USER_ACCT_COUNTS[k], Math.round(+c.value) || 0)); if (n) a[k] = n; else delete a[k]; });
+});
+$("ac-upgrades").addEventListener("click", e => {
+  const c = e.target.closest("[data-ac-count]");
+  if (c) editAcct(a => { const k = c.dataset.acCount, n = Math.max(0, Math.min(USER_ACCT_COUNTS[k], (a[k] || 0) + +c.dataset.acStep)); if (n) a[k] = n; else delete a[k]; });
 });
 $("ac-hats").addEventListener("click", e => {
   const b = e.target.closest("[data-hat]");
-  if (!b || User.broken() || readOnlyBlocks()) return;
-  const o = User.data(), a = acctPicked(o, User.char(o)), id = +b.dataset.hat, hs = new Set(a.hats || []);
-  if (hs.has(id)) hs.delete(id); else hs.add(id);
-  if (hs.size) a.hats = [...hs].sort((x, y) => x - y); else delete a.hats;
-  User.save(o); render();
+  if (b) editAcct(a => { const id = +b.dataset.hat, hs = new Set(a.hats || []); if (hs.has(id)) hs.delete(id); else hs.add(id);
+    if (hs.size) a.hats = [...hs].sort((x, y) => x - y); else delete a.hats; });
 });
-// the view drawn: the list, the picked account's card (its name, its characters and hats counted, its coins), its tab
+// (the time to the festival's start, on the Hats tab: counted down each second)
+setInterval(() => { if ($("ac-hats").hidden) return;
+  for (const c of $("ac-hats").querySelectorAll("[data-hat-at]")) { const left = c.dataset.hatAt - Date.now(); if (left <= 0) return render(); c.textContent = hatAway(left); } }, 1000);
+// the view drawn: the accounts' table, the picked one's name (its age, its note), its tab
 function drawAccounts(o, cur) {
-  const a = acctPicked(o, cur), cs = o.chars.filter(c => c.account === a.id), n = x => o.chars.filter(c => c.account === x.id).length;
-  $("ac-list").innerHTML = `<ul class="ch-list">${o.accounts.map(x => `<li><button type="button" class="ch-item${x === a ? " cur" : ""}" data-ac-pick="${x.id}"${x === a ? ' aria-current="true"' : ""}><span class="ch-iname">${esc(accountName(x))}</span><span class="ac-n dim" title="Characters">${n(x)}</span></button></li>`).join("")}</ul>`;
-  $("ac-select").innerHTML = o.accounts.map(x => `<option value="${x.id}"${x === a ? " selected" : ""}>${esc(accountName(x))}</option>`).join("");
-  $("ac-card").innerHTML = `<section class="ch-card"><div class="ch-who"><h2>${esc(accountName(a))}</h2><div class="dim">${cs.length} character${cs.length === 1 ? "" : "s"} · ${(a.hats || []).length} / ${HATS.hats.length} festival hats${a.note ? ` · ${esc(a.note)}` : ""}</div></div>${coinsPill(a)}</section>`;
+  const a = acctPicked(o, cur), cs = o.chars.filter(c => c.account === a.id), age = acctAge(cs);
+  acctId = a.id;  // (the one shown stays the one picked, whatever changes: its place, the picked character)
+  $("ac-over").innerHTML = acctOverHTML(o, a);
+  $("ac-card").innerHTML = `<div class="ac-head"><h2>${esc(accountName(a))}</h2><span class="dim">${[`${cs.length} character${cs.length === 1 ? "" : "s"}`, age && `${age} old`, a.note && esc(a.note)].filter(Boolean).join(" · ")}</span></div>`;
   $("ac-tabs").innerHTML = ATABS.map(([k, label]) => `<button type="button" role="tab" data-atab="${k}" aria-selected="${k === atab}">${label}</button>`).join("");
   for (const [k, , id] of ATABS) $(id).hidden = k !== atab;
-  if (atab === "chars") $("ac-chars").innerHTML = cs.length ? `<ul class="ch-list ac-chars">${cs.map(c => `<li><button type="button" class="ch-item${c.hidden ? " hid" : ""}" data-ac-char="${c.id}" title="Open ${esc(c.name)} on Characters">
-      <img src="${profImg(c.profession || 0)}" alt=""><span class="ch-iname">${esc(c.name)}</span>${lit(c)}</button></li>`).join("")}</ul>` : `<p class="dim">No characters on it yet: the + by its name on Characters makes one.</p>`;
+  if (atab === "chars") globalThis.ovDraw?.();
+  else if (atab === "bdays") globalThis.bdDraw?.();
   else if (atab === "titles") $("ac-titles").innerHTML = acctTitlesHTML(a);
-  else if (atab === "hats") $("ac-hats").innerHTML = hatsHTML(o, a);
+  else if (atab === "hats") $("ac-hats").innerHTML = hatsHTML(a);
   else if (atab === "upgrades") $("ac-upgrades").innerHTML = upgradesHTML(a);
-  else { els.accts.innerHTML = accountsHTML(o, a);
-    $("ac-note").innerHTML = `<label class="ch-edit-note">Note <input type="text" id="ac-note-in" maxlength="${USER_NOTE_MAX}" value="${esc(a.note || "")}"
-      placeholder="A line about ${esc(accountName(a))}: what it's for…" autocomplete="off"><span class="dim" id="ac-note-n">${(a.note || "").length} / ${USER_NOTE_MAX}</span></label>`; }
+  else els.accts.innerHTML = accountsHTML(o, a);
 }
 $("ch-accounts").addEventListener("click", e => {
-  const p = e.target.closest("[data-ac-pick]"), t = e.target.closest("[data-atab]"), c = e.target.closest("[data-ac-char]");
+  const t = e.target.closest("[data-atab]"), p = !e.target.closest("[data-coins]") && e.target.closest("[data-ac-pick]");
   if (p) { acctPick(+p.dataset.acPick); render(); }
   else if (t) { atab = t.dataset.atab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } render(); }
-  else if (c) { User.pick(+c.dataset.acChar); setView("chars"); }
 });
-$("ac-select").addEventListener("change", e => { acctPick(+e.target.value); render(); });
 // the account's note: kept once it's left
-$("ac-note").addEventListener("change", e => { if (e.target.id === "ac-note-in") editAcct(a => { const v = e.target.value.trim(); if (v) a.note = v; else delete a.note; }); });
-$("ac-note").addEventListener("input", e => { if (e.target.id === "ac-note-in") $("ac-note-n").textContent = `${e.target.value.length} / ${USER_NOTE_MAX}`; });
-$("ac-note").addEventListener("keydown", e => { if (e.target.id === "ac-note-in" && e.key === "Enter") e.target.blur(); });
-// the Edit tab: the account's row: its name (none: its number), how many characters, the bell (its
-// Reforged Coins counted), its coins, its order among the accounts, and Delete once it has no characters
-function accountsHTML(o, only) {
-  const many = o.accounts.length > 1;
-  return [only].map(a => `<tr class="u-acct" data-account="${a.id}"><td colspan="2"><div class="u-acct-row">
-      <input type="text" maxlength="40" value="${esc(a.name || "")}" placeholder="${esc(accountName(a))}" aria-label="Account name">
-      <span class="u-n" title="Characters">${o.chars.filter(c => c.account === a.id).length}</span>
-      <button type="button" class="u-bell" data-bell aria-pressed="${a.reforgedCoinClock !== undefined}" title="${a.reforgedCoinClock !== undefined ? "Has the bell: its Reforged Coins counted (click if it hasn't)" : "Has the bell? Click to count its Reforged Coins"}">${BELL}</button>
-      ${coinsPill(a)}
-      <span class="u-acct-right">${many ? moveBtns(o.accounts[0] === a, o.accounts[o.accounts.length - 1] === a) : ""}<span class="u-slot">${o.chars.some(c => c.account === a.id) ? "" : `<button type="button" class="u-btn danger" data-delete-account>Delete account</button>`}</span></span></div></td></tr>`).join("");
+$("ac-edit").addEventListener("change", e => { if (e.target.id === "ac-note-in") editAcct(a => { const v = e.target.value.trim(); if (v) a.note = v; else delete a.note; }); });
+$("ac-edit").addEventListener("input", e => { if (e.target.id === "ac-note-in") $("ac-note-n").textContent = `${e.target.value.length} / ${USER_NOTE_MAX}`; });
+// the Edit tab: the account's form, a line a thing: its name (none: its number), its note, its place among the
+// accounts, a new character on it, and Delete (off, and saying why, while it has characters)
+function accountsHTML(o, a) {
+  const n = o.chars.filter(c => c.account === a.id).length, i = o.accounts.indexOf(a);
+  const line = (label, body) => `<div class="ae-line"><span class="ae-k">${label}</span><span class="ae-v">${body}</span></div>`;
+  return `<tr class="u-acct" data-account="${a.id}"><td><div class="ae">
+    ${line("Name", `<input type="text" maxlength="40" value="${esc(a.name || "")}" placeholder="${esc(accountName(a))}" aria-label="Account name">`)}
+    ${line("Note", `<input type="text" id="ac-note-in" maxlength="${USER_NOTE_MAX}" value="${esc(a.note || "")}" placeholder="A line about it: what it's for…" autocomplete="off" aria-label="Note"><span class="dim" id="ac-note-n">${(a.note || "").length} / ${USER_NOTE_MAX}</span>`)}
+    ${line("Order", `<button type="button" class="u-btn" data-move="-1"${i ? "" : " disabled"}>Move up</button><button type="button" class="u-btn" data-move="1"${i < o.accounts.length - 1 ? "" : " disabled"}>Move down</button><span class="dim">${i + 1} of ${o.accounts.length}</span>`)}
+    ${line("Characters", `<button type="button" class="u-btn" data-new-on="${a.id}">New character</button><span class="dim">${n ? `It has ${n}` : "None yet"}</span>`)}
+    ${line("Delete", `<button type="button" class="u-btn danger" data-delete-account${n ? " disabled" : ""}>Delete account</button>${n ? `<span class="dim">Move or delete its ${n === 1 ? "character" : `${n} characters`} first</span>` : ""}`)}
+  </div></td></tr>`;
 }
 /* ---------- the About tab ---------- */
 // what characters give, in short, and an example character to try it all with: made up at random (name, profession,
@@ -691,10 +730,8 @@ function render() {
   $("ch-about").hidden = view !== "about";
   $("ch-view").hidden = broken || view !== "chars";
   $("ch-accounts").hidden = broken || view !== "accounts";
-  $("ac-over").hidden = broken || view !== "acctover";
   if (view === "about") $("ch-about").innerHTML = aboutHTML();
   else if (view === "accounts") drawAccounts(o, cur);
-  else if (view === "acctover") $("ac-over").innerHTML = acctOverHTML(o);
   else {
     const side = sideHTML(o, cur);
     if (side !== lastSide) { $("ch-list").innerHTML = side; lastSide = side; }
@@ -737,6 +774,7 @@ document.addEventListener("click", e => {
       if (name === null) return;
       tab = "edit"; try { localStorage.setItem(TAB, tab); } catch { /* storage blocked */ }
       newChar(+np.dataset.newOn, name);
+      if (view !== "chars") setView("chars");  // (from an account's Edit tab: on to the new character)
     });
     return;
   }
@@ -764,7 +802,7 @@ const rowAccount = (o, el) => o.accounts.find(a => a.id === +el.closest("tr").da
 // the Edit list's handlers, and the Edit tab's (its one row)
 const onEdit = (type, f) => { els.accts.addEventListener(type, f); $("ch-edit").addEventListener(type, f); };
 onEdit("change", e => {
-  if (!e.target.closest("tr") || ["edit-campaign", "edit-inmenu"].includes(e.target.id)) return;  // (not a row's name: the Edit tab's campaign)
+  if (!e.target.closest("tr") || ["edit-campaign", "edit-inmenu", "ac-note-in"].includes(e.target.id)) return;  // (not a row's name: the Edit tab's campaign, an account's note)
   const o = User.data();
   // an account's new name (none: its number)
   if (e.target.closest(".u-acct")) {
@@ -783,7 +821,7 @@ onEdit("keydown", e => {
   if (e.target.type !== "text") return;
   if (e.key === "Enter") e.target.blur();
   // Escape: the name as it was
-  if (e.key === "Escape") { const o = User.data(); e.target.value = e.target.closest(".u-acct") ? rowAccount(o, e.target).name || "" : rowChar(o, e.target).name; e.target.blur(); }
+  if (e.key === "Escape") { const o = User.data(); e.target.value = e.target.id === "ac-note-in" ? rowAccount(o, e.target).note || "" : e.target.closest(".u-acct") ? rowAccount(o, e.target).name || "" : rowChar(o, e.target).name; e.target.blur(); }
 });
 onEdit("click", async e => {
   // a character hidden from the view, or shown again

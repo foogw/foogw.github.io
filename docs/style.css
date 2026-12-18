@@ -1643,33 +1643,46 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ch-hero:hover:not(:disabled) { border-color: var(--accent); }
 .ch-hero:disabled { opacity: .35; cursor: default; }
 .ch-hero.got { color: var(--text); border-color: color-mix(in srgb, var(--loc-exp) 55%, var(--line)); background: color-mix(in srgb, var(--loc-exp) 14%, var(--panel)); }
-/* the Hats tab: the festival hats by festival, each a picture with its name; the account's ones lit */
-.hat-group { margin-top: 16px; } .hat-group h3 { margin: 0; font-size: 15px; } .hat-group h3 .dim { font-weight: normal; margin-left: 6px; } .hat-group p { margin: 2px 0 8px; font-size: 13px; }
-.hat-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.hat-one { width: 92px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: inherit; font-size: 12px; line-height: 1.2; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
-.hat-one img { width: 48px; height: 48px; opacity: .35; filter: grayscale(1); }
+/* the Hats tab: a line a festival's group, its hats a picture each; the account's ones lit, the ones to get next framed */
+.hat-wrap { overflow-x: auto; }
+.hat-grid { display: grid; grid-template-columns: max-content repeat(var(--hat-years), max-content); gap: 6px 10px; align-items: center; }
+.hat-y { font-size: 12px; text-align: center; }
+.hat-g { font-size: 14px; font-weight: 600; white-space: nowrap; } .hat-g a { color: inherit; } .hat-g .dim { font-weight: normal; margin-left: 4px; }
+.hat-row { display: flex; gap: 4px; justify-content: center; }
+/* (a hat alone in its year, in a column two wide: as wide as the two) */
+.hat-row .hat-one:only-child { width: 100%; min-width: 72px; }
+.hat-one { width: 72px; height: 72px; padding: 3px; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.hat-one img { width: 64px; height: 64px; opacity: .3; filter: grayscale(1); }
 .hat-one:hover { border-color: var(--accent); }
-.hat-one.got { color: var(--text); border-color: color-mix(in srgb, var(--loc-exp) 55%, var(--line)); background: color-mix(in srgb, var(--loc-exp) 14%, var(--panel)); }
+.hat-one.got { border-color: color-mix(in srgb, var(--loc-exp) 55%, var(--line)); background: color-mix(in srgb, var(--loc-exp) 14%, var(--panel)); }
 .hat-one.got img { opacity: 1; filter: none; }
-.hat-one { position: relative; } .hat-next { border-color: var(--accent); border-style: dashed; } .hat-next img { opacity: .7; filter: none; }
-.hat-tag { position: absolute; top: -8px; right: -4px; padding: 1px 6px; font-size: 10px; font-weight: 600; color: var(--bg); background: var(--accent); border-radius: 999px; }
-/* the Accounts view: the list's counts, New account under it, the account's characters */
-.ac-n { margin-left: auto; font-size: 12px; } .ac-new { padding: 8px 6px 0; } .ac-chars { max-width: 360px; }
-#ac-card .ch-card { justify-content: space-between; }
-/* (the Hats tab: a festival's yearly quests above its hats) */
-.hat-quests { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 22px 0 -6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 14px; }
-.hat-quests label { white-space: nowrap; cursor: pointer; }
-/* the Accounts overview: a row an account */
-.ao[hidden] { display: none; } .ao { margin-top: 14px; } .ao-wrap { overflow-x: auto; }
+.hat-next { border: 2px dashed var(--accent); padding: 2px; } .hat-next img { opacity: .75; filter: none; }
+.hat-quests { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 18px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 14px; }
+.hat-count { font-variant-numeric: tabular-nums; }
+.hat-quests [data-tip] { border-bottom: 1px dotted var(--muted); cursor: help; }
+/* (the counts keep their width as they change) */
+.hat-n { display: inline-block; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; } .hat-g .dim { font-variant-numeric: tabular-nums; }
+.hat-yes { color: var(--loc-exp); font-weight: 700; }
+/* the Accounts view: the accounts' table (a row an account, the picked one marked), New account under it, the picked
+   one's name, its tabs */
+.ac-view[hidden] { display: none; } .ac-view { margin-top: 14px; } .ao-wrap { overflow-x: auto; }
 .ao-table { border-collapse: collapse; font-size: 14px; } .ao-table th, .ao-table td { padding: 7px 14px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; vertical-align: middle; }
 .ao-table thead th { font-size: 12px; font-weight: 600; color: var(--muted); } .ao-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ao-table tbody tr { cursor: pointer; } .ao-table tbody tr:hover { background: var(--panel-2); }
+.ao-table tbody tr.cur { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .ao-next img { width: 28px; height: 28px; vertical-align: middle; margin-right: 2px; }
-.ao-table .ao-c, .ao-table thead th:nth-child(n+7) { text-align: center; } .ao-bell img { width: 22px; height: 22px; vertical-align: middle; }
-/* (the Titles tab: a row a title; the Upgrades tab: a line a thing bought) */
-.ac-titles { border-collapse: collapse; } .ac-titles td { padding: 5px 18px 5px 0; border-bottom: 1px solid var(--line); } .ac-titles .my-num { min-width: 52px; text-align: center; }
-.ac-maxed td:first-child { font-weight: 600; }
-.ac-ups { list-style: none; margin: 0; padding: 0; max-width: 760px; } .ac-ups li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 6px 0; border-bottom: 1px solid var(--line); }
-.ac-ups label { min-width: 330px; cursor: pointer; } .ac-ups .dim { font-size: 13px; } .ac-count { width: 52px; margin-right: 4px; }
+/* (every row as tall as one with hats to get, so a hat ticked, the last of them, leaves the page where it was) */
+.ao-table tbody tr { height: 43px; } .ao-next { min-width: 62px; }
+.ao-table .ao-c, .ao-table thead th:nth-child(n+8) { text-align: center; } .ao-bell img { width: 22px; height: 22px; vertical-align: middle; }
+.ac-new { margin: 10px 0 0; }
+.ac-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 26px 0 0; } .ac-head h2 { margin: 0; font-size: 24px; }
+.ac-chest { margin: 12px 0 0; font-size: 13px; }
+/* an account's Edit tab: a line a thing, its label at the left */
+.ae-table { margin-top: 0; } .u-chars.ae-table tr.u-acct td { padding: 0; border: 0; }
+.ae { max-width: 760px; } .ae-line { display: flex; align-items: center; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.ae-k { flex: none; width: 96px; font-size: 13px; color: var(--muted); } .ae-v { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
+.ae-v input[type=text] { flex: 1; max-width: 420px; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+.u-chars .ae .ae-v input[type=text] { font-weight: normal; font-size: 14px; max-width: 420px; } .ac-all { margin: 0 0 8px; font-size: 14px; } .ac-all .bd-tz { margin-left: 14px; }
 /* the Edit tab's questions above the row: what the row can't show yet, each with its answers as buttons */
 .ch-qs { list-style: none; margin: 10px 0 0; padding: 0; } .ch-qs li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin-top: 6px; }
 .ch-qs-top { margin: 0 0 12px; } .ch-qa { display: flex; flex-wrap: wrap; gap: 6px; } .ch-qa .u-btn { text-decoration: none; }

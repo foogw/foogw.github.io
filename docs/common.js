@@ -937,8 +937,7 @@ function recruitHTML(h) {
 /* ---------- the visitor's progress, per character, kept in this browser only (the Backup page backs it up) ----------
    Kept as {v: 3, accounts: [{id, name, titles: its account titles, reforgedCoinClock: (with the bell) 0 or when the
    Purveyor's coins were last taken, hats: [the festival hats it has, ids of data/hats.js; left out when none],
-   hatQuests: {id of a festival's hat quest: when it was marked done, "2026-11-10T13:16Z"} (done for the year while that is
-   within the festival's latest run), has: [what the account has bought, of USER_ACCT_HAS], panes, materials, mercs: the
+   has: [what the account has bought, of USER_ACCT_HAS], panes, materials, mercs: the
    storage panes, material storage expansions and mercenary hero slots bought (each a whole number, left out at 0), note: the
    player's one line about it, chars: [its characters, in the order shown: {id,
    name, profession: its primary (1 Warrior ... 10 Dervish), elites: [skill ids captured], vanquished: [area ids],
@@ -1320,6 +1319,8 @@ function userToKept(o) {
 // every account a character is on listed (one not listed is added last); the lists' order is the order shown
 function userNormalize(o) {
   o.accounts = o.accounts || [];
+  // (an account's hat quests ticked done, kept for a few days in 2026-12: read, and dropped)
+  for (const a of o.accounts) delete a.hatQuests;
   for (const c of o.chars) {
     c.account = c.account ?? 1;
     if (!o.accounts.some(a => a.id === c.account)) o.accounts.push({ id: c.account });
@@ -1385,8 +1386,7 @@ function userCheck(o) {
       if (badTitles(a.titles)) return `${at}: "titles" should map title ids to the rank reached (a whole number from 1).`;
       if (a.hats !== undefined && !(Array.isArray(a.hats) && a.hats.length && a.hats.every((h, j) => Number.isInteger(h) && h > 0 && h <= USER_HATS && a.hats.indexOf(h) === j)))
         return `${at}: "hats" should list festival hat ids (1 to ${USER_HATS}), each once.`;
-      if (a.hatQuests !== undefined && !(isObj(a.hatQuests) && Object.keys(a.hatQuests).length && Object.entries(a.hatQuests).every(([q, t]) => /^\d+$/.test(q) && typeof t === "string" && !isNaN(Date.parse(t)))))
-        return `${at}: "hatQuests" should map quest ids to when each was marked done.`;
+      if (a.hatQuests !== undefined && !Array.isArray(a.hatQuests) && !isObj(a.hatQuests)) return `${at}: "hatQuests" (from before, no longer kept) should be a list.`;
       if (a.has !== undefined && !(Array.isArray(a.has) && a.has.length && a.has.every((h, j) => USER_ACCT_HAS.includes(h) && a.has.indexOf(h) === j)))
         return `${at}: "has" should list what it has, of ${USER_ACCT_HAS.join(", ")}, each once.`;
       for (const [key, max] of Object.entries(USER_ACCT_COUNTS)) if (a[key] !== undefined && !(Number.isInteger(a[key]) && a[key] > 0 && a[key] <= max))

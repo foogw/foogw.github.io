@@ -15,41 +15,30 @@
   <!-- My Characters' pages, as tabs under its title: what characters are for (About, where a newcomer lands), the accounts,
        the characters one by one, all of them at a glance, their birthdays. About, Accounts and Characters are this page's
        views (characters.js marks the one shown) -->
-  <nav class="pg-tabs"><a href="characters?view=about">About</a><a href="characters?view=accounts">Accounts</a><a href="characters?view=acctover">Accounts overview</a><a href="characters">Characters</a><a href="characters-overview">All character stats</a><a href="characters-birthdays">All birthdays</a></nav>
+  <nav class="pg-tabs"><a href="characters?view=about">About</a><a href="characters?view=accounts">Accounts</a><a href="characters">Characters</a><a href="characters-overview">All character stats</a><a href="characters-birthdays">All birthdays</a></nav>
   <div class="u-broken" id="u-broken" hidden>
     <b>Your saved progress is broken: the site can't read it.</b> See the <a href="backup">Backup</a> page to keep a copy of it and fix it.
   </div>
   <!-- About: what characters give, and an example one to try it with (characters.js draws it) -->
   <section class="ch-about" id="ch-about" hidden></section>
-  <!-- Accounts: the accounts to pick from at the left, the one picked at the right, with its tabs (characters.js draws them) -->
-  <div class="ch-page" id="ch-accounts" hidden>
-    <aside class="ch-side">
-      <div class="ch-side-head"><h2>Accounts</h2></div>
-      <select class="ch-select" id="ac-select" aria-label="Account"></select>
-      <div class="ch-groups" id="ac-list"></div>
-      <div class="ac-new"><button type="button" class="u-btn" id="u-new-account">New account</button></div>
-      <p class="ch-side-foot dim">Kept in this browser only: see <a href="backup">Backup</a>.</p>
-    </aside>
-    <div class="ch-main">
-      <div id="ac-card"></div>
-      <!-- the account's tabs: its characters, its account titles, its festival hats, what it has bought, and Edit: its row
-           (name, bell, order, Delete) and its note -->
-      <div class="ch-tabs" id="ac-tabs" role="tablist"></div>
-      <div id="ac-chars" role="tabpanel"></div>
-      <div id="ac-titles" role="tabpanel" hidden></div>
-      <div id="ac-hats" role="tabpanel" hidden></div>
-      <div id="ac-upgrades" role="tabpanel" hidden></div>
-      <div id="ac-edit" role="tabpanel" hidden>
-        <p class="dim">An account holds its characters, its account titles (shared by them, ticked on a character's Titles tab), its festival
-          hats, what it has bought and its Reforged Coins, counted once it has the bell. A new character goes on an account from the + by its name on
-          Characters. An account is deleted once it has no characters.</p>
-        <table class="u-chars"><tbody id="u-accts"></tbody></table>
-        <div id="ac-note"></div>
-      </div>
+  <!-- Accounts: every account a row at the top, the one picked under it, with its tabs (characters.js draws them) -->
+  <section class="ac-view" id="ch-accounts" hidden>
+    <div id="ac-over"></div>
+    <div class="ac-new"><button type="button" class="u-btn" id="u-new-account">New account</button></div>
+    <div id="ac-card"></div>
+    <!-- the account's tabs: its characters' stats (the All character stats table, its own only), their birthdays (the All birthdays table,
+         likewise), its account titles, its festival hats, what it has bought, and Edit: its name, note, order, a new
+         character, Delete -->
+    <div class="ch-tabs" id="ac-tabs" role="tablist"></div>
+    <div id="ac-chars" role="tabpanel"><p class="dim ac-all">This account's characters. <a href="characters-overview">All character stats</a></p><div id="ov"></div></div>
+    <div id="ac-bdays" role="tabpanel" hidden><p class="dim ac-all">This account's characters. <a href="characters-birthdays">All birthdays</a> <span class="bd-tz" id="bd-tz"></span></p><div id="bd"></div></div>
+    <div id="ac-titles" role="tabpanel" hidden></div>
+    <div id="ac-hats" role="tabpanel" hidden></div>
+    <div id="ac-upgrades" role="tabpanel" hidden></div>
+    <div id="ac-edit" role="tabpanel" hidden>
+      <table class="u-chars ae-table"><tbody id="u-accts"></tbody></table>
     </div>
-  </div>
-  <!-- Accounts overview: every account a row, what it has in columns (characters.js draws it) -->
-  <section class="ao" id="ac-over" hidden></section>
+  </section>
   <!-- the characters to pick from at the left, the one picked at the right -->
   <div class="ch-page" id="ch-view">
     <aside class="ch-side">
@@ -92,6 +81,8 @@
 <script src="data/hats.js"></script>
 <script src="grow.js"></script>
 <script src="characters.js"></script>
+<script src="characters-overview.js"></script>
+<script src="characters-birthdays.js"></script>
 <script src="titles.js"></script>
 </body>
 </html>
