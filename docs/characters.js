@@ -755,8 +755,9 @@ function aboutHTML() {
     <ul>
       <li><b>Tick off</b> its title ranks, elites, missions and dungeons in NM and HM, vanquishes — <b>and see</b> how far it is from completing each title, and from GWAMM, with lists of what's still missing.</li>
       <li><b>Pick its goals</b> on its Goals tab — <b>and the site points out</b> what they still need, wherever that is: an elite on a skill or boss page, a mission, an area to vanquish, a Zaishen daily or bonus week on the <a href="./">front page</a> and <a href="rotations">Rotations</a>.</li>
-      <li><b>Note</b> what /age says, its XP, its heroes and builds — <b>and see</b> what it could do next, today's dailies and events worth its while, and all your characters side by side.</li>
-      <li><b>Add</b> its account — <b>and keep</b> account titles and Reforged Coins across its characters; a top-bar menu switches characters from any page.</li>
+      <li><b>Note</b> what /age says, its XP, its heroes and builds — <b>and see</b> what it could do next, and today's dailies and events worth its while; a top-bar menu switches characters from any page.</li>
+      <li><b>Set up your accounts</b> on the <a href="characters?view=accounts">Accounts</a> tab — <b>and keep</b>, for each one, what its characters share: its account titles, its festival hats (with how to get the missing ones when a festival comes), what it has bought, its Reforged Coins, and goals of its own.</li>
+      <li><b>See it all side by side</b>: every account in one table, every character on <a href="characters-overview">All character stats</a>, and when each was made on <a href="characters-birthdays">All birthdays</a>, which says when asking /age is worth it.</li>
     </ul>
     <p>Kept in this browser only (<a href="backup">Backup</a> moves it).</p>
   </div>
