@@ -72,6 +72,7 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape") { header.querySelectorAll(".grp.open").forEach(g => g.classList.remove("open")); if (header.classList.contains("sheet-open")) header.querySelector(".burger").click(); } });
   // My Characters by the picked character's name, once it has one of its own (not the default Char<id>): read from the
   // progress kept in this browser (common.js's User; this script runs before it), and again when it changes
+  const PROF_KEPT = ["", "w", "r", "mo", "n", "me", "e", "a", "rt", "p", "d"];
   const PROF_PIC = ["Any", "Warrior", "Ranger", "Monk", "Necromancer", "Mesmer", "Elementalist", "Assassin", "Ritualist", "Paragon", "Dervish"];
   // (the icons of the modes a character plays by after its name, as common.js nameIcons)
   const MODES = { presearing: "Pre-Searing", melandru: "Melandru's Accord", dhuum: "Dhuum's Covenant" };
@@ -82,7 +83,9 @@
       // again by common.js)
       const o = JSON.parse(localStorage.getItem("gw-user")) ?? globalThis.starterProgress?.() ?? null, id = +localStorage.getItem("gw-user-char");
       // (version 3 keeps the characters under their accounts, version 2 in one list)
-      const chars = o?.chars ?? o?.accounts?.flatMap(a => (a.chars || []).map(c => ({ ...c, account: a.id }))) ?? [];
+      const kept = o?.chars ?? o?.accounts?.flatMap(a => (a.chars || []).map(c => ({ ...c, account: a.id }))) ?? [];
+      // (a profession is kept by its short name, "rt"; from before, by its number: common.js's profOfKept)
+      const chars = kept.map(c => (typeof c.profession === "string" ? { ...c, profession: Math.max(0, PROF_KEPT.indexOf(c.profession.toLowerCase())) } : c));
       // (in the menu by default, while no one is marked: the first three shown; as common.js's menuDefault)
       if (!chars.some(c => c.inMenu)) { let n = 0; for (const c of chars) if (!c.hidden && n < 3) { c.inMenu = true; n++; } }
       return { chars, cur: chars.find(c => c.id === id) ?? chars[0] };

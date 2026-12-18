@@ -28,6 +28,8 @@ const CAMP_COLOR = ["--accent", "--p-paragon", "--p-ritualist", "--p-elementalis
 // professions by the game's number; 0 is no profession ("Common" for skills)
 const PROFS = ["None", "Warrior", "Ranger", "Monk", "Necromancer", "Mesmer", "Elementalist", "Assassin", "Ritualist", "Paragon", "Dervish"];
 const PROF_ABBR = ["X", "W", "R", "Mo", "N", "Me", "E", "A", "Rt", "P", "D"];
+// a character's profession as kept in its progress: its short name, "rt" (in any case), or, from before, its number; 0: neither
+const profOfKept = p => (typeof p === "string" ? Math.max(0, PROF_ABBR.findIndex((a, i) => i && a.toLowerCase() === p.toLowerCase())) : Number.isInteger(p) && p >= 1 && p <= 10 ? p : 0);
 const profVar = p => `var(--p-${(PROFS[p] || "none").toLowerCase()})`;
 const profImg = p => `img/prof/${p ? PROFS[p] : "Any"}.png`;  // a hero of any profession has the "Any" picture (96px, sized by CSS where shown)
 const profIcon = (p, cls = "qp") => (p ? `<img class="${cls}" src="img/prof/${PROFS[p]}.png" alt="${PROFS[p]}" title="${PROFS[p]}">` : "");
@@ -962,7 +964,7 @@ function recruitHTML(h) {
    it was kept, is read as having Eye of the North], panes, materials, mercs: the
    storage panes, material storage expansions and mercenary hero slots bought (each a whole number, left out at 0), note: the
    player's one line about it, goals: [the ids of the goals it is after or has reached, of ACCT_GOALS; left out when none], chars: [its characters, in the order shown: {id,
-   name, profession: its primary (1 Warrior ... 10 Dervish), elites: [skill ids captured], vanquished: [area ids],
+   name, profession: its primary, by its short name ("w", "r", "mo", "n", "me", "e", "a", "rt", "p", "d"; from before: 1 Warrior ... 10 Dervish), elites: [skill ids captured], vanquished: [area ids],
    missionsNM, missionsHM, dungeonsNM, dungeonsHM: [ids done in that mode], titles: {title id: rank}, modes: the optional game modes
    the character is bound to (and our pre-Searing mark), of USER_MODES, gender: "m" or "f" (for how the site speaks of it,
    left out when not set), hidden: true when kept out of My Characters' list (left out when shown), inMenu: true when listed in the top bar's character menu, to pick from (left out otherwise), example: true for a made-up character (the starter ones, or one from My Characters' About tab; "mock" in older backups), to try the site with (left out otherwise), heroes: [hero ids
@@ -1278,7 +1280,7 @@ function userFromKept(o) {
   o = userFlat(o);
   const chars = o.chars.map(k => {
     const c = { id: k.id, name: k.name, account: k.account ?? 1 };
-    if (k.profession) c.profession = k.profession;
+    if (k.profession) c.profession = profOfKept(k.profession);
     if (k.modes?.length) c.modes = [...k.modes];
     if (k.gender) c.gender = k.gender;
     if (k.hidden) c.hidden = true;
@@ -1320,7 +1322,7 @@ function userFromKept(o) {
 function userToKept(o) {
   const chars = o.chars.map(c => {
     const k = { id: c.id, name: c.name };
-    if (c.profession) k.profession = c.profession;
+    if (c.profession) k.profession = PROF_ABBR[c.profession].toLowerCase();
     if (c.modes?.length) k.modes = Object.keys(USER_MODES).filter(m => c.modes.includes(m));
     if (c.gender) k.gender = c.gender;
     if (c.hidden) k.hidden = true;
@@ -1473,7 +1475,7 @@ function userCheck(o) {
       if (c.account !== undefined && !isId(c.account)) return `${at}: "account" should be an account's id.`;
     } else {
       if (!isId(c.account)) return `${at}: "account" should be an account's id.`;
-      if (c.profession !== undefined && !(Number.isInteger(c.profession) && c.profession >= 1 && c.profession <= 10)) return `${at}: "profession" should be 1 (Warrior) to 10 (Dervish).`;
+      if (c.profession !== undefined && !profOfKept(c.profession)) return `${at}: "profession" should be one of ${PROF_ABBR.slice(1).map(a => `"${a.toLowerCase()}"`).join(", ")} (or, as before, 1 for Warrior to 10 for Dervish).`;
       if (c.modes !== undefined && !(Array.isArray(c.modes) && c.modes.every(m => USER_MODES[m]) && new Set(c.modes).size === c.modes.length)) return `${at}: "modes" should list game modes of ${Object.keys(USER_MODES).join(", ")}, each once.`;
       if (c.gender !== undefined && !["m", "f"].includes(c.gender)) return `${at}: "gender" should be "m" or "f".`;
       if (c.hidden !== undefined && c.hidden !== true) return `${at}: "hidden" should be true (or left out).`;
