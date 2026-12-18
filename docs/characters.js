@@ -466,8 +466,9 @@ const charRow = (o, c, cur) => { const sib = o.chars.filter(x => x.account === c
 const ACCT = "chars.acct", ATABS = [["chars", "Character stats", "ac-chars"], ["bdays", "Birthdays", "ac-bdays"], ["titles", "Titles", "ac-titles"], ["goals", "Goals", "ac-goals"], ["hats", "Hats", "ac-hats"], ["upgrades", "Upgrades", "ac-upgrades"], ["edit", "Edit", "ac-edit"]], ATAB = "chars.atab";
 let acctId = (() => { try { return +localStorage.getItem(ACCT) || 0; } catch { return 0; } })();
 let atab = (() => { try { const t = localStorage.getItem(ATAB); return ATABS.some(x => x[0] === t) ? t : "chars"; } catch { return "chars"; } })();
-// (a tab asked for in the address: characters?view=accounts&tab=hats)
-{ const q = new URLSearchParams(location.search), t = q.get("tab");
+// (a tab asked for in the address, and an account: characters?view=accounts&tab=hats&acct=2)
+{ const q = new URLSearchParams(location.search), t = q.get("tab"), id = +q.get("acct");
+  if (view === "accounts" && id) { acctId = id; q.delete("acct"); history.replaceState(null, "", `${location.pathname}?${q}`); }
   if (view === "accounts" && ATABS.some(x => x[0] === t)) { atab = t; try { localStorage.setItem(ATAB, t); } catch { /* storage blocked */ } q.delete("tab"); history.replaceState(null, "", `${location.pathname}?${q}`); } }
 const acctPicked = (o, cur) => o.accounts.find(a => a.id === acctId) || o.accounts.find(a => a.id === cur.account) || o.accounts[0];
 const acctPick = id => { acctId = id; try { localStorage.setItem(ACCT, id); } catch { /* storage blocked */ } };
@@ -551,8 +552,11 @@ function hatsHTML(a) {
   const lines = !cur ? "" : now >= w[1] ? `<div>Exchange ${an} ${esc(cur.token)} you still hold with ${who} for ${what(0)}.</div>`
     : `${cur.task ? `<div>${text(cur.task)}${cur.finales ? finale() : ""}</div>` : ""}${cur.quests.map((q, i) => { const [items, npc, towns] = cur.needs[q];
       return `<div>Trade ${esc(items)} with ${esc(npc)} in ${towns.map(townLink).join(" or ")} for ${an} ${esc(cur.token)}, and exchange it with ${who} for ${what(i)}. <a class="dim" href="${HREF.quest(q)}">${esc(QUESTS[q]?.name || `Quest ${q}`)}</a></div>`; }).join("")}`;
-  const quests = cur ? `<div class="hat-quests"><div><a href="events">${esc(cur.name)}</a> ${when}:</div>${lines}</div>` : "";
-  return `<div class="ch-tab-head"><span><b class="hat-n">${got.size}</b> <span class="dim">/ ${HATS.hats.length} festival hats, shared by the account's characters. Click one it has${cur ? `; framed: the ones to get at ${esc(cur.name)}` : ""}.</span></span></div>
+  // (this year's had, marked: the front page's reminder of the festival stops for the account; a click takes it back)
+  const year = cur && w[0].getUTCFullYear(), isDone = cur && a.hatsDone?.[cur.key] === year;
+  const done = cur && hatsMissing(a, cur) ? ` <button type="button" class="u-btn hat-done" data-hat-done="${cur.key}:${year}" aria-pressed="${isDone}" title="${isDone ? "Marked: this account has had this year's. Click to take it back" : "Mark it once this account has had this year's: the front page stops reminding you of it"}">${isDone ? "✓ " : ""}Done for ${year}</button>` : "";
+  const quests = cur ? `<div class="hat-quests"><div class="hat-head"><span><a href="events">${esc(cur.name)}</a> ${when}:</span>${done}</div>${lines}</div>` : "";
+  return `<div class="ch-tab-head"><span><b class="hat-n">${got.size}</b> <span class="dim">/ ${HATS.hats.length} festival hats, shared by the account's characters. Click one it has.</span></span></div>
     <div class="hat-wrap"><div class="hat-grid" style="--hat-years: ${years.length + 1}"><div></div>${years.map(y => `<div class="hat-y dim">${y}</div>`).join("")}<div></div>${HATS.groups.map((g, i) => { const hs = HATS.hats.filter(h => h.group === i);
       return `<div class="hat-g" tabindex="0" data-tip="${esc(g.how)}">${esc(g.name).replace(/^[^:]+/, n => `<a href="events">${n}</a>`)} <span class="dim">${hs.filter(h => got.has(h.id)).length} / ${hs.length}</span></div>${years.map(y => `<div class="hat-row">${hs.filter(h => h.year === y).map(btn).join("")}</div>`).join("")}${bagTile(g, i)}`; }).join("")}</div></div>${quests}`;
 }
@@ -669,6 +673,10 @@ $("ac-hats").addEventListener("click", e => {
   const b = e.target.closest("[data-hat]");
   if (b) editAcct(a => { const id = +b.dataset.hat, hs = new Set(a.hats || []); if (hs.has(id)) hs.delete(id); else hs.add(id);
     if (hs.size) a.hats = [...hs].sort((x, y) => x - y); else delete a.hats; });
+  const d = e.target.closest("[data-hat-done]");
+  if (d) editAcct(a => { const [k, y] = d.dataset.hatDone.split(":"), m = { ...a.hatsDone };
+    if (m[k] === +y) delete m[k]; else m[k] = +y;
+    if (Object.keys(m).length) a.hatsDone = m; else delete a.hatsDone; });
 });
 // (the time to the festival's start, on the Hats tab: counted down each second)
 setInterval(() => { if ($("ac-hats").hidden) return;

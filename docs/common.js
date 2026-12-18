@@ -889,6 +889,10 @@ function eventWindow(e, now = new Date()) {
     if (now < w[1]) return w;
   }
 }
+// an account's festival hats (data/hats.js, where it is read): is one of a festival's still to get; and is the festival,
+// in its window w, still to do this year: one to get, and the account not marked done for the year it starts in
+const hatsMissing = (a, ev) => ev.rank.some(id => !(a.hats || []).includes(id));
+const hatsDue = (a, ev, w) => hatsMissing(a, ev) && a.hatsDone?.[ev.key] !== w[0].getUTCFullYear();
 // the time to an event's start or end, of "now" (a picked day's, on the front page): under two days counted down,
 // "in 41:07:30" (each second, by the ticker below; reached: "eventreached", for the page to draw again), else in words
 const eventClock = ms => { const p = n => String(Math.floor(n)).padStart(2, "0"); return `${p(ms / 36e5)}:${p(ms % 36e5 / 6e4)}:${p(ms % 6e4 / 1e3)}`; };
@@ -953,6 +957,7 @@ function recruitHTML(h) {
 /* ---------- the visitor's progress, per character, kept in this browser only (the Backup page backs it up) ----------
    Kept as {v: 3, accounts: [{id, name, titles: its account titles, reforgedCoinClock: (with the bell) 0 or when the
    Purveyor's coins were last taken, hats: [the festival hats it has, ids of data/hats.js; left out when none],
+   hatsDone: {a festival with hats (USER_HAT_EVENTS): the year the account last had what it gives; another year: not yet},
    has: [what the account has bought, of USER_ACCT_HAS; always kept, empty too: one with none, from before
    it was kept, is read as having Eye of the North], panes, materials, mercs: the
    storage panes, material storage expansions and mercenary hero slots bought (each a whole number, left out at 0), note: the
@@ -1362,7 +1367,8 @@ const accountName = a => a.name || `Account ${a.id}`;
 // the festival hats there are (data/hats.js: ids 1 to this); what an account can have bought, ticked (has) and
 // counted (at most); an account's keys
 const USER_HATS = 37, USER_ACCT_HAS = ["eotn", "bmp", "kits", "rations", "anniversary"], USER_ACCT_COUNTS = { panes: 9, materials: 9, mercs: 8 };
-const USER_ACCT_KEYS = ["id", "name", "titles", "reforgedCoinClock", "hats", "hatQuests", "has", "panes", "materials", "mercs", "note", "goals"];
+const USER_HAT_EVENTS = ["dragon", "halloween", "wintersday", "canthan"];  // (the festivals with hats: data/hats.js, their keys)
+const USER_ACCT_KEYS = ["id", "name", "titles", "reforgedCoinClock", "hats", "hatsDone", "hatQuests", "has", "panes", "materials", "mercs", "note", "goals"];
 // an account's goals, to pick from (its Goals tab, characters.js): each worked out from what is kept: its account
 // titles (titles: all of them maxed; any: one of them), its festival hats, its chest's panes
 const ACCT_GOALS = [
@@ -1426,6 +1432,8 @@ function userCheck(o) {
       if (badTitles(a.titles)) return `${at}: "titles" should map title ids to the rank reached (a whole number from 1).`;
       if (a.hats !== undefined && !(Array.isArray(a.hats) && a.hats.length && a.hats.every((h, j) => Number.isInteger(h) && h > 0 && h <= USER_HATS && a.hats.indexOf(h) === j)))
         return `${at}: "hats" should list festival hat ids (1 to ${USER_HATS}), each once.`;
+      if (a.hatsDone !== undefined && !(isObj(a.hatsDone) && Object.keys(a.hatsDone).length && Object.entries(a.hatsDone).every(([k, y]) => USER_HAT_EVENTS.includes(k) && Number.isInteger(y) && y >= 2005 && y <= 9999)))
+        return `${at}: "hatsDone" should map a festival (${USER_HAT_EVENTS.join(", ")}) to the year its hats were last had.`;
       if (a.hatQuests !== undefined && !Array.isArray(a.hatQuests) && !isObj(a.hatQuests)) return `${at}: "hatQuests" (from before, no longer kept) should be a list.`;
       if (a.has !== undefined && !(Array.isArray(a.has) && a.has.every((h, j) => USER_ACCT_HAS.includes(h) && a.has.indexOf(h) === j)))
         return `${at}: "has" should list what it has, of ${USER_ACCT_HAS.join(", ")}, each once.`;

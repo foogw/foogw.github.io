@@ -5,16 +5,17 @@
 // calendar's, game/calendar.js; token: what each quest gives; collectors: who exchanges it (and where, an area id, when not
 // where the quests are given); needs: what each quest asks for, who gives it, where (area ids);
 // task: how its hat is had, where no quest gives it (hand-written text, as common.js's text reads), and its finales (the first, UTC, minutes between, how many); bag: what a token buys once every hat of the event is had), and its rank the order to get them in, best first (ours); a hat's year is the one it first came in.
+// key: its name in an account's "hatsDone" (common.js: USER_HAT_EVENTS, frozen); hat: the hat that stands for it, by Today on the front page.
 // The pictures (img/hats) are the Guild Wars Wiki's.
 const HATS = {
  "events": [
-  { "name": "Dragon Festival", "event": 6, "token": "Imperial Mask Token", "collectors": [["Imperial Supply Master Kagno"]], "quests": [100688], "needs": { "100688": ["250 Victory Tokens", "Noblewoman Sun Li", [242]] }, "tokens": 1, "rank": [8, 2, 3, 4, 5, 6, 7],
+  { "name": "Dragon Festival", "key": "dragon", "hat": 3, "event": 6, "token": "Imperial Mask Token", "collectors": [["Imperial Supply Master Kagno"]], "quests": [100688], "needs": { "100688": ["250 Victory Tokens", "Noblewoman Sun Li", [242]] }, "tokens": 1, "rank": [8, 2, 3, 4, 5, 6, 7],
     "bag": { "name": "Dragon Festival Grab Bag", "icon": "img/hats/dragon-festival-grab-bag.png", "what": "5 Battle Isle Iced Teas, 5 Delicious Cakes or 5 Party Beacons: 250 points of Drunkard, Sweet Tooth or Party Animal" } },
-  { "name": "Halloween", "event": 11, "token": "Ghoulish Accessory Token", "collectors": [["Erulis", 55], ["Aahtan", 449]], "quests": [101121, 100868], "needs": { "101121": ["50 Candy Corn", "Gul Terror", [55]], "100868": ["50 Pumpkin Cookies", "Malavaka", [449]] }, "tokens": 2, "rank": [9, 16, 15, 21, 10, 11, 12, 13, 14, 17, 18, 19, 20],
+  { "name": "Halloween", "key": "halloween", "hat": 9, "event": 11, "token": "Ghoulish Accessory Token", "collectors": [["Erulis", 55], ["Aahtan", 449]], "quests": [101121, 100868], "needs": { "101121": ["50 Candy Corn", "Gul Terror", [55]], "100868": ["50 Pumpkin Cookies", "Malavaka", [449]] }, "tokens": 2, "rank": [9, 16, 15, 21, 10, 11, 12, 13, 14, 17, 18, 19, 20],
     "bag": { "name": "Ghoulish Grab Bag", "icon": "img/hats/ghoulish-grab-bag.png", "what": "10 Spooky Tonics: 250 Party Animal points" } },
-  { "name": "Wintersday", "event": 13, "token": "Frozen Accessory Token", "collectors": [["Brrrtie"], ["Krisp"]], "quests": [101087, 101289], "needs": { "101087": ["100 Candy Cane Shards", "Krunch", [55, 449]], "101289": ["99 Candy Cane Shards", "Brrrnadette", [55, 449]] }, "tokens": 2, "rank": [22, 30, 31, 23, 24, 25, 26, 27, 28, 29, 32, 33, 34, 35, 36, 37],
+  { "name": "Wintersday", "key": "wintersday", "hat": 22, "event": 13, "token": "Frozen Accessory Token", "collectors": [["Brrrtie"], ["Krisp"]], "quests": [101087, 101289], "needs": { "101087": ["100 Candy Cane Shards", "Krunch", [55, 449]], "101289": ["99 Candy Cane Shards", "Brrrnadette", [55, 449]] }, "tokens": 2, "rank": [22, 30, 31, 23, 24, 25, 26, 27, 28, 29, 32, 33, 34, 35, 36, 37],
     "bag": { "name": "Wintersday Grab Bag", "icon": "img/hats/wintersday-grab-bag.png", "what": "5 Battle Isle Iced Teas, 5 Delicious Cakes or 5 Party Beacons (250 points of Drunkard, Sweet Tooth or Party Animal), or, rarely, a Miniature Polar Bear: the one worth the most by far, so never skip these two quests" } },
-  { "name": "Canthan New Year", "event": 1, "quests": [], "task": "The Lion Mask: be in {area:242} (or its Boardwalk) when the celestial animal arrives at a finale. Everyone there gets one, however the feast went.",
+  { "name": "Canthan New Year", "key": "canthan", "hat": 1, "event": 1, "quests": [], "task": "The Lion Mask: be in {area:242} (or its Boardwalk) when the celestial animal arrives at a finale. Everyone there gets one, however the feast went.",
     "finales": { "first": [2, 6, "08:01"], "every": 180, "count": 9 }, "tokens": 1, "rank": [1] }
  ],
  "groups": [

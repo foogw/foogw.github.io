@@ -1659,6 +1659,9 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .hat-bagtile { width: 72px; height: 72px; display: grid; place-items: center; margin-left: 10px; } .hat-bagtile img { width: 64px; height: 64px; }
 .hat-quests { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 18px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 14px; }
 .hat-count, .ev-count { font-variant-numeric: tabular-nums; }
+/* (the festival's line: as tall with its Done button as without, so nothing moves when it goes) */
+.hat-head { display: flex; align-items: center; min-height: 32px; }
+.hat-done { margin-left: 8px; } .hat-done[aria-pressed=true] { color: var(--accent); }
 .hat-quests [data-tip] { border-bottom: 1px dotted var(--muted); cursor: help; }
 /* (the counts keep their width as they change) */
 .hat-n { display: inline-block; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; } .hat-g .dim { font-variant-numeric: tabular-nums; }

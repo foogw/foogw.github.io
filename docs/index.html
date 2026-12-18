@@ -36,9 +36,9 @@
   .ev-k { color: var(--muted); }  /* ("On now:", before the first event's name) */
   .ev + .ev { margin-top: 8px; }
   /* (an account's coins all waiting: three coins by Today's heading, no room taken) */
-  .cf-note { display: inline-flex; align-self: center; gap: 1px; margin-left: 4px; } .cf-note[hidden] { display: none; } .cf-note:not([hidden]) + .cf-note { margin-left: -8px; } .cf-note img { width: 16px; height: 16px; display: block; }
-  .cf-late img { animation: cf-fade 3s ease-in-out infinite; } @keyframes cf-fade { 50% { opacity: .25; } }
-  @media (prefers-reduced-motion: reduce) { .cf-late img { animation: none; } }
+  .cf-note { display: inline-flex; align-self: center; gap: 1px; margin-left: 4px; } .cf-note[hidden] { display: none; } .cf-note:not([hidden]) ~ .cf-note { margin-left: -8px; } .cf-note img { width: 16px; height: 16px; display: block; }
+  .cf-late img, .cf-ending img { animation: cf-fade 3s ease-in-out infinite; } @keyframes cf-fade { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .cf-late img, .cf-ending img { animation: none; } }
   .ev-card b a { color: var(--text); }
   .ev-card .ev-when { color: var(--muted); font-size: 13px; margin-left: 2px; }
   .ev-card p { margin: 2px 0 0; font-size: 14px; }
@@ -63,7 +63,7 @@
 
   <div class="sections" id="sections">
     <div id="ev-now"></div>
-    <h2 id="td-h2">Today <a class="cf-note" id="coins-full" href="characters?view=accounts" hidden></a><a class="cf-note" id="bd-ask" href="characters-birthdays?sort=check" hidden></a><a class="h-more" href="rotations">Full rotations →</a></h2>
+    <h2 id="td-h2">Today <a class="cf-note" id="hat-due" hidden></a><a class="cf-note" id="coins-full" href="characters?view=accounts" hidden></a><a class="cf-note" id="bd-ask" href="characters-birthdays?sort=check" hidden></a><a class="h-more" href="rotations">Full rotations →</a></h2>
     <div class="today" id="today"></div>
     <div id="ev-next"></div>
     <div class="rnd-maps" id="rnd-maps"></div>
@@ -83,6 +83,7 @@
 <script src="data/bosses.js"></script>
 <script src="game/calendar.js"></script>
 <script src="data/calendar.js"></script>
+<script src="data/hats.js"></script>
 <script src="data/nicholas.js"></script>
 <script src="data/depths.js"></script>
 <script src="data/routing.js"></script>
@@ -156,7 +157,7 @@ setInterval(renderToday, 30000);
 // another day picked (kept in the address, ?d=2026-11-20): the day's rotations, events and maps drawn for it; a search
 // in progress is cleared, so the day shows
 const pickDay = d => { const p = new URLSearchParams(location.search); if (d) p.set("d", d); else p.delete("d"); p.delete("q");
-  history.replaceState(null, "", location.pathname + (p.size ? "?" + p : "")); if ($("q").value) { $("q").value = ""; render(); } renderToday(); renderEvents(); renderMaps(); };
+  history.replaceState(null, "", location.pathname + (p.size ? "?" + p : "")); if ($("q").value) { $("q").value = ""; render(); } renderToday(); renderEvents(); renderHat(); renderMaps(); };
 $("td-date").addEventListener("change", () => pickDay($("td-date").value));
 $("td-now").addEventListener("click", () => pickDay(""));
 // the picked character or its progress changed (in another tab): today's marks drawn again
@@ -180,6 +181,31 @@ function renderEvents() {
 renderEvents();
 setInterval(renderEvents, 60000);
 addEventListener("eventreached", renderEvents);
+// a festival with hats on now (Canthan New Year: its finales' day, the only time its mask is given), and an account
+// that still has one of its hats to get and isn't marked done for the year (the Hats tab): the festival's hat by
+// Today's heading, before the coin, a link to that account's Hats tab; fading in and out in the festival's last day
+function renderHat() {
+  const now = NOW(), el = $("hat-due");  // (the picked day's, as the events above are)
+  const span = ev => { const w = eventWindow(EVENTS[ev.event], new Date(now)), f = ev.finales;
+    if (!f) return [w, +w[0], +w[1]];
+    const [h, m] = f.first[2].split(":").map(Number), first = Date.UTC(w[1].getUTCFullYear(), f.first[0] - 1, f.first[1], h, m);
+    return [w, first, first + (f.count - 1) * f.every * 6e4]; };
+  const on = User.broken() || !User.stored() ? null : HATS.events.map(ev => [ev, ...span(ev)]).find(([, , from, to]) => now >= from && now < to);
+  const due = on ? User.data().accounts.filter(a => hatsDue(a, on[0], on[1])) : [];
+  el.hidden = !due.length;
+  if (!due.length) return;
+  const [ev, , , to] = on, left = to - now, hat = HATS.hats.find(h => h.id === ev.hat);
+  el.href = `characters?view=accounts&tab=hats&acct=${due[0].id}`;
+  el.classList.toggle("cf-ending", left < 864e5);
+  if (el.dataset.hat !== String(ev.hat)) { el.dataset.hat = ev.hat; el.innerHTML = `<img src="${hat.icon}" alt="">`; }  // (kept, so the fade is not restarted)
+  const tip = `${ev.name} is on, for ${left < 2 * 864e5 ? eventClock(left) : eventAway(left).replace(/^in /, "")} more: ${due.length} account${due.length > 1 ? "s" : ""} still to get ${due.length > 1 ? "their" : "its"} hat${ev.tokens > 1 ? "s" : ""} of this year`;
+  el.dataset.tip = tip; el.setAttribute("aria-label", tip);
+  const shown = document.querySelector(".tip");
+  if (shown && !shown.hidden && el.matches(":hover, :focus")) shown.textContent = tip;
+}
+renderHat();
+setInterval(renderHat, 1000);
+addEventListener("userchange", renderHat);
 // the accounts whose Reforged Coins are all waiting (the Purveyor holds no more than three: the next ones are lost until
 // these are taken): a coin by Today's heading, a link to Accounts, who and why on hover; none, or no bell: nothing
 function renderCoins() {
