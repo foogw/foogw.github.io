@@ -1856,6 +1856,8 @@ a.rep.now::after { content: "⚡"; }
 .ask-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .ask .u-btn:focus { outline: 2px solid var(--accent); outline-offset: 2px; }  /* (shown after a click too: Enter does the one ringed) */
 .ask-danger { color: #fff; background: var(--sac); border-color: var(--sac); }
+/* (held, in a dialog: the button is red already, so the fill is dark, to show against it) */
+.ask-danger.u-hold::before { background: rgb(0 0 0 / .5); }
 .ask-input { display: block; width: 100%; box-sizing: border-box; margin: 10px 0 2px; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
 /* (any character picked from the list of them all, common.js's pickChar: a search box over them, by account) */
 .ask.pc { max-width: calc(100vw - 32px); box-sizing: border-box; padding: 22px 24px; }

@@ -957,7 +957,7 @@ onEdit("click", async e => {
   const c0 = rowChar(User.data(), e.target);
   const o0 = User.data(), last = c0 && o0.chars.length < 2;
   const lastSaid = last && (acctKept(o0) ? "The example character was the only one: a blank character takes its place, your accounts stay." : "The example character was all there is: a fresh start.");
-  if (!c0 || !c0.hidden || (last && !c0.example) || !await ask({ title: `Delete "${c0.name}"?`, body: lastSaid || `And all its progress (${charCounts(c0)}). This can't be undone.`, ok: "Delete", danger: true, focus: "cancel" })) return;
+  if (!c0 || !c0.hidden || (last && !c0.example) || !await ask({ title: `Delete "${c0.name}"?`, body: lastSaid || `And all its progress (${charCounts(c0)}). This can't be undone.`, ok: "Hold to delete", hold: 2000, danger: true, focus: "cancel" })) return;
   removeChar(c0.id, true);
 });
 // anything of the player's own on the accounts, that a last example character's deletion should keep

@@ -973,15 +973,16 @@ const readOnly = () => { try { return localStorage.getItem(READ_ONLY_KEY) === "1
    Cancel, a click outside does nothing. A promise of true (the action) or false; one at a time (another asked meanwhile:
    false). With no cancel, it's a notice: its one button, and a click outside closes it too (false). With input
    ({placeholder, maxlength, value}), a text box, focused, Enter doing the action: a promise of what was typed, trimmed
-   (or null for Cancel). */
+   (or null for Cancel). With hold (milliseconds), the action's button does it only once held that long: a click does
+   nothing. */
 let asking = null;
-function ask({ title, body = "", html = "", ok = "OK", cancel = "Cancel", danger = false, focus = "ok", tone = "", input = null }) {
+function ask({ title, body = "", html = "", ok = "OK", cancel = "Cancel", danger = false, focus = "ok", tone = "", input = null, hold = 0 }) {
   if (asking) return Promise.resolve(input ? null : false);
   const back = document.activeElement, d = document.createElement("dialog");
   d.className = `ask${tone ? ` ${tone}` : ""}`;
   d.setAttribute("aria-labelledby", "ask-t");
   const box = input ? `<input type="text" class="ask-input" maxlength="${input.maxlength || 40}" placeholder="${esc(input.placeholder || "")}" value="${esc(input.value || "")}" aria-label="${esc(input.placeholder || title)}">` : "";
-  d.innerHTML = `<b id="ask-t">${esc(title)}</b>${body ? `<p class="ask-body">${esc(body)}</p>` : ""}${html}${box}<div class="ask-btns">${cancel ? `<button type="button" class="u-btn" data-ask="0">${esc(cancel)}</button>` : ""}<button type="button" class="u-btn${danger ? " ask-danger" : ""}" data-ask="1">${esc(ok)}</button></div>`;
+  d.innerHTML = `<b id="ask-t">${esc(title)}</b>${body ? `<p class="ask-body">${esc(body)}</p>` : ""}${html}${box}<div class="ask-btns">${cancel ? `<button type="button" class="u-btn" data-ask="0">${esc(cancel)}</button>` : ""}<button type="button" class="u-btn${danger ? " ask-danger" : ""}${hold ? ` u-hold${danger ? " danger" : ""}` : ""}" ${hold ? "data-ask-hold" : 'data-ask="1"'}>${esc(ok)}</button></div>`;
   document.body.append(d);
   return asking = new Promise(res => {
     const done = v => { const typed = input ? d.querySelector(".ask-input").value.trim() : null; d.close(); d.remove(); asking = null; back?.focus?.(); res(input ? (v ? typed : null) : v); };
@@ -992,6 +993,16 @@ function ask({ title, body = "", html = "", ok = "OK", cancel = "Cancel", danger
       else if (!cancel && e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) done(false);
     });
     d.addEventListener("cancel", e => { e.preventDefault(); done(false); });
+    // (hold: its button acts only once held that long, by the pointer or by Enter or Space, the fill creeping across it
+    // meanwhile; let go sooner, nothing happens)
+    if (hold) { const b = d.querySelector("[data-ask-hold]"); let timer = null;
+      const stop = () => { clearTimeout(timer); timer = null; b.style.setProperty("--t", "0s"); b.style.setProperty("--hold", "0%"); };
+      const start = () => { if (timer) return; b.style.setProperty("--t", `${hold}ms`); b.style.setProperty("--hold", "100%"); timer = setTimeout(() => { stop(); done(true); }, hold); };
+      b.addEventListener("pointerdown", e => { if (e.button) return; try { b.setPointerCapture(e.pointerId); } catch { /* no such pointer */ } start(); });
+      for (const ev of ["pointerup", "pointercancel", "lostpointercapture", "blur"]) b.addEventListener(ev, stop);
+      b.addEventListener("contextmenu", e => e.preventDefault());
+      b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!e.repeat) start(); } });
+      b.addEventListener("keyup", e => { if (e.key === "Enter" || e.key === " ") stop(); }); }
     if (input) d.querySelector(".ask-input").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); done(true); } });
     d.showModal();
     (input ? d.querySelector(".ask-input") : d.querySelector(focus === "cancel" && cancel ? '[data-ask="0"]' : '[data-ask="1"]')).focus();
