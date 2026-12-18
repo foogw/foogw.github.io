@@ -466,16 +466,17 @@ const nameIcons = c => modeIcons(nameModes(c));
 // (one piece, so a flex row keeps the space between the name and the icons)
 const charLabel = c => `<span class="ch-name">${esc(c.name)}${nameIcons(c)}</span>`;
 const charPill = (c, x = "") => `<a class="c-pill" href="characters" data-go="${c.id}"><img src="${profImg(c.profession || 0)}" alt="">${charLabel(c)}${x ? `<span class="dim">${esc(x)}</span>` : ""}</a>`;
-document.addEventListener("click", e => { const a = e.target.closest?.("[data-go]"); if (a && typeof User !== "undefined") User.pick(+a.dataset.go); });
+// (and My data shows the character, not its account: characters.js's AMODE)
+document.addEventListener("click", e => { const a = e.target.closest?.("[data-go]"); if (a && typeof User !== "undefined") { User.pick(+a.dataset.go); try { localStorage.setItem("chars.amode", "char"); } catch { /* storage blocked */ } } });
 // what a character's goals still need of a thing, said short ("" when nothing: done, or no goal of its is after it):
 // a mission or dungeon not done in NM or HM (said which), an area not vanquished, an elite not captured, a Checklist
 // item (an elite area not cleared), by its id (goalNeed, mytitles.js; nothing where that isn't loaded)
 const modesLeft = (c, part, id) => { const d = c[part][id] || 0; return [!(d & 1) && "NM", !(d & 2) && "HM"].filter(Boolean).join(", "); };
 const NEEDS = Object.fromEntries(["mission", "dungeon", "vanquish", "elite", "check"].map(k => [k, (c, id) => (typeof goalNeed === "function" ? goalNeed(k, c, id) : "")]));
-// the characters whose needs the site lists (the to-do links, their hover cards, the pills on the pages): all but the
-// hidden ones, each asked by its goals; null with no progress kept
-const goalChars = () => (User.broken() ? null : User.data().chars.filter(c => !c.hidden));
-// any character picked from a list (a dialog: a search box over every character, by account; hidden ones too, dimmed):
+// the characters whose needs the site lists (the to-do links, their hover cards, the pills on the pages): each
+// asked by its goals; null with no progress kept
+const goalChars = () => (User.broken() ? null : User.data().chars);
+// any character picked from a list (a dialog: a search box over every character, by account):
 // each account in a box of its own, the boxes side by side; a promise of its id, or null (Escape, Cancel, a click outside). cur: the one marked in the list
 function pickChar(title, cur = null) {
   if (asking || User.broken()) return Promise.resolve(null);
@@ -496,7 +497,7 @@ function pickChar(title, cur = null) {
       const head = `<div class="pc-acct">${esc(an)}</div>`;
       const col = cols.reduce((m, c) => (c.h < m.h ? c : m));
       col.h += cs.length + 1.6;
-      col.html += `<div class="pc-box">${head}<div class="pc-grp">${cs.map(c => `<button type="button" class="gchar${c.id === cur ? " cur" : ""}${c.hidden ? " pc-hidden" : ""}" data-pc="${c.id}"><img src="${profImg(c.profession)}" alt=""><span class="ch-name">${esc(c.name)}${nameIcons(c)}</span></button>`).join("")}</div></div>`; }
+      col.html += `<div class="pc-box">${head}<div class="pc-grp">${cs.map(c => `<button type="button" class="gchar${c.id === cur ? " cur" : ""}" data-pc="${c.id}"><img src="${profImg(c.profession)}" alt=""><span class="ch-name">${esc(c.name)}${nameIcons(c)}</span></button>`).join("")}</div></div>`; }
     list.innerHTML = cols.some(c => c.html) ? `<div class="pc-cols">${cols.map(c => `<div class="pc-col">${c.html}</div>`).join("")}</div>` : '<p class="dim pc-none">No character by that.</p>'; };
   draw(); document.body.append(d);
   const val = b => +b.dataset.pc;
@@ -528,7 +529,7 @@ addEventListener("userchange", () => { for (const p of document.querySelectorAll
 // a daily that's quick or cheap, marked with a star after its name, the why on the star's hover; apart from whether a
 // character's goals need it, which is the link's own colour: Augury Rock, the Doppelganger alone; Zen Daijun (the explorable
 // area, 246), where a party of Canthan characters alone (An Unwelcome Guest done, Winds of Change not under way)
-// vanquishes by killing or charming one animal, so your Canthan characters (not pre-Searing, hidden or not, whatever they
+// vanquishes by killing or charming one animal, so your Canthan characters (not pre-Searing, whatever they
 // aim at, vanquished it or not) are listed (QUICK_LIST); Nicholas Sandford's Charr Carving days, the chance to get rid of them
 const QUICK = {
   mission: { 38: () => "Quick Zaishen mission: the Doppelganger" },
@@ -551,7 +552,7 @@ const VANGUARD_COLOR = { Bounty: "#e0564a", Rescue: "#5ab0f0", Annihilation: "#c
 const questSpots = q => q.spots?.map(s => ({ x: s.at[0], y: s.at[1], name: s.name, color: VANGUARD_COLOR[(q.name.match(/^Vanguard (\w+):/) || [])[1]] }));
 // a Vanguard quest's link (text: its name, or a shorter one), starred or dimmed by which it is
 const vanguardLink = (id, text) => slowLink(LINK.quest(id, text), "vanguard", id) + quickStar(quickNote("vanguard", id));
-// the star's titled list of characters for its card (hidden ones too, not pre-Searing): Augury Rock's Available for, the
+// the star's titled list of characters for its card (not pre-Searing): Augury Rock's Available for, the
 // characters that did it in NM or HM, so can enter it; Zen Daijun's Canthan characters; the Charr Carvings' accounts
 // with a pre-Searing character (no profession icon); nothing with none
 const shownCharsOf = () => (User.broken() ? [] : User.data().chars.filter(c => !isPreSearing(c)));
@@ -967,7 +968,7 @@ function recruitHTML(h) {
    name, profession: its primary, by its short name ("w", "r", "mo", "n", "me", "e", "a", "rt", "p", "d"; from before: 1 Warrior ... 10 Dervish), elites: [skill ids captured], vanquished: [area ids],
    missionsNM, missionsHM, dungeonsNM, dungeonsHM: [ids done in that mode], titles: {title id: rank}, modes: the optional game modes
    the character is bound to (and our pre-Searing mark), of USER_MODES, gender: "m" or "f" (for how the site speaks of it,
-   left out when not set), hidden: true when kept out of My Characters' list (left out when shown), inMenu: true when listed in the top bar's character menu, to pick from (left out otherwise), example: true for a made-up character (the starter ones, or one from My Characters' About tab; "mock" in older backups), to try the site with (left out otherwise), heroes: [hero ids
+   left out when not set), (hidden: from before 2026-12-18, when a character could be hidden from the lists: read, and dropped), inMenu: true when listed in the top bar's character menu, to pick from (left out otherwise), example: true for a made-up character (the starter ones, or one from My Characters' About tab; "mock" in older backups), to try the site with (left out otherwise), heroes: [hero ids
    recruited] (or "all"), builds: [skill template codes saved, in the order shown], storage: its containers (see storageOk), campaign: the one it was made in (1 Prophecies, 2 Factions, 3
    Nightfall), note: the player's one line about it, goals: [the ids of the goals it is after or has reached, of GOALS] (or "all": every one
    it can have; the pages list what its goals still need; from before goals, still read: aim "gwamm", as all of them,
@@ -1273,7 +1274,7 @@ const newUserChar = (id, account = 1) => ({ id, name: `Char${id}`, account, elit
 function menuDefault(o) {
   if (o.chars.some(c => c.inMenu)) return o;
   let n = 0;
-  for (const c of o.chars) if (!c.hidden && n < 3) { c.inMenu = true; n++; }
+  for (const c of o.chars) if (n < 3) { c.inMenu = true; n++; }
   return o;
 }
 function userFromKept(o) {
@@ -1284,7 +1285,6 @@ function userFromKept(o) {
     if (k.profession) c.profession = profOfKept(k.profession);
     if (k.modes?.length) c.modes = [...k.modes];
     if (k.gender) c.gender = k.gender;
-    if (k.hidden) c.hidden = true;
     if (k.inMenu) c.inMenu = true;
     if (k.example || k.mock) c.example = true;
     if (o.v === 1) Object.assign(c, { elites: k.elites.filter(id => USER_ALL_V3.elites.includes(id)), vanquished: k.vanquished || [], missions: k.missions, dungeons: k.dungeons });
@@ -1326,7 +1326,6 @@ function userToKept(o) {
     if (c.profession) k.profession = PROF_ABBR[c.profession].toLowerCase();
     if (c.modes?.length) k.modes = Object.keys(USER_MODES).filter(m => c.modes.includes(m));
     if (c.gender) k.gender = c.gender;
-    if (c.hidden) k.hidden = true;
     if (c.inMenu) k.inMenu = true;
     if (c.example) k.example = true;
     const lists = { elites: c.elites.filter(id => USER_ALL_V3.elites.includes(id)), vanquished: c.vanquished || [] };

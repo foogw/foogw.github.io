@@ -9,8 +9,8 @@
   const REGIONS_PL = data("GW_ANNIVERSARY")?.regions || [];
   const regionOf = id => REGIONS_PL.find(g => g.missions.includes(id));
   // under a mission: its region, and how many of the characters can enter it (done once in either mode: unlocked for them)
-  // (the characters that can enter a mission: not hidden, not kept in pre-Searing)
-  const chars = () => (User.broken() ? [] : User.data().chars.filter(c => !c.hidden && !isPreSearing(c)));
+  // (the characters that can enter a mission: not kept in pre-Searing)
+  const chars = () => (User.broken() ? [] : User.data().chars.filter(c => !isPreSearing(c)));
   const doneBy = id => chars().filter(c => (c.missions[id] || 0) & 3).length;
   // (a region the list has twice or more: marked, since a second mission there brings no second Proof)
   const regionHTML = id => { const g = regionOf(id); if (!g) return "";

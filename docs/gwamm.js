@@ -254,7 +254,7 @@
     if (!ckUser()) { els.who.innerHTML = ""; els.goals.innerHTML = ""; els.main.innerHTML = `<p class="dim pg-empty">Your saved progress can't be read: see the <a href="backup">Backup</a> page to keep a copy of it and fix it.</p>`; return; }
     const o = User.data(), c = User.char(o);
     // (the other characters with goals still to reach to pick here, not the hidden or pre-Searing; anyone else in the top bar)
-    const others = o.chars.filter(x => x.id !== c.id && !x.hidden && !isPreSearing(x) && goalsLeft(x, o).length);
+    const others = o.chars.filter(x => x.id !== c.id && !isPreSearing(x) && goalsLeft(x, o).length);
     els.who.innerHTML = `<span class="cap-who">For ${charPill(c)}</span> <span class="dim">${others.length ? `or ${others.map(x => `<button type="button" class="link" data-pick="${x.id}">${charLabel(x)}</button>`).join(", ")}; anyone else in the top bar` : "pick another in the top bar"}</span>`;
     // (a pre-Searing character: Legendary Defender of Ascalon, then the Searing, or staying)
     if (isPreSearing(c)) { const ldoa = !!(c.titles || {})[21];

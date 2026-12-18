@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- the Birthdays page moved to characters-birthdays: an old link leads there -->
-<meta http-equiv="refresh" content="0; url=characters-birthdays">
-<link rel="canonical" href="characters-birthdays">
-<title>GW Birthdays</title>
-<script>location.replace("characters-birthdays" + location.search + location.hash);</script>
+<!-- The Birthdays page moved into My data (characters), its table of every character: an old link leads there -->
+<meta http-equiv="refresh" content="0; url=characters?all=1&amp;tab=bdays">
+<link rel="canonical" href="characters">
+<title>GW My data</title>
+<script>{ const q = new URLSearchParams(location.search); for (const [k, v] of new URLSearchParams("all=1&tab=bdays")) q.set(k, v); location.replace("characters?" + q + location.hash); }</script>
 </head>
-<body><p>Moved to <a href="characters-birthdays">Characters Birthdays</a>.</p></body>
+<body><p>Moved to <a href="characters?all=1&amp;tab=bdays">My data</a>.</p></body>
 </html>

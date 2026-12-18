@@ -2,7 +2,7 @@
 /* My Characters: the accounts and characters whose progress the site keeps in this browser (User, in common.js). At the
    left, the characters to pick from (the one picked is the one the whole site shows the ticks of); at the right, the one
    picked: its card, its progress and its titles (titles.js), and its Edit tab: its name, profession, game modes, gender,
-   campaign, order, hidden from the view or deleted, its note, age and readings. That is the Characters tab;
+   campaign, order, deleted, its note, age and readings. That is the Characters tab;
    the page's other views (view, in the code, from the address: characters?view=accounts) are About, what characters give
    and an example one to try with, where a newcomer lands, and Accounts: each named, with the bell, in order, deleted once
    empty, new ones. */
@@ -10,34 +10,6 @@ const els = { accts: $("u-accts") };
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const modes = vs => `${vs.filter(v => v & 1).length} NM, ${vs.filter(v => v & 2).length} HM`;
 const charCounts = c => `${plural(c.elites.length, "elite")} captured · missions ${modes(modeProgress(c, "missions"))} · dungeons ${modes(modeProgress(c, "dungeons"))}`;
-// each account's characters, folded under its name (the accounts' ids, kept as one list in this browser)
-const ACCT_FOLDS = "chars.folded";
-const acctFolds = () => { try { return JSON.parse(localStorage.getItem(ACCT_FOLDS)) || []; } catch { return []; } };
-const foldAccount = id => {
-  const fs = acctFolds(), next = fs.includes(id) ? fs.filter(x => x !== id) : [...fs, id];
-  try { localStorage.setItem(ACCT_FOLDS, JSON.stringify(next)); } catch { /* storage blocked */ }
-};
-// the characters hidden from the view: "hidden" in the progress; the list's Show all brings them in, dimmed, till Hide
-// hidden (on this visit), to pick one and show or delete it on its Edit tab
-const hiddenIds = (o = User.data()) => o.chars.filter(c => c.hidden).map(c => c.id);
-const hideChar = id => {
-  const o = User.data(), c = o.chars.find(x => x.id === id);
-  if (c.hidden) delete c.hidden; else c.hidden = true;
-  User.save(o);
-};
-// (from before, the hidden ones kept in this browser apart: into the progress, once)
-try {
-  const old = JSON.parse(localStorage.getItem("chars.hidden"));
-  if (old && User.stored() != null && !User.broken() && !readOnly()) {
-    const o = User.data();
-    for (const c of o.chars) if (old.includes(c.id)) c.hidden = true;
-    User.save(o);
-  }
-  localStorage.removeItem("chars.hidden");
-} catch { /* storage blocked */ }
-// the characters the view lists: all but the hidden ones (the one picked stays), or all of them
-let showAll = false;
-const shownChars = (o, cur) => { const hs = new Set(hiddenIds(o)); return o.chars.filter(c => showAll || c === cur || !hs.has(c.id)); };
 // the picked character's tabs, [key, label, its panel]: the one shown, the same for every character, kept in this
 // browser (first Titles)
 // (what it has: Titles; what it is after: Goals, with their Checklist beside them; what it brings: Heroes, Storage; then Builds and Edit)
@@ -45,14 +17,20 @@ const TABS = [["titles", "Titles", "title"], ["goals", "Goals", "ch-goalwrap"], 
 // (the Checklist had a tab of its own until 2026-12-14: asked for, or kept, it is the Goals tab)
 const tabNamed = t => (t === "check" ? "goals" : t);
 let tab = (() => { try { const t = tabNamed(localStorage.getItem(TAB)); return TABS.some(x => x[0] === t) ? t : "titles"; } catch { return "titles"; } })();
-// the page's view, one of its tabs: About (what characters are for, an example one to try), Accounts, Characters (the one
-// picked); from the address (characters?view=accounts), else Characters (nothing saved yet: the starter examples show)
-const PAGE_VIEWS = ["about", "accounts", "chars"];
-let view = (() => { const v = new URLSearchParams(location.search).get("view"); return PAGE_VIEWS.includes(v) ? v : "chars"; })();
+// the page's view: About (what characters are for, an example one to try; characters?view=about), else the accounts
+// and their characters (nothing saved yet: the starter examples show)
+// (the accounts and their characters are one view, "accounts": a character shows in it, under its pill; the Characters
+// view it had until 2026-12-18, "chars" in an old address, is that)
+const PAGE_VIEWS = ["about", "accounts"];
+let view = new URLSearchParams(location.search).get("view") === "about" ? "about" : "accounts";
 // a tab asked for in the address (characters?tab=edit, from Today's birthdays): picked, kept, and taken off the address
 // (the view, if any, stays in it)
-{ const q = new URLSearchParams(location.search), t = tabNamed(q.get("tab"));
-  if (TABS.some(x => x[0] === t)) { tab = t; try { localStorage.setItem(TAB, t); } catch { /* storage blocked */ } q.delete("tab"); history.replaceState(null, "", location.pathname + (q.toString() ? `?${q}` : "")); } }
+// (a character's tab, unless the address is about an account: view=accounts, acct, all; the character then shows:
+// charAsked, as "char" in the address asks by itself)
+let charAsked = false;
+{ const q = new URLSearchParams(location.search), t = tabNamed(q.get("tab")), ofAcct = q.get("view") === "accounts" || q.has("acct") || q.has("all");
+  if (q.has("char")) { charAsked = true; q.delete("char"); history.replaceState(null, "", location.pathname + (q.toString() ? `?${q}` : "")); }
+  if (!ofAcct && TABS.some(x => x[0] === t)) { charAsked = true; tab = t; try { localStorage.setItem(TAB, t); } catch { /* storage blocked */ } q.delete("tab"); history.replaceState(null, "", location.pathname + (q.toString() ? `?${q}` : "")); } }
 // the tabs, and the one shown drawn (only it: the others are drawn when picked)
 const drawTabs = (o = User.data(), cur = User.char(o)) => {
   $("ch-tabs").innerHTML = TABS.map(([k, label]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${label}</button>`).join("");
@@ -162,27 +140,6 @@ function coinsPill(a) {
   // they were taken)
   return `<button type="button" class="ch-coins${n >= COINS.HOLD ? " full" : n ? "" : " none"}" data-coins="${a.id}"${n ? "" : " data-coins-none"} data-tip="${esc(tip)}" aria-label="${esc(tip)}">${COIN.repeat(Math.max(1, n))}${n ? '<span class="ch-coins-got">Got them</span>' : ""}</button>`;
 }
-// the characters to pick from, by account, each account a line with its coins and a + for a new character; and the
-// same as a menu, on a phone
-// (the picked one isn't marked here but by markPicked, so the markup is the same between picks and the list, with its
-// pictures, stays put)
-function sideHTML(o, cur) {
-  const folded = new Set(acctFolds());
-  const item = c => `<li><button type="button" class="ch-item${c.hidden ? " hid" : ""}" data-pick="${c.id}">
-    <img src="${profImg(c.profession || 0)}" alt=""><span class="ch-iname">${esc(c.name)}</span>${lit(c)}
-    <span class="ch-ig u-gwamm" data-rank="${titleRankOf(TITLES[10], c, o)}" title="Kind of a Big Deal: titles maxed">${titlesMaxed(c, o)}</span></button></li>`;
-  const list = cs => `<ul class="ch-list">${cs.map(item).join("")}</ul>`, chars = shownChars(o, cur);
-  // (a + at the account's right: a new character on it, opened on its Edit tab)
-  const plus = a => `<button type="button" class="ch-plus" data-new-on="${a.id}" title="New character on ${esc(accountName(a))}" aria-label="New character on ${esc(accountName(a))}">+</button>`;
-  // (an account with nothing to show still has its line, for its +)
-  return o.accounts.map(a => { const cs = chars.filter(c => c.account === a.id), open = !folded.has(a.id);
-    return `<div class="ch-acct"><div class="ch-acct-row"><button type="button" class="ch-acct-h" data-fold-account="${a.id}" aria-expanded="${open}">${esc(accountName(a))}</button>${coinsPill(a)}${plus(a)}</div>${open ? list(cs) : ""}</div>`; }).join("");
-}
-const selectHTML = (o, cur, many) => {
-  const opt = c => `<option value="${c.id}"${c === cur ? " selected" : ""}>${esc(c.name)}</option>`, chars = shownChars(o, cur);
-  return many ? o.accounts.map(a => { const cs = chars.filter(c => c.account === a.id);
-    return cs.length ? `<optgroup label="${esc(accountName(a))}">${cs.map(opt).join("")}</optgroup>` : ""; }).join("") : chars.map(opt).join("");
-};
 // (the campaign a character was made in: madeIn, common.js)
 /* ---------- its age: when it was made, from what /age says ----------
    /age gives whole months (whole days for a young one), a month a twelfth of the game's 365-day year; a reading of N months at time t puts its making
@@ -462,11 +419,11 @@ const campPick = c => `<label class="ch-edit-camp">Made in <select id="edit-camp
 // listed in the top bar's character menu, to pick from there (after the campaign)
 const menuPick = c => `<label class="ch-edit-menu" title="Listed in the top bar's character menu, to pick it from any page"><input type="checkbox" id="edit-inmenu"${c.inMenu ? " checked" : ""}> In the menu</label>`;
 // the character's row on its Edit tab: its profession, name, mode badges, He / She, where it was made, the menu;
-// then its order among its account's, Hide (from the view) and Delete (once hidden)
-const charRow = (o, c, cur) => { const sib = o.chars.filter(x => x.account === c.account), hid = !!c.hidden, one = o.chars.length < 2 && !c.example, lone = sib.length < 2;
-  return `<tr class="${[c === cur && "cur", hid && "u-hid"].filter(Boolean).join(" ")}" data-id="${c.id}">
+// then its order among its account's, and Delete
+const charRow = (o, c, cur) => { const sib = o.chars.filter(x => x.account === c.account), one = o.chars.length < 2 && !c.example, lone = sib.length < 2;
+  return `<tr${c === cur ? ' class="cur"' : ""} data-id="${c.id}">
     <td><div class="u-name">${profPick(c)}<input type="text" maxlength="40" value="${esc(c.name)}" aria-label="Name">${modeBadges(c)}${genderBtn(c)}${campPick(c)}${menuPick(c)}</div></td>
-    <td>${moveBtns(lone, lone)}<button type="button" class="u-btn u-show" data-hide aria-pressed="${hid}" title="${hid ? "Hidden from the view: show it" : "Hide it from the view"}">${hid ? "Show" : "Hide"}</button><span class="u-slot${one || !hid ? " u-why" : ""}" ${one || !hid ? `data-tip="${one ? "The last character can't be deleted" : "Hide a character before deleting it, so it isn't done by mistake"}" tabindex="0"` : ""}><button type="button" class="u-btn danger" data-delete${one || !hid ? " disabled" : ""}>Delete</button></span></td></tr>`; };
+    <td>${moveBtns(lone, lone)}<span class="u-slot${one ? " u-why" : ""}" ${one ? 'data-tip="The last character can\'t be deleted" tabindex="0"' : ""}><button type="button" class="u-btn danger" data-delete${one ? " disabled" : ""}>Delete</button></span></td></tr>`; };
 /* ---------- the Accounts view: every account a row at the top, the one picked under it, with its tabs ---------- */
 // the account picked (kept in this browser; none yet, or gone: the picked character's), and its tab: its characters
 // (the All character stats table, its own only), their birthdays (the All birthdays table, likewise), its account titles, its goals, its
@@ -474,14 +431,25 @@ const charRow = (o, c, cur) => { const sib = o.chars.filter(x => x.account === c
 const ACCT = "chars.acct", ATABS = [["chars", "Character stats", "ac-chars"], ["bdays", "Birthdays", "ac-bdays"], ["titles", "Titles", "ac-titles"], ["goals", "Goals", "ac-goals"], ["hats", "Hats", "ac-hats"], ["upgrades", "Upgrades", "ac-upgrades"], ["edit", "Edit", "ac-edit"]], ATAB = "chars.atab";
 let acctId = (() => { try { return +localStorage.getItem(ACCT) || 0; } catch { return 0; } })();
 let atab = (() => { try { const t = localStorage.getItem(ATAB); return ATABS.some(x => x[0] === t) ? t : "chars"; } catch { return "chars"; } })();
+// (every account picked, the table's last row: ALL for its id; and what shows under the pills, kept too: the account
+// (or all of them), or the picked character, as on the Characters view)
+const ALL = -1, AMODE = "chars.amode", acctAll = () => acctId === ALL;
+let acctMode = (() => { try { return localStorage.getItem(AMODE) === "char" ? "char" : "acct"; } catch { return "acct"; } })();
+const setAcctMode = m => { acctMode = m; try { localStorage.setItem(AMODE, m); } catch { /* storage blocked */ } };
+// (with all of them picked, one account's own pill may be: acctSub, that account shown under the pills, the row and
+// the pills as they are; none: 0. The account at hand is then that one)
+let acctSub = 0;
+const acctPicked = (o, cur) => o.accounts.find(a => a.id === (acctAll() ? acctSub : acctId)) || o.accounts.find(a => a.id === cur.account) || o.accounts[0];
+const acctPick = id => { acctId = id; acctSub = 0; try { localStorage.setItem(ACCT, id); } catch { /* storage blocked */ } };
 // (a tab asked for in the address, and an account: characters?view=accounts&tab=hats&acct=2)
-{ const q = new URLSearchParams(location.search), t = q.get("tab"), id = +q.get("acct");
-  if (view === "accounts" && id) { acctId = id; q.delete("acct"); history.replaceState(null, "", `${location.pathname}?${q}`); }
-  if (view === "accounts" && ATABS.some(x => x[0] === t)) { atab = t; try { localStorage.setItem(ATAB, t); } catch { /* storage blocked */ } q.delete("tab"); history.replaceState(null, "", `${location.pathname}?${q}`); } }
-const acctPicked = (o, cur) => o.accounts.find(a => a.id === acctId) || o.accounts.find(a => a.id === cur.account) || o.accounts[0];
-const acctPick = id => { acctId = id; try { localStorage.setItem(ACCT, id); } catch { /* storage blocked */ } };
+// (all: every account, the table's last row; an account or its tab asked for: the account shows, not a character)
+{ const q = new URLSearchParams(location.search), t = q.get("tab"), id = +q.get("acct"), bare = () => history.replaceState(null, "", location.pathname + (q.toString() ? `?${q}` : ""));
+  if (charAsked) setAcctMode("char");
+  if (view === "accounts" && q.has("all")) { acctPick(ALL); setAcctMode("acct"); q.delete("all"); bare(); }
+  if (view === "accounts" && id) { acctId = id; setAcctMode("acct"); q.delete("acct"); bare(); }
+  if (view === "accounts" && ATABS.some(x => x[0] === t)) { setAcctMode("acct"); atab = t; try { localStorage.setItem(ATAB, t); } catch { /* storage blocked */ } q.delete("tab"); history.replaceState(null, "", `${location.pathname}?${q}`); } }
 // (the All character stats and All birthdays tables, drawn here in the account's tabs: its characters only)
-globalThis.acctOnly = () => (view === "accounts" && !User.broken() ? acctPicked(User.data(), User.char()).id : null);
+globalThis.acctOnly = () => (view === "accounts" && !User.broken() && (!acctAll() || acctSub) ? acctPicked(User.data(), User.char()).id : null);
 // a festival with hats and its window: the one on, or the next
 const hatWindow = (ev, now = new Date()) => eventWindow(CALENDAR.events[ev.event], now);
 // the festival whose hats are to get now: from a week before it to a week after (its collectors' last day), or none
@@ -509,6 +477,13 @@ const ACCT_INF = [["bell", "purveyors-bell", "Purveyor's Bell"], ["kits", "infin
   ["rations", "infinite-stalkers-ration", "Infinite Stalker's Ration"], ["rations", "infinite-birds-eye-compass", "Infinite Bird's Eye Compass"]];
 function acctOverHTML(o, picked) {
   const ts = Object.values(TITLES).filter(t => t.scope === "account" && !t.pvp);
+  // the last row, all of them (picked: every character's pill under the table): what adds up (the accounts, their characters, the birthdays to check), the rest
+  // left blank; at its end, New account
+  const sum = () => { const ask = globalThis.bdToCheck?.(o.chars) || 0;
+    return `<tr class="ao-sum${picked ? "" : " cur"}" data-ac-pick="${ALL}"${picked ? "" : ' aria-current="true"'}><th><button type="button" class="link">${o.accounts.length} account${o.accounts.length === 1 ? "" : "s"}</button></th>
+      <td class="num">${o.chars.length}</td><td></td><td></td><td></td><td></td><td></td>
+      <td class="ao-c">${ask ? `<button type="button" class="link ao-bd" data-ao-tab="bdays" title="${ask} characters to ask /age now">${ask}<b class="ao-ask">!</b></button>` : ""}</td>
+      <td colspan="${4 + ACCT_COLS.length}" class="ao-new"><button type="button" class="u-btn" id="u-new-account">New account</button></td></tr>`; };
   const yes = (has, name) => (has ? `<span class="hat-yes" title="${esc(name)}">✓</span>` : "");
   const row = a => { const has = new Set(a.has || []), panes = 4 + (a.panes || 0) + has.has("anniversary");
     // (its character with the most titles maxed, as Kind of a Big Deal counts them)
@@ -530,7 +505,7 @@ function acctOverHTML(o, picked) {
       <td class="num">${a.mercs || ""}</td>
       <td class="num" title="${panes * 25} slots, ${(250 * (1 + (a.materials || 0))).toLocaleString("en")} of each material">${panes}</td></tr>`; };
   return `<div class="ao-wrap"><table class="ao-table"><thead><tr><th>Account</th><th>Characters</th><th title="Its oldest character's">Age</th><th title="The most titles maxed by one of its characters, as Kind of a Big Deal counts them">Most titles maxed</th><th title="Account titles maxed, the PvP ones aside">Maxed titles</th><th title="The goals it is after and hasn't reached: picked on its Goals tab">Goals left</th><th>Festival hats</th><th title="Its characters to ask /age now: the window open and far enough in (the Birthdays table's &quot;ask&quot;)">Birthdays to check</th><th>Reforged Coins</th>${ACCT_COLS.map(([, short, name]) => `<th title="${esc(name)}">${esc(short)}</th>`).join("")}<th title="The Purveyor's Bell, the infinite kits, the infinite Stalker's Ration and Bird's Eye Compass: in colour once the account has it">Infinites</th><th title="Mercenary hero slots">Mercs</th><th title="Xunlai chest panes">Panes</th></tr></thead>
-    <tbody>${o.accounts.map(row).join("")}</tbody></table></div>`;
+    <tbody>${o.accounts.map(row).join("")}${sum()}</tbody></table></div>`;
 }
 // the Hats tab: the festival hats (data/hats.js) the account has, a line a festival's group, a column a year, a picture each (its name
 // on hover); a click ticks one. Under them, how to get the current festival's.
@@ -690,26 +665,55 @@ $("ac-hats").addEventListener("click", e => {
 setInterval(() => { if ($("ac-hats").hidden) return;
   for (const c of $("ac-hats").querySelectorAll("[data-hat-at]")) { const left = c.dataset.hatAt - Date.now(); if (left <= 0) return render(); c.textContent = hatAway(left); } }, 1000);
 // the view drawn: the accounts' table, the picked one's name (its age, its note), its tab
+// the pills under the table: the account (or all of them), then its characters, then
+// a + for a new one; with all picked, every account's, a line each, after its account's own pill (which shows the account under them, the pills as they are)
+function acctPillsHTML(o, a, cur, charOn, sub) {
+  const pill = c => `<button type="button" class="ac-pill${charOn && c.id === cur.id ? " cur" : ""}" data-pick="${c.id}" data-ac-char aria-pressed="${charOn && c.id === cur.id}"><img src="${profImg(c.profession || 0)}" alt="">${charLabel(c)}</button>`;
+  const plus = x => `<button type="button" class="ch-plus" data-new-on="${x.id}" title="New character on ${esc(accountName(x))}" aria-label="New character on ${esc(accountName(x))}">+</button>`;
+  const of = x => o.chars.filter(c => c.account === x.id);
+  return `<button type="button" class="ac-pill ac-pill-acct${charOn || sub ? "" : " cur"}" data-ac-acct aria-pressed="${!charOn && !sub}">${a ? "Account" : "All accounts"}</button>`
+    + (a ? of(a).map(pill).join("") + plus(a) : o.accounts.map(x => `<span class="ac-pill-br"></span><button type="button" class="ac-pill ac-pill-acct${!charOn && sub === x ? " cur" : ""}" data-ac-sub="${x.id}" aria-pressed="${!charOn && sub === x}">${esc(accountName(x))}</button>${of(x).map(pill).join("")}${plus(x)}`).join(""));
+}
+// (said back: is the picked character what shows under the pills, for the page to draw it there as on the Characters view)
 function drawAccounts(o, cur) {
-  const a = acctPicked(o, cur), cs = o.chars.filter(c => c.account === a.id), age = acctAge(cs);
-  acctId = a.id;  // (the one shown stays the one picked, whatever changes: its place, the picked character)
-  $("ac-over").innerHTML = acctOverHTML(o, a);
-  $("ac-card").innerHTML = `<div class="ac-head"><h2>${esc(accountName(a))}</h2><span class="dim">${[`${cs.length} character${cs.length === 1 ? "" : "s"}`, age && `${age} old`, a.note && esc(a.note)].filter(Boolean).join(" · ")}</span></div>`;
-  $("ac-tabs").innerHTML = ATABS.map(([k, label]) => `<button type="button" role="tab" data-atab="${k}" aria-selected="${k === atab}">${label}</button>`).join("");
-  for (const [k, , id] of ATABS) $(id).hidden = k !== atab;
-  if (atab === "chars") globalThis.ovDraw?.();
-  else if (atab === "bdays") globalThis.bdDraw?.();
-  else if (atab === "titles") $("ac-titles").innerHTML = acctTitlesHTML(a);
-  else if (atab === "goals") $("ac-goals").innerHTML = acctGoalsHTML(a, o);
-  else if (atab === "hats") $("ac-hats").innerHTML = hatsHTML(a);
-  else if (atab === "upgrades") $("ac-upgrades").innerHTML = upgradesHTML(a);
+  const all = acctAll(), charOn = acctMode === "char";
+  // (a character shown, of another account than the one picked, as when the top bar's menu picks it: its account is)
+  if (charOn && !all && acctPicked(o, cur).id !== cur.account) acctId = cur.account;
+  // (the row picked: an account, or all; and the account whose own things show: that one, or with all picked, the one
+  // whose pill is: none, the tables of every character)
+  const row = all ? null : acctPicked(o, cur), sub = all ? o.accounts.find(x => x.id === acctSub) : null, a = row || sub || null;
+  if (row) acctId = row.id;  // (the one shown stays the one picked, whatever changes: its place, the picked character)
+  const cs = o.chars.filter(c => !a || c.account === a.id), age = acctAge(cs);
+  // (all of them: the two tables, of every character; an account's other tabs are its own)
+  const tabs = a ? ATABS : ATABS.filter(x => ["chars", "bdays"].includes(x[0])), at = tabs.some(x => x[0] === atab) ? atab : "chars";
+  $("ac-over").innerHTML = acctOverHTML(o, row);
+  $("ac-pills").innerHTML = acctPillsHTML(o, row, cur, charOn, sub);
+  $("ch-accounts").classList.toggle("ac-is-all", !a);
+  $("ac-card").hidden = $("ac-tabs").hidden = charOn;
+  for (const [k, , id] of ATABS) $(id).hidden = charOn || k !== at;
+  if (charOn) return true;
+  $("ac-card").innerHTML = `<div class="ac-head"><h2>${a ? esc(accountName(a)) : "All accounts"}</h2><span class="dim">${[`${cs.length} character${cs.length === 1 ? "" : "s"}`, age && `${age} old`, a?.note && esc(a.note)].filter(Boolean).join(" · ")}</span></div>`;
+  $("ac-tabs").innerHTML = tabs.map(([k, label]) => `<button type="button" role="tab" data-atab="${k}" aria-selected="${k === at}">${label}</button>`).join("");
+  if (at === "chars") globalThis.ovDraw?.();
+  else if (at === "bdays") globalThis.bdDraw?.();
+  else if (at === "titles") $("ac-titles").innerHTML = acctTitlesHTML(a);
+  else if (at === "goals") $("ac-goals").innerHTML = acctGoalsHTML(a, o);
+  else if (at === "hats") $("ac-hats").innerHTML = hatsHTML(a);
+  else if (at === "upgrades") $("ac-upgrades").innerHTML = upgradesHTML(a);
   else els.accts.innerHTML = accountsHTML(o, a);
+  return false;
 }
 $("ch-accounts").addEventListener("click", e => {
-  const t = e.target.closest("[data-atab]"), p = !e.target.closest("[data-coins]") && e.target.closest("[data-ac-pick]");
+  // (a pill: the account, or a character (picked by the page's own click, below, which draws again))
+  if (e.target.closest("[data-ac-acct]")) { acctSub = 0; setAcctMode("acct"); return render(); }
+  // (with all picked, an account's own pill: that account under the pills, the row and the pills as they are)
+  const sb = e.target.closest("[data-ac-sub]");
+  if (sb) { acctSub = +sb.dataset.acSub; setAcctMode("acct"); return render(); }
+  if (e.target.closest("[data-ac-char]")) return setAcctMode("char");
+  const t = e.target.closest("[data-atab]"), p = !e.target.closest("[data-coins], #u-new-account") && e.target.closest("[data-ac-pick]");
   // (a row's cell that is a tab's matter, its hats, its birthdays to check: the account picked, on that tab)
   const to = e.target.closest("[data-ao-tab]");
-  if (p) { acctPick(+p.dataset.acPick); if (to) { atab = to.dataset.aoTab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } } render(); }
+  if (p) { acctPick(+p.dataset.acPick); setAcctMode("acct"); if (to) { atab = to.dataset.aoTab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } } render(); }
   else if (t) { atab = t.dataset.atab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } render(); }
 });
 // the account's note: kept once it's left
@@ -772,8 +776,8 @@ function aboutHTML() {
       <li><b>Tick off</b> its title ranks, elites, missions and dungeons in NM and HM, vanquishes — <b>and see</b> how far it is from completing each title, and from GWAMM, with lists of what's still missing.</li>
       <li><b>Pick its goals</b> on its Goals tab — <b>and the site points out</b> what they still need, wherever that is: an elite on a skill or boss page, a mission, an area to vanquish, a Zaishen daily or bonus week on the <a href="./">front page</a> and <a href="rotations">Rotations</a>.</li>
       <li><b>Note</b> what /age says, its XP, its heroes and builds — <b>and see</b> what it could do next, and today's dailies and events worth its while; a top-bar menu switches characters from any page.</li>
-      <li><b>Set up your accounts</b> on the <a href="characters?view=accounts">Accounts</a> tab — <b>and keep</b>, for each one, what its characters share: its account titles, its festival hats (with how to get the missing ones when a festival comes), what it has bought, its Reforged Coins, and goals of its own.</li>
-      <li><b>See it all side by side</b>: every account in one table, every character on <a href="characters-overview">All character stats</a>, and when each was made on <a href="characters-birthdays">All birthdays</a>, which says when asking /age is worth it.</li>
+      <li><b>Set up your accounts</b> in the <a href="characters">table at the top</a> — <b>and keep</b>, for each one, what its characters share: its account titles, its festival hats (with how to get the missing ones when a festival comes), what it has bought, its Reforged Coins, and goals of its own.</li>
+      <li><b>See it all side by side</b>: every account in one table, and, with its last row picked, every character: <a href="characters?all&amp;tab=chars">their stats</a>, and <a href="characters?all&amp;tab=bdays">when each was made</a>, which says when asking /age is worth it.</li>
     </ul>
     <p>Kept in this browser only (<a href="backup">Backup</a> moves it).</p>
   </div>
@@ -781,7 +785,7 @@ function aboutHTML() {
     <h3 class="r-h">Try it with an example character</h3>
     <p class="dim">Made-up name and progress; kept as yours or deleted from its card.</p>
     <div class="u-row"><button type="button" class="u-btn" id="example-new">Make an example character</button></div>
-    <p>Or add your own on the <a href="characters">Characters</a> tab.</p>
+    <p>Or add your own: the + after an account's characters, in <a href="characters">your data</a>.</p>
   </div>`;
 }
 $("ch-about").addEventListener("click", async e => {
@@ -792,35 +796,21 @@ $("ch-about").addEventListener("click", async e => {
     o.chars.push(c);
     if (!User.save(o)) return;  // (read-only)
     User.pick(c.id);
-    setView("chars");
+    setAcctMode("char"); setView("accounts");
   }
 });
-// the one shown, marked among the page's tabs
-const markView = () => { for (const a of document.querySelectorAll(".pg-tabs a")) { const v = a.getAttribute("href").replace(/^characters\??(view=)?/, "") || "chars"; if (PAGE_VIEWS.includes(v)) { if (v === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); } } };
-// the list's picked character: its item marked (the markup itself not redone for a pick)
-let lastSide = "";
-const markPicked = cur => { for (const b of $("ch-list").querySelectorAll(".ch-item")) { const on = b.dataset.pick === String(cur.id); b.classList.toggle("cur", on); if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); } };
 function render() {
   const broken = User.broken(), o = User.data(), cur = User.char(o);
-  markView();
   $("u-broken").hidden = !broken;
   $("ch-about").hidden = view !== "about";
-  $("ch-view").hidden = broken || view !== "chars";
   $("ch-accounts").hidden = broken || view !== "accounts";
+  // (a character's pill picked: the character under the pills; else its account, or all of them)
+  const solo = view === "accounts" && !broken && drawAccounts(o, cur);
+  $("ch-view").hidden = broken || !solo;
+  // (the title's link: to About, and from it back)
+  $("pt-about").innerHTML = view === "about" ? '<a href="characters">← Back to your data</a>' : '<a href="characters?view=about">About</a>';
   if (view === "about") $("ch-about").innerHTML = aboutHTML();
-  else if (view === "accounts") drawAccounts(o, cur);
-  else {
-    const side = sideHTML(o, cur);
-    if (side !== lastSide) { $("ch-list").innerHTML = side; lastSide = side; }
-    markPicked(cur);
-    // (hidden characters: Show all by the list's title, Hide hidden once they're in)
-    const nh = hiddenIds(o).length;
-    $("ch-show-all").innerHTML = nh ? `<button type="button" class="link" id="ch-show-all-b" aria-pressed="${showAll}" title="${showAll ? "Leave the hidden characters out of the list" : `${nh} hidden character${nh === 1 ? "" : "s"}: list ${nh === 1 ? "it" : "them"} too, dimmed`}">${showAll ? "Hide hidden" : "Show all"}</button>` : "";
-    $("ch-select").innerHTML = selectHTML(o, cur, o.accounts.length > 1);
-    // (on a phone, the list hidden: the picked character's account's coins under the menu)
-    const ca = o.accounts.find(a => a.id === cur.account), cp = coinsPill(ca);
-    // (on a phone, the list hidden, the + for a new character on the picked one's account sits here too)
-    $("ch-coins-phone").innerHTML = `${cp ? `<span class="dim">${esc(accountName(ca))}'s Reforged Coins</span>${cp}` : `<span></span>`}<button type="button" class="ch-plus" data-new-on="${ca.id}" title="New character on ${esc(accountName(ca))}" aria-label="New character on ${esc(accountName(ca))}">+</button>`;
+  else if (solo) {
     $("ch-card").innerHTML = cardHTML(o, cur);
     // (an example character's card: kept as the player's own, or deleted, each on a hold)
     if ($("ex-keep")) holdToAct($("ex-keep"), () => { if (User.broken()) return askBroken(); if (readOnlyBlocks()) return; editChar(c => { delete c.example; }); });
@@ -830,7 +820,7 @@ function render() {
   }
 }
 // a view picked by code (an example made): shown, and the address says so
-const setView = v => { view = v; history.replaceState(null, "", v === "chars" ? location.pathname : `${location.pathname}?view=${v}`); globalThis.headerView?.(v); render(); scrollTo(0, 0); };
+const setView = v => { view = v; history.replaceState(null, "", v === "accounts" ? location.pathname : `${location.pathname}?view=${v}`); globalThis.headerView?.(v); render(); scrollTo(0, 0); };
 // picking a character (its name at the left, or the menu), a tab, an account folded
 document.addEventListener("click", e => {
   const tb = e.target.closest("[data-tab]");
@@ -840,10 +830,7 @@ document.addEventListener("click", e => {
     return; }
   const p = e.target.closest("[data-pick]");
   if (p) { User.pick(+p.dataset.pick); return render(); }
-  if (e.target.closest("#ch-show-all-b")) { showAll = !showAll; return render(); }
-  const f = e.target.closest("[data-fold-account]");
-  if (f) { foldAccount(+f.dataset.foldAccount); return render(); }
-  // (the sidebar's +: a new character on that account, named in a dialog, its Edit tab open for the questions)
+  // (a +: a new character on that account, named in a dialog, its Edit tab open for the questions)
   const np = e.target.closest("[data-new-on]");
   if (np) {
     const a = User.data().accounts.find(x => x.id === +np.dataset.newOn);
@@ -851,7 +838,8 @@ document.addEventListener("click", e => {
       if (name === null) return;
       tab = "edit"; try { localStorage.setItem(TAB, tab); } catch { /* storage blocked */ }
       newChar(+np.dataset.newOn, name);
-      if (view !== "chars") setView("chars");  // (from an account's Edit tab: on to the new character)
+      // (from Accounts: on to the new character, there under the pills)
+      setAcctMode("char"); if (view === "accounts") render(); else setView("accounts");
     });
     return;
   }
@@ -875,11 +863,6 @@ for (const ev of ["pointerup", "pointercancel"]) document.addEventListener(ev, c
 document.addEventListener("pointerout", e => { if (coinsHold && !coinsHold.btn.contains(e.relatedTarget)) coinsHoldEnd(); });
 document.addEventListener("keydown", e => { const btn = e.target.closest?.("[data-coins]"); if (btn && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (!e.repeat) coinsHoldStart(btn); } });
 document.addEventListener("keyup", e => { if (coinsHold && (e.key === "Enter" || e.key === " ")) coinsHoldEnd(); });
-// (the coins counted again as the day turns)
-// (drawn only when it differs, and the picked character marked again: a list drawn afresh carries no mark)
-setInterval(() => { if (view !== "chars" || User.broken()) return; const o = User.data(), cur = User.char(o), side = sideHTML(o, cur);
-  if (side !== lastSide) { $("ch-list").innerHTML = side; lastSide = side; markPicked(cur); } }, 60000);
-$("ch-select").addEventListener("change", e => { User.pick(+e.target.value); render(); });
 /* ---------- characters ---------- */
 const rowChar = (o, el) => o.chars.find(c => c.id === +el.closest("tr").dataset.id);
 const rowAccount = (o, el) => o.accounts.find(a => a.id === +el.closest("tr").dataset.account);
@@ -908,9 +891,6 @@ onEdit("keydown", e => {
   if (e.key === "Escape") { const o = User.data(); e.target.value = e.target.id === "ac-note-in" ? rowAccount(o, e.target).note || "" : e.target.closest(".u-acct") ? rowAccount(o, e.target).name || "" : rowChar(o, e.target).name; e.target.blur(); }
 });
 onEdit("click", async e => {
-  // a character hidden from the view, or shown again
-  const hb = e.target.closest("[data-hide]");
-  if (hb) { hideChar(+hb.closest("tr").dataset.id); return render(); }
   // the profession picker: open it, or pick one
   const open = e.target.closest("[data-prof-open]");
   if (open) { const m = open.nextElementSibling, was = m.hidden; closeProfs(); m.hidden = !was; return; }
@@ -929,9 +909,8 @@ onEdit("click", async e => {
       [o.accounts[i], o.accounts[j]] = [o.accounts[j], o.accounts[i]];
     } else {  // a character among its account's: swap with the next one of the same account in the saved order, or,
       // past the first or the last, round to the other end
-      // (from the Edit tab, past the hidden ones, as the list at the left shows it)
-      const c = rowChar(o, mv), i = o.chars.indexOf(c), tab = !!mv.closest("#ch-edit");
-      const near = x => x.account === c.account && (x === c || !tab || !x.hidden), sib = o.chars.filter(near);
+      const c = rowChar(o, mv), i = o.chars.indexOf(c);
+      const near = x => x.account === c.account, sib = o.chars.filter(near);
       if (sib.length < 2) return;
       let j = i + d;
       while (j >= 0 && j < o.chars.length && !near(o.chars[j])) j += d;
@@ -974,17 +953,17 @@ onEdit("click", async e => {
   const c0 = rowChar(User.data(), e.target);
   const o0 = User.data(), last = c0 && o0.chars.length < 2;
   const lastSaid = last && (acctKept(o0) ? "The example character was the only one: a blank character takes its place, your accounts stay." : "The example character was all there is: a fresh start.");
-  if (!c0 || !c0.hidden || (last && !c0.example) || !await ask({ title: `Delete "${c0.name}"?`, body: lastSaid || `And all its progress (${charCounts(c0)}). This can't be undone.`, html: User.stored() == null ? "" : '<p class="ask-body"><button type="button" class="link" data-user-download>Download all your data first</button></p>', ok: "Hold to delete", hold: 2000, danger: true, focus: "cancel" })) return;
-  removeChar(c0.id, true);
+  if (!c0 || (last && !c0.example) || !await ask({ title: `Delete "${c0.name}"?`, body: lastSaid || `And all its progress (${charCounts(c0)}). This can't be undone.`, html: User.stored() == null ? "" : '<p class="ask-body"><button type="button" class="link" data-user-download>Download all your data first</button></p>', ok: "Hold to delete", hold: 2000, danger: true, focus: "cancel" })) return;
+  removeChar(c0.id);
 });
 // anything of the player's own on the accounts, that a last example character's deletion should keep
 const acctKept = o => o.accounts.length > 1 || o.accounts.some(a => a.name || Object.keys(a).some(k => k !== "id" && k !== "chars" && !(k === "has" && String(a.has) === "eotn")));
-// a character deleted (hidden: only a hidden one, as the Edit tab's Delete asks; the card's hold button needs no hiding)
+// a character deleted (asked first, with a held button, on its Edit tab; an example's card has a hold button of its own)
 // (the last one, an example: with the accounts untouched, nothing of yours is kept, so the record goes and the page
 // opens on About again; with an account named, titled, counting coins, or a second one, a blank character takes its place)
-function removeChar(id, hidden = false) {
+function removeChar(id) {
   const o = User.data(), c = o.chars.find(x => x.id === id);
-  if (!c || (hidden && !c.hidden) || (o.chars.length < 2 && !c.example)) return render();
+  if (!c || (o.chars.length < 2 && !c.example)) return render();
   if (o.chars.length < 2) {
     // (the starter's last example, never saved: a blank account and character saved; nothing of yours left: a reset,
     // which shows the starter again)
@@ -996,7 +975,7 @@ function removeChar(id, hidden = false) {
   const shown = User.char(o) === c;
   o.chars = o.chars.filter(x => x !== c);
   User.save(o);
-  if (shown) User.pick((o.chars.find(x => !x.hidden) || o.chars[0]).id);
+  if (shown) User.pick(o.chars[0].id);
   render();
 }
 // every example character deleted at once (none left: as the last one's deletion, a blank character; the starter,
@@ -1009,7 +988,7 @@ function removeExamples() {
     else kept.push(newUserChar(Math.max(...o.chars.map(c => c.id)) + 1, o.accounts[0].id));
   }
   o.chars = kept;
-  if (User.save(o)) User.pick((kept.find(c => !c.hidden) || kept[0]).id);
+  if (User.save(o)) User.pick(kept[0].id);
   render();
 }
 // a new character, on the account it's added to (or the shown one's), with the name given, or named by its id (Char2)
@@ -1024,12 +1003,14 @@ function newChar(account = User.char().account, name = "") {
   if (!name) $("ch-edit").querySelector(`tr[data-id="${c.id}"] input[type=text]`)?.select();
 }
 // a new account, with no characters yet
-$("u-new-account").addEventListener("click", () => {
+$("ch-accounts").addEventListener("click", e => {
+  if (!e.target.closest("#u-new-account")) return;
   const o = User.data(), id = Math.max(...o.accounts.map(a => a.id)) + 1;
   o.accounts.push({ id });  // (with Eye of the North, as any account with no "has" yet: common.js)
   if (!User.save(o)) return;  // (read-only)
   // (picked, on its Edit tab, its name to type)
-  acctPick(id); atab = "edit";
+  if (acctAll()) acctSub = id; else acctPick(id);  // (with all picked: shown under the pills, by its own pill)
+  setAcctMode("acct"); atab = "edit";
   render();
   els.accts.querySelector(`tr[data-account="${id}"] input[type=text]`)?.focus();
 });

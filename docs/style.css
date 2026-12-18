@@ -629,6 +629,7 @@ h2 > [data-highlight-pick] + .h-more { margin-left: 0; }
 .page-title { padding: 6px 0 12px; }
 .page-title h1 { margin: 0; letter-spacing: .01em; }
 .page-title h1 a { color: inherit; text-decoration: none; }  /* (the page itself, header.js) */
+.pt-about { margin-left: 8px; }
 .page-title h1 a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .page-title p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
 /* a sortable table's arrow (Birthdays, Characters Overview): its room kept on every header, so the columns stay put */
@@ -1506,15 +1507,11 @@ button.gd-grow-box:hover, button.gd-grow-box:focus-visible { background: var(--p
 .u-gender.unset { color: var(--muted); }
 .u-gender:hover { border-color: var(--accent); }
 tr[data-id] .u-move { margin-right: 14px; }  /* (a character row: the arrows, then Hide and Delete) */
-.u-show { min-width: 58px; margin-right: 10px; vertical-align: middle; }
-.u-hid .u-name { opacity: .5; }
 /* (on the Edit tab, only its profession and name dimmed: Made in and Retired there still look as usable as they are) */
 /* (the Edit tab's row carries more than the old list's: it wraps rather than running off the panel) */
 #ch-edit .u-chars td:first-child { white-space: normal; width: auto; padding-right: 10px; }
 #ch-edit .u-chars td:last-child { width: 1%; white-space: nowrap; }
 #ch-edit .u-name { flex-wrap: wrap; row-gap: 6px; }
-#ch-edit .u-hid .u-name { opacity: 1; }
-#ch-edit .u-hid .u-name > .u-prof, #ch-edit .u-hid .u-name > input { opacity: .5; }
 .u-move button { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
 /* an account's chevrons sit above its characters' (the same slot at the right), drawn as the account's own: filled, a touch bigger */
 .u-acct .u-move button { width: 26px; height: 26px; color: var(--accent); background: var(--panel-2); border-color: var(--accent); border-radius: 8px; }
@@ -1580,32 +1577,11 @@ tr[data-id] .u-move { margin-right: 14px; }  /* (a character row: the arrows, th
 .u-status.ok { color: var(--loc-exp); }
 
 /* My Characters: the characters to pick from at the left, the one picked at the right */
-.ch-page { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 14px; }
-.ch-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; padding: 10px 8px;
-  border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
-.ch-side-head { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 6px; min-height: 26px; box-sizing: border-box; }  /* (as tall with Show all as without: the list under it stays put) */
-.ch-side-head h2 { margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.ch-side-foot { font-size: 12px; margin: 10px 6px 0; }
-.ch-list { list-style: none; margin: 0 0 4px; padding: 0; }
-.ch-item { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 7px; width: 100%; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 14px; }
-.ch-item:hover, .ch-item:focus-visible { background: var(--panel-2); }
-.ch-item.cur { background: color-mix(in srgb, var(--accent) 18%, transparent); font-weight: 600; }
-.ch-item.hid { opacity: .55; } .ch-item.hid.cur { opacity: .8; }
-#ch-show-all button { font-size: 12px; }
-.ch-item > img { width: 20px; height: 20px; flex: none; }
-.ch-iname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-page { margin-top: 14px; }
 .ch-mode { width: 16px; height: 16px; vertical-align: -3px; }
 img.ch-mel, .gchar img.ch-mel, .todo-card img.ch-mel, .c-pill img.ch-mel { width: 14px; height: 14px; border-radius: 0; vertical-align: -2px; margin-left: 2px; }  /* (the modes after a character's name, common.js nameIcons) */
 img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from the first as the first from the name: the pictures have clear sides) */
-.ch-ig { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.ch-acct-h { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 6px; width: 100%; padding: 8px 6px 4px; cursor: pointer;
-  font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-.ch-acct-h::before { content: "▶"; font-size: 9px; transition: transform .15s; }
-.ch-acct-h[aria-expanded="true"]::before { transform: rotate(90deg); }
-.ch-acct-h:hover { color: var(--text); }
 .u-n { color: var(--muted); font-variant-numeric: tabular-nums; }
-.ch-select { display: none; }
-.ch-coins-phone { display: none; }
 .ch-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .ch-prof { width: 48px; height: 48px; flex: none; }
 .ch-who h2 { margin: 0 0 2px; font-size: 24px; }
@@ -1676,7 +1652,15 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ao-table tbody tr { height: 43px; }
 .ao-table .ao-c, .ao-table thead th:nth-child(n+8) { text-align: center; } .ao-ask { color: var(--todo); margin-left: 2px; }
 .ao-inf img { width: 24px; height: 24px; vertical-align: middle; margin-right: 2px; } .ao-inf img.off { filter: grayscale(1); opacity: .16; }
-.ac-new { margin: 10px 0 0; }
+/* the table's last row, all the accounts: New account at its end */
+.ao-table .ao-sum th, .ao-table .ao-sum td { border-top: 2px solid var(--line); border-bottom: 0; } .ao-table .ao-new { text-align: right; }
+/* the pills under it: the account, then its characters; the picked one's view under them, the Characters view's without its list */
+.ac-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 16px 0 0; }
+.ac-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 6px; font: inherit; font-size: 13px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.ac-pill img { width: 16px; height: 16px; } .ac-pill img.ch-mel { width: 14px; height: 14px; }
+.ac-pill:hover { border-color: var(--accent); } .ac-pill.cur { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
+.ac-pill-acct { padding-left: 10px; font-weight: 600; } .ac-pill-br { flex-basis: 100%; height: 0; }
+.ac-is-all .ac-all-said { display: none; } .ch-tabs[hidden] { display: none; }
 .ac-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 26px 0 0; } .ac-head h2 { margin: 0; font-size: 24px; }
 .ac-chest { margin: 12px 0 0; font-size: 13px; }
 /* an account's Edit tab: a line a thing, its label at the left */
@@ -1734,14 +1718,8 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ch-about-try .r-h { margin-top: 0; }
 .ch-about-try .u-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
 @media (max-width: 800px) {
-  .ch-page { grid-template-columns: 1fr; gap: 14px; }
   .pg-tabs a { padding: 8px 10px; font-size: 15px; }  /* (five tabs across a phone) */
-  .ch-side { position: static; max-height: none; }
-  .ch-groups, .ch-side-foot { display: none; }
   .ch-tabs button { padding: 8px 9px; }
-  .ch-coins-phone:not(:empty) { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 13px; }
-  .ch-coins-phone .ch-plus { margin-left: auto; }
-  .ch-select { display: block; width: 100%; font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
   .ch-card { flex-wrap: wrap; }
 }
 /* Titles: My titles */
@@ -1795,8 +1773,6 @@ button.link.my-group:hover { color: var(--text); text-decoration: none; }
 .u-bell img { width: 24px; height: 24px; display: block; }
 .u-bell:hover { border-color: var(--line); opacity: 1; }
 .u-bell[aria-pressed="true"] { opacity: 1; filter: none; }
-.ch-acct-row { display: flex; align-items: center; gap: 6px; }
-.ch-acct-row .ch-acct-h { flex: 1; }
 .ch-plus { all: unset; cursor: pointer; width: 22px; text-align: center; color: var(--muted); font-size: 17px; line-height: 1; border-radius: 4px; }
 .ch-plus:hover, .ch-plus:focus-visible { color: var(--text); background: var(--panel-2); }
 .ch-coins { flex: none; display: inline-flex; gap: 1px; padding: 1px 4px; background: none; border: 1px solid transparent; border-radius: 999px; cursor: pointer; }
@@ -1878,7 +1854,6 @@ a.rep.now::after { content: "⚡"; }
 .pc-list .gchar img { width: 22px; height: 22px; }
 .pc-acct { display: flex; align-items: baseline; gap: 8px; width: 100%; box-sizing: border-box; margin: 0 0 2px; padding: 5px 12px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); text-align: left; }
 .pc-list .gchar:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.pc-hidden { opacity: .55; }
 .ask.ro { border-color: var(--adren); }
 .ask.ro > b { color: var(--adren); }
 
@@ -2110,6 +2085,10 @@ a.rep.now::after { content: "⚡"; }
 .xp-bd .u-btn { padding: 2px 8px; font-size: 13px; line-height: 16px; } .xp-bd .age-known { padding: 2px 0; line-height: 16px; } .xp-bd .age-box { padding: 1px 6px; font-size: 13px; line-height: 16px; height: 22px; box-sizing: border-box; }
 /* (and their Account column as wide as each other, a long name cut short, so the Character columns line up too) */
 .ov .tb-acct, .xp-bd .tb-acct { width: 170px; min-width: 170px; max-width: 170px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
+/* (and the Character column after it, or first: as wide in both, so the two tables switch without a shift) */
+.ov tr > .tb-acct + *, .xp-bd tr > .tb-acct + *, .ov tr > :first-child:not(.tb-acct), .xp-bd tr > :first-child:not(.tb-acct) { width: 200px; min-width: 200px; max-width: 200px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
+/* (the line over them: as tall with nothing to say, all the accounts' tables, as with) */
+.ac-all { min-height: 20px; }
 
 /* out of a character's reach, its account without Eye of the North: a goal, a title's row */
 .ck-list li.gl-off { opacity: .5; } .gl-off .utick, .gl-off .utick:hover { color: transparent; border-color: var(--line); cursor: default; }

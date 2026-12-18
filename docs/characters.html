@@ -11,11 +11,8 @@
 <body class="characters">
 <div class="wrap">
   <header class="top"></header><script src="header.js"></script>
-  <div class="page-title"><h1>My Characters</h1><p>Each of your characters: its progress and titles, what to do next, its heroes and builds</p></div>
-  <!-- My Characters' pages, as tabs under its title: what characters are for (About, where a newcomer lands), the accounts,
-       the characters one by one, all of them at a glance, their birthdays. About, Accounts and Characters are this page's
-       views (characters.js marks the one shown) -->
-  <nav class="pg-tabs"><a href="characters?view=about">About</a><a href="characters?view=accounts">Accounts</a><a href="characters">Characters</a><a href="characters-overview">All character stats</a><a href="characters-birthdays">All birthdays</a></nav>
+  <div class="page-title"><h1>My data</h1><p>Your accounts and each of their characters: progress and titles, what to do next, heroes and builds <span class="pt-about" id="pt-about"></span></p></div>
+  <!-- one view, the accounts and their characters (characters.js), and About, what it is all for, by the title's link -->
   <div class="u-broken" id="u-broken" hidden>
     <b>Your saved progress is broken: the site can't read it.</b> See the <a href="backup">Backup</a> page to keep a copy of it and fix it.
   </div>
@@ -24,14 +21,16 @@
   <!-- Accounts: every account a row at the top, the one picked under it, with its tabs (characters.js draws them) -->
   <section class="ac-view" id="ch-accounts" hidden>
     <div id="ac-over"></div>
-    <div class="ac-new"><button type="button" class="u-btn" id="u-new-account">New account</button></div>
+    <!-- the picked account, then its characters, a pill each (every account's, with all of them picked): one picked
+         shows as on the Characters view, under here -->
+    <div class="ac-pills" id="ac-pills"></div>
     <div id="ac-card"></div>
     <!-- the account's tabs: its characters' stats (the All character stats table, its own only), their birthdays (the All birthdays table,
          likewise), its account titles, its festival hats, what it has bought, and Edit: its name, note, order, a new
          character, Delete -->
     <div class="ch-tabs" id="ac-tabs" role="tablist"></div>
-    <div id="ac-chars" role="tabpanel"><p class="dim ac-all">This account's characters. <a href="characters-overview">All character stats</a></p><div id="ov"></div></div>
-    <div id="ac-bdays" role="tabpanel" hidden><p class="dim ac-all">This account's characters. <a href="characters-birthdays">All birthdays</a> <span class="bd-tz" id="bd-tz"></span></p><div id="bd"></div></div>
+    <div id="ac-chars" role="tabpanel"><p class="dim ac-all"><span class="ac-all-said">This account's characters. <a href="characters?all&amp;tab=chars">All character stats</a></span></p><div id="ov"></div></div>
+    <div id="ac-bdays" role="tabpanel" hidden><p class="dim ac-all"><span class="ac-all-said">This account's characters. <a href="characters?all&amp;tab=bdays">All birthdays</a></span> <span class="bd-tz" id="bd-tz"></span></p><div id="bd"></div></div>
     <div id="ac-titles" role="tabpanel" hidden></div>
     <div id="ac-goals" role="tabpanel" hidden></div>
     <div id="ac-hats" role="tabpanel" hidden></div>
@@ -40,15 +39,8 @@
       <table class="u-chars ae-table"><tbody id="u-accts"></tbody></table>
     </div>
   </section>
-  <!-- the characters to pick from at the left, the one picked at the right -->
+  <!-- the character picked by its pill, under the pills -->
   <div class="ch-page" id="ch-view">
-    <aside class="ch-side">
-      <div class="ch-side-head"><h2>Characters</h2><span id="ch-show-all"></span></div>
-      <select class="ch-select" id="ch-select" aria-label="Character"></select>
-      <div class="ch-coins-phone" id="ch-coins-phone"></div>
-      <div class="ch-groups" id="ch-list"></div>
-      <p class="ch-side-foot dim">Kept in this browser only: see <a href="backup">Backup</a>.</p>
-    </aside>
     <div class="ch-main">
       <div id="ch-card"></div>
       <!-- the character's tabs: its titles (titles.js), its checklist, its heroes, its storage, its builds, and Edit: its row

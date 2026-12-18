@@ -1,7 +1,7 @@
 "use strict";
 /* An example of saved progress, to try the site with (the Dev page applies it): four accounts and sixteen characters, one
    of every kind the site shows: a finished one after every goal, one halfway with a shorter list, pre-Searing permanents (Melandru's Accord too), a
-   Dhuum's Covenant one, a retired one hidden from the list, a plain player, a character just made with nothing filled in,
+   Dhuum's Covenant one, a retired one, a plain player, a character just made with nothing filled in,
    an account of alts made up at random, as the About tab's example character is, and an account of wannabes, one at
    each step of the GWAMM route; ten in the top bar's menu, the wannabes among them far apart in progress; account titles and the bell, with
    coins waiting, taken lately, or no bell; festival hats, what an account has bought, its goals and its note, from all of it to none; notes, builds and readings; bags of every kind, from none set to all of them
@@ -63,8 +63,8 @@ function exampleProgress(now = Date.now()) {
     { id: 3, name: "Little Wick", goals: ["storage", "gear", "ldoa", "consumables"], account: 1, profession: 5, gender: "f", modes: ["presearing", "melandru"], elites: [], vanquished: [], missionsNM: [], missionsHM: [], dungeonsNM: [], dungeonsHM: [],
       heroes: [38], titles: { 21: 1, 7: 1, 34: 2, 43: 1 }, checks: ["preoutposts", "headgear", "vigor", "runes"], storage: [[1, 4], [1, 1], [2, 2], [2, 2], 1], note: "LDoA done, farming the Charr",
       bornBetween: soon, played: [410, at], playedOutside: [410, at] },
-    // the retired one, hidden from the list; a short window closing within the hour
-    { id: 4, name: "Old Grumble", account: 1, profession: 1, gender: "m", campaign: 2, goals: [], hidden: true, elites: first(all.elites, 40), vanquished: first(all.vanquished, 12),
+    // the retired one; a short window closing within the hour
+    { id: 4, name: "Old Grumble", account: 1, profession: 1, gender: "m", campaign: 2, goals: [], elites: first(all.elites, 40), vanquished: first(all.vanquished, 12),
       missionsNM: fa, missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], titles: { 14: 1, 2: 3, 9: 1 }, checks: ["factions"], storage: [[1, 4], [1, 1], [1, 2], [0, 3], 0],
       bornBetween: closing, xp: [2100000, at], played: [600, at], playedOutside: [50, at] },
     // the Dhuum's Covenant one, just begun, a wannabe too; young, one day-reading: a day-wide range

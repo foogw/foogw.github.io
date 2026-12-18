@@ -28,7 +28,7 @@
   const page = location.pathname.match(/([\w-]*?)(\.html)?$/)[1].replace(/^index$/, "") || "./";
   // (on My Characters, the view shown: characters?view=accounts marks Accounts, not Characters)
   const v = new URLSearchParams(location.search).get("view");
-  let view = ["about", "accounts"].includes(v) ? v : null;
+  let view = v === "about" ? v : null;
   // (a guide's link is current on its guide only, and "All guides" on the index alone)
   const isCurrent = href => page === "characters" && href.startsWith("characters") && !href.includes("-") ? (view ? href.endsWith(`=${view}`) : href === "characters")
     : page === "guides" && href.startsWith("guides") ? href === `guides${location.search}`
@@ -44,11 +44,11 @@
       <div class="gmenu${Array.isArray(pages) ? "" : " cols"}" role="menu">${menu(pages)}</div></div>`;
   };
   const header = document.currentScript.previousElementSibling;
-  const CHAR = [["characters?view=about", "About"], ["characters?view=accounts", "Accounts"], ["characters", "Characters"], ["characters-overview", "All character stats"], ["characters-birthdays", "All birthdays"]];
-  const charGroup = () => group(["My data", "characters", CHAR]);
+  // (My data: one page, the accounts and their characters; a plain link)
+  const charGroup = () => link("characters", "My data");
   // the picked character, a menu of its own at the bar's end once there is a character: the ones marked In the menu to
   // pick from (the picked one ticked), and the way to its Edit tab; its title opens the character's page
-  const pickedGroup = () => `<div class="grp gpick" hidden><a class="gt hdr-char" href="characters" aria-haspopup="true"><img class="gpic" src="img/prof/Any.png" alt=""><span></span><span class="gchev" aria-hidden="true"></span></a>
+  const pickedGroup = () => `<div class="grp gpick" hidden><a class="gt hdr-char" href="characters?char" aria-haspopup="true"><img class="gpic" src="img/prof/Any.png" alt=""><span></span><span class="gchev" aria-hidden="true"></span></a>
       <div class="gmenu" role="menu"><div class="gchars"></div><div class="gsep"></div><a href="characters?tab=edit">Edit…</a></div></div>`;
   // the plain page of the bar, before the groups: the rotations
   const PLAIN = [["rotations", "Rotations"]];
@@ -57,8 +57,8 @@
     ${SMALL.map(([h, n], i) => link(h, n, i ? "hdr-link" : "hdr-link push")).join("")}
     <div class="sheet" hidden><div class="sheet-g">${PLAIN.map(([h, n]) => link(h, n)).join("")}</div>${GROUPS.map(([name, landing, pages]) => `<div class="sheet-g"><a class="sheet-t" href="${landing}">${name}</a>${Array.isArray(pages) ? pages.map(([h, n, c]) => link(h, n, c)).join("")
       : pages.cols.flat().map(([h, ps]) => `<span class="sheet-h">${h}</span>${ps.map(([hr, n, c]) => link(hr, n, c)).join("")}`).join("")}</div>`).join("")}
-      <div class="sheet-g"><a class="sheet-t" href="characters">My Characters</a>${CHAR.map(([h, n]) => link(h, n)).join("")}</div>
-      <div class="sheet-g gpick" hidden><a class="sheet-t hdr-char" href="characters"><span></span></a><div class="gchars"></div></div>
+      <div class="sheet-g"><a class="sheet-t" href="characters">My data</a></div>
+      <div class="sheet-g gpick" hidden><a class="sheet-t hdr-char" href="characters?char"><span></span></a><div class="gchars"></div></div>
       <div class="sheet-g"><a class="sheet-t" href="./">Today</a>${SMALL.map(([h, n]) => link(h, n)).join("")}</div></div>`;
   // the menus: open on hover or focus by CSS; on a touch screen (no hover) the first tap on a group's name opens its
   // menu and the second follows the link; a tap elsewhere or Escape closes
@@ -87,7 +87,7 @@
       // (a profession is kept by its short name, "rt"; from before, by its number: common.js's profOfKept)
       const chars = kept.map(c => (typeof c.profession === "string" ? { ...c, profession: Math.max(0, PROF_KEPT.indexOf(c.profession.toLowerCase())) } : c));
       // (in the menu by default, while no one is marked: the first three shown; as common.js's menuDefault)
-      if (!chars.some(c => c.inMenu)) { let n = 0; for (const c of chars) if (!c.hidden && n < 3) { c.inMenu = true; n++; } }
+      if (!chars.some(c => c.inMenu)) { let n = 0; for (const c of chars) if (n < 3) { c.inMenu = true; n++; } }
       return { chars, cur: chars.find(c => c.id === id) ?? chars[0] };
     } catch { return { chars: [], cur: null }; }
   };
@@ -118,7 +118,7 @@
   showChar();
   globalThis.headerChar = showChar;
   // the view My Characters moved to in the page (an example made, the last one deleted): its links marked again
-  globalThis.headerView = v => { view = v === "chars" ? null : v;
+  globalThis.headerView = v => { view = v === "about" ? v : null;
     for (const a of header.querySelectorAll('a[href^="characters"]:not([href*="-"])')) { if (isCurrent(a.getAttribute("href"))) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); } };
   addEventListener("storage", showChar);  // (another tab)
   // Backup with a * while this browser's progress is read-only (set on that page: common.js's READ_ONLY_KEY)
