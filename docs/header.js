@@ -45,7 +45,7 @@
   };
   const header = document.currentScript.previousElementSibling;
   const CHAR = [["characters?view=about", "About"], ["characters?view=accounts", "Accounts"], ["characters", "Characters"], ["characters-overview", "All character stats"], ["characters-birthdays", "All birthdays"]];
-  const charGroup = () => group(["My Characters", "characters", CHAR]);
+  const charGroup = () => group(["My data", "characters", CHAR]);
   // the picked character, a menu of its own at the bar's end once there is a character: the ones marked In the menu to
   // pick from (the picked one ticked), and the way to its Edit tab; its title opens the character's page
   const pickedGroup = () => `<div class="grp gpick" hidden><a class="gt hdr-char" href="characters" aria-haspopup="true"><img class="gpic" src="img/prof/Any.png" alt=""><span></span><span class="gchev" aria-hidden="true"></span></a>
