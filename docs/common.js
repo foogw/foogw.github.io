@@ -956,7 +956,7 @@ function recruitHTML(h) {
 
 /* ---------- the visitor's progress, per character, kept in this browser only (the Backup page backs it up) ----------
    Kept as {v: 3, accounts: [{id, name, titles: its account titles, reforgedCoinClock: (with the bell) 0 or the day (from 8:00 UTC) the
-   Purveyor's coins were last taken, hats: [the festival hats it has, ids of data/hats.js; left out when none],
+   Purveyor's coins were last taken, hats: [the festival hats it has, ids of data/hats.js; "all" for every one, left out when none],
    hatsDone: {a festival with hats (USER_HAT_EVENTS): the year the account last had what it gives; another year: not yet},
    has: [what the account has bought, of USER_ACCT_HAS; always kept, empty too: one with none, from before
    it was kept, is read as having Eye of the North], panes, materials, mercs: the
@@ -1312,7 +1312,8 @@ function userFromKept(o) {
     if (k.checks) c.checks = k.checks.map(x => (x === "outposts" && isPreSearing(c) ? "preoutposts" : x)).filter(x => USER_CHECKS.includes(x));
     return c;
   });
-  return menuDefault(userNormalize({ v: 2, chars, accounts: (o.accounts || []).map(a => ({ ...a })) }));
+  // (an account's hats kept as "all": every one of them)
+  return menuDefault(userNormalize({ v: 2, chars, accounts: (o.accounts || []).map(a => ({ ...a, ...(a.hats === "all" ? { hats: Array.from({ length: USER_HATS }, (_, i) => i + 1) } : {}) })) }));
 }
 // the pages' progress as it's kept (version 3): each list sorted, "all" when it holds every id, left out when empty;
 // the characters under their accounts
@@ -1351,7 +1352,7 @@ function userToKept(o) {
     if (c.checks?.length) k.checks = USER_CHECKS.filter(x => c.checks.includes(x));
     return k;
   });
-  return { v: 3, accounts: o.accounts.map(a => ({ ...a, chars: chars.filter((k, i) => (o.chars[i].account ?? 1) === a.id) })) };
+  return { v: 3, accounts: o.accounts.map(a => ({ ...a, ...(a.hats?.length === USER_HATS ? { hats: "all" } : {}), chars: chars.filter((k, i) => (o.chars[i].account ?? 1) === a.id) })) };
 }
 // progress as the site keeps it: every character on an account (one kept without, from before accounts: account 1),
 // every account a character is on listed (one not listed is added last); the lists' order is the order shown
@@ -1441,8 +1442,8 @@ function userCheck(o) {
       if (o.accounts.findIndex(x => x?.id === a.id) !== i) return `${at}: id ${a.id} is used twice.`;
       if (a.name !== undefined && (typeof a.name !== "string" || !a.name.trim() || a.name.length > 40)) return `${at}: "name" should be 1 to 40 characters.`;
       if (badTitles(a.titles)) return `${at}: "titles" should map title ids to the rank reached (a whole number from 1).`;
-      if (a.hats !== undefined && !(Array.isArray(a.hats) && a.hats.length && a.hats.every((h, j) => Number.isInteger(h) && h > 0 && h <= USER_HATS && a.hats.indexOf(h) === j)))
-        return `${at}: "hats" should list festival hat ids (1 to ${USER_HATS}), each once.`;
+      if (a.hats !== undefined && a.hats !== "all" && !(Array.isArray(a.hats) && a.hats.length && a.hats.every((h, j) => Number.isInteger(h) && h > 0 && h <= USER_HATS && a.hats.indexOf(h) === j)))
+        return `${at}: "hats" should be "all" or list festival hat ids (1 to ${USER_HATS}), each once.`;
       if (a.hatsDone !== undefined && !(isObj(a.hatsDone) && Object.keys(a.hatsDone).length && Object.entries(a.hatsDone).every(([k, y]) => USER_HAT_EVENTS.includes(k) && Number.isInteger(y) && y >= 2005 && y <= 9999)))
         return `${at}: "hatsDone" should map a festival (${USER_HAT_EVENTS.join(", ")}) to the year its hats were last had.`;
       if (a.hatQuests !== undefined && !Array.isArray(a.hatQuests) && !isObj(a.hatQuests)) return `${at}: "hatQuests" (from before, no longer kept) should be a list.`;
