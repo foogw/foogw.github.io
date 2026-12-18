@@ -1583,7 +1583,7 @@ tr[data-id] .u-move { margin-right: 14px; }  /* (a character row: the arrows, th
 .ch-page { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 14px; }
 .ch-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; padding: 10px 8px;
   border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
-.ch-side-head { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 6px; }
+.ch-side-head { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 6px; min-height: 26px; box-sizing: border-box; }  /* (as tall with Show all as without: the list under it stays put) */
 .ch-side-head h2 { margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .ch-side-foot { font-size: 12px; margin: 10px 6px 0; }
 .ch-list { list-style: none; margin: 0 0 4px; padding: 0; }
