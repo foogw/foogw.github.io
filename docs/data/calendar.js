@@ -82,7 +82,7 @@ const GW_CALENDAR_NOTES = {
       ]
     }
   },
-  "events_": "blurb: what it's about, in short; miss: what not to miss ([text, true] when it's the main thing); drops: what foes drop.",
+  "events_": "blurb: what it's about, in short; miss: what not to miss ([text, true] when the event is the only chance in the year: not a thing to buy from players the rest of it); drops: what foes drop.",
   "events": {
     "1": {
       "blurb": "A Lion Mask from the finale, a Celestial miniature from {quest:100696}, and Lunar Tokens from foes for Lunar Fortunes and Red Gift Bags.",
@@ -110,7 +110,8 @@ const GW_CALENDAR_NOTES = {
       "blurb": "Golden Eggs <span class=what>(+1 all attributes)</span> and Chocolate Bunnies drop from foes. Each Golden Egg you pick up yourself also gives a Treasure Hunter point.",
       "miss": [
         [
-          "Treasure Hunter: picking up a Golden Egg that dropped for you gives 1 Treasure Hunter point, like opening a chest."
+          "Treasure Hunter: picking up a Golden Egg that dropped for you gives 1 Treasure Hunter point, like opening a chest.",
+          true
         ]
       ],
       "drops": ["Golden Egg <span class=what>(+1 to all attributes)</span>", "Chocolate Bunny"]
@@ -200,8 +201,7 @@ const GW_CALENDAR_NOTES = {
           true
         ],
         [
-          "Wintergreen weapon: the first finale an account attends each year (January 1, every 3 hours from 08:01 UTC, Lion's Arch; Kamadan 15 minutes later)",
-          true
+          "Wintergreen weapon: the first finale an account attends each year (January 1, every 3 hours from 08:01 UTC, Lion's Arch; Kamadan 15 minutes later)"
         ],
         ["Jingle Bear and White Jingle Moa pets: {quest:100414} unlocks them in Gwen's garden for good", true],
         [
