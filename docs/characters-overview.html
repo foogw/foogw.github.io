@@ -7,44 +7,13 @@
 <link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
 <title>GW Characters Overview</title>
 <link rel="stylesheet" href="style.css">
-<style>
-  .ov-wrap { overflow-x: auto; }
-  .ov { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .ov th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  .ov td { padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
-  .ov .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .ov .dim { color: var(--muted); }
-  .ov .n { font-weight: 600; display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
-  .ov a.n:hover { color: var(--accent); }
-  .ov .n img { width: 20px; height: 20px; }
-  .ov th button { all: unset; cursor: pointer; }
-  .ov th .ch-mode { vertical-align: -4px; }
-  .ov .mode { padding-right: 2px; width: 1%; }  /* (the three badge columns as narrow as their badges, one group) */
-  .ov td.mode .ch-mode { display: inline-block; }  /* (an empty place keeps the badge's width) */
-  .ov th.mode .sort-ar { width: 8px; }  /* (the arrow's room kept beside the badge, just as wide as the arrow) */
-  .ov td.mode + td:not(.mode), .ov th.mode + th:not(.mode) { padding-left: 24px; }  /* (the gap back, after the group) */
-  /* a cell linking to a page of the character: looks as it did, the pointer and a tip tell */
-  .ov a.ov-go { color: inherit; text-decoration: none; cursor: pointer; }
-  .ov th button:hover { color: var(--text); }
-  .ov-bags { display: inline-flex; gap: 3px; vertical-align: middle; padding: 2px 3px; margin: -3px 0; border: 1px solid transparent; border-radius: 7px; }  /* (the frame takes no height from the row) */
-  .ov-bags-max { border-color: color-mix(in srgb, var(--accent) 28%, transparent); background: color-mix(in srgb, var(--accent) 4%, transparent); }
-  .ov-bag { display: block; width: 24px; height: 24px; }
-  .ov-bag img { display: block; width: 24px; height: 24px; }
-  .ov-bag:first-child { margin-right: -2px; }  /* (the pouch's picture has more air to its right) */
-  .ov-bag-gray img { filter: grayscale(1); }
-  .ov-bag-dark img { filter: grayscale(1) brightness(.5); }
-  .ov-bag-none img { filter: grayscale(1); opacity: .13; }
-  .ov-bag-charr { border-radius: 5px; box-shadow: 0 1px 0 0 rgb(63 174 74 / .45); }  /* (a green line under it) */
-  .ov-modes { display: inline-flex; gap: 4px; vertical-align: middle; }
-  .ov-modes .ch-mode { display: block; vertical-align: 0; }
-</style>
 </head>
 <body>
 <div class="wrap">
   <header class="top"></header><script src="header.js"></script>
   <div class="page-title"><h1>My Characters</h1><p>All your characters at a glance</p></div>
   <!-- My Characters' pages, as tabs under its title: the characters one by one, all of them at a glance, their birthdays -->
-  <nav class="pg-tabs"><a href="characters?view=about">About</a><a href="characters?view=accounts">Accounts</a><a href="characters?view=acctover">Accounts overview</a><a href="characters">Characters</a><a href="characters-overview" aria-current="page">Overview</a><a href="characters-birthdays">Birthdays</a></nav>
+  <nav class="pg-tabs"><a href="characters?view=about">About</a><a href="characters?view=accounts">Accounts</a><a href="characters?view=acctover">Accounts overview</a><a href="characters">Characters</a><a href="characters-overview" aria-current="page">All character stats</a><a href="characters-birthdays">All birthdays</a></nav>
   <div id="ov"></div>
   <footer class="site-footer"><a href="about">About</a> · <a href="thanks">Thanks</a> · <a href="contact">Contact</a> · <a href="license">License &amp; credits</a> · Code MIT · Data CC BY-NC-SA 4.0 from GuildWiki.de · Not affiliated with ArenaNet or NCSOFT</footer>
 </div>

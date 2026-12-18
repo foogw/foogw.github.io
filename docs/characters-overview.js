@@ -1,5 +1,5 @@
 "use strict";
-/* The Characters overview page: every character, a row each, by account in the saved order (or by a column, its header
+/* The All character stats page (and an account's Character stats tab, on My Characters' Accounts: its own only): every character, a row each, by account in the saved order (or by a column, its header
    clicked: again, the other way): who it is, its birthday as far as it's known, the titles it has maxed,
    its storage (four icons), its experience and hours as last typed in, its goals still to reach. More columns to come. */
 {
@@ -68,14 +68,18 @@
   let sortBy = "acct", sortDir = 1, prev = [];
   function render() {
     if (User.broken()) { $("ov").innerHTML = `<p class="dim pg-empty">Your saved progress can't be read: see the <a href="backup">Backup</a> page to keep a copy of it and fix it.</p>`; return; }
+    // (in an account's tab, on My Characters' Accounts: its characters only, the Account column left out)
+    const only = globalThis.acctOnly?.() ?? null, all = only == null;
     const o = User.data(), acctOf = c => o.accounts.find(a => a.id === c.account) || { id: c.account };
     const mids = o.chars.map(c => bday(c)[1]).filter(x => !Number.isNaN(x)), bdLo = Math.min(...mids), bdHi = Math.max(...mids);
     const oldest = {};
     for (const c of o.chars) { const m = bday(c)[1]; if (!Number.isNaN(m) && !(m >= oldest[c.account])) oldest[c.account] = m; }
-    const rows = o.chars.map((c, i) => {
+    const shown = o.chars.filter(c => all || c.account === only);
+    if (!shown.length) { $("ov").innerHTML = `<p class="dim pg-empty">No characters on it yet: the + by its name on <a href="characters">Characters</a> makes one.</p>`; return; }
+    const rows = shown.map(c => { const i = o.chars.indexOf(c);
       const [bd, bdKey] = bday(c), made = madeIn(c), maxed = titlesMaxed(c, o), kbd = titleRankOf(TITLES[10], c, o), done = checklistDone(c), total = checklistFor(c).length;
       const edit = (tip, body) => go(c, "characters?tab=edit", tip, body), left = goalsLeft(c, o);
-      const html = `<tr><td${c.account in oldest ? bdColor(oldest[c.account], bdLo, bdHi) : ' class="dim"'}>${esc(accountName(acctOf(c)))}</td>
+      const html = `<tr>${all ? `<td class="tb-acct${c.account in oldest ? "" : " dim"}"${c.account in oldest ? bdColor(oldest[c.account], bdLo, bdHi) : ""} title="${esc(accountName(acctOf(c)))}">${esc(accountName(acctOf(c)))}</td>` : ""}
         <td><a class="n" href="characters" data-go="${c.id}"><img src="${profImg(c.profession || 0)}" alt="">${esc(c.name)}</a></td>
         <td>${made ? `<span style="color: var(${CAMP_COLOR[made]})">${esc(CAMPAIGNS[made])}</span>` : edit("Not set: pick it on its Edit tab", '<span class="dim">?</span>')}</td>${Object.keys(USER_MODES).map(m => `<td class="mode">${lit(c, m)}</td>`).join("")}
         <td${bd === "?" ? ' class="dim"' : bdColor(bdKey, bdLo, bdHi)}>${bd === "?" ? edit("Not known closely enough yet: add what /age says on its Edit tab", "?") : go(c, "characters-birthdays", "Its Birthdays row: the age, the range, when to check /age", bd)}</td>
@@ -95,12 +99,12 @@
     const none = x => Number.isNaN(x.key[sortBy]);
     rows.sort((a, b) => none(a) - none(b) || cmp(a.key[sortBy], b.key[sortBy]) * sortDir || was(a) - was(b));
     prev = rows.map(x => x.id);
-    const head = COLS.map(([k, t, tip, cls]) => `<th class="${cls || ""}"${tip ? ` data-tip="${esc(k === "bags" ? `${tip}\n\n${bagsAll(o)}` : tip)}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
+    const head = COLS.filter(([k]) => all || k !== "acct").map(([k, t, tip, cls]) => `<th class="${k === "acct" ? "tb-acct" : cls || ""}"${tip ? ` data-tip="${esc(k === "bags" ? `${tip}\n\n${bagsAll({ chars: shown })}` : tip)}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
     $("ov").innerHTML = `<div class="ov-wrap"><table class="ov"><thead><tr>${head}</tr></thead><tbody>${rows.map(x => x.html).join("")}</tbody></table></div>`;
   }
   // a header clicked: sorted by it (again: the other way); the counts most first
   document.addEventListener("click", e => {
-    const h = e.target.closest("[data-sort]");
+    const h = e.target.closest("#ov [data-sort]");
     if (!h) return;
     const k = h.dataset.sort;
     sortDir = sortBy === k ? -sortDir : ["titles", "checks", "bags", "xp", "hours"].includes(k) ? -1 : 1;
@@ -108,5 +112,6 @@
     render();
   });
   render();
+  globalThis.ovDraw = render;
   addEventListener("userchange", render);
 }

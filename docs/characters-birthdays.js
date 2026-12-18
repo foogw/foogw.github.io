@@ -19,14 +19,6 @@
     fmtDayTime = f({ day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
     fmtMonth = f({ month: "short", year: "numeric" }); };
   setZone();
-  // its age: "4 years" when the range leaves no doubt, "~4 years" when it may be 3 or 4 (by the middle); years from a
-  // year, months from a month, days below
-  const ageSaid = (lo, hi, now) => {
-    const young = now - hi, old = now - lo, mid = (young + old) / 2;
-    const [unit, word] = mid >= AGE_YEAR ? [AGE_YEAR, "year"] : mid >= MONTH ? [MONTH, "month"] : [DAY, "day"];
-    const n = Math.floor(mid / unit), sure = Math.floor(young / unit) === Math.floor(old / unit);
-    return `${sure ? "" : "~"}${n} ${word}${n === 1 ? "" : "s"}`;
-  };
   // when it was made, in your own time, as far as it's known: "2019–2021" while the year isn't, then the year, the
   // month, the day, and with the time once known to the minute; the better known, the brighter (bd-made-0 to 4); the tip: the whole range
   const madeSaid = (lo, hi) => {
@@ -130,27 +122,31 @@
     const body = $("bd").querySelector("tbody");
     if (body) for (const r of shown) if (r.el && r.el.parentElement === body) body.append(r.el);
   }
+  // (how the last column works: on its header's hover, and each button's own)
+  const SAYS_TIP = "Type /age in the game, then hold the button that matches its answer: it narrows when the character was made. Undo takes it back, for five minutes.\nA character with no age yet has a box to type the answer in.\nTo pin the minute, watch an open window: set the reading, check /age each minute, and hold \"Just turned\" when it changes.";
   function render() {
     if (User.broken()) { shown = []; $("bd").innerHTML = `<p class="dim pg-empty">Your saved progress can't be read: see the <a href="backup">Backup</a> page to keep a copy of it and fix it.</p>`; return; }
+    // (in an account's tab, on My Characters' Accounts: its characters only, the Account column left out)
+    const only = globalThis.acctOnly?.() ?? null, all = only == null;
     const o = User.data(), acct = c => accountName(o.accounts.find(a => a.id === c.account) || { id: c.account });
     const mids = o.chars.filter(c => c.bornBetween).map(c => c.bornBetween.map(Date.parse)).map(([a, b]) => (a + b) / 2);
     bdLo = Math.min(...mids); bdHi = Math.max(...mids);
     // an account's name in the colour of its oldest character's age
     const oldest = {};
     for (const c of o.chars) if (c.bornBetween) { const m = c.bornBetween.map(Date.parse).reduce((a, b) => a + b) / 2; if (!(c.account in oldest) || m < oldest[c.account]) oldest[c.account] = m; }
-    const now = Date.now(), rows = o.chars.map(c => {
+    const now = Date.now(), rows = o.chars.filter(c => all || c.account === only).map(c => {
       const none = !c.bornBetween, [lo, hi] = none ? [0, 0] : c.bornBetween.map(Date.parse);
       // down to a minute, it's known: nothing more to check (i: its place as kept, the order at first and the last tie-break)
       const r = { id: c.id, i: o.chars.indexOf(c), c, name: c.name, acct: c.account, acctAt: o.accounts.findIndex(a => a.id === c.account), made: c.bornBetween, none, lo, hi, done: !none && hi - lo <= 6e4, mid: (lo + hi) / 2, was: {} };
       r.key = cells(r, now).key;
-      r.html = `<tr data-id="${c.id}"><td${(c.account in oldest && ageColor(oldest[c.account])) || ' class="dim"'}>${esc(acct(c))}</td><td><a class="n" href="characters" data-go="${c.id}"><img src="${profImg(c.profession || 0)}" alt="">${esc(c.name)}</a></td>
+      r.html = `<tr data-id="${c.id}">${all ? `<td class="tb-acct${c.account in oldest ? "" : " dim"}"${(c.account in oldest && ageColor(oldest[c.account])) || ""} title="${esc(acct(c))}">${esc(acct(c))}</td>` : ""}<td><a class="n" href="characters" data-go="${c.id}"><img src="${profImg(c.profession || 0)}" alt="">${esc(c.name)}</a></td>
         <td data-f="age"></td><td data-f="created"></td><td class="num" data-f="range"></td><td class="dim" data-f="check"></td><td class="add" data-f="add"></td></tr>`;
       return r;
     });
-    if (!rows.length) { shown = []; $("bd").innerHTML = `<p class="dim pg-empty">No characters yet: add one on the <a href="characters">Characters</a> tab.</p>`; return; }
+    if (!rows.length) { shown = []; $("bd").innerHTML = `<p class="dim pg-empty">${all ? "No characters yet" : "No characters on it yet"}: add one on the <a href="characters">Characters</a> tab.</p>`; return; }
     shown = rows;
-    const head = COLS.map(([k, t, tip, cls]) => `<th class="sort${cls ? ` ${cls}` : ""}"${tip ? ` title="${tip}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
-    $("bd").innerHTML = `<table class="xp-bd"><thead><tr>${head}<th class="bd-says"><span>What /age says</span></th></tr></thead><tbody>${rows.map(x => x.html).join("")}</tbody></table>`;
+    const head = COLS.filter(([k]) => all || k !== "acct").map(([k, t, tip, cls]) => `<th class="sort${k === "acct" ? " tb-acct" : cls ? ` ${cls}` : ""}"${tip ? ` title="${tip}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
+    $("bd").innerHTML = `<table class="xp-bd"><thead><tr>${head}<th class="bd-says"><span tabindex="0" data-tip="${esc(SAYS_TIP)}">What /age says</span></th></tr></thead><tbody>${rows.map(x => x.html).join("")}</tbody></table>`;
     for (const r of rows) r.el = $("bd").querySelector(`tr[data-id="${r.id}"]`);
     reorder();
     lastSort = now;
@@ -158,7 +154,7 @@
   }
   // a header clicked: sorted by it (again: the other way)
   document.addEventListener("click", e => {
-    const h = e.target.closest("[data-sort]");
+    const h = e.target.closest("#bd [data-sort]");
     if (!h) return;
     // (the same column again: the whole table turned round, as it stands; age: oldest first)
     if (sortBy === h.dataset.sort && order) { sortDir = -sortDir; order.reverse(); return render(); }
@@ -177,6 +173,7 @@
     setZone(); zoneSaid(); render(); });
   zoneSaid();
   render();
+  globalThis.bdDraw = render;
   addEventListener("userchange", render);
   setInterval(tick, 1000);
 }

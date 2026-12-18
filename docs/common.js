@@ -619,6 +619,14 @@ function partyReach(l) {
    been made in is kept ("bornBetween", to the second), each reading narrowing it to the piece it names. Its birthdays:
    every 365 days. */
 const AGE_DAY = 864e5, AGE_MO = 365 / 12 * AGE_DAY, AGE_TWO = 2 * AGE_MO, AGE_YEAR = 365 * AGE_DAY;
+// an age as said, of something made between lo and hi: "4 years" when the range leaves no doubt, "~4 years" when it
+// may be 3 or 4 (by the middle); years from a year, months from a month, days below
+const ageSaid = (lo, hi, now) => {
+  const young = now - hi, old = now - lo, mid = (young + old) / 2;
+  const [unit, word] = mid >= AGE_YEAR ? [AGE_YEAR, "year"] : mid >= AGE_MO ? [AGE_MO, "month"] : [AGE_DAY, "day"];
+  const n = Math.floor(mid / unit), sure = Math.floor(young / unit) === Math.floor(old / unit);
+  return `${sure ? "" : "~"}${n} ${word}${n === 1 ? "" : "s"}`;
+};
 // what /age can say at t for a character made somewhere in [lo, hi]: each reading (n in unit u: d days, m months) with
 // the piece of the range it would leave (over a second: the ends are kept to the second), the youngest first. A range
 // across the two-month mark gives both kinds, "60 days" and "2 months"
@@ -675,14 +683,14 @@ const ageAgoRange = (c, u) => { const r = u?.ago && ageNarrow(c.bornBetween, u.a
   return r && r[1] - r[0] < Date.parse(c.bornBetween[1]) - Date.parse(c.bornBetween[0]) ? r : null; };
 function ageAddHTML(c, t = Date.now(), said = true) {  // (said: the readings led by "/age says"; off under a header saying so)
   const u = ageUndo.get(c.id); if (u && u.until <= t) ageUndo.delete(c.id);
-  const box = ph => `<input type="text" class="age-box" data-age="${c.id}" maxlength="12" placeholder="${ph}" aria-label="What /age says for ${esc(c.name)}"><button type="button" class="u-btn" data-age-add="${c.id}">Add</button>`;
+  const box = ph => `<input type="text" class="age-box" data-age="${c.id}" maxlength="12" placeholder="${ph}" title="Type what /age says in the game for ${esc(c.name)}" aria-label="What /age says for ${esc(c.name)}"><button type="button" class="u-btn" data-age-add="${c.id}" title="Narrow when it was made by what you typed">Add</button>`;
   let main;
   if (!c.bornBetween) main = box("79 months");
   else {
     const [lo, hi] = c.bornBetween.map(Date.parse), vals = ageReadings(lo, hi, t);
     main = hi - lo <= 6e4 ? `<span class="dim age-known">Known to the minute</span>`
-      : vals.length === 1 ? `<span class="dim age-known">${said ? "/age says " : ""}${ageReadingSaid(vals[0])}: nothing to learn yet</span>`
-      : vals.length <= 4 ? `${said ? `<span class="dim">/age says</span> ` : ""}${vals.map(v => `<button type="button" class="u-btn age-hold" data-age-set="${c.id}:${v.n}:${v.u}" title="Hold to set it">${ageReadingSaid(v)}</button>`).join(` <span class="dim">or</span> `)}`
+      : vals.length === 1 ? `<span class="dim age-known" title="Whenever it was made in the time still open, /age says this now: check again when its window opens">${said ? "/age says " : ""}${ageReadingSaid(vals[0])}: nothing to learn yet</span>`
+      : vals.length <= 4 ? `${said ? `<span class="dim">/age says</span> ` : ""}${vals.map(v => `<button type="button" class="u-btn age-hold" data-age-set="${c.id}:${v.n}:${v.u}" title="Hold to set it, if /age says this in the game now: it narrows when it was made">${ageReadingSaid(v)}</button>`).join(` <span class="dim">or</span> `)}`
       : box(`X ${t - (lo + hi) / 2 < AGE_TWO ? "days" : "months"}`);
   }
   const ago = u && u.until > t && ageAgoRange(c, u) ? ` <button type="button" class="u-btn age-hold" data-age-ago="${c.id}" title="Hold to set it: it still said ${ageReadingSaid(u.ago)} within the minute before you set ${esc(u.said)}">Just turned ${esc(u.said)}</button>` : "";
