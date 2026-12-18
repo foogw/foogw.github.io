@@ -54,7 +54,7 @@
   // longer than a day first (its birthday to lock in before the birth minute), then the one nearest the target, 30% of
   // the way. Then the ones too early to ask, by when they become active; then the windows not open, by their next
   // target; the known-to-the-minute last. The tag names the active ones (ask) and the early ones (early)
-  const HOUR = 36e5, ASK = 2 / 7;  // (how far through a window asking starts)
+  const HOUR = 36e5, ASK = AGE_ASK;  // (how far through a window asking starts: common.js)
   function opportunity(a, now) {
     const W = a.hi - a.lo, start = a.inside ? a.end - W : a.start, end = start + W, target = start + 0.3 * W, left = end - now;
     if (a.inside && a.end === Infinity) return [0, 0, "ask"];  // (a boundary always inside: ask any time, first of all)
@@ -63,8 +63,7 @@
     return [2, target - now, ""];
   }
   // of some characters, how many are to ask /age now: the window open and far enough in (the Accounts table's column)
-  globalThis.bdToCheck = (cs, now = Date.now()) => cs.filter(c => { if (!c.bornBetween || Date.parse(c.bornBetween[1]) - Date.parse(c.bornBetween[0]) <= 6e4) return false;
-    const a = ageAt(c.bornBetween, now); return a.inside && opportunity(a, now)[2] === "ask"; }).length;
+  globalThis.bdToCheck = (cs, now = Date.now()) => cs.filter(c => ageToAsk(c, now)).length;
   // the rows' order: by a column (its header clicked: again, the other way), set when the page loads (as kept, by
   // account) and when a header is clicked, then kept as ages are added (a new character last); by the check column,
   // redone each minute
@@ -73,6 +72,8 @@
     ["created", "Created", "When it was made (your time, or UTC: the line under the title flips it), as far as it is known: a span of years, then the year, the month, the day, and the time once known to the minute; brighter the better it is known"],
     ["range", "Window", "How long the time it can have been made in still is, in its largest unit and the next; readings of /age help for that long each time", "num"],
     ["check", "Opens in", "When readings of /age help: the window opening in so long, or open now with what's left and how far through (the best check at 50%). Sorted by urgency: the windows open and at least 2/7 through, the soonest to close first (then the longer one, then the nearest its 30% target); then the ones too early to ask; then the windows not open, by their next target", "chk"]];
+  // (a link may name the column to open sorted by: "?sort=check", from the front page's present)
+  { const k = new URLSearchParams(location.search).get("sort"); if (COLS.some(([c]) => c === k)) sortBy = k; }
   // the rows shown, by character id: what the second-by-second refresh works from
   let shown = [];
   // an age's colour, as on the Overview: a gradient over the characters shown, oldest to newest (one character: none)

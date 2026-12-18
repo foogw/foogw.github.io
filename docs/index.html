@@ -36,7 +36,9 @@
   .ev-k { color: var(--muted); }  /* ("On now:", before the first event's name) */
   .ev + .ev { margin-top: 8px; }
   /* (an account's coins all waiting: three coins by Today's heading, no room taken) */
-  .cf-note { display: inline-flex; align-self: center; gap: 1px; margin-left: 4px; } .cf-note[hidden] { display: none; } .cf-note img { width: 16px; height: 16px; display: block; }
+  .cf-note { display: inline-flex; align-self: center; gap: 1px; margin-left: 4px; } .cf-note[hidden] { display: none; } .cf-note:not([hidden]) + .cf-note { margin-left: -8px; } .cf-note img { width: 16px; height: 16px; display: block; }
+  .cf-late img { animation: cf-fade 3s ease-in-out infinite; } @keyframes cf-fade { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .cf-late img { animation: none; } }
   .ev-card b a { color: var(--text); }
   .ev-card .ev-when { color: var(--muted); font-size: 13px; margin-left: 2px; }
   .ev-card p { margin: 2px 0 0; font-size: 14px; }
@@ -61,7 +63,7 @@
 
   <div class="sections" id="sections">
     <div id="ev-now"></div>
-    <h2 id="td-h2">Today <a class="cf-note" id="coins-full" href="characters?view=accounts" hidden></a><a class="h-more" href="rotations">Full rotations →</a></h2>
+    <h2 id="td-h2">Today <a class="cf-note" id="coins-full" href="characters?view=accounts" hidden></a><a class="cf-note" id="bd-ask" href="characters-birthdays?sort=check" hidden></a><a class="h-more" href="rotations">Full rotations →</a></h2>
     <div class="today" id="today"></div>
     <div id="ev-next"></div>
     <div class="rnd-maps" id="rnd-maps"></div>
@@ -195,6 +197,22 @@ function renderCoins() {
 renderCoins();
 setInterval(renderCoins, 1000);
 addEventListener("userchange", renderCoins);
+// the characters to ask /age now (a window open and far enough in, as the Birthdays table has it): a present by Today's
+// heading, a link to that table sorted by its windows, how many on hover; with a window past its best check
+// (the table's down arrow: the more pressing), the present slowly fades in and out
+function renderAsk() {
+  const now = Date.now(), cs = User.broken() || !User.stored() ? [] : User.data().chars.map(c => [c, ageToAsk(c, now)]).filter(x => x[1]);
+  const el = $("bd-ask");
+  el.hidden = !cs.length;
+  el.classList.toggle("cf-late", cs.some(x => !x[1].rising));
+  if (!el.firstChild) el.innerHTML = '<img src="img/items/birthday-present.png" alt="">';  // (kept, so the fade is not restarted)
+  const late = cs.filter(x => !x[1].rising).length, said = (n, how) => (n ? `${n} ${how}` : "");
+  const tip = `Ask /age in the game now, to narrow a birthday: ${[said(late, "past the best check"), said(cs.length - late, "coming to it")].filter(Boolean).join(", ")}`;
+  el.dataset.tip = tip; el.setAttribute("aria-label", tip);
+}
+renderAsk();
+setInterval(renderAsk, 60000);
+addEventListener("userchange", renderAsk);
 renderMaps();
 
 // the site's own pages, found by name or by what they hold: the top bar's groups in their order, then each guide,
