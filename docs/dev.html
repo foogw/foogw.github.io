@@ -43,12 +43,15 @@
          stray click; they replace or clear the progress kept in this browser, so the section says so -->
     <div id="dev-test">
       <h2>Testing <span class="dev-danger">Danger zone</span></h2>
-      <p class="dim">Hold a button to do it. These replace or wipe the progress this browser keeps: back it up first.</p>
-      <!-- what replaces the saved progress: the example, nothing, or the stash (once there is one) -->
+      <p class="dim">Hold a button to do it. These replace or wipe the progress this browser keeps: save it first, with the button here.</p>
+      <!-- what replaces the saved progress: the example, nothing, or the stash (once there is one); none of it before
+           the progress is saved to a file, on this load of the page -->
       <div class="dev-test"><span class="dev-lbl dev-lbl-danger">Override current user data:</span>
-        <button type="button" class="u-btn u-hold" id="dev-example" data-hold="2000" title="Hold 2 seconds: the example progress, its dates set for today, replaces what's saved">Apply the example</button>
-        <button type="button" class="u-btn u-hold danger" id="dev-clear" data-hold="3000" title="Hold 3 seconds: everything the site keeps in this browser goes">Clear all</button>
-        <button type="button" class="u-btn u-hold" id="dev-stash-apply" data-hold="2000" title="Hold 2 seconds: the stash replaces what's saved" hidden>Apply the stash</button>
+        <!-- (first, each time the page is loaded: the progress saved as a file, the Backup page's; till then the others are off) -->
+        <button type="button" class="u-btn" id="dev-save" title="Download your progress as a backup file (as the Backup page does): the buttons beside it are off until you have">Save first</button>
+        <button type="button" class="u-btn u-hold" id="dev-example" disabled data-hold="2000" title="Hold 2 seconds: the example progress, its dates set for today, replaces what's saved">Apply the example</button>
+        <button type="button" class="u-btn u-hold danger" id="dev-clear" disabled data-hold="3000" title="Hold 3 seconds: everything the site keeps in this browser goes">Clear all</button>
+        <button type="button" class="u-btn u-hold" id="dev-stash-apply" disabled data-hold="2000" title="Hold 2 seconds: the stash replaces what's saved" hidden>Apply the stash</button>
       </div>
       <!-- one stash: the saved progress as it stands, put aside in this browser (nowhere else) and brought back -->
       <div class="dev-test"><span class="dev-lbl" id="dev-stash-lbl">Override stash:</span>
@@ -73,7 +76,17 @@
 /* ---------- testing aids (on the site itself too, the Danger zone) ---------- */
 {
   const said = t => { $("dev-said").textContent = t; };
-  const hold = holdToAct;  // (common.js: held for its data-hold time)
+  const hold = (b, f) => holdToAct(b, () => { if (!b.disabled) f(); });  // (common.js: held for its data-hold time; one that is off does nothing, whatever reaches it)
+  // Save first: the progress as the Backup page downloads it (the same file, named the same way); then, for as long as
+  // the page stays loaded, the buttons that replace it are on. Nothing saved yet: nothing to lose, so they are on at once
+  const OVER = ["dev-example", "dev-clear", "dev-stash-apply"];
+  const unlock = why => { for (const id of OVER) $(id).disabled = false; $("dev-save").textContent = why; $("dev-save").disabled = true; };
+  if (User.stored() == null) unlock("Nothing saved yet");
+  $("dev-save").addEventListener("click", () => {
+    if (!userDownload()) return unlock("Nothing saved yet");  // (common.js: the Backup page's file)
+    unlock("Saved");
+    said("Saved to a file: the buttons beside it are on, until the page is loaded again.");
+  });
   hold($("dev-example"), () => {
     const ex = exampleProgress(), err = userCheck(ex);
     if (err) return said(`The example doesn't pass the check: ${err}`);

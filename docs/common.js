@@ -1496,6 +1496,22 @@ function starterProgress(now = Date.now()) {
       { id: 4, name: "My example Ranger", profession: 2, campaign: 3, goals: ["attr", "campaigns", "sunspear", "lightbringer"], inMenu: true, example: true, elites: first(all.elites, 8), vanquished: [], missionsNM: first(nf, 5), missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [1, 2, 3, 6],
         titles: { 17: 4, 9: 3 }, storage: [[1, 4], [1, 1], [1, 1], [0, 0], 0], note: "An example: just started in Elona", bornBetween: range(25.4, [20.2, 1.8]), xp: [320000, at], played: [60, at], playedOutside: [2, at] } ] } ] };
 }
+/* The progress downloaded as a backup file, as the Backup page's Download makes it (the same name: the day, in your own
+   time, and the count of characters and accounts; broken progress, as it is kept, by the day alone). False when
+   nothing is saved. A [data-user-download] anywhere does it on a click, and says so. */
+function userDownload() {
+  const raw = User.stored();
+  if (raw == null) return false;
+  let text = raw, size = "";
+  if (!User.broken()) { const o = User.data(); text = JSON.stringify({ ...userToKept(o), ...extrasKept() }); size = `-${o.chars.length}c${o.accounts.length}a`; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  a.download = `guild-wars-today-data-${ymd()}${size}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return true;
+}
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-user-download]"); if (b) b.textContent = userDownload() ? "Downloaded" : "Nothing saved yet"; });
 /* A button held for a moment to act (its data-hold: the milliseconds), so nothing goes by a stray click: the fill creeps
    across it while held (class u-hold); let go sooner, nothing happens. From the keyboard (Enter or Space), the site's
    question instead, with the button's text as the action. On a touch screen the long press is the hold: the browser's
