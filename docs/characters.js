@@ -657,7 +657,7 @@ $("ac-titles").addEventListener("change", e => { if (e.target.id === "ac-fix") {
 $("ac-upgrades").addEventListener("change", e => {
   const h = e.target.closest("[data-ac-has]");
   if (h) editAcct(a => { const s = new Set(a.has || []); if (h.checked) s.add(h.dataset.acHas); else s.delete(h.dataset.acHas);
-    const list = USER_ACCT_HAS.filter(k => s.has(k)); if (list.length) a.has = list; else delete a.has; });
+    a.has = USER_ACCT_HAS.filter(k => s.has(k)); });  // (kept even when empty: none at all is read as Eye of the North)
   else if (e.target.closest("[data-ac-bell]")) editAcct(a => { if (a.reforgedCoinClock === undefined) a.reforgedCoinClock = 0; else delete a.reforgedCoinClock; });
 });
 $("ac-upgrades").addEventListener("click", e => {
@@ -953,7 +953,7 @@ onEdit("click", async e => {
   removeChar(c0.id, true);
 });
 // anything of the player's own on the accounts, that a last example character's deletion should keep
-const acctKept = o => o.accounts.length > 1 || o.accounts.some(a => a.name || Object.keys(a).some(k => k !== "id" && k !== "chars"));
+const acctKept = o => o.accounts.length > 1 || o.accounts.some(a => a.name || Object.keys(a).some(k => k !== "id" && k !== "chars" && !(k === "has" && String(a.has) === "eotn")));
 // a character deleted (hidden: only a hidden one, as the Edit tab's Delete asks; the card's hold button needs no hiding)
 // (the last one, an example: with the accounts untouched, nothing of yours is kept, so the record goes and the page
 // opens on About again; with an account named, titled, counting coins, or a second one, a blank character takes its place)
@@ -1001,7 +1001,7 @@ function newChar(account = User.char().account, name = "") {
 // a new account, with no characters yet
 $("u-new-account").addEventListener("click", () => {
   const o = User.data(), id = Math.max(...o.accounts.map(a => a.id)) + 1;
-  o.accounts.push({ id });
+  o.accounts.push({ id });  // (with Eye of the North, as any account with no "has" yet: common.js)
   if (!User.save(o)) return;  // (read-only)
   // (picked, on its Edit tab, its name to type)
   acctPick(id); atab = "edit";

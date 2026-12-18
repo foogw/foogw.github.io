@@ -937,7 +937,8 @@ function recruitHTML(h) {
 /* ---------- the visitor's progress, per character, kept in this browser only (the Backup page backs it up) ----------
    Kept as {v: 3, accounts: [{id, name, titles: its account titles, reforgedCoinClock: (with the bell) 0 or when the
    Purveyor's coins were last taken, hats: [the festival hats it has, ids of data/hats.js; left out when none],
-   has: [what the account has bought, of USER_ACCT_HAS], panes, materials, mercs: the
+   has: [what the account has bought, of USER_ACCT_HAS; always kept, empty too: one with none, from before
+   it was kept, is read as having Eye of the North], panes, materials, mercs: the
    storage panes, material storage expansions and mercenary hero slots bought (each a whole number, left out at 0), note: the
    player's one line about it, goals: [the ids of the goals it is after or has reached, of ACCT_GOALS; left out when none], chars: [its characters, in the order shown: {id,
    name, profession: its primary (1 Warrior ... 10 Dervish), elites: [skill ids captured], vanquished: [area ids],
@@ -1325,6 +1326,9 @@ function userNormalize(o) {
     c.account = c.account ?? 1;
     if (!o.accounts.some(a => a.id === c.account)) o.accounts.push({ id: c.account });
   }
+  // (an account with no "has", one from before it was kept, or a new one: it has Eye of the North, as most do; from
+  // then on the list is kept even when empty, so unticking it lasts)
+  for (const a of o.accounts) if (a.has === undefined) a.has = ["eotn"];
   return o;
 }
 const accountName = a => a.name || `Account ${a.id}`;
@@ -1396,7 +1400,7 @@ function userCheck(o) {
       if (a.hats !== undefined && !(Array.isArray(a.hats) && a.hats.length && a.hats.every((h, j) => Number.isInteger(h) && h > 0 && h <= USER_HATS && a.hats.indexOf(h) === j)))
         return `${at}: "hats" should list festival hat ids (1 to ${USER_HATS}), each once.`;
       if (a.hatQuests !== undefined && !Array.isArray(a.hatQuests) && !isObj(a.hatQuests)) return `${at}: "hatQuests" (from before, no longer kept) should be a list.`;
-      if (a.has !== undefined && !(Array.isArray(a.has) && a.has.length && a.has.every((h, j) => USER_ACCT_HAS.includes(h) && a.has.indexOf(h) === j)))
+      if (a.has !== undefined && !(Array.isArray(a.has) && a.has.every((h, j) => USER_ACCT_HAS.includes(h) && a.has.indexOf(h) === j)))
         return `${at}: "has" should list what it has, of ${USER_ACCT_HAS.join(", ")}, each once.`;
       for (const [key, max] of Object.entries(USER_ACCT_COUNTS)) if (a[key] !== undefined && !(Number.isInteger(a[key]) && a[key] > 0 && a[key] <= max))
         return `${at}: "${key}" should be a whole number from 1 to ${max}.`;
