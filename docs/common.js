@@ -928,7 +928,7 @@ function recruitHTML(h) {
 
 /* ---------- the visitor's progress, per character, kept in this browser only (the Backup page backs it up) ----------
    Kept as {v: 3, accounts: [{id, name, titles: its account titles, reforgedCoinClock: (with the bell) 0 or when the
-   Purveyor's coins were last taken, chars: [its characters, in the order shown: {id,
+   Purveyor's coins were last taken, hats: [the festival hats it has, ids of data/hats.js; left out when none], chars: [its characters, in the order shown: {id,
    name, profession: its primary (1 Warrior ... 10 Dervish), elites: [skill ids captured], vanquished: [area ids],
    missionsNM, missionsHM, dungeonsNM, dungeonsHM: [ids done in that mode], titles: {title id: rank}, modes: the optional game modes
    the character is bound to (and our pre-Searing mark), of USER_MODES, gender: "m" or "f" (for how the site speaks of it,
@@ -1315,6 +1315,8 @@ function userNormalize(o) {
   return o;
 }
 const accountName = a => a.name || `Account ${a.id}`;
+// the festival hats there are (data/hats.js: ids 1 to this)
+const USER_HATS = 37;
 /* An account's Reforged Coins, kept by the Purveyor for an account with the bell (its "reforgedCoinClock": 0 never
    taken, else when they last were; left out without the bell): one a day from 8:00 UTC, at most 3 */
 const COINS = { DAY: 864e5, RESET: 8 * 36e5, HOLD: 3 };
@@ -1336,7 +1338,7 @@ function userCheck(o) {
     let n = 0;
     for (const [i, a] of o.accounts.entries()) {
       if (!isObj(a)) return `Account ${i + 1} isn't an object.`;
-      const k = Object.keys(a).find(k => !["id", "name", "titles", "reforgedCoinClock", "chars"].includes(k));
+      const k = Object.keys(a).find(k => !["id", "name", "titles", "reforgedCoinClock", "hats", "chars"].includes(k));
       if (k) return `Account ${i + 1}: unknown key "${k}".`;
       if (!Array.isArray(a.chars)) return `Account ${i + 1}: "chars" should be a list of its characters.`;
       for (const c of a.chars) {
@@ -1359,7 +1361,7 @@ function userCheck(o) {
     for (const [i, a] of o.accounts.entries()) {
       const at = `Account ${i + 1}`;
       if (!isObj(a)) return `${at} isn't an object.`;
-      const k = Object.keys(a).find(k => !["id", "name", "titles", "reforgedCoinClock"].includes(k));
+      const k = Object.keys(a).find(k => !["id", "name", "titles", "reforgedCoinClock", "hats"].includes(k));
       if (a.reforgedCoinClock !== undefined && a.reforgedCoinClock !== 0 && !(typeof a.reforgedCoinClock === "string" && !isNaN(Date.parse(a.reforgedCoinClock))))
         return `${at}: "reforgedCoinClock" should be 0 (never) or the time they were taken.`;
       if (k) return `${at}: unknown key "${k}".`;
@@ -1367,6 +1369,8 @@ function userCheck(o) {
       if (o.accounts.findIndex(x => x?.id === a.id) !== i) return `${at}: id ${a.id} is used twice.`;
       if (a.name !== undefined && (typeof a.name !== "string" || !a.name.trim() || a.name.length > 40)) return `${at}: "name" should be 1 to 40 characters.`;
       if (badTitles(a.titles)) return `${at}: "titles" should map title ids to the rank reached (a whole number from 1).`;
+      if (a.hats !== undefined && !(Array.isArray(a.hats) && a.hats.length && a.hats.every((h, j) => Number.isInteger(h) && h > 0 && h <= USER_HATS && a.hats.indexOf(h) === j)))
+        return `${at}: "hats" should list festival hat ids (1 to ${USER_HATS}), each once.`;
     }
   }
   for (const [i, c] of o.chars.entries()) {

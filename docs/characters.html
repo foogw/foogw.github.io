@@ -21,17 +21,29 @@
   </div>
   <!-- About: what characters give, and an example one to try it with (characters.js draws it) -->
   <section class="ch-about" id="ch-about" hidden></section>
-  <!-- Accounts: each a row to name, give the bell, move and delete (characters.js draws them) -->
-  <section class="ch-accounts" id="ch-accounts" hidden>
-    <h2 class="r-h">Accounts</h2>
-    <p class="dim">Each account holds its characters, its account titles (shared by them, ticked on a character's Titles tab) and its
-      Reforged Coins, counted once it has the bell. Name it here; a new character goes on an account from the + by its name on
-      Characters. An account is deleted once it has no characters. All of it is kept in this browser only: see <a href="backup">Backup</a>.</p>
-    <table class="u-chars">
-      <tbody id="u-accts"></tbody>
-    </table>
-    <div class="u-row u-right"><button type="button" class="u-btn" id="u-new-account">New account</button></div>
-  </section>
+  <!-- Accounts: the accounts to pick from at the left, the one picked at the right, with its tabs (characters.js draws them) -->
+  <div class="ch-page" id="ch-accounts" hidden>
+    <aside class="ch-side">
+      <div class="ch-side-head"><h2>Accounts</h2></div>
+      <select class="ch-select" id="ac-select" aria-label="Account"></select>
+      <div class="ch-groups" id="ac-list"></div>
+      <div class="ac-new"><button type="button" class="u-btn" id="u-new-account">New account</button></div>
+      <p class="ch-side-foot dim">Kept in this browser only: see <a href="backup">Backup</a>.</p>
+    </aside>
+    <div class="ch-main">
+      <div id="ac-card"></div>
+      <!-- the account's tabs: its characters, its festival hats, and Edit: its row (name, bell, order, Delete) -->
+      <div class="ch-tabs" id="ac-tabs" role="tablist"></div>
+      <div id="ac-chars" role="tabpanel"></div>
+      <div id="ac-hats" role="tabpanel" hidden></div>
+      <div id="ac-edit" role="tabpanel" hidden>
+        <p class="dim">An account holds its characters, its account titles (shared by them, ticked on a character's Titles tab), its festival
+          hats and its Reforged Coins, counted once it has the bell. A new character goes on an account from the + by its name on
+          Characters. An account is deleted once it has no characters.</p>
+        <table class="u-chars"><tbody id="u-accts"></tbody></table>
+      </div>
+    </div>
+  </div>
   <!-- the characters to pick from at the left, the one picked at the right -->
   <div class="ch-page" id="ch-view">
     <aside class="ch-side">
@@ -71,6 +83,7 @@
 <script src="mytitles.js"></script>
 <script src="title.js"></script>
 <script src="data/storage.js"></script>
+<script src="data/hats.js"></script>
 <script src="grow.js"></script>
 <script src="characters.js"></script>
 <script src="titles.js"></script>

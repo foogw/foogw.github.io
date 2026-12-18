@@ -1643,6 +1643,19 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ch-hero:hover:not(:disabled) { border-color: var(--accent); }
 .ch-hero:disabled { opacity: .35; cursor: default; }
 .ch-hero.got { color: var(--text); border-color: color-mix(in srgb, var(--loc-exp) 55%, var(--line)); background: color-mix(in srgb, var(--loc-exp) 14%, var(--panel)); }
+/* the Hats tab: the festival hats by festival, each a picture with its name; the account's ones lit */
+.hat-group { margin-top: 16px; } .hat-group h3 { margin: 0; font-size: 15px; } .hat-group h3 .dim { font-weight: normal; margin-left: 6px; } .hat-group p { margin: 2px 0 8px; font-size: 13px; }
+.hat-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.hat-one { width: 92px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: inherit; font-size: 12px; line-height: 1.2; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.hat-one img { width: 48px; height: 48px; opacity: .35; filter: grayscale(1); }
+.hat-one:hover { border-color: var(--accent); }
+.hat-one.got { color: var(--text); border-color: color-mix(in srgb, var(--loc-exp) 55%, var(--line)); background: color-mix(in srgb, var(--loc-exp) 14%, var(--panel)); }
+.hat-one.got img { opacity: 1; filter: none; }
+.hat-one { position: relative; } .hat-next { border-color: var(--accent); border-style: dashed; } .hat-next img { opacity: .7; filter: none; }
+.hat-tag { position: absolute; top: -8px; right: -4px; padding: 1px 6px; font-size: 10px; font-weight: 600; color: var(--bg); background: var(--accent); border-radius: 999px; }
+/* the Accounts view: the list's counts, New account under it, the account's characters */
+.ac-n { margin-left: auto; font-size: 12px; } .ac-new { padding: 8px 6px 0; } .ac-chars { max-width: 360px; }
+#ac-card .ch-card { justify-content: space-between; }
 /* the Edit tab's questions above the row: what the row can't show yet, each with its answers as buttons */
 .ch-qs { list-style: none; margin: 10px 0 0; padding: 0; } .ch-qs li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin-top: 6px; }
 .ch-qs-top { margin: 0 0 12px; } .ch-qa { display: flex; flex-wrap: wrap; gap: 6px; } .ch-qa .u-btn { text-decoration: none; }
@@ -1682,8 +1695,7 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ch-sk { font-size: 12px; color: var(--muted); }
 .ch-stat b { font-size: 16px; font-variant-numeric: tabular-nums; }
 .ch-stat.done b { color: var(--loc-exp); }
-.ch-accounts { max-width: 860px; }
-.ch-page[hidden], .ch-accounts[hidden], .ch-about[hidden] { display: none; }
+.ch-page[hidden], .ch-about[hidden] { display: none; }
 /* the About tab: the text, then the mock character to try with, in a box */
 .ch-about { max-width: 760px; }
 .ch-about-text ul { padding-left: 22px; }

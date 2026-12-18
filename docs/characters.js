@@ -458,11 +458,60 @@ const charRow = (o, c, cur) => { const sib = o.chars.filter(x => x.account === c
   return `<tr class="${[c === cur && "cur", hid && "u-hid"].filter(Boolean).join(" ")}" data-id="${c.id}">
     <td><div class="u-name">${profPick(c)}<input type="text" maxlength="40" value="${esc(c.name)}" aria-label="Name">${modeBadges(c)}${genderBtn(c)}${campPick(c)}${menuPick(c)}</div></td>
     <td>${moveBtns(lone, lone)}<button type="button" class="u-btn u-show" data-hide aria-pressed="${hid}" title="${hid ? "Hidden from the view: show it" : "Hide it from the view"}">${hid ? "Show" : "Hide"}</button><span class="u-slot${one || !hid ? " u-why" : ""}" ${one || !hid ? `data-tip="${one ? "The last character can't be deleted" : "Hide a character before deleting it, so it isn't done by mistake"}" tabindex="0"` : ""}><button type="button" class="u-btn danger" data-delete${one || !hid ? " disabled" : ""}>Delete</button></span></td></tr>`; };
-// the Accounts view: a row each, in the kept order: its name (none: its number), how many characters, the bell (its
-// Reforged Coins counted), its coins, its order, and Delete once it has no characters
-function accountsHTML(o) {
+/* ---------- the Accounts view: the accounts at the left, the one picked at the right, with its tabs ---------- */
+// the account picked (kept in this browser; none yet, or gone: the picked character's), and its tab: its characters,
+// its festival hats, Edit
+const ACCT = "chars.acct", ATABS = [["chars", "Characters", "ac-chars"], ["hats", "Hats", "ac-hats"], ["edit", "Edit", "ac-edit"]], ATAB = "chars.atab";
+let acctId = (() => { try { return +localStorage.getItem(ACCT) || 0; } catch { return 0; } })();
+let atab = (() => { try { const t = localStorage.getItem(ATAB); return ATABS.some(x => x[0] === t) ? t : "chars"; } catch { return "chars"; } })();
+// (a tab asked for in the address: characters?view=accounts&tab=hats)
+{ const q = new URLSearchParams(location.search), t = q.get("tab");
+  if (view === "accounts" && ATABS.some(x => x[0] === t)) { atab = t; try { localStorage.setItem(ATAB, t); } catch { /* storage blocked */ } q.delete("tab"); history.replaceState(null, "", `${location.pathname}?${q}`); } }
+const acctPicked = (o, cur) => o.accounts.find(a => a.id === acctId) || o.accounts.find(a => a.id === cur.account) || o.accounts[0];
+const acctPick = id => { acctId = id; try { localStorage.setItem(ACCT, id); } catch { /* storage blocked */ } };
+// the hats an account should get next: of each event, its best ones not had, as many as a year of it gives
+const hatsNext = a => { const got = new Set(a.hats || []); return HATS.events.flatMap(ev => ev.rank.filter(id => !got.has(id)).slice(0, ev.tokens)); };
+// the Hats tab: the festival hats (data/hats.js) the account has, by festival; a click ticks one
+function hatsHTML(a) {
+  const got = new Set(a.hats || []), next = new Set(hatsNext(a));
+  const btn = h => `<button type="button" class="hat-one${got.has(h.id) ? " got" : next.has(h.id) ? " hat-next" : ""}" data-hat="${h.id}" aria-pressed="${got.has(h.id)}" title="${esc(h.name)}${h.year ? ` (${h.year})` : ""}${next.has(h.id) ? ": the one to get next" : ""}"><img src="${h.icon}" alt=""><span>${esc(h.name)}</span>${next.has(h.id) ? `<span class="hat-tag">Get next</span>` : ""}</button>`;
+  return `<div class="ch-tab-head"><span><b>${got.size}</b> <span class="dim">/ ${HATS.hats.length} festival hats, shared by the account's characters. Click one it has.</span></span></div>
+    ${HATS.groups.map((g, i) => { const hs = HATS.hats.filter(h => h.group === i);
+      return `<section class="hat-group"><h3>${esc(g.name)} <span class="dim">${hs.filter(h => got.has(h.id)).length} / ${hs.length}</span></h3><p class="dim">${esc(g.how)}</p><div class="hat-row">${hs.map(btn).join("")}</div></section>`; }).join("")}`;
+}
+$("ac-hats").addEventListener("click", e => {
+  const b = e.target.closest("[data-hat]");
+  if (!b || User.broken() || readOnlyBlocks()) return;
+  const o = User.data(), a = acctPicked(o, User.char(o)), id = +b.dataset.hat, hs = new Set(a.hats || []);
+  if (hs.has(id)) hs.delete(id); else hs.add(id);
+  if (hs.size) a.hats = [...hs].sort((x, y) => x - y); else delete a.hats;
+  User.save(o); render();
+});
+// the view drawn: the list, the picked account's card (its name, its characters and hats counted, its coins), its tab
+function drawAccounts(o, cur) {
+  const a = acctPicked(o, cur), cs = o.chars.filter(c => c.account === a.id), n = x => o.chars.filter(c => c.account === x.id).length;
+  $("ac-list").innerHTML = `<ul class="ch-list">${o.accounts.map(x => `<li><button type="button" class="ch-item${x === a ? " cur" : ""}" data-ac-pick="${x.id}"${x === a ? ' aria-current="true"' : ""}><span class="ch-iname">${esc(accountName(x))}</span><span class="ac-n dim" title="Characters">${n(x)}</span></button></li>`).join("")}</ul>`;
+  $("ac-select").innerHTML = o.accounts.map(x => `<option value="${x.id}"${x === a ? " selected" : ""}>${esc(accountName(x))}</option>`).join("");
+  $("ac-card").innerHTML = `<section class="ch-card"><div class="ch-who"><h2>${esc(accountName(a))}</h2><div class="dim">${cs.length} character${cs.length === 1 ? "" : "s"} · ${(a.hats || []).length} / ${HATS.hats.length} festival hats</div></div>${coinsPill(a)}</section>`;
+  $("ac-tabs").innerHTML = ATABS.map(([k, label]) => `<button type="button" role="tab" data-atab="${k}" aria-selected="${k === atab}">${label}</button>`).join("");
+  for (const [k, , id] of ATABS) $(id).hidden = k !== atab;
+  if (atab === "chars") $("ac-chars").innerHTML = cs.length ? `<ul class="ch-list ac-chars">${cs.map(c => `<li><button type="button" class="ch-item${c.hidden ? " hid" : ""}" data-ac-char="${c.id}" title="Open ${esc(c.name)} on Characters">
+      <img src="${profImg(c.profession || 0)}" alt=""><span class="ch-iname">${esc(c.name)}</span>${lit(c)}</button></li>`).join("")}</ul>` : `<p class="dim">No characters on it yet: the + by its name on Characters makes one.</p>`;
+  else if (atab === "hats") $("ac-hats").innerHTML = hatsHTML(a);
+  else els.accts.innerHTML = accountsHTML(o, a);
+}
+$("ch-accounts").addEventListener("click", e => {
+  const p = e.target.closest("[data-ac-pick]"), t = e.target.closest("[data-atab]"), c = e.target.closest("[data-ac-char]");
+  if (p) { acctPick(+p.dataset.acPick); render(); }
+  else if (t) { atab = t.dataset.atab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } render(); }
+  else if (c) { User.pick(+c.dataset.acChar); setView("chars"); }
+});
+$("ac-select").addEventListener("change", e => { acctPick(+e.target.value); render(); });
+// the Edit tab: the account's row: its name (none: its number), how many characters, the bell (its
+// Reforged Coins counted), its coins, its order among the accounts, and Delete once it has no characters
+function accountsHTML(o, only) {
   const many = o.accounts.length > 1;
-  return o.accounts.map(a => `<tr class="u-acct" data-account="${a.id}"><td colspan="2"><div class="u-acct-row">
+  return [only].map(a => `<tr class="u-acct" data-account="${a.id}"><td colspan="2"><div class="u-acct-row">
       <input type="text" maxlength="40" value="${esc(a.name || "")}" placeholder="${esc(accountName(a))}" aria-label="Account name">
       <span class="u-n" title="Characters">${o.chars.filter(c => c.account === a.id).length}</span>
       <button type="button" class="u-bell" data-bell aria-pressed="${a.reforgedCoinClock !== undefined}" title="${a.reforgedCoinClock !== undefined ? "Has the bell: its Reforged Coins counted (click if it hasn't)" : "Has the bell? Click to count its Reforged Coins"}">${BELL}</button>
@@ -548,7 +597,7 @@ function render() {
   $("ch-view").hidden = broken || view !== "chars";
   $("ch-accounts").hidden = broken || view !== "accounts";
   if (view === "about") $("ch-about").innerHTML = aboutHTML();
-  else if (view === "accounts") els.accts.innerHTML = accountsHTML(o);
+  else if (view === "accounts") drawAccounts(o, cur);
   else {
     const side = sideHTML(o, cur);
     if (side !== lastSide) { $("ch-list").innerHTML = side; lastSide = side; }
@@ -710,7 +759,7 @@ onEdit("click", async e => {
   removeChar(c0.id, true);
 });
 // anything of the player's own on the accounts, that a last example character's deletion should keep
-const acctKept = o => o.accounts.length > 1 || o.accounts.some(a => a.name || a.reforgedCoinClock !== undefined || Object.keys(a.titles || {}).length);
+const acctKept = o => o.accounts.length > 1 || o.accounts.some(a => a.name || a.reforgedCoinClock !== undefined || a.hats || Object.keys(a.titles || {}).length);
 // a character deleted (hidden: only a hidden one, as the Edit tab's Delete asks; the card's hold button needs no hiding)
 // (the last one, an example: with the accounts untouched, nothing of yours is kept, so the record goes and the page
 // opens on About again; with an account named, titled, counting coins, or a second one, a blank character takes its place)
@@ -760,6 +809,8 @@ $("u-new-account").addEventListener("click", () => {
   const o = User.data(), id = Math.max(...o.accounts.map(a => a.id)) + 1;
   o.accounts.push({ id });
   if (!User.save(o)) return;  // (read-only)
+  // (picked, on its Edit tab, its name to type)
+  acctPick(id); atab = "edit";
   render();
   els.accts.querySelector(`tr[data-account="${id}"] input[type=text]`)?.focus();
 });
