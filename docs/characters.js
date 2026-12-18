@@ -526,7 +526,12 @@ function acctOverHTML(o, picked) {
 // the Hats tab: the festival hats (data/hats.js) the account has, a line a festival's group, a column a year, a picture each (its name
 // on hover); a click ticks one; the ones to get next framed. Under them, how to get the current festival's.
 function hatsHTML(a) {
-  const got = new Set(a.hats || []), next = new Set(hatsNext(a)), cur = hatCurrent();
+  const got = new Set(a.hats || []), cur = hatCurrent(), next = new Set(cur ? hatsNextOf(a, cur) : []);
+  // (after the last year, across a festival's lines, once every hat of the festival is had: its grab bag, what a token
+  // buys from then on)
+  const bagTile = (g, i) => { const ev = HATS.events[g.event], mine = HATS.groups.filter(x => x.event === g.event);
+    if (ev && mine[0] !== g) return "";  // (the festival's first line holds the cell for all of them)
+    return `<div class="hat-row" style="grid-row: span ${ev ? mine.length : 1}">${ev?.bag && ev.rank.every(id => got.has(id)) ? `<span class="hat-bagtile" tabindex="0" data-tip="${esc(`${ev.bag.name}: every ${ev.name} hat had, a token buys the bag.\n${ev.bag.what}`)}"><img src="${ev.bag.icon}" alt="${esc(ev.bag.name)}"></span>` : ""}</div>`; };
   const btn = h => `<button type="button" class="hat-one${got.has(h.id) ? " got" : next.has(h.id) ? " hat-next" : ""}" data-hat="${h.id}" aria-pressed="${got.has(h.id)}" aria-label="${esc(h.name)}" data-tip="${esc(h.name)}${h.year ? ` (${h.year})` : ""}${next.has(h.id) ? "\nThe one to get next" : ""}"><img src="${h.icon}" alt=""></button>`;
   const w = cur && hatSpan(cur), now = Date.now();
   // (a column a year, the hats under the year they first came in)
@@ -547,9 +552,9 @@ function hatsHTML(a) {
     : `${cur.task ? `<div>${text(cur.task)}${cur.finales ? finale() : ""}</div>` : ""}${cur.quests.map((q, i) => { const [items, npc, towns] = cur.needs[q];
       return `<div>Trade ${esc(items)} with ${esc(npc)} in ${towns.map(townLink).join(" or ")} for ${an} ${esc(cur.token)}, and exchange it with ${who} for ${what(i)}. <a class="dim" href="${HREF.quest(q)}">${esc(QUESTS[q]?.name || `Quest ${q}`)}</a></div>`; }).join("")}`;
   const quests = cur ? `<div class="hat-quests"><div><a href="events">${esc(cur.name)}</a> ${when}:</div>${lines}</div>` : "";
-  return `<div class="ch-tab-head"><span><b class="hat-n">${got.size}</b> <span class="dim">/ ${HATS.hats.length} festival hats, shared by the account's characters. Click one it has; framed: the ones to get next.</span></span></div>
-    <div class="hat-wrap"><div class="hat-grid" style="--hat-years: ${years.length}"><div></div>${years.map(y => `<div class="hat-y dim">${y}</div>`).join("")}${HATS.groups.map((g, i) => { const hs = HATS.hats.filter(h => h.group === i);
-      return `<div class="hat-g" tabindex="0" data-tip="${esc(g.how)}">${esc(g.name).replace(/^[^:]+/, n => `<a href="events">${n}</a>`)} <span class="dim">${hs.filter(h => got.has(h.id)).length} / ${hs.length}</span></div>${years.map(y => `<div class="hat-row">${hs.filter(h => h.year === y).map(btn).join("")}</div>`).join("")}`; }).join("")}</div></div>${quests}`;
+  return `<div class="ch-tab-head"><span><b class="hat-n">${got.size}</b> <span class="dim">/ ${HATS.hats.length} festival hats, shared by the account's characters. Click one it has${cur ? `; framed: the ones to get at ${esc(cur.name)}` : ""}.</span></span></div>
+    <div class="hat-wrap"><div class="hat-grid" style="--hat-years: ${years.length + 1}"><div></div>${years.map(y => `<div class="hat-y dim">${y}</div>`).join("")}<div></div>${HATS.groups.map((g, i) => { const hs = HATS.hats.filter(h => h.group === i);
+      return `<div class="hat-g" tabindex="0" data-tip="${esc(g.how)}">${esc(g.name).replace(/^[^:]+/, n => `<a href="events">${n}</a>`)} <span class="dim">${hs.filter(h => got.has(h.id)).length} / ${hs.length}</span></div>${years.map(y => `<div class="hat-row">${hs.filter(h => h.year === y).map(btn).join("")}</div>`).join("")}${bagTile(g, i)}`; }).join("")}</div></div>${quests}`;
 }
 // the Titles tab: the account's titles, as on a character's Titles tab: the rank, and its stepper (down, as there,
 // only in Correction mode, for the page's life)

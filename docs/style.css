@@ -1656,6 +1656,7 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .hat-one:hover { border-color: var(--accent); }
 .hat-one.got { border-color: color-mix(in srgb, var(--loc-exp) 55%, var(--line)); background: color-mix(in srgb, var(--loc-exp) 14%, var(--panel)); }
 .hat-one.got img { opacity: 1; filter: none; }
+.hat-bagtile { width: 72px; height: 72px; display: grid; place-items: center; margin-left: 10px; } .hat-bagtile img { width: 64px; height: 64px; }
 .hat-next { border: 2px dashed var(--accent); padding: 2px; } .hat-next img { opacity: .75; filter: none; }
 .hat-quests { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 18px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 14px; }
 .hat-count { font-variant-numeric: tabular-nums; }
