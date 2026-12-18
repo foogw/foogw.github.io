@@ -152,7 +152,7 @@ function progress(c) {
 const unnamed = c => c.name === `Char${c.id}`;
 const lit = c => (c.modes || []).map(m => `<img class="ch-mode" src="img/modes/${m}.png" alt="${esc(USER_MODES[m])}" title="${esc(USER_MODES[m])}">`).join("");
 // an account's Reforged Coins waiting (with the bell): a coin each, clicked once they're taken (the game's icons, in img/items)
-const BELL = '<img src="img/items/purveyors-bell.png" alt="Purveyor\'s Bell">', COIN = '<img src="img/items/reforged-coin.png" alt="">';
+const COIN = '<img src="img/items/reforged-coin.png" alt="">';
 function coinsPill(a) {
   if (!a || a.reforgedCoinClock === undefined) return "";
   const n = coinsWaiting(a), left = timeLeft(coinsNext() - Date.now());
@@ -486,54 +486,52 @@ const hatAway = ms => { const p = n => String(Math.floor(n)).padStart(2, "0");
   return ms >= 2 * 864e5 ? eventAway(ms).replace(/^in /, "") : `${p(ms / 36e5)}:${p(ms % 36e5 / 6e4)}:${p(ms % 6e4 / 1e3)}`; };
 // the hats an account should get next: of each festival, its best ones not had, as many as a year of it gives
 const hatsNextOf = (a, ev) => { const got = new Set(a.hats || []); return ev.rank.filter(id => !got.has(id)).slice(0, ev.tokens); };
-// (and its grab bags: a token with no hat left to buy buys the festival's bag)
-const hatBagsOf = (a, ev) => (ev.bag ? ev.tokens - hatsNextOf(a, ev).length : 0);
 const hatBagSaid = ev => `${ev.bag.name}: every ${ev.name} hat had, a token buys the bag. ${ev.bag.what}`;
-const hatsNext = a => HATS.events.flatMap(ev => hatsNextOf(a, ev));
-// the festival with hats to look to: the current one, else the next
-const hatEventNext = () => { const cur = hatCurrent(); return cur ? [cur, hatSpan(cur)] : HATS.events.map(ev => [ev, hatWindow(ev)]).sort((x, y) => x[1][0] - y[1][0])[0]; };
 // an account's age: its oldest character's (by the middle of the time it was made in), or none known
 const acctOldest = cs => cs.filter(c => c.bornBetween).map(c => { const [lo, hi] = c.bornBetween.map(Date.parse); return { c, lo, hi, mid: (lo + hi) / 2 }; }).sort((x, y) => x.mid - y.mid)[0];
 const acctAge = cs => { const old = acctOldest(cs); return old ? `<span title="${esc(old.c.name)}, its oldest character">${ageSaid(old.lo, old.hi, Date.now())}</span>` : ""; };
 // the accounts, a row each (the picked one marked; a row clicked picks it): its characters counted, its
-// age, the most titles one of its characters has maxed, its own maxed titles, its festival hats (had, and the ones to
-// get at the festival on or next), the bell and its coins, what it has bought (a column each), its chest
+// age, the most titles one of its characters has maxed, its own maxed titles, its festival hats, its characters to ask /age now, its coins (with the bell), what it has bought (a column each), its chest
 // (what an account has, a column each: its key, the column's title, its name)
-const ACCT_COLS = [["eotn", "EotN", "Eye of the North"], ["kits", "Kits", "Infinite Identification and Salvage Kits"], ["rations", "Ration + Compass", "Infinite Stalker's Ration and Bird's Eye Compass"]];
+const ACCT_COLS = [["eotn", "EotN", "Eye of the North"]];
+// (and its infinite things, one column, a picture each: in colour once it has it, else faint: [key, picture, name])
+const ACCT_INF = [["bell", "purveyors-bell", "Purveyor's Bell"], ["kits", "infinite-identification-kit", "Infinite Identification Kit"], ["kits", "infinite-superior-salvage-kit", "Infinite Superior Salvage Kit"],
+  ["rations", "infinite-stalkers-ration", "Infinite Stalker's Ration"], ["rations", "infinite-birds-eye-compass", "Infinite Bird's Eye Compass"]];
 function acctOverHTML(o, picked) {
-  const ts = Object.values(TITLES).filter(t => t.scope === "account" && !t.pvp), byId = Object.fromEntries(HATS.hats.map(h => [h.id, h]));
-  const [ev, w] = hatEventNext(), on = Date.now() >= w[0];
-  const why = `${ev.name} is ${on ? (Date.now() < w[1] ? "on" : "over, its collectors still there") : `the next festival with hats (${eventAway(w[0] - Date.now())})`}. It gives ${ev.tokens === 1 ? "a hat" : `${ev.tokens} hats`} a year, one for each of its quests: here, the best ones the account lacks, its Hats tab says how.`;
+  const ts = Object.values(TITLES).filter(t => t.scope === "account" && !t.pvp);
   const yes = (has, name) => (has ? `<span class="hat-yes" title="${esc(name)}">✓</span>` : "");
-  const row = a => { const has = new Set(a.has || []), panes = 4 + (a.panes || 0) + has.has("anniversary"), next = hatsNextOf(a, ev), bell = a.reforgedCoinClock !== undefined;
+  const row = a => { const has = new Set(a.has || []), panes = 4 + (a.panes || 0) + has.has("anniversary");
     // (its character with the most titles maxed, as Kind of a Big Deal counts them)
     const cs = o.chars.filter(c => c.account === a.id), top = cs.map(c => [titlesMaxed(c, o), c]).sort((x, y) => y[0] - x[0])[0];
+    // (its characters to ask /age now, as the Birthdays table tags them: characters-birthdays.js)
+    const ask = globalThis.bdToCheck?.(cs) || 0;
     return `<tr data-ac-pick="${a.id}"${a === picked ? ' class="cur" aria-current="true"' : ""}><th><button type="button" class="link">${esc(accountName(a))}</button></th>
       <td class="num">${cs.length}</td>
       <td>${acctAge(cs)}</td>
       <td class="num"${top ? ` title="${esc(top[1].name)}: the most titles maxed among its characters"` : ""}>${top ? top[0] : ""}</td>
       <td class="num">${ts.filter(t => (a.titles?.[t.id] || 0) >= titleMax(t)).length} <span class="dim">/ ${ts.length}</span></td>
-      <td class="num">${(a.hats || []).length} <span class="dim">/ ${HATS.hats.length}</span></td>
-      <td class="ao-next">${next.map(id => `<img src="${byId[id].icon}" alt="${esc(byId[id].name)}" title="${esc(byId[id].name)}">`).join("") + `<img src="${ev.bag?.icon}" alt="${esc(ev.bag?.name)}" data-tip="${esc(ev.bag ? hatBagSaid(ev) : "")}">`.repeat(hatBagsOf(a, ev)) || `<span class="dim" title="Nothing to get at ${esc(ev.name)}: it has them all, or its quests are done">—</span>`}</td>
-      <td class="ao-c">${bell ? `<span class="ao-bell" title="Has the Purveyor's Bell">${BELL}</span>` : ""}</td>
+      <td class="num" data-ao-tab="hats" title="Its Hats tab">${(a.hats || []).length} <span class="dim">/ ${HATS.hats.length}</span></td>
+      <td class="ao-c">${ask ? `<button type="button" class="link ao-bd" data-ao-tab="bdays" title="${ask} of its characters to ask /age now: the window is open and far enough in. See its Birthdays tab">${ask}<b class="ao-ask">!</b></button>` : ""}</td>
       <td>${coinsPill(a)}</td>
       ${ACCT_COLS.map(([k, , name]) => `<td class="ao-c">${yes(has.has(k), name)}</td>`).join("")}
+      <td class="ao-inf">${ACCT_INF.map(([k, img, name]) => { const on = k === "bell" ? a.reforgedCoinClock !== undefined : has.has(k);
+        return `<img src="img/items/${img}.png" alt="${esc(name)}${on ? "" : " (not had)"}" title="${esc(name)}${on ? "" : ": not had"}"${on ? "" : ' class="off"'}>`; }).join("")}</td>
       <td class="num">${a.mercs || ""}</td>
       <td class="num" title="${panes * 25} slots, ${(250 * (1 + (a.materials || 0))).toLocaleString("en")} of each material">${panes}</td></tr>`; };
-  return `<div class="ao-wrap"><table class="ao-table"><thead><tr><th>Account</th><th>Characters</th><th title="Its oldest character's">Age</th><th title="The most titles maxed by one of its characters, as Kind of a Big Deal counts them">Most titles maxed</th><th title="Account titles maxed, the PvP ones aside">Maxed titles</th><th>Festival hats</th><th tabindex="0" data-tip="${esc(why)}">Hats to get: ${esc(ev.name)}</th><th>Bell</th><th>Reforged Coins</th>${ACCT_COLS.map(([, short, name]) => `<th title="${esc(name)}">${esc(short)}</th>`).join("")}<th title="Mercenary hero slots">Mercs</th><th title="Xunlai chest panes">Panes</th></tr></thead>
+  return `<div class="ao-wrap"><table class="ao-table"><thead><tr><th>Account</th><th>Characters</th><th title="Its oldest character's">Age</th><th title="The most titles maxed by one of its characters, as Kind of a Big Deal counts them">Most titles maxed</th><th title="Account titles maxed, the PvP ones aside">Maxed titles</th><th>Festival hats</th><th title="Its characters to ask /age now: the window open and far enough in (the Birthdays table's &quot;ask&quot;)">Birthdays to check</th><th>Reforged Coins</th>${ACCT_COLS.map(([, short, name]) => `<th title="${esc(name)}">${esc(short)}</th>`).join("")}<th title="The Purveyor's Bell, the infinite kits, the infinite Stalker's Ration and Bird's Eye Compass: in colour once the account has it">Infinites</th><th title="Mercenary hero slots">Mercs</th><th title="Xunlai chest panes">Panes</th></tr></thead>
     <tbody>${o.accounts.map(row).join("")}</tbody></table></div>`;
 }
 // the Hats tab: the festival hats (data/hats.js) the account has, a line a festival's group, a column a year, a picture each (its name
-// on hover); a click ticks one; the ones to get next framed. Under them, how to get the current festival's.
+// on hover); a click ticks one; the ones to get at the current festival framed. Under them, how to get the current festival's.
 function hatsHTML(a) {
   const got = new Set(a.hats || []), cur = hatCurrent(), next = new Set(cur ? hatsNextOf(a, cur) : []);
+  const btn = h => `<button type="button" class="hat-one${got.has(h.id) ? " got" : next.has(h.id) ? " hat-next" : ""}" data-hat="${h.id}" aria-pressed="${got.has(h.id)}" aria-label="${esc(h.name)}" data-tip="${esc(h.name)}${h.year ? ` (${h.year})` : ""}${next.has(h.id) ? "\nThe one to get next" : ""}"><img src="${h.icon}" alt=""></button>`;
+  const w = cur && hatSpan(cur), now = Date.now();
   // (after the last year, across a festival's lines, once every hat of the festival is had: its grab bag, what a token
   // buys from then on)
   const bagTile = (g, i) => { const ev = HATS.events[g.event], mine = HATS.groups.filter(x => x.event === g.event);
     if (ev && mine[0] !== g) return "";  // (the festival's first line holds the cell for all of them)
     return `<div class="hat-row" style="grid-row: span ${ev ? mine.length : 1}">${ev?.bag && ev.rank.every(id => got.has(id)) ? `<span class="hat-bagtile" tabindex="0" data-tip="${esc(`${ev.bag.name}: every ${ev.name} hat had, a token buys the bag.\n${ev.bag.what}`)}"><img src="${ev.bag.icon}" alt="${esc(ev.bag.name)}"></span>` : ""}</div>`; };
-  const btn = h => `<button type="button" class="hat-one${got.has(h.id) ? " got" : next.has(h.id) ? " hat-next" : ""}" data-hat="${h.id}" aria-pressed="${got.has(h.id)}" aria-label="${esc(h.name)}" data-tip="${esc(h.name)}${h.year ? ` (${h.year})` : ""}${next.has(h.id) ? "\nThe one to get next" : ""}"><img src="${h.icon}" alt=""></button>`;
-  const w = cur && hatSpan(cur), now = Date.now();
   // (a column a year, the hats under the year they first came in)
   const picks = cur ? hatsNextOf(a, cur) : [];
   const years = [...new Set(HATS.hats.map(h => h.year))].sort();
@@ -560,7 +558,7 @@ function hatsHTML(a) {
 // only in Correction mode, for the page's life)
 let acctFixing = false;
 function acctTitlesHTML(a) {
-  if (typeof myOrder !== "function") return "";  // (titles.js, read after this file: drawn once it is, below)
+  if (typeof myOrder !== "function") return "";  // (titles.js, read after this file: drawn once it is, below, as the table's birthdays to check are)
   const maxed = ts => ts.filter(t => (a.titles?.[t.id] || 0) >= titleMax(t)).length, folded = titleFolds();
   const row = t => { const r = a.titles?.[t.id] || 0, max = titleMax(t), page = t.id === 6 ? 5 : t.id, rn = r && t.rank_names?.[r - 1], tip = rn ? ` tabindex="0" data-tip="${esc(rn)}"` : "";
     const status = r >= max ? `<b class="my-max"${tip}>Max</b>` : r ? `<span${tip}>Rank ${r} of ${max}</span>` : `<span class="dim">—</span>`;
@@ -601,7 +599,7 @@ $("ac-titles").addEventListener("click", e => {
     a.titles = { ...a.titles }; if (r) a.titles[t.id] = r; else delete a.titles[t.id];
     if (!Object.keys(a.titles).length) delete a.titles; });
 });
-addEventListener("DOMContentLoaded", () => { if (view === "accounts" && atab === "titles") render(); });
+addEventListener("DOMContentLoaded", () => { if (view === "accounts") render(); });
 $("ac-titles").addEventListener("change", e => { if (e.target.id === "ac-fix") { acctFixing = e.target.checked; render(); } });
 $("ac-upgrades").addEventListener("change", e => {
   const h = e.target.closest("[data-ac-has]");
@@ -638,7 +636,9 @@ function drawAccounts(o, cur) {
 }
 $("ch-accounts").addEventListener("click", e => {
   const t = e.target.closest("[data-atab]"), p = !e.target.closest("[data-coins]") && e.target.closest("[data-ac-pick]");
-  if (p) { acctPick(+p.dataset.acPick); render(); }
+  // (a row's cell that is a tab's matter, its hats, its birthdays to check: the account picked, on that tab)
+  const to = e.target.closest("[data-ao-tab]");
+  if (p) { acctPick(+p.dataset.acPick); if (to) { atab = to.dataset.aoTab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } } render(); }
   else if (t) { atab = t.dataset.atab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } render(); }
 });
 // the account's note: kept once it's left

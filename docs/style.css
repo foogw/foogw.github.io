@@ -1671,10 +1671,9 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ao-table thead th { font-size: 12px; font-weight: 600; color: var(--muted); } .ao-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .ao-table tbody tr { cursor: pointer; } .ao-table tbody tr:hover { background: var(--panel-2); }
 .ao-table tbody tr.cur { background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.ao-next img { width: 28px; height: 28px; vertical-align: middle; margin-right: 2px; }
-/* (every row as tall as one with hats to get, so a hat ticked, the last of them, leaves the page where it was) */
-.ao-table tbody tr { height: 43px; } .ao-next { min-width: 62px; }
-.ao-table .ao-c, .ao-table thead th:nth-child(n+8) { text-align: center; } .ao-bell img { width: 22px; height: 22px; vertical-align: middle; }
+.ao-table tbody tr { height: 43px; }
+.ao-table .ao-c, .ao-table thead th:nth-child(n+7) { text-align: center; } .ao-ask { color: var(--todo); margin-left: 2px; }
+.ao-inf img { width: 24px; height: 24px; vertical-align: middle; margin-right: 2px; } .ao-inf img.off { filter: grayscale(1); opacity: .16; }
 .ac-new { margin: 10px 0 0; }
 .ac-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 26px 0 0; } .ac-head h2 { margin: 0; font-size: 24px; }
 .ac-chest { margin: 12px 0 0; font-size: 13px; }

@@ -62,6 +62,9 @@
     if (a.inside) return [1, start + ASK * W - now, "early"];
     return [2, target - now, ""];
   }
+  // of some characters, how many are to ask /age now: the window open and far enough in (the Accounts table's column)
+  globalThis.bdToCheck = (cs, now = Date.now()) => cs.filter(c => { if (!c.bornBetween || Date.parse(c.bornBetween[1]) - Date.parse(c.bornBetween[0]) <= 6e4) return false;
+    const a = ageAt(c.bornBetween, now); return a.inside && opportunity(a, now)[2] === "ask"; }).length;
   // the rows' order: by a column (its header clicked: again, the other way), set when the page loads (as kept, by
   // account) and when a header is clicked, then kept as ages are added (a new character last); by the check column,
   // redone each minute
