@@ -102,13 +102,15 @@ function mineHTML() {
     const rn = r && t.rank_names?.[r - 1], tip = rn ? ` tabindex="0" data-tip="${esc(rn)}"` : "";
     // (and a post-Searing one without it: N/A too, the title being earned in pre-Searing only)
     const gone = t.id === 21 && !na && !pre && r < max;
-    const status = na || gone ? `<span class="dim" tabindex="0" data-tip="${na ? "Only a character made in Prophecies can be a Legendary Defender of Ascalon" : "Earned in pre-Searing only, and this character has left it. If it has the title, set its mode to pre-Searing on its Edit tab, tick it, and set the mode back"}">N/A</span>` : r >= max ? `<b class="my-max"${tip}>Max</b>` : r ? `<span${tip}>Rank ${r} of ${max}</span>` : `<span class="dim">—</span>`;
+    // (an Eye of the North title, the account without it: N/A, dimmed, nothing to set)
+    const off = !r && EOTN_TITLES.includes(t.id) && eotnLocked(c);
+    const status = off ? `<span class="dim" tabindex="0" data-tip="${EOTN_NEED}">N/A</span>` : na || gone ? `<span class="dim" tabindex="0" data-tip="${na ? "Only a character made in Prophecies can be a Legendary Defender of Ascalon" : "Earned in pre-Searing only, and this character has left it. If it has the title, set its mode to pre-Searing on its Edit tab, tick it, and set the mode back"}">N/A</span>` : r >= max ? `<b class="my-max"${tip}>Max</b>` : r ? `<span${tip}>Rank ${r} of ${max}</span>` : `<span class="dim">—</span>`;
     // (more than needed, as a campaign's Skill Hunter counting the Core elites, said as x / x)
     const count = d && `${d[0]} / ${Math.max(d[0], d[1])} ${d[2]}`;
     // (the count a link to the list of what's left while that holds something, even past the title's max: a campaign's
     // Skill Hunter needs fewer elites than there are; the guide said while the title isn't maxed)
-    const how = d ? (LEFT_LIST[t.id] && (d[3] ?? d[1] - d[0]) > 0 ? `<a href="${LEFT_LIST[t.id]}">${count}</a>` : count) : big ? `${titlesMaxed(c, o)} titles maxed${melMaxedNote(c, o) ? ` <span class="my-ast" tabindex="0" data-tip="${esc(melMaxedNote(c, o))}">*</span>` : ""}` : t.id === 42 ? motnHow(c) : STEPS_SAID.has(t.id) ? stepHow(t, r) : GUIDE_ROW[t.id] && !pre && r < max ? `<a href="guides?${GUIDE_ROW[t.id][0]}">${GUIDE_ROW[t.id][1]}</a>` : luckHow(t.id, c, o);
-    const input = t.id === 42 ? `<input type="number" class="calc-in my-pts" id="motn-points" min="0" placeholder="Points" aria-label="Master of the North points the game shows" value="${motnTicked(c) + Math.max(0, c.eotnMap ?? 0)}">`
+    const how = off ? "needs Eye of the North" : d ? (LEFT_LIST[t.id] && (d[3] ?? d[1] - d[0]) > 0 ? `<a href="${LEFT_LIST[t.id]}">${count}</a>` : count) : big ? `${titlesMaxed(c, o)} titles maxed${melMaxedNote(c, o) ? ` <span class="my-ast" tabindex="0" data-tip="${esc(melMaxedNote(c, o))}">*</span>` : ""}` : t.id === 42 ? motnHow(c) : STEPS_SAID.has(t.id) ? stepHow(t, r) : GUIDE_ROW[t.id] && !pre && r < max ? `<a href="guides?${GUIDE_ROW[t.id][0]}">${GUIDE_ROW[t.id][1]}</a>` : luckHow(t.id, c, o);
+    const input = off ? "" : t.id === 42 ? `<input type="number" class="calc-in my-pts" id="motn-points" min="0" placeholder="Points" aria-label="Master of the North points the game shows" value="${motnTicked(c) + Math.max(0, c.eotnMap ?? 0)}">`
       : d || big || na ? ""
       // (Legendary Defender of Ascalon: ticked, or unticked, on a pre-Searing character only)
       : gone ? ""
@@ -122,7 +124,7 @@ function mineHTML() {
     // (Tyrian Skill Hunter's row, first of the sets either way: at its right, the toggle of how the sets are grouped)
     const group = t.id === 24 && !pre ? `<button type="button" class="link my-group" title="${byTitle() ? "Group the sets by campaign: Tyria's, Cantha's, Elona's, the Legendary" : "Group the sets by title: the Skill Hunters, the Protectors, ..."}">(toggle grouping)</button>` : "";
     const name = href ? `<a href="${esc(href)}">${esc(nameOf(t))}</a>` : esc(nameOf(t));
-    return `<tr><td class="my-name">${name}</td><td class="my-rank">${status}</td><td class="my-how dim"${t.id === 42 ? ' id="motn-how"' : ""}>${how}</td><td class="my-in">${input || group}</td></tr>`;
+    return `<tr${off ? ' class="my-off"' : ""}><td class="my-name">${name}</td><td class="my-rank">${status}</td><td class="my-how dim"${t.id === 42 ? ' id="motn-how"' : ""}>${how}</td><td class="my-in">${input || group}</td></tr>`;
   };
   const table = ts => `<table class="my-titles"><tbody>${ts.map(row).join("")}</tbody></table>`;
   // the titles in their groups (MY_GROUPS): one with a name under its heading, which folds it (kept in this browser, the
@@ -132,7 +134,7 @@ function mineHTML() {
     if (!ts.length) return "";
     if (!key) return table(ts);
     const open = !folded.includes(key), maxed = ts.filter(t => titleRankOf(t, c, o) >= titleMax(t)).length;
-    return `<h3 class="my-h"><button type="button" class="my-fold" data-titles-fold="${key}" aria-expanded="${open}">${esc(label)}</button> <span class="my-fold-n">${maxed} / ${ts.length} maxed</span></h3>${open ? table(ts) : ""}`; };
+    return `<h3 class="my-h"><button type="button" class="my-fold" data-titles-fold="${key}" aria-expanded="${open}">${esc(label)}</button> <span class="my-fold-n">${maxed} / ${ts.length - (eotnLocked(c) ? ts.filter(t => EOTN_TITLES.includes(t.id) && !titleRankOf(t, c, o)).length : 0)} maxed</span></h3>${open ? table(ts) : ""}`; };
   const acct = o.accounts.find(a => a.id === c.account);
   // the progress boxes (characters.js) first: not for a pre-Searing character
   return `${typeof statsHTML === "function" && !pre ? statsHTML(c) : ""}<section class="t-panel my" style="--c:var(--accent)">

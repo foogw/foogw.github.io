@@ -299,12 +299,14 @@ $("ch-edit").addEventListener("keydown", e => { if (e.target.dataset?.reading &&
    Change); some are simply marked by hand (the elite areas cleared, the 200 attribute points). The marks are kept on
    the character (checks, common.js). */
 function checklistHTML(c) {
-  const items = checklistFor(c), done = checklistDone(c);
+  // (with the ones out of its reach, its account without Eye of the North: locked, in their places, not counted)
+  const list = isPreSearing(c) ? PRE_CHECKLIST : CHECKLIST, off = new Set(checklistLocked(c)), count = checklistFor(c).length;
+  const items = [...checklistFor(c), ...off].sort((a, b) => list.indexOf(a) - list.indexOf(b)), done = checklistDone(c);
   // one line each: its tick (a fact from the ticks, a mark to make, or locked until the ticks allow), its name, and where
   // the answer comes from
   if (!items.length) return `<h3 class="gl-group gl-head">Checklist</h3><p class="dim">Nothing to tick: the items here are those of its goals.</p>`;
-  return `<h3 class="gl-group gl-head">Checklist</h3><p class="ck-who dim">${done} of ${items.length} done${isPreSearing(c) ? ", in pre-Searing" : ""}: the items of its goals, and of those reached</p><ul class="ck-list">${items.map(i => {
-    const fact = i.known && i.known(c), need = !fact && i.needs ? i.needs(c) : "", on = checkDone(c, i);
+  return `<h3 class="gl-group gl-head">Checklist</h3><p class="ck-who dim">${done} of ${count} done${isPreSearing(c) ? ", in pre-Searing" : ""}: the items of its goals, and of those reached</p><ul class="ck-list">${items.map(i => {
+    const fact = !off.has(i) && i.known && i.known(c), need = off.has(i) ? "Eye of the North" : !fact && i.needs ? i.needs(c) : "", on = !off.has(i) && checkDone(c, i);
     const tick = fact ? `<span class="utick ck-fact" aria-pressed="true" title="${TICKS}">✓</span>`
       : !i.mark ? `<span class="utick ck-fact" aria-pressed="false" title="${TICKS}"></span>`
       : need ? `<span class="utick ck-locked" aria-disabled="true" title="${esc(need)}">·</span>`
@@ -334,24 +336,26 @@ $("ch-check").addEventListener("click", e => {
    it will have once the ticked goals are reached. The goals are kept on the character; the pages list what they
    still need, and the Checklist holds their items. */
 function goalsHTML(o, c) {
-  const has = new Set(c.goals || []), open = goalsFor(c).filter(g => !goalDone(g, c, o));
+  const has = new Set(c.goals || []), open = goalsFor(c).filter(g => !goalDone(g, c, o)), can = open.filter(g => !goalLocked(g, c));
   const now = titlesMaxed(c, o), after = titlesAfterGoals(c, o), top = TITLES[10].rank_names.at(-1);
   // how far along a goal is: its titles maxed (one title: its rank), its Checklist items done
   const far = g => { const ts = g.titles || [], ids = goalItems(g, c), list = isPreSearing(c) ? PRE_CHECKLIST : CHECKLIST;
     const t = ts.length > 1 ? `${ts.filter(x => titleMaxed(x, c, o)).length} of ${ts.length} titles` : ts.length ? `rank ${titleRankOf(TITLES[ts[0]], c, o)} of ${titleMax(TITLES[ts[0]])}` : "";
     const k = ids.length && !ts.length ? `${ids.filter(id => { const i = list.find(x => x.id === id); return i && checkDone(c, i); }).length} of ${ids.length} done` : "";
     return t ? `<button type="button" class="link" data-tab="titles">${t}</button>` : k; };
-  const row = g => `<li class="ck-mark${has.has(g.id) ? " on" : ""}" data-goal="${g.id}"><button type="button" class="utick ck" aria-pressed="${has.has(g.id)}" title="A goal of its, or not">✓</button><span class="ck-name">${esc(g.name)}</span><span class="dim ck-how">${far(g)}</span></li>`;
+  // (one out of the character's reach, its account without Eye of the North: dimmed, not to be picked)
+  const row = g => goalLocked(g, c) ? `<li class="gl-off" tabindex="0" data-tip="${EOTN_NEED}"><button type="button" class="utick ck" disabled aria-pressed="false" aria-label="Not to be had">✓</button><span class="ck-name">${esc(g.name)}</span><span class="dim ck-how">needs Eye of the North</span></li>`
+    : `<li class="ck-mark${has.has(g.id) ? " on" : ""}" data-goal="${g.id}"><button type="button" class="utick ck" aria-pressed="${has.has(g.id)}" title="A goal of its, or not">✓</button><span class="ck-name">${esc(g.name)}</span><span class="dim ck-how">${far(g)}</span></li>`;
   const groups = [...new Set(open.map(g => g.group))].map(name => `<h3 class="gl-group">${esc(name)}</h3><ul class="ck-list">${open.filter(g => g.group === name).map(row).join("")}</ul>`).join("");
   return `<h3 class="gl-group gl-head">Goals</h3><p class="gl-count"><b>${now}</b> title${now === 1 ? "" : "s"} maxed now, <b>${after}</b> once its goals are reached${isPreSearing(c) ? "" : `<span class="dim gl-top">${after >= 30 ? `enough for ${esc(top)}` : `${30 - after} short of ${esc(top)}`}</span>`}</p>
-    ${open.length ? `<p class="gl-all dim">${open.filter(g => has.has(g.id)).length} of ${open.length} picked · <button type="button" class="link" data-goals="all">All</button> · <button type="button" class="link" data-goals="none">None</button></p>${groups}`
+    ${open.length ? `<p class="gl-all dim">${can.filter(g => has.has(g.id)).length} of ${can.length} picked · <button type="button" class="link" data-goals="all">All</button> · <button type="button" class="link" data-goals="none">None</button></p>${groups}`
       : '<p class="dim">Every goal it can have is reached.</p>'}`;
 }
 // a goal: on or off, kept on the character in the goals' own order; All and None: every one it can have, or none
 $("ch-goals").addEventListener("click", e => {
   if (e.target.closest("[data-tab]") || getSelection().toString()) return;
   const all = e.target.closest("[data-goals]"), b = e.target.closest("[data-goal]");
-  if (all) return editChar(c => { c.goals = all.dataset.goals === "all" ? goalsFor(c).map(g => g.id) : []; });
+  if (all) return editChar(c => { c.goals = all.dataset.goals === "all" ? goalsFor(c).filter(g => !goalLocked(g, c)).map(g => g.id) : []; });
   if (b) editChar(c => { const s = new Set(c.goals || []); if (s.has(b.dataset.goal)) s.delete(b.dataset.goal); else s.add(b.dataset.goal); c.goals = GOALS.map(g => g.id).filter(id => s.has(id)); });
 });
 
@@ -368,9 +372,11 @@ const pillRank = h => { const i = PILL_ORDER.indexOf(h.name); return i < 0 ? PIL
 function heroesHTML(c) {
   const got = new Set(c.heroes || []), all = Object.values(HEROES), open = canRecruit(c), may = new Set(open.map(h => h.id));
   const n = open.filter(h => got.has(h.id)).length;
-  const btn = h => `<button type="button" class="ch-hero${got.has(h.id) ? " got" : ""}" data-hero="${h.id}" aria-pressed="${got.has(h.id)}"${may.has(h.id) ? "" : ' disabled title="Not for a pre-Searing character"'}>${esc(h.name)}</button>`;
+  // (one it can't recruit: a pill barely there, saying why on hover)
+  const btn = h => (may.has(h.id) ? `<button type="button" class="ch-hero${got.has(h.id) ? " got" : ""}" data-hero="${h.id}" aria-pressed="${got.has(h.id)}">${esc(h.name)}</button>`
+    : `<span class="ch-hero ch-hero-off" tabindex="0" data-tip="${heroNeedsEotn(h) && eotnLocked(c) ? EOTN_NEED : "Not for a pre-Searing character"}">${esc(h.name)}</span>`);
   const profs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0];
-  return `<div class="ch-tab-head"><span><b>${n}</b> <span class="dim">/ ${open.length} ${open.length === 1 ? "hero" : "heroes"} recruited${open.length < all.length ? " (pre-Searing)" : ""}</span></span>
+  return `<div class="ch-tab-head"><span><b>${n}</b> <span class="dim">/ ${open.length} ${open.length === 1 ? "hero" : "heroes"} recruited${isPreSearing(c) ? " (pre-Searing)" : ""}</span></span>
       <span><button type="button" class="u-btn" data-heroes="all"${n === open.length ? " disabled" : ""}>Tick all</button>
       <button type="button" class="u-btn" data-heroes="none"${n ? "" : " disabled"}>Untick all</button></span></div>
     <div class="ch-hgrid"><div class="ch-hprofs">${profs.map(p => { const hs = all.filter(h => (h.profession || 0) === p).sort((a, b) => pillRank(a) - pillRank(b) || cmpStr(a.name, b.name));
@@ -445,7 +451,9 @@ function cardHTML(o, c) {
 }
 // its progress by subject, each count a link to what's left (under the titles' heading, titles.js)
 function statsHTML(c) {
-  return progress(c).map(([, tiles]) => `<div class="ch-stats">${tiles.map(([k, have, of, href]) => `<a class="ch-stat ${have >= of ? "done" : have ? "some" : "none"}" href="${href}" title="${have >= of ? "All done" : "See what's left"}">
+  // (the Eye of the North's row, the character's account without it: grayed out, saying why)
+  const off = typeof eotnLocked === "function" && eotnLocked(c);
+  return progress(c).map(([name, tiles]) => `<div class="ch-stats${off && name === "Eye of the North" ? ` ch-stats-off" data-tip="${EOTN_NEED}` : ""}">${tiles.map(([k, have, of, href]) => `<a class="ch-stat ${have >= of ? "done" : have ? "some" : "none"}" href="${href}" title="${have >= of ? "All done" : "See what's left"}">
       <span class="ch-sk">${k}</span><span><b>${have}</b> <span class="dim">/ ${of}</span></span></a>`).join("")}</div>`).join("");
 }
 // the campaign it was made in, to pick (on the Edit tab's row, after its gender)

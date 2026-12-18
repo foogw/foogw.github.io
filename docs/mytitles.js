@@ -136,9 +136,9 @@ const CHECKLIST = [
   { id: "doa", name: "Domain of Anguish cleared, Mallyx beaten", mark: true, how: () => LINK.area(474) },
   { id: "skills", name: "All skills", mark: true, needs: c => { const n = capturableElites().filter(id => !(c.elites || []).includes(id)).length; return n ? `${n} elite${n === 1 ? "" : "s"} still to capture` : ""; },
     how: () => `mark it once every elite is captured (<a href="captures">Elite captures</a>) and the rest bought` },
-  { id: "heroes", name: "All heroes recruited", known: c => USER_ALL_V3.heroes.every(h => (c.heroes || []).includes(h)),
+  { id: "heroes", name: "All heroes recruited", known: c => USER_ALL_V3.heroes.every(h => (c.heroes || []).includes(h) || (eotnLocked(c) && heroNeedsEotn(HEROES[h]))),
     // (the missing ones named, three at most; the rest on the Heroes tab)
-    how: c => { const left = USER_ALL_V3.heroes.filter(h => !(c.heroes || []).includes(h));
+    how: c => { const left = USER_ALL_V3.heroes.filter(h => !(c.heroes || []).includes(h) && !(eotnLocked(c) && heroNeedsEotn(HEROES[h])));
       return left.length ? `still to recruit: ${left.slice(0, 3).map(h => LINK.hero(h)).join(", ")}${left.length > 3 ? ` and <a href="characters?tab=heroes">${left.length - 3} more</a>` : ""}` : "every hero, as ticked on the Heroes tab"; } },
 ];
 // a pre-Searing character's own list, marked by hand but for its storage: the collector headgear, the Rune of
@@ -159,13 +159,26 @@ const PRE_CHECKLIST = [
   { id: "ldoa", name: "Legendary Defender of Ascalon", title: 21, how: () => `level 20 reached; the same tick as on the <a href="characters?tab=titles">Titles tab</a>` },
 ].map(i => ({ how: () => "", mark: true, ...i }));
 /* ---------- goals (common.js GOALS): what a character is after ---------- */
-// a goal's Checklist items for a character (a pre-Searing one's own), as ids
-const goalItems = (g, c) => (isPreSearing(c) ? g.preChecks : g.checks) || [];
+// a character whose account hasn't Eye of the North (its Upgrades tab; one from before that was kept: has it), and a
+// goal that needs it (common.js GOALS: eotn), out of reach for such a character: shown dimmed, never counted as its goal,
+// so nothing is asked of it for one; and a title likewise (the reputations, Master of the North)
+const EOTN_NEED = "Needs Eye of the North, which this character's account hasn't (the account's Upgrades tab)";
+const EOTN_TITLES = [38, 39, 40, 41, 42];
+const eotnLocked = c => !charHasEotn(c, goalData());
+const goalLocked = (g, c) => !!g.eotn && !isPreSearing(c) && eotnLocked(c);
+// a goal's Checklist items for a character (a pre-Searing one's own), as ids; not, for one that can't play Eye of the
+// North, the items that need it (its story, Hearts of the North, every outpost): those are shown on its Checklist
+// locked (checklistLocked), and nothing waits on them
+const EOTN_CHECKS = ["eotn", "hotn", "outposts"];
+const goalItems = (g, c) => ((isPreSearing(c) ? g.preChecks : g.checks) || []).filter(id => !EOTN_CHECKS.includes(id) || !eotnLocked(c));
+const checklistLocked = c => { if (isPreSearing(c) || !eotnLocked(c)) return [];
+  const ids = new Set(goalsOf(c).flatMap(g => g.checks || []).filter(id => EOTN_CHECKS.includes(id)));
+  return CHECKLIST.filter(i => ids.has(i.id)); };
 // the goals a character has, of those it can have
-const goalsOf = c => goalsFor(c).filter(g => (c.goals || []).includes(g.id));
+const goalsOf = c => goalsFor(c).filter(g => (c.goals || []).includes(g.id) && !goalLocked(g, c));
 // the items for a character: those of its goals, and of the goals it has reached without picking them (what is done
 // stays on its list), of a pre-Searing one's own list, else of the list above
-const checklistFor = c => { const ids = new Set(goalsFor(c).filter(g => (c.goals || []).includes(g.id) || (goalItems(g, c).length && goalDone(g, c, goalData()))).flatMap(g => goalItems(g, c)));
+const checklistFor = c => { const ids = new Set(goalsFor(c).filter(g => !goalLocked(g, c)).filter(g => (c.goals || []).includes(g.id) || (goalItems(g, c).length && goalDone(g, c, goalData()))).flatMap(g => goalItems(g, c)));
   return (isPreSearing(c) ? PRE_CHECKLIST : CHECKLIST).filter(i => ids.has(i.id)); };
 // a goal reached: its titles maxed and its items done (whether the character is after it or not)
 const goalDone = (g, c, o) => (g.titles || []).every(t => titleMaxed(t, c, o))

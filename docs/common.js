@@ -1210,7 +1210,12 @@ const fixedCampaign = c => PROF_CAMPAIGN[c.profession] || ((c.modes || []).inclu
 const madeIn = c => fixedCampaign(c) || c.campaign || 0;
 // the heroes a character can recruit (game/heroes.js): a pre-Searing one, only Devona
 const PRE_HEROES = ["Devona"];
-const canRecruit = c => ((c.modes || []).includes("presearing") ? PRE_HEROES.map(n => Object.values(HEROES).find(h => h.name === n)).filter(Boolean) : Object.values(HEROES));
+// (and not the Eye of the North's, Keiran among them, for a character whose account hasn't it: its Upgrades tab; an
+// account from before that was kept has it)
+const charHasEotn = (c, o = User.data()) => (o.accounts.find(a => a.id === c.account)?.has || ["eotn"]).includes("eotn");
+const heroNeedsEotn = h => (h.campaigns || []).includes(4);
+const canRecruit = c => { const eotn = User.broken() || charHasEotn(c);
+  return ((c.modes || []).includes("presearing") ? PRE_HEROES.map(n => Object.values(HEROES).find(h => h.name === n)).filter(Boolean) : Object.values(HEROES)).filter(h => eotn || !heroNeedsEotn(h)); };
 const PRE_TITLES = new Set([10, 7, 34, 43, 9, 21]);
 const isPreSearing = c => (c.modes || []).includes("presearing");
 /* A character's goals: what it is after, picked on My Characters' Goals tab; the pages list what the goals still need,
@@ -1224,9 +1229,9 @@ const GOALS = [
   { id: "attr", group: "Basics", name: "200 attribute points", checks: ["attr"] },
   { id: "storage", group: "Basics", name: "Storage maxed", checks: ["storage"], pre: true },
   { id: "travel", group: "Basics", name: "Travel", checks: ["ports", "outposts"], preChecks: ["preoutposts"], pre: true },
-  { id: "heroes", group: "Basics", name: "All heroes", checks: ["heroes", "wik", "hotn", "woc", "wochm"], preChecks: ["devona"], pre: true },
+  { id: "heroes", group: "Basics", name: "All heroes", checks: ["heroes", "wik", "hotn", "woc", "wochm"], preChecks: ["devona"], pre: true, eotn: true },  // (Eye of the North's heroes among them; not in pre-Searing)
   { id: "gear", group: "Basics", name: "Gear", preChecks: ["headgear", "vigor", "runes"], pre: "only" },
-  { id: "skills", group: "Basics", name: "All skills", checks: ["skills"] },
+  { id: "skills", group: "Basics", name: "All skills", checks: ["skills"], eotn: true },  // (Eye of the North's skills among them)
   { id: "campaigns", group: "Stories", name: "Campaigns completed", checks: ["prophecies", "factions", "nightfall", "eotn"] },
   { id: "wik", group: "Stories", name: "War in Kryta and Hearts of the North", checks: ["wik", "hotn"] },
   { id: "woc", group: "Stories", name: "Winds of Change", checks: ["woc", "wochm"] },
@@ -1238,8 +1243,8 @@ const GOALS = [
   { id: "lvanq", group: "Titles", name: "Legendary Vanquisher", titles: [25, 27, 29, 33] },
   { id: "sunspear", group: "Titles", name: "Sunspear", titles: [17] },
   { id: "lightbringer", group: "Titles", name: "Lightbringer", titles: [20] },
-  { id: "eotnrep", group: "Titles", name: "Eye of the North reputation", titles: [38, 39, 40, 41] },
-  { id: "motn", group: "Titles", name: "Master of the North", titles: [42] },
+  { id: "eotnrep", group: "Titles", name: "Eye of the North reputation", titles: [38, 39, 40, 41], eotn: true },
+  { id: "motn", group: "Titles", name: "Master of the North", titles: [42], eotn: true },
   { id: "consumables", group: "Titles", name: "Consumable titles", titles: [7, 34, 43], pre: true },
   { id: "survivor", group: "Titles", name: "Legendary Survivor", titles: [9], pre: true },
 ];

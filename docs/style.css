@@ -1640,8 +1640,8 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ch-hprof > img { width: 24px; height: 24px; margin-top: 3px; flex: none; }
 .ch-hprof > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .ch-hero { padding: 4px 10px; font: inherit; font-size: 14px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
-.ch-hero:hover:not(:disabled) { border-color: var(--accent); }
-.ch-hero:disabled { opacity: .35; cursor: default; }
+.ch-hero:hover:not(.ch-hero-off) { border-color: var(--accent); }
+.ch-hero-off { opacity: .18; cursor: help; background: transparent; }
 .ch-hero.got { color: var(--text); border-color: color-mix(in srgb, var(--loc-exp) 55%, var(--line)); background: color-mix(in srgb, var(--loc-exp) 14%, var(--panel)); }
 /* the Hats tab: a line a festival's group, its hats a picture each; the account's ones lit */
 .hat-wrap { overflow-x: auto; }
@@ -1724,6 +1724,7 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ch-sk { font-size: 12px; color: var(--muted); }
 .ch-stat b { font-size: 16px; font-variant-numeric: tabular-nums; }
 .ch-stat.done b { color: var(--loc-exp); }
+.ch-stats-off { opacity: .45; } .ch-stats-off .ch-stat, .ch-stats-off .ch-stat:hover { border-color: var(--line); } .ch-stats-off .ch-stat b { color: inherit; }
 .ch-page[hidden], .ch-about[hidden] { display: none; }
 /* the About tab: the text, then the mock character to try with, in a box */
 .ch-about { max-width: 760px; }
@@ -2109,3 +2110,7 @@ a.rep.now::after { content: "⚡"; }
 .xp-bd .u-btn { padding: 2px 8px; font-size: 13px; line-height: 16px; } .xp-bd .age-known { padding: 2px 0; line-height: 16px; } .xp-bd .age-box { padding: 1px 6px; font-size: 13px; line-height: 16px; height: 22px; box-sizing: border-box; }
 /* (and their Account column as wide as each other, a long name cut short, so the Character columns line up too) */
 .ov .tb-acct, .xp-bd .tb-acct { width: 170px; min-width: 170px; max-width: 170px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
+
+/* out of a character's reach, its account without Eye of the North: a goal, a title's row */
+.ck-list li.gl-off { opacity: .5; } .gl-off .utick, .gl-off .utick:hover { color: transparent; border-color: var(--line); cursor: default; }
+.my-off .my-name, .my-off .my-how { opacity: .5; }
