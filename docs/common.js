@@ -1461,7 +1461,8 @@ function userCheck(o) {
 const userRaw = () => { try { return `${localStorage.getItem(USER_KEY)}|${localStorage.getItem(USER_CHAR_KEY)}`; } catch { return ""; } };
 /* The starter: what a newcomer sees before anything is saved, so the feature shows itself: two accounts, four example
    characters (flagged example, so their cards say so and offer to keep or delete them), with progress of every kind
-   (ticks, titles, checklist marks, bags from a pouch alone to nearly all), made
+   (ticks, titles, checklist marks, bags from a pouch alone to nearly all; on the accounts, festival hats, things
+   bought, goals, a note), made
    for now (the ages as /age readings leave them, the coins); three in the top bar's menu, far apart in progress,
    so the marks on the pages change with the one picked. In the backup's shape (v3). */
 function starterProgress(now = Date.now()) {
@@ -1471,7 +1472,7 @@ function starterProgress(now = Date.now()) {
   const at = iso(now - D), nf = [556, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528], fa = [257, 258, 260, 261, 262, 263, 264, 267, 268, 270, 271, 204, 215];
   const pro = [28, 38, 10, 11, 12, 14, 15, 16, 19, 21, 22, 23, 24, 25, 29, 30, 32, 73, 116, 117, 118, 120, 122, 123, 124];
   return { v: 3, accounts: [
-    { id: 1, name: "My example account", reforgedCoinClock: 0, titles: { 5: 8, 44: 6, 45: 3, 46: 4 }, chars: [
+    { id: 1, name: "My example account", reforgedCoinClock: 0, has: ["eotn", "kits"], panes: 2, hats: [1, 9, 16, 22], goals: ["salvage", "hats"], note: "An example: a few hats, the kits, two goals", titles: { 5: 8, 44: 6, 45: 3, 46: 4 }, chars: [
       { id: 1, name: "My example Necro", profession: 4, gender: "f", campaign: 1, goals: "all", inMenu: true, example: true, elites: first(all.elites, 120), vanquished: first(all.vanquished, 40),
         missionsNM: [...pro, ...fa], missionsHM: first(pro, 12), dungeonsNM: first(all.dungeons, 8), dungeonsHM: first(all.dungeons, 2), heroes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27],
         titles: { 1: 6, 2: 4, 7: 2, 9: 3, 17: 10, 20: 8, 38: 7, 39: 6, 40: 8, 41: 7, 13: 1, 14: 1, 25: 1, 35: 1 }, checks: ["attr", "ports", "prophecies", "factions", "wik"], storage: [[1, 4], [1, 2], [1, 3], [2, 2], 3],
@@ -1480,7 +1481,7 @@ function starterProgress(now = Date.now()) {
         heroes: [13, 14, 15, 16], titles: { 14: 1, 2: 3, 9: 1 }, checks: ["factions"], storage: [[1, 4], [1, 1], [1, 2], [1, 1], 1], note: "An example: Cantha done, nothing else yet", bornBetween: range(400, [200, 3.4]), played: [310, at], playedOutside: [20, at] },
       { id: 3, name: "My example Perma", profession: 5, gender: "f", modes: ["presearing"], goals: ["storage", "gear", "ldoa", "consumables"], example: true, elites: [], vanquished: [], missionsNM: [], missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [38],
         titles: { 21: 1, 34: 1 }, checks: ["preoutposts", "headgear"], storage: [[1, 4], [1, 1], [2, 2], [2, 2], 0], note: "An example: stays in pre-Searing Ascalon", bornBetween: range(70.2, [40.3, 2.7]), played: [95, at], playedOutside: [95, at] } ] },
-    { id: 2, name: "My other account", chars: [
+    { id: 2, name: "My other account", has: ["eotn"], hats: [9], chars: [
       { id: 4, name: "My example Ranger", profession: 2, campaign: 3, goals: ["attr", "campaigns", "sunspear", "lightbringer"], inMenu: true, example: true, elites: first(all.elites, 8), vanquished: [], missionsNM: first(nf, 5), missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [1, 2, 3, 6],
         titles: { 17: 4, 9: 3 }, storage: [[1, 4], [1, 1], [1, 1], [0, 0], 0], note: "An example: just started in Elona", bornBetween: range(25.4, [20.2, 1.8]), xp: [320000, at], played: [60, at], playedOutside: [2, at] } ] } ] };
 }

@@ -4,7 +4,7 @@
    Dhuum's Covenant one, a retired one hidden from the list, a plain player, a character just made with nothing filled in,
    an account of alts made up at random, as the About tab's example character is, and an account of wannabes, one at
    each step of the GWAMM route; ten in the top bar's menu, the wannabes among them far apart in progress; account titles and the bell, with
-   coins waiting, taken lately, or no bell; notes, builds and readings; bags of every kind, from none set to all of them
+   coins waiting, taken lately, or no bell; festival hats, what an account has bought, its goals and its note, from all of it to none; notes, builds and readings; bags of every kind, from none set to all of them
    at their largest. Every character is flagged example, so its card says so.
    Everything dated is made for now, exampleProgress(now): the ages are ranges as /age readings leave them (a first reading
    long ago, then the ones given, by how many days ago), some found so the Birthdays page has a window closing, one just
@@ -124,12 +124,16 @@ function exampleProgress(now = Date.now()) {
   };
   for (let id = 8; id <= 10; id++) chars.push(example(id));
   for (const c of chars) c.example = true;
-  // the accounts: the bell with coins never taken (all waiting), no bell, the bell with coins taken a day and a half ago
+  // the accounts: the bell with coins never taken (all waiting), no bell, the bell with coins taken a day and a half ago;
+  // and what an account keeps of its own: every festival hat, a few, a festival's all (its grab bag shows), none; everything
+  // bought, some of it, only Eye of the North; goals all picked (some reached), a few, none; a note or not
+  const hats = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
   const accounts = [
-    { id: 1, name: "Vanguard", reforgedCoinClock: 0, titles: { 0: 7, 3: 2, 4: 1, 5: 12, 6: 12, 15: 6, 16: 7, 44: 12, 45: 6, 46: 7, 22: 1, 23: 2, 47: 1 } },
-    { id: 2, name: "Second Box", titles: { 5: 6, 45: 3, 46: 4, 44: 5 } },
-    { id: 3, name: "Alts", reforgedCoinClock: iso(now - 36 * H) },
-    { id: 4, name: "Wannabes", titles: { 5: 12, 6: 12, 44: 12, 45: 6, 46: 7 } },
+    { id: 1, name: "Vanguard", reforgedCoinClock: 0, titles: { 0: 7, 3: 2, 4: 1, 5: 12, 6: 12, 15: 6, 16: 7, 44: 12, 45: 6, 46: 7, 22: 1, 23: 2, 47: 1 },
+      hats: hats(1, 37), has: ["eotn", "bmp", "kits", "rations", "anniversary"], panes: 9, materials: 9, mercs: 8, goals: ["salvage", "lockpicks", "faction", "hats", "panes"], note: "The main: everything bought, every hat" },
+    { id: 2, name: "Second Box", titles: { 5: 6, 45: 3, 46: 4, 44: 5 }, hats: [1, 8, 9, 15, 16, 21, 22], has: ["eotn", "kits"], panes: 3, mercs: 3, goals: ["hats", "panes"], note: "Heroes and storage" },
+    { id: 3, name: "Alts", reforgedCoinClock: iso(now - 36 * H), hats: [9, 16, 22], has: ["eotn", "bmp"], materials: 2, goals: ["salvage"] },
+    { id: 4, name: "Wannabes", titles: { 5: 12, 6: 12, 44: 12, 45: 6, 46: 7 }, hats: [...hats(9, 21), 22, 30], has: ["eotn"] },
   ];
   // in the kept shape (v3): the characters under their accounts, their account key dropped
   return { v: 3, accounts: accounts.map(a => ({ ...a, chars: chars.filter(c => c.account === a.id).map(({ account, ...c }) => c) })) };
