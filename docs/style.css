@@ -1643,7 +1643,7 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ch-hero:hover:not(:disabled) { border-color: var(--accent); }
 .ch-hero:disabled { opacity: .35; cursor: default; }
 .ch-hero.got { color: var(--text); border-color: color-mix(in srgb, var(--loc-exp) 55%, var(--line)); background: color-mix(in srgb, var(--loc-exp) 14%, var(--panel)); }
-/* the Hats tab: a line a festival's group, its hats a picture each; the account's ones lit, the ones to get next framed */
+/* the Hats tab: a line a festival's group, its hats a picture each; the account's ones lit */
 .hat-wrap { overflow-x: auto; }
 .hat-grid { display: grid; grid-template-columns: max-content repeat(var(--hat-years), max-content); gap: 6px 10px; align-items: center; }
 .hat-y { font-size: 12px; text-align: center; }
@@ -1657,7 +1657,6 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .hat-one.got { border-color: color-mix(in srgb, var(--loc-exp) 55%, var(--line)); background: color-mix(in srgb, var(--loc-exp) 14%, var(--panel)); }
 .hat-one.got img { opacity: 1; filter: none; }
 .hat-bagtile { width: 72px; height: 72px; display: grid; place-items: center; margin-left: 10px; } .hat-bagtile img { width: 64px; height: 64px; }
-.hat-next { border: 2px dashed var(--accent); padding: 2px; } .hat-next img { opacity: .75; filter: none; }
 .hat-quests { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 18px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 14px; }
 .hat-count { font-variant-numeric: tabular-nums; }
 .hat-quests [data-tip] { border-bottom: 1px dotted var(--muted); cursor: help; }

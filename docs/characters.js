@@ -485,7 +485,7 @@ const townLink = id => LINK.area(id, AREAS[id]?.name.split(",")[0]);
 // the time to a festival: under two days, counted down, "41:07:30" hours, minutes and seconds
 const hatAway = ms => { const p = n => String(Math.floor(n)).padStart(2, "0");
   return ms >= 2 * 864e5 ? eventAway(ms).replace(/^in /, "") : `${p(ms / 36e5)}:${p(ms % 36e5 / 6e4)}:${p(ms % 6e4 / 1e3)}`; };
-// the hats an account should get next: of each festival, its best ones not had, as many as a year of it gives
+// the hats an account still has to get at a festival, as many as a year of it gives (the rest of its tokens: the bag)
 const hatsNextOf = (a, ev) => { const got = new Set(a.hats || []); return ev.rank.filter(id => !got.has(id)).slice(0, ev.tokens); };
 const hatBagSaid = ev => `${ev.bag.name}: every ${ev.name} hat had, a token buys the bag. ${ev.bag.what}`;
 // an account's age: its oldest character's (by the middle of the time it was made in), or none known
@@ -524,10 +524,10 @@ function acctOverHTML(o, picked) {
     <tbody>${o.accounts.map(row).join("")}</tbody></table></div>`;
 }
 // the Hats tab: the festival hats (data/hats.js) the account has, a line a festival's group, a column a year, a picture each (its name
-// on hover); a click ticks one; the ones to get at the current festival framed. Under them, how to get the current festival's.
+// on hover); a click ticks one. Under them, how to get the current festival's.
 function hatsHTML(a) {
-  const got = new Set(a.hats || []), cur = hatCurrent(), next = new Set(cur ? hatsNextOf(a, cur) : []);
-  const btn = h => `<button type="button" class="hat-one${got.has(h.id) ? " got" : next.has(h.id) ? " hat-next" : ""}" data-hat="${h.id}" aria-pressed="${got.has(h.id)}" aria-label="${esc(h.name)}" data-tip="${esc(h.name)}${h.year ? ` (${h.year})` : ""}${next.has(h.id) ? "\nThe one to get next" : ""}"><img src="${h.icon}" alt=""></button>`;
+  const got = new Set(a.hats || []), cur = hatCurrent();
+  const btn = h => `<button type="button" class="hat-one${got.has(h.id) ? " got" : ""}" data-hat="${h.id}" aria-pressed="${got.has(h.id)}" aria-label="${esc(h.name)}" data-tip="${esc(h.name)}${h.year ? ` (${h.year})` : ""}"><img src="${h.icon}" alt=""></button>`;
   const w = cur && hatSpan(cur), now = Date.now();
   // (after the last year, across a festival's lines, once every hat of the festival is had: its grab bag, what a token
   // buys from then on)
