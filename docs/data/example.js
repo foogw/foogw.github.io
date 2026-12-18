@@ -132,7 +132,7 @@ function exampleProgress(now = Date.now()) {
     { id: 1, name: "Vanguard", reforgedCoinClock: 0, titles: { 0: 7, 3: 2, 4: 1, 5: 12, 6: 12, 15: 6, 16: 7, 44: 12, 45: 6, 46: 7, 22: 1, 23: 2, 47: 1 },
       hats: hats(1, 37), has: ["eotn", "bmp", "kits", "rations", "anniversary"], panes: 9, materials: 9, mercs: 8, goals: ["salvage", "lockpicks", "faction", "hats", "panes"], note: "The main: everything bought, every hat" },
     { id: 2, name: "Second Box", titles: { 5: 6, 45: 3, 46: 4, 44: 5 }, hats: [1, 8, 9, 15, 16, 21, 22], hatsDone: { halloween: new Date(now).getUTCFullYear() }, has: ["eotn", "kits"], panes: 3, mercs: 3, goals: ["hats", "panes"], note: "Heroes and storage" },
-    { id: 3, name: "Alts", reforgedCoinClock: iso(now - 36 * H), hats: [9, 16, 22], has: ["eotn", "bmp"], materials: 2, goals: ["salvage"] },
+    { id: 3, name: "Alts", reforgedCoinClock: coinDate(now - 36 * H), hats: [9, 16, 22], has: ["eotn", "bmp"], materials: 2, goals: ["salvage"] },
     { id: 4, name: "Wannabes", titles: { 5: 12, 6: 12, 44: 12, 45: 6, 46: 7 }, hats: [...hats(9, 21), 22, 30], has: ["eotn"] },
   ];
   // in the kept shape (v3): the characters under their accounts, their account key dropped

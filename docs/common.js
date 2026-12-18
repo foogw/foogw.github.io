@@ -955,7 +955,7 @@ function recruitHTML(h) {
 }
 
 /* ---------- the visitor's progress, per character, kept in this browser only (the Backup page backs it up) ----------
-   Kept as {v: 3, accounts: [{id, name, titles: its account titles, reforgedCoinClock: (with the bell) 0 or when the
+   Kept as {v: 3, accounts: [{id, name, titles: its account titles, reforgedCoinClock: (with the bell) 0 or the day (from 8:00 UTC) the
    Purveyor's coins were last taken, hats: [the festival hats it has, ids of data/hats.js; left out when none],
    hatsDone: {a festival with hats (USER_HAT_EVENTS): the year the account last had what it gives; another year: not yet},
    has: [what the account has bought, of USER_ACCT_HAS; always kept, empty too: one with none, from before
@@ -1359,6 +1359,8 @@ function userNormalize(o) {
   o.accounts = o.accounts || [];
   // (an account's hat quests ticked done, kept for a few days in 2026-12: read, and dropped)
   for (const a of o.accounts) delete a.hatQuests;
+  // (the coins' clock from before, a time: kept as its day)
+  for (const a of o.accounts) if (typeof a.reforgedCoinClock === "string" && !/^\d{4}-\d{2}-\d{2}$/.test(a.reforgedCoinClock)) a.reforgedCoinClock = coinDate(Date.parse(a.reforgedCoinClock));
   for (const c of o.chars) {
     c.account = c.account ?? 1;
     if (!o.accounts.some(a => a.id === c.account)) o.accounts.push({ id: c.account });
@@ -1384,10 +1386,14 @@ const ACCT_GOALS = [
   { id: "panes", group: "Account", name: "Storage maxed" },
 ];
 /* An account's Reforged Coins, kept by the Purveyor for an account with the bell (its "reforgedCoinClock": 0 never
-   taken, else when they last were; left out without the bell): one a day from 8:00 UTC, at most 3 */
+   taken, else the day they last were, "2026-12-18": the coins' day, from 8:00 UTC to the next; one from before, a
+   time, is read as its day; left out without the bell): one a day from 8:00 UTC, at most 3 */
 const COINS = { DAY: 864e5, RESET: 8 * 36e5, HOLD: 3 };
 const coinDay = t => Math.floor((t - COINS.RESET) / COINS.DAY);
-const coinsWaiting = a => (a.reforgedCoinClock === 0 ? COINS.HOLD : Math.max(0, Math.min(COINS.HOLD, coinDay(Date.now()) - coinDay(Date.parse(a.reforgedCoinClock)))));
+// (the coins' day a moment is in, as kept; and a kept day, or a time from before, as that day's number)
+const coinDate = (t = Date.now()) => new Date(coinDay(t) * COINS.DAY).toISOString().slice(0, 10);
+const coinDayOf = s => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? Date.parse(s) / COINS.DAY : coinDay(Date.parse(s)));
+const coinsWaiting = a => (a.reforgedCoinClock === 0 ? COINS.HOLD : Math.max(0, Math.min(COINS.HOLD, coinDay(Date.now()) - coinDayOf(a.reforgedCoinClock))));
 const coinsNext = () => (coinDay(Date.now()) + 1) * COINS.DAY + COINS.RESET;
 // what's wrong with an object as progress, or "" when it's fine
 function userCheck(o) {
@@ -1429,7 +1435,7 @@ function userCheck(o) {
       if (!isObj(a)) return `${at} isn't an object.`;
       const k = Object.keys(a).find(k => !USER_ACCT_KEYS.includes(k));
       if (a.reforgedCoinClock !== undefined && a.reforgedCoinClock !== 0 && !(typeof a.reforgedCoinClock === "string" && !isNaN(Date.parse(a.reforgedCoinClock))))
-        return `${at}: "reforgedCoinClock" should be 0 (never) or the time they were taken.`;
+        return `${at}: "reforgedCoinClock" should be 0 (never) or the day they were taken, as "2026-12-18".`;
       if (k) return `${at}: unknown key "${k}".`;
       if (!isId(a.id)) return `${at}: "id" should be a whole number above 0.`;
       if (o.accounts.findIndex(x => x?.id === a.id) !== i) return `${at}: id ${a.id} is used twice.`;

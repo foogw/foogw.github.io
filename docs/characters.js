@@ -867,7 +867,7 @@ const coinsHoldStart = btn => {
   btn.classList.add("holding");
   coinsHold = { btn, timer: setTimeout(() => { coinsHoldEnd();
     const o = User.data(), a = o.accounts.find(x => x.id === +btn.dataset.coins);
-    if (a) { a.reforgedCoinClock = new Date().toISOString().slice(0, 16) + "Z"; User.save(o); }
+    if (a) { a.reforgedCoinClock = coinDate(); User.save(o); }
     render(); }, 800) };
 };
 document.addEventListener("pointerdown", e => { const btn = e.target.closest?.("[data-coins]"); if (btn && e.button === 0) { e.preventDefault(); coinsHoldStart(btn); } });
