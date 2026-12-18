@@ -151,15 +151,16 @@ function progress(c) {
 }
 const unnamed = c => c.name === `Char${c.id}`;
 const lit = c => (c.modes || []).map(m => `<img class="ch-mode" src="img/modes/${m}.png" alt="${esc(USER_MODES[m])}" title="${esc(USER_MODES[m])}">`).join("");
-// an account's Reforged Coins waiting (with the bell): a coin each, clicked once they're taken (the game's icons, in img/items)
+// an account's Reforged Coins waiting (with the bell): a coin each, "Got them" held once they're taken (the game's icons, in img/items)
 const COIN = '<img src="img/items/reforged-coin.png" alt="">';
 function coinsPill(a) {
   if (!a || a.reforgedCoinClock === undefined) return "";
   const n = coinsWaiting(a), left = timeLeft(coinsNext() - Date.now());
   // (at once, in the site's tooltip: how many, and the time to the next round, at any count)
-  const tip = `${n ? `${n} coin${n === 1 ? "" : "s"} waiting. Next round in ${left}` : `New coins in ${left}`}. Click to reset`;
-  // (a coin each, a faded one for none)
-  return `<button type="button" class="ch-coins${n >= COINS.HOLD ? " full" : n ? "" : " none"}" data-coins="${a.id}" data-tip="${esc(tip)}" aria-label="${esc(tip)}">${COIN.repeat(Math.max(1, n))}</button>`;
+  const tip = n ? `${n} coin${n === 1 ? "" : "s"} waiting. Next round in ${left}. Hold once they're taken` : `New coins in ${left}`;
+  // (a coin each, a faded one for none; with coins waiting, under the pointer: "Got them", held for a moment to say
+  // they were taken)
+  return `<button type="button" class="ch-coins${n >= COINS.HOLD ? " full" : n ? "" : " none"}" data-coins="${a.id}"${n ? "" : " data-coins-none"} data-tip="${esc(tip)}" aria-label="${esc(tip)}">${COIN.repeat(Math.max(1, n))}${n ? '<span class="ch-coins-got">Got them</span>' : ""}</button>`;
 }
 // the characters to pick from, by account, each account a line with its coins and a + for a new character; and the
 // same as a menu, on a phone
@@ -838,18 +839,25 @@ document.addEventListener("click", e => {
     return;
   }
 });
-// coins taken: counted again from now (after asking)
-document.addEventListener("click", async e => {
-  const b = e.target.closest("[data-coins]");
-  if (!b || User.broken()) return;
-  const a0 = User.data().accounts.find(x => x.id === +b.dataset.coins);
-  if (!a0 || !await ask({ title: `Took ${accountName(a0)}'s Reforged Coins from the Purveyor?`, ok: "Took them" })) return;
-  // (read again after the dialog: another tab may have changed things meanwhile)
-  const o = User.data(), a = o.accounts.find(x => x.id === a0.id);
-  if (!a) return render();
-  a.reforgedCoinClock = new Date().toISOString().slice(0, 16) + "Z";
-  User.save(o); render();
-});
+// coins taken: counted again from now, once "Got them" is held for a moment (a fill shows the wait; let go early, or
+// move off, and nothing happens; the keyboard holds Enter or Space the same way)
+let coinsHold = null;
+const coinsHoldEnd = () => { if (!coinsHold) return; clearTimeout(coinsHold.timer); coinsHold.btn.classList.remove("holding"); coinsHold = null; };
+const coinsHoldStart = btn => {
+  if (coinsHold || btn.dataset.coinsNone != null) return;
+  if (User.broken()) return askBroken();
+  if (readOnlyBlocks()) return;
+  btn.classList.add("holding");
+  coinsHold = { btn, timer: setTimeout(() => { coinsHoldEnd();
+    const o = User.data(), a = o.accounts.find(x => x.id === +btn.dataset.coins);
+    if (a) { a.reforgedCoinClock = new Date().toISOString().slice(0, 16) + "Z"; User.save(o); }
+    render(); }, 800) };
+};
+document.addEventListener("pointerdown", e => { const btn = e.target.closest?.("[data-coins]"); if (btn && e.button === 0) { e.preventDefault(); coinsHoldStart(btn); } });
+for (const ev of ["pointerup", "pointercancel"]) document.addEventListener(ev, coinsHoldEnd);
+document.addEventListener("pointerout", e => { if (coinsHold && !coinsHold.btn.contains(e.relatedTarget)) coinsHoldEnd(); });
+document.addEventListener("keydown", e => { const btn = e.target.closest?.("[data-coins]"); if (btn && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (!e.repeat) coinsHoldStart(btn); } });
+document.addEventListener("keyup", e => { if (coinsHold && (e.key === "Enter" || e.key === " ")) coinsHoldEnd(); });
 // (the coins counted again as the day turns)
 // (drawn only when it differs, and the picked character marked again: a list drawn afresh carries no mark)
 setInterval(() => { if (view !== "chars" || User.broken()) return; const o = User.data(), cur = User.char(o), side = sideHTML(o, cur);

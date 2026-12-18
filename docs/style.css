@@ -1801,6 +1801,14 @@ button.link.my-group:hover { color: var(--text); text-decoration: none; }
 .ch-coins.none img { opacity: .3; filter: grayscale(1); }
 .ch-coins.full { border-color: var(--accent); }
 .ch-coins:hover { border-color: var(--accent); }
+/* (with coins waiting, under the pointer or the focus: "Got them" over the coins, as wide as it needs, held to act: a fill
+   creeps across it meanwhile) */
+.ch-coins { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; } .ch-coins.none { cursor: default; } .ch-coins.none:hover { border-color: transparent; }
+.ch-coins-got { display: none; position: absolute; top: -1px; bottom: -1px; left: 50%; transform: translateX(-50%); min-width: calc(100% + 2px); box-sizing: border-box; padding: 0 9px; align-items: center; justify-content: center;
+  white-space: nowrap; font: inherit; font-size: 12px; font-weight: 600; color: var(--text); background: var(--panel-2); border: 1px solid var(--accent); border-radius: 999px; overflow: hidden; z-index: 1; }
+.ch-coins:hover .ch-coins-got, .ch-coins:focus-visible .ch-coins-got, .ch-coins.holding .ch-coins-got { display: flex; }
+.ch-coins-got::after { content: ""; position: absolute; inset: 0; width: 0; background: color-mix(in srgb, var(--accent) 40%, transparent); pointer-events: none; }
+.ch-coins.holding .ch-coins-got::after { width: 100%; transition: width .8s linear; }
 /* a character as a pill (charPill, common.js), what it needs inside it */
 .c-pill { display: inline-flex; align-items: center; gap: 4px; margin: 0 4px 4px 0; padding: 1px 8px 1px 4px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); text-decoration: none; font-size: 13px; white-space: nowrap; }
 a.c-pill:hover { border-color: var(--accent); }
