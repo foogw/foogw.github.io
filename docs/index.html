@@ -180,12 +180,12 @@ function renderEvents() {
 renderEvents();
 setInterval(renderEvents, 60000);
 // the accounts whose Reforged Coins are all waiting (the Purveyor holds no more than three: the next ones are lost until
-// these are taken): three coins by Today's heading, a link to Accounts, who and why on hover; none, or no bell: nothing
+// these are taken): a coin by Today's heading, a link to Accounts, who and why on hover; none, or no bell: nothing
 function renderCoins() {
   const full = User.broken() || !User.stored() ? [] : User.data().accounts.filter(a => a.reforgedCoinClock !== undefined && coinsWaiting(a) >= COINS.HOLD);
   const el = $("coins-full");
   el.hidden = !full.length;
-  el.innerHTML = '<img src="img/items/reforged-coin.png" alt="">'.repeat(COINS.HOLD);
+  el.innerHTML = '<img src="img/items/reforged-coin.png" alt="">';
   // (the next coin comes at the day's reset: with three held already, it is lost)
   const left = Math.max(0, coinsNext() - Date.now()), p = n => String(Math.floor(n)).padStart(2, "0");
   const tip = `${COINS.HOLD} Reforged Coins waiting on ${full.map(accountName).join(", ")}. The Purveyor holds no more: take them within ${p(left / 36e5)}:${p(left % 36e5 / 6e4)}:${p(left % 6e4 / 1e3)}, or the next one is lost`;
