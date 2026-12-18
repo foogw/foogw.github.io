@@ -28,7 +28,7 @@
   const page = location.pathname.match(/([\w-]*?)(\.html)?$/)[1].replace(/^index$/, "") || "./";
   // (on My Characters, the view shown: characters?view=accounts marks Accounts, not Characters)
   const v = new URLSearchParams(location.search).get("view");
-  let view = ["about", "accounts"].includes(v) ? v : null;
+  let view = ["about", "accounts", "acctover"].includes(v) ? v : null;
   // (a guide's link is current on its guide only, and "All guides" on the index alone)
   const isCurrent = href => page === "characters" && href.startsWith("characters") && !href.includes("-") ? (view ? href.endsWith(`=${view}`) : href === "characters")
     : page === "guides" && href.startsWith("guides") ? href === `guides${location.search}`
@@ -44,7 +44,7 @@
       <div class="gmenu${Array.isArray(pages) ? "" : " cols"}" role="menu">${menu(pages)}</div></div>`;
   };
   const header = document.currentScript.previousElementSibling;
-  const CHAR = [["characters?view=about", "About"], ["characters?view=accounts", "Accounts"], ["characters", "Characters"], ["characters-overview", "Overview"], ["characters-birthdays", "Birthdays"]];
+  const CHAR = [["characters?view=about", "About"], ["characters?view=accounts", "Accounts"], ["characters?view=acctover", "Accounts overview"], ["characters", "Characters"], ["characters-overview", "Overview"], ["characters-birthdays", "Birthdays"]];
   const charGroup = () => group(["My Characters", "characters", CHAR]);
   // the picked character, a menu of its own at the bar's end once there is a character: the ones marked In the menu to
   // pick from (the picked one ticked), and the way to its Edit tab; its title opens the character's page

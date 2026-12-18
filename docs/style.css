@@ -1659,6 +1659,12 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 /* (the Hats tab: a festival's yearly quests above its hats) */
 .hat-quests { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 22px 0 -6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 14px; }
 .hat-quests label { white-space: nowrap; cursor: pointer; }
+/* the Accounts overview: a row an account */
+.ao[hidden] { display: none; } .ao { margin-top: 14px; } .ao-wrap { overflow-x: auto; }
+.ao-table { border-collapse: collapse; font-size: 14px; } .ao-table th, .ao-table td { padding: 7px 14px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; vertical-align: middle; }
+.ao-table thead th { font-size: 12px; font-weight: 600; color: var(--muted); } .ao-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ao-next img { width: 28px; height: 28px; vertical-align: middle; margin-right: 2px; }
+.ao-table .ao-c, .ao-table thead th:nth-child(n+7) { text-align: center; } .ao-bell img { width: 22px; height: 22px; vertical-align: middle; }
 /* (the Titles tab: a row a title; the Upgrades tab: a line a thing bought) */
 .ac-titles { border-collapse: collapse; } .ac-titles td { padding: 5px 18px 5px 0; border-bottom: 1px solid var(--line); } .ac-titles .my-num { min-width: 52px; text-align: center; }
 .ac-maxed td:first-child { font-weight: 600; }

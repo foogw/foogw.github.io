@@ -47,7 +47,7 @@ const tabNamed = t => (t === "check" ? "goals" : t);
 let tab = (() => { try { const t = tabNamed(localStorage.getItem(TAB)); return TABS.some(x => x[0] === t) ? t : "titles"; } catch { return "titles"; } })();
 // the page's view, one of its tabs: About (what characters are for, an example one to try), Accounts, Characters (the one
 // picked); from the address (characters?view=accounts), else Characters (nothing saved yet: the starter examples show)
-const PAGE_VIEWS = ["about", "accounts", "chars"];
+const PAGE_VIEWS = ["about", "accounts", "acctover", "chars"];
 let view = (() => { const v = new URLSearchParams(location.search).get("view"); return PAGE_VIEWS.includes(v) ? v : "chars"; })();
 // a tab asked for in the address (characters?tab=edit, from Today's birthdays): picked, kept, and taken off the address
 // (the view, if any, stays in it)
@@ -473,11 +473,40 @@ const acctPick = id => { acctId = id; try { localStorage.setItem(ACCT, id); } ca
 // (one fewer for each of its quests done this year)
 const hatsNextOf = (a, ev) => { const got = new Set(a.hats || []); return ev.rank.filter(id => !got.has(id)).slice(0, Math.max(0, ev.tokens - ev.quests.filter(q => hatQuestDone(a, ev, q)).length)); };
 const hatsNext = a => HATS.events.flatMap(ev => hatsNextOf(a, ev));
-
+// the festival with hats that is on (its collectors still there counts) or comes next, and its window
+const hatEventNext = () => { const now = new Date();
+  return HATS.events.map(ev => { const e = CALENDAR.events[ev.event], was = eventWindow(e, new Date(now - 10 * 864e5)); return [ev, was[2] && now < was[2] ? was : eventWindow(e, now)]; }).sort((x, y) => x[1][0] - y[1][0])[0]; };
 // a festival's hat quest done for the year: marked since the festival's latest run began (the one on, else the last)
 const hatRun = ev => { const w = eventWindow(CALENDAR.events[ev.event])[0], now = new Date();
   return now >= w ? w : new Date(Date.UTC(w.getUTCFullYear() - 1, w.getUTCMonth(), w.getUTCDate(), w.getUTCHours(), w.getUTCMinutes())); };
 const hatQuestDone = (a, ev, q) => { const t = a.hatQuests?.[q]; return !!t && Date.parse(t) >= hatRun(ev); };
+// the Accounts overview: every account a row: its characters, account titles maxed, festival hats (had, and the ones
+// to get at the next festival), the most titles one of its characters has maxed, its coins, what it has bought (a column each), its chest; its name opens it
+function acctOverHTML(o) {
+  const ts = Object.values(TITLES).filter(t => t.scope === "account" && !t.pvp), byId = Object.fromEntries(HATS.hats.map(h => [h.id, h]));
+  const [ev, w] = hatEventNext(), on = Date.now() >= w[0];
+  const why = `${ev.name} is ${on ? "on" : `the next festival with hats (${eventAway(w[0] - Date.now())})`}. It gives ${ev.tokens === 1 ? "a hat" : `${ev.tokens} hats`} a year, one for each of its quests: here, the best ones the account lacks, one fewer for each quest ticked done on its Hats tab.`;
+  const yes = (on, name) => (on ? `<span class="hat-yes" title="${esc(name)}">✓</span>` : "");
+  const row = a => { const has = new Set(a.has || []), panes = 4 + (a.panes || 0) + has.has("anniversary"), next = hatsNextOf(a, ev), bell = a.reforgedCoinClock !== undefined;
+    // (its character with the most titles maxed, as Kind of a Big Deal counts them)
+    const cs = o.chars.filter(c => c.account === a.id), top = cs.map(c => [titlesMaxed(c, o), c]).sort((x, y) => y[0] - x[0])[0];
+    return `<tr><th><button type="button" class="link" data-ao-pick="${a.id}">${esc(accountName(a))}</button></th>
+      <td class="num">${cs.length}</td>
+      <td class="num"${top ? ` title="${esc(top[1].name)}: the most titles maxed among its characters"` : ""}>${top ? top[0] : ""}</td>
+      <td class="num">${ts.filter(t => (a.titles?.[t.id] || 0) >= titleMax(t)).length} <span class="dim">/ ${ts.length}</span></td>
+      <td class="num">${(a.hats || []).length} <span class="dim">/ ${HATS.hats.length}</span></td>
+      <td class="ao-next">${next.map(id => `<img src="${byId[id].icon}" alt="${esc(byId[id].name)}" title="${esc(byId[id].name)}">`).join("") || `<span class="dim" title="Nothing to get at ${esc(ev.name)}: it has them all, or its quests are done">—</span>`}</td>
+      <td class="ao-c">${bell ? `<span class="ao-bell" title="Has the Purveyor's Bell">${BELL}</span>` : ""}</td>
+      <td>${coinsPill(a)}</td>
+      ${ACCT_COLS.map(([k, , name]) => `<td class="ao-c">${yes(has.has(k), name)}</td>`).join("")}
+      <td class="num">${a.mercs || ""}</td>
+      <td class="num" title="${panes * 25} slots, ${(250 * (1 + (a.materials || 0))).toLocaleString("en")} of each material">${panes}</td></tr>`; };
+  return `<div class="ao-wrap"><table class="ao-table"><thead><tr><th>Account</th><th>Characters</th><th title="The most titles maxed by one of its characters, as Kind of a Big Deal counts them">Most titles maxed</th><th title="Account titles maxed, the PvP ones aside">Maxed titles</th><th>Festival hats</th><th tabindex="0" data-tip="${esc(why)}">Hats to get: ${esc(ev.name)}</th><th>Bell</th><th>Reforged Coins</th>${ACCT_COLS.map(([, short, name]) => `<th title="${esc(name)}">${esc(short)}</th>`).join("")}<th title="Mercenary hero slots">Mercs</th><th title="Xunlai chest panes">Panes</th></tr></thead>
+    <tbody>${o.accounts.map(row).join("")}</tbody></table></div>`;
+}
+// (what an account has, a column each: its key, the column's title, its name)
+const ACCT_COLS = [["eotn", "EotN", "Eye of the North"], ["kits", "Kits", "Infinite Identification and Salvage Kits"], ["rations", "Ration + Compass", "Infinite Stalker's Ration and Bird's Eye Compass"]];
+$("ac-over").addEventListener("click", e => { const p = e.target.closest("[data-ao-pick]"); if (p) { acctPick(+p.dataset.aoPick); setView("accounts"); } });
 // the Hats tab: the festival hats (data/hats.js) the account has, by festival; a click ticks one; each festival's hat
 // quests, ticked once done for the year
 function hatsHTML(o, a) {
@@ -662,8 +691,10 @@ function render() {
   $("ch-about").hidden = view !== "about";
   $("ch-view").hidden = broken || view !== "chars";
   $("ch-accounts").hidden = broken || view !== "accounts";
+  $("ac-over").hidden = broken || view !== "acctover";
   if (view === "about") $("ch-about").innerHTML = aboutHTML();
   else if (view === "accounts") drawAccounts(o, cur);
+  else if (view === "acctover") $("ac-over").innerHTML = acctOverHTML(o);
   else {
     const side = sideHTML(o, cur);
     if (side !== lastSide) { $("ch-list").innerHTML = side; lastSide = side; }

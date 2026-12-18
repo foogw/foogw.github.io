@@ -15,7 +15,7 @@
   <!-- My Characters' pages, as tabs under its title: what characters are for (About, where a newcomer lands), the accounts,
        the characters one by one, all of them at a glance, their birthdays. About, Accounts and Characters are this page's
        views (characters.js marks the one shown) -->
-  <nav class="pg-tabs"><a href="characters?view=about">About</a><a href="characters?view=accounts">Accounts</a><a href="characters">Characters</a><a href="characters-overview">Overview</a><a href="characters-birthdays">Birthdays</a></nav>
+  <nav class="pg-tabs"><a href="characters?view=about">About</a><a href="characters?view=accounts">Accounts</a><a href="characters?view=acctover">Accounts overview</a><a href="characters">Characters</a><a href="characters-overview">Overview</a><a href="characters-birthdays">Birthdays</a></nav>
   <div class="u-broken" id="u-broken" hidden>
     <b>Your saved progress is broken: the site can't read it.</b> See the <a href="backup">Backup</a> page to keep a copy of it and fix it.
   </div>
@@ -48,6 +48,8 @@
       </div>
     </div>
   </div>
+  <!-- Accounts overview: every account a row, what it has in columns (characters.js draws it) -->
+  <section class="ao" id="ac-over" hidden></section>
   <!-- the characters to pick from at the left, the one picked at the right -->
   <div class="ch-page" id="ch-view">
     <aside class="ch-side">

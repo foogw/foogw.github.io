@@ -206,6 +206,7 @@ const PAGES = [
   ...(data("GW_GUIDES")?.guides || []).filter(g => !g.wip).map(g => [g.name, `guides?${g.id}`, g.summary, `guide ${g.tags.join(" ")}`]),
   ["My Characters", "characters", "Your characters, their progress and their heroes", "character characters my progress account edit"],
   ["Accounts", "characters?view=accounts", "Your accounts and the account titles", "account accounts character characters"],
+  ["Accounts overview", "characters?view=acctover", "All your accounts at a glance: their titles, festival hats and what they have", "account accounts overview hats festival"],
   ["Characters overview", "characters-overview", "All your characters at a glance", "character characters overview"],
   ["Birthdays", "characters-birthdays", "When your characters were made, and how old they are", "birthday birthdays age character characters"],
   ["Backup", "backup", "Keep a copy of your progress, or move it to another browser", "backup restore export import progress"],
