@@ -35,6 +35,22 @@ let charAsked = false;
 const drawTabs = (o = User.data(), cur = User.char(o)) => {
   $("ch-tabs").innerHTML = TABS.map(([k, label]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${label}</button>`).join("");
   for (const [k, , id] of TABS) $(id).hidden = k !== tab;
+  drawTab(tab, o, cur);
+};
+// the tabs' panels kept as tall as the tallest of them (wrap: the box they share), so that picking a tab moves nothing
+// under them, and a shorter one doesn't scroll the page: each other tab drawn and measured, unseen (draw: a tab's own)
+const fitPanels = (wrap, tabs, cur, draw) => {
+  let h = 0;
+  for (const [k, , id] of tabs) {
+    const p = $(id);
+    if (k !== cur) { p.hidden = false; draw(k); }
+    h = Math.max(h, p.offsetHeight);
+    p.hidden = k !== cur;
+  }
+  wrap.style.minHeight = h ? `${h}px` : "";
+};
+const fitTabs = (o, cur) => fitPanels($("ch-panels"), TABS, tab, k => drawTab(k, o, cur));
+const drawTab = (tab, o, cur) => {
   if (tab === "titles") redrawTitles();
   else if (tab === "heroes") $("ch-heroes").innerHTML = heroesHTML(cur);
   else if (tab === "builds") $("ch-builds").innerHTML = buildsHTML(cur);
@@ -691,16 +707,20 @@ function drawAccounts(o, cur) {
   $("ch-accounts").classList.toggle("ac-is-all", !a);
   $("ac-card").hidden = $("ac-tabs").hidden = charOn;
   for (const [k, , id] of ATABS) $(id).hidden = charOn || k !== at;
-  if (charOn) return true;
+  if (charOn) { $("ac-panels").style.minHeight = ""; return true; }
   $("ac-card").innerHTML = `<div class="ac-head"><h2>${a ? esc(accountName(a)) : "All accounts"}</h2><span class="dim">${[`${cs.length} character${cs.length === 1 ? "" : "s"}`, age && `${age} old`, a?.note && esc(a.note)].filter(Boolean).join(" · ")}</span></div>`;
   $("ac-tabs").innerHTML = tabs.map(([k, label]) => `<button type="button" role="tab" data-atab="${k}" aria-selected="${k === at}">${label}</button>`).join("");
-  if (at === "chars") globalThis.ovDraw?.();
-  else if (at === "bdays") globalThis.bdDraw?.();
-  else if (at === "titles") $("ac-titles").innerHTML = acctTitlesHTML(a);
-  else if (at === "goals") $("ac-goals").innerHTML = acctGoalsHTML(a, o);
-  else if (at === "hats") $("ac-hats").innerHTML = hatsHTML(a);
-  else if (at === "upgrades") $("ac-upgrades").innerHTML = upgradesHTML(a);
-  else els.accts.innerHTML = accountsHTML(o, a);
+  const draw = k => {
+    if (k === "chars") globalThis.ovDraw?.();
+    else if (k === "bdays") globalThis.bdDraw?.();
+    else if (k === "titles") $("ac-titles").innerHTML = acctTitlesHTML(a);
+    else if (k === "goals") $("ac-goals").innerHTML = acctGoalsHTML(a, o);
+    else if (k === "hats") $("ac-hats").innerHTML = hatsHTML(a);
+    else if (k === "upgrades") $("ac-upgrades").innerHTML = upgradesHTML(a);
+    else els.accts.innerHTML = accountsHTML(o, a);
+  };
+  draw(at);
+  fitPanels($("ac-panels"), tabs, at, draw);
   return false;
 }
 $("ch-accounts").addEventListener("click", e => {
@@ -817,6 +837,7 @@ function render() {
     if ($("ex-delete")) holdToAct($("ex-delete"), () => { if (User.broken()) return askBroken(); if (readOnlyBlocks()) return; removeChar(User.char().id); });
     if ($("ex-delete-all")) holdToAct($("ex-delete-all"), () => { if (User.broken()) return askBroken(); if (readOnlyBlocks()) return; removeExamples(); });
     drawTabs(o, cur);
+    fitTabs(o, cur);
   }
 }
 // a view picked by code (an example made): shown, and the address says so
