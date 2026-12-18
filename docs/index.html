@@ -35,6 +35,8 @@
   .ev-line { display: flex; align-items: baseline; gap: 0 6px; flex-wrap: wrap; }
   .ev-k { color: var(--muted); }  /* ("On now:", before the first event's name) */
   .ev + .ev { margin-top: 8px; }
+  /* (an account's coins all waiting: three coins by Today's heading, no room taken) */
+  .cf-note { display: inline-flex; align-self: center; gap: 1px; margin-left: 4px; } .cf-note[hidden] { display: none; } .cf-note img { width: 16px; height: 16px; display: block; }
   .ev-card b a { color: var(--text); }
   .ev-card .ev-when { color: var(--muted); font-size: 13px; margin-left: 2px; }
   .ev-card p { margin: 2px 0 0; font-size: 14px; }
@@ -59,7 +61,7 @@
 
   <div class="sections" id="sections">
     <div id="ev-now"></div>
-    <h2 id="td-h2">Today <a class="h-more" href="rotations">Full rotations →</a></h2>
+    <h2 id="td-h2">Today <a class="cf-note" id="coins-full" href="characters?view=accounts" hidden></a><a class="h-more" href="rotations">Full rotations →</a></h2>
     <div class="today" id="today"></div>
     <div id="ev-next"></div>
     <div class="rnd-maps" id="rnd-maps"></div>
@@ -175,6 +177,24 @@ function renderEvents() {
 }
 renderEvents();
 setInterval(renderEvents, 60000);
+// the accounts whose Reforged Coins are all waiting (the Purveyor holds no more than three: the next ones are lost until
+// these are taken): three coins by Today's heading, a link to Accounts, who and why on hover; none, or no bell: nothing
+function renderCoins() {
+  const full = User.broken() || !User.stored() ? [] : User.data().accounts.filter(a => a.reforgedCoinClock !== undefined && coinsWaiting(a) >= COINS.HOLD);
+  const el = $("coins-full");
+  el.hidden = !full.length;
+  el.innerHTML = '<img src="img/items/reforged-coin.png" alt="">'.repeat(COINS.HOLD);
+  // (the next coin comes at the day's reset: with three held already, it is lost)
+  const left = Math.max(0, coinsNext() - Date.now()), p = n => String(Math.floor(n)).padStart(2, "0");
+  const tip = `${COINS.HOLD} Reforged Coins waiting on ${full.map(accountName).join(", ")}. The Purveyor holds no more: take them within ${p(left / 36e5)}:${p(left % 36e5 / 6e4)}:${p(left % 6e4 / 1e3)}, or the next one is lost`;
+  el.dataset.tip = tip; el.setAttribute("aria-label", tip);
+  // (its tooltip, while it shows: counted down in place)
+  const shown = document.querySelector(".tip");
+  if (shown && !shown.hidden && el.matches(":hover, :focus")) shown.textContent = tip;
+}
+renderCoins();
+setInterval(renderCoins, 1000);
+addEventListener("userchange", renderCoins);
 renderMaps();
 
 // the site's own pages, found by name or by what they hold: the top bar's groups in their order, then each guide,
