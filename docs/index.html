@@ -169,7 +169,7 @@ function renderEvents() {
   // a box: each event's name, when and blurb; the first line starts with the box's label ("On now:") and ends with the
   // All events link
   const one = ({ e, w: [a, b] }, state, label) => `<div class="ev"><div class="ev-line">${label ? `<span class="ev-k">${label}:</span> ` : ""}<b><a href="events">${esc(e.name)}</a></b> `
-    + `<span class="ev-when">${state === "on" ? `ends ${eventAway(b - now)}` : `starts ${eventAway(a - now)}`}</span>`
+    + `<span class="ev-when">${state === "on" ? `ends ${eventAwayHTML(b, now)}` : `starts ${eventAwayHTML(a, now)}`}</span>`
     + `${label ? `<a class="h-more" href="events">All events →</a>` : ""}</div><p>${text(e.blurb, true)}</p></div>`;
   const card = (title, xs, state) => `<div class="ev-card">${xs.map((x, i) => one(x, state, i ? "" : title)).join("")}</div>`;
   // one box: the events on now, above Today; with none on, the next event, below it
@@ -179,6 +179,7 @@ function renderEvents() {
 }
 renderEvents();
 setInterval(renderEvents, 60000);
+addEventListener("eventreached", renderEvents);
 // the accounts whose Reforged Coins are all waiting (the Purveyor holds no more than three: the next ones are lost until
 // these are taken): a coin by Today's heading, a link to Accounts, who and why on hover; none, or no bell: nothing
 function renderCoins() {

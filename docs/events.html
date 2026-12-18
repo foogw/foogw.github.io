@@ -71,7 +71,7 @@ function render() {
   document.getElementById("list").innerHTML = Object.entries(EVENTS).map(([id, e]) => ({ e: Object.assign(e, { id: +id }), w: eventWindow(e, now) }))
     .sort((p, q) => p.w[0] - q.w[0])
     .map(({ e, w: [a, b, s] }) => {
-      const state = a <= now ? `<span class="now">On now</span>, ends ${eventAway(b - now)}` : `<span class="soon">Starts ${eventAway(a - now)}</span>`;
+      const state = a <= now ? `<span class="now">On now</span>, ends ${eventAwayHTML(b, now)}` : `<span class="soon">Starts ${eventAwayHTML(a, now)}</span>`;
       const miss = (e.miss || []).map(([t, lock]) => text(t, true) + (lock ? ` <span class="lock">once-a-year chance</span>` : ""));
       return `<section><h2>${esc(e.name)}</h2>`
         + `<p class="when">${state} · <b>${fmt(a)} – ${fmt(b)}</b>${s ? ` · collectors stay until ${fmt(s)}` : ""}</p>`
@@ -83,6 +83,7 @@ function render() {
 }
 render();
 setInterval(render, 60000);
+addEventListener("eventreached", render);
 </script>
 </body>
 </html>

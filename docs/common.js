@@ -889,6 +889,13 @@ function eventWindow(e, now = new Date()) {
     if (now < w[1]) return w;
   }
 }
+// the time to an event's start or end, of "now" (a picked day's, on the front page): under two days counted down,
+// "in 41:07:30" (each second, by the ticker below; reached: "eventreached", for the page to draw again), else in words
+const eventClock = ms => { const p = n => String(Math.floor(n)).padStart(2, "0"); return `${p(ms / 36e5)}:${p(ms % 36e5 / 6e4)}:${p(ms % 6e4 / 1e3)}`; };
+const eventAwayHTML = (at, now) => (at - now < 2 * 864e5 ? `in <span class="ev-count" data-ev-at="${Date.now() + (at - now)}">${eventClock(Math.max(0, at - now))}</span>` : eventAway(at - now));
+setInterval(() => { for (const c of document.querySelectorAll("[data-ev-at]")) { const left = c.dataset.evAt - Date.now();
+  if (left <= 0) return dispatchEvent(new Event("eventreached"));
+  c.textContent = eventClock(left); } }, 1000);
 // "in 20 days", "in 2 months"
 function eventAway(ms) {
   const h = ms / 3600000, d = h / 24, n = (v, u) => `${v} ${u}${v === 1 ? "" : "s"}`;
