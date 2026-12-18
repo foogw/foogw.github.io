@@ -460,9 +460,9 @@ const charRow = (o, c, cur) => { const sib = o.chars.filter(x => x.account === c
     <td>${moveBtns(lone, lone)}<button type="button" class="u-btn u-show" data-hide aria-pressed="${hid}" title="${hid ? "Hidden from the view: show it" : "Hide it from the view"}">${hid ? "Show" : "Hide"}</button><span class="u-slot${one || !hid ? " u-why" : ""}" ${one || !hid ? `data-tip="${one ? "The last character can't be deleted" : "Hide a character before deleting it, so it isn't done by mistake"}" tabindex="0"` : ""}><button type="button" class="u-btn danger" data-delete${one || !hid ? " disabled" : ""}>Delete</button></span></td></tr>`; };
 /* ---------- the Accounts view: every account a row at the top, the one picked under it, with its tabs ---------- */
 // the account picked (kept in this browser; none yet, or gone: the picked character's), and its tab: its characters
-// (the All character stats table, its own only), their birthdays (the All birthdays table, likewise), its account titles, its
+// (the All character stats table, its own only), their birthdays (the All birthdays table, likewise), its account titles, its goals, its
 // festival hats, what it has bought, Edit
-const ACCT = "chars.acct", ATABS = [["chars", "Character stats", "ac-chars"], ["bdays", "Birthdays", "ac-bdays"], ["titles", "Titles", "ac-titles"], ["hats", "Hats", "ac-hats"], ["upgrades", "Upgrades", "ac-upgrades"], ["edit", "Edit", "ac-edit"]], ATAB = "chars.atab";
+const ACCT = "chars.acct", ATABS = [["chars", "Character stats", "ac-chars"], ["bdays", "Birthdays", "ac-bdays"], ["titles", "Titles", "ac-titles"], ["goals", "Goals", "ac-goals"], ["hats", "Hats", "ac-hats"], ["upgrades", "Upgrades", "ac-upgrades"], ["edit", "Edit", "ac-edit"]], ATAB = "chars.atab";
 let acctId = (() => { try { return +localStorage.getItem(ACCT) || 0; } catch { return 0; } })();
 let atab = (() => { try { const t = localStorage.getItem(ATAB); return ATABS.some(x => x[0] === t) ? t : "chars"; } catch { return "chars"; } })();
 // (a tab asked for in the address: characters?view=accounts&tab=hats)
@@ -504,12 +504,13 @@ function acctOverHTML(o, picked) {
     // (its character with the most titles maxed, as Kind of a Big Deal counts them)
     const cs = o.chars.filter(c => c.account === a.id), top = cs.map(c => [titlesMaxed(c, o), c]).sort((x, y) => y[0] - x[0])[0];
     // (its characters to ask /age now, as the Birthdays table tags them: characters-birthdays.js)
-    const ask = globalThis.bdToCheck?.(cs) || 0;
+    const ask = globalThis.bdToCheck?.(cs) || 0, left = acctGoalsLeft(a, o);
     return `<tr data-ac-pick="${a.id}"${a === picked ? ' class="cur" aria-current="true"' : ""}><th><button type="button" class="link">${esc(accountName(a))}</button></th>
       <td class="num">${cs.length}</td>
       <td>${acctAge(cs)}</td>
       <td class="num"${top ? ` title="${esc(top[1].name)}: the most titles maxed among its characters"` : ""}>${top ? top[0] : ""}</td>
       <td class="num">${ts.filter(t => (a.titles?.[t.id] || 0) >= titleMax(t)).length} <span class="dim">/ ${ts.length}</span></td>
+      <td class="num" data-ao-tab="goals" title="${left.length ? esc(left.map(g => g.name).join("\n")) : (a.goals || []).length ? "Every goal reached" : "No goals picked"}">${left.length || '<span class="dim">–</span>'}</td>
       <td class="num" data-ao-tab="hats" title="Its Hats tab">${(a.hats || []).length} <span class="dim">/ ${HATS.hats.length}</span></td>
       <td class="ao-c">${ask ? `<button type="button" class="link ao-bd" data-ao-tab="bdays" title="${ask} of its characters to ask /age now: the window is open and far enough in. See its Birthdays tab">${ask}<b class="ao-ask">!</b></button>` : ""}</td>
       <td>${coinsPill(a)}</td>
@@ -518,7 +519,7 @@ function acctOverHTML(o, picked) {
         return `<img src="img/items/${img}.png" alt="${esc(name)}${on ? "" : " (not had)"}" title="${esc(name)}${on ? "" : ": not had"}"${on ? "" : ' class="off"'}>`; }).join("")}</td>
       <td class="num">${a.mercs || ""}</td>
       <td class="num" title="${panes * 25} slots, ${(250 * (1 + (a.materials || 0))).toLocaleString("en")} of each material">${panes}</td></tr>`; };
-  return `<div class="ao-wrap"><table class="ao-table"><thead><tr><th>Account</th><th>Characters</th><th title="Its oldest character's">Age</th><th title="The most titles maxed by one of its characters, as Kind of a Big Deal counts them">Most titles maxed</th><th title="Account titles maxed, the PvP ones aside">Maxed titles</th><th>Festival hats</th><th title="Its characters to ask /age now: the window open and far enough in (the Birthdays table's &quot;ask&quot;)">Birthdays to check</th><th>Reforged Coins</th>${ACCT_COLS.map(([, short, name]) => `<th title="${esc(name)}">${esc(short)}</th>`).join("")}<th title="The Purveyor's Bell, the infinite kits, the infinite Stalker's Ration and Bird's Eye Compass: in colour once the account has it">Infinites</th><th title="Mercenary hero slots">Mercs</th><th title="Xunlai chest panes">Panes</th></tr></thead>
+  return `<div class="ao-wrap"><table class="ao-table"><thead><tr><th>Account</th><th>Characters</th><th title="Its oldest character's">Age</th><th title="The most titles maxed by one of its characters, as Kind of a Big Deal counts them">Most titles maxed</th><th title="Account titles maxed, the PvP ones aside">Maxed titles</th><th title="The goals it is after and hasn't reached: picked on its Goals tab">Goals left</th><th>Festival hats</th><th title="Its characters to ask /age now: the window open and far enough in (the Birthdays table's &quot;ask&quot;)">Birthdays to check</th><th>Reforged Coins</th>${ACCT_COLS.map(([, short, name]) => `<th title="${esc(name)}">${esc(short)}</th>`).join("")}<th title="The Purveyor's Bell, the infinite kits, the infinite Stalker's Ration and Bird's Eye Compass: in colour once the account has it">Infinites</th><th title="Mercenary hero slots">Mercs</th><th title="Xunlai chest panes">Panes</th></tr></thead>
     <tbody>${o.accounts.map(row).join("")}</tbody></table></div>`;
 }
 // the Hats tab: the festival hats (data/hats.js) the account has, a line a festival's group, a column a year, a picture each (its name
@@ -572,6 +573,58 @@ function acctTitlesHTML(a) {
     return `<h3 class="my-h"><button type="button" class="my-fold" data-titles-fold="${key}" aria-expanded="${open}">${esc(label)}</button> <span class="my-fold-n">${maxed(ts)} / ${ts.length} maxed</span>${i ? "" : fix}</h3>${open ? `<table class="my-titles"><tbody>${ts.map(row).join("")}</tbody></table>` : ""}`; };
   return `<section class="t-panel my" style="--c:var(--accent)">${myGroups(accountName(a)).filter(g => g[0] === "account" || g[0] === "pvp").map(block).join("")}</section>`;
 }
+// an account's goal (ACCT_GOALS, common.js): how far it is, [done, of how many, of what, the tab that is its matter]
+function acctGoalFar(g, a, o) {
+  const rank = id => a.titles?.[id] || 0, maxed = id => rank(id) >= titleMax(TITLES[id]);
+  if (g.id === "hats") return [(a.hats || []).length, HATS.hats.length, "hats", "hats"];
+  if (g.id === "panes") return [(a.panes || 0) + (a.has || []).includes("anniversary"), USER_ACCT_COUNTS.panes + 1, "panes", "upgrades"];
+  // (titles: each one maxed; and one of a pair, the further one counted)
+  const ts = g.titles || [], best = g.any && [...g.any].sort((x, y) => rank(y) - rank(x))[0], anyDone = g.any?.some(maxed);
+  if (!ts.length) return [rank(best), titleMax(TITLES[best]), "ranks", "titles"];
+  return [ts.filter(maxed).length + (g.any ? +anyDone : 0), ts.length + (g.any ? 1 : 0), "titles", "titles"];
+}
+const acctGoalDone = (g, a, o) => { const [n, of] = acctGoalFar(g, a, o); return n >= of; };
+// the Checklist's items, every goal's: [its goals, its name, done or not, where it stands, the tab that is its matter]
+function acctChecks(a, o) {
+  const rank = id => a.titles?.[id] || 0, got = new Set(a.hats || []), has = new Set(a.has || []);
+  const title = (id, goals) => ({ goals, name: `${nameOf(TITLES[id])} maxed`, done: rank(id) >= titleMax(TITLES[id]), how: `rank ${rank(id)} of ${titleMax(TITLES[id])}`, tab: "titles" });
+  const side = [5, 6].sort((x, y) => rank(y) - rank(x))[0];
+  return [title(45, ["salvage", "lockpicks"]), title(46, ["salvage"]), title(15, ["lockpicks"]),
+    { goals: ["faction"], name: "Kurzick or Luxon maxed", done: rank(side) >= titleMax(TITLES[side]), how: `${nameOf(TITLES[side])}: rank ${rank(side)} of ${titleMax(TITLES[side])}`, tab: "titles" },
+    // (one item each for the hats and the chest's panes: what is missing said beside it)
+    (() => { const miss = HATS.events.map(ev => [ev, ev.rank.filter(id => !got.has(id)).length]).filter(x => x[1]);
+      return { goals: ["hats"], name: "All festival hats", done: !miss.length, how: miss.length ? `missing ${miss.map(([ev, n]) => (ev.rank.length > 1 ? `${n} ${ev.name}` : HATS.hats.find(h => h.id === ev.rank[0]).name)).join(", ")}` : `all ${HATS.hats.length}`, tab: "hats" }; })(),
+    (() => { const n = a.panes || 0, anny = has.has("anniversary"), miss = [n < USER_ACCT_COUNTS.panes && `${USER_ACCT_COUNTS.panes - n} to buy`, !anny && "the anniversary pane"].filter(Boolean);
+      return { goals: ["panes"], name: "Every storage pane", done: !miss.length, how: miss.length ? `missing ${miss.join(", ")}` : "all of them", tab: "upgrades" }; })()];
+}
+// the goals an account is after and hasn't reached
+const acctGoalsLeft = (a, o) => (typeof nameOf !== "function" ? [] : ACCT_GOALS.filter(g => (a.goals || []).includes(g.id) && !acctGoalDone(g, a, o)));
+// the Goals tab, as a character's: the goals not reached, each to pick (a tick), with how far it is, a link to the tab
+// that is its matter (one reached is no longer listed, as a character's); beside them, the Checklist: the items of
+// the goals picked, and of those reached
+function acctGoalsHTML(a, o) {
+  if (typeof nameOf !== "function") return "";  // (titles.js, read after this file: drawn once it is)
+  const has = new Set(a.goals || []), open = ACCT_GOALS.filter(g => !acctGoalDone(g, a, o)), reached = ACCT_GOALS.filter(g => acctGoalDone(g, a, o));
+  const row = g => { const [n, of, what, tab] = acctGoalFar(g, a, o);
+    return `<li class="ck-mark${has.has(g.id) ? " on" : ""}" data-ac-goal="${g.id}"><button type="button" class="utick ck" aria-pressed="${has.has(g.id)}" title="A goal of its, or not">✓</button><span class="ck-name">${esc(g.name)}</span><span class="dim ck-how"><button type="button" class="link" data-atab="${tab}">${what === "ranks" ? `rank ${n} of ${of}` : `${n} of ${of} ${what}`}</button></span></li>`; };
+  // (the Checklist, as a character's: the items of its goals, and of those reached, each a fact worked out from what
+  // is kept: ticked or not, its name, where it stands, a link to the tab that is its matter)
+  const mine = new Set([...has, ...reached.map(g => g.id)]);
+  const items = acctChecks(a, o).filter(i => i.goals.some(g => mine.has(g))), done = items.filter(i => i.done).length;
+  const list = items.length ? `<p class="ck-who dim">${done} of ${items.length} done: the items of its goals, and of those reached</p><ul class="ck-list">${items.map(i =>
+    `<li class="${i.done ? "on" : ""}"><span class="utick ck-fact" aria-pressed="${i.done}" title="Worked out from what is kept: not to tick here">${i.done ? "✓" : ""}</span><span class="ck-name">${esc(i.name)}</span><span class="dim ck-how" data-tip="${esc(i.how)}"><button type="button" class="link" data-atab="${i.tab}">${esc(i.how)}</button></span></li>`).join("")}</ul>`
+    : `<p class="dim">Nothing yet: the items here are those of its goals.</p>`;
+  return `<div class="gl-cols"><div><h3 class="gl-group gl-head">Goals</h3>
+    ${open.length ? `<p class="gl-all dim">${open.filter(g => has.has(g.id)).length} of ${open.length} picked · <button type="button" class="link" data-ac-goals="all">All</button> · <button type="button" class="link" data-ac-goals="none">None</button></p>${[...new Set(open.map(g => g.group))].map(name => `<h3 class="gl-group">${esc(name)}</h3><ul class="ck-list">${open.filter(g => g.group === name).map(row).join("")}</ul>`).join("")}` : '<p class="dim">Every goal it can have is reached.</p>'}</div>
+    <div><h3 class="gl-group gl-head">Checklist</h3>${list}</div></div>`;
+}
+$("ac-goals").addEventListener("click", e => {
+  if (e.target.closest("[data-atab]") || getSelection().toString()) return;
+  const all = e.target.closest("[data-ac-goals]"), b = e.target.closest("[data-ac-goal]");
+  const keep = (a, s) => { const list = ACCT_GOALS.map(g => g.id).filter(id => s.has(id)); if (list.length) a.goals = list; else delete a.goals; };
+  if (all) editAcct(a => keep(a, new Set(all.dataset.acGoals === "all" ? ACCT_GOALS.map(g => g.id) : [])));
+  else if (b) editAcct(a => { const s = new Set(a.goals || []); if (s.has(b.dataset.acGoal)) s.delete(b.dataset.acGoal); else s.add(b.dataset.acGoal); keep(a, s); });
+});
 // the Upgrades tab: what the account has bought (the store's), a row each, ticked or stepped, as the titles are
 // [key, name, what it is; a count: the most there is]
 const ACCT_UPS = [["eotn", "Eye of the North", "The expansion: its areas, heroes, dungeons and titles"], ["bmp", "Bonus Mission Pack", "The four missions of Durmand's book, and their weapons"],
@@ -630,6 +683,7 @@ function drawAccounts(o, cur) {
   if (atab === "chars") globalThis.ovDraw?.();
   else if (atab === "bdays") globalThis.bdDraw?.();
   else if (atab === "titles") $("ac-titles").innerHTML = acctTitlesHTML(a);
+  else if (atab === "goals") $("ac-goals").innerHTML = acctGoalsHTML(a, o);
   else if (atab === "hats") $("ac-hats").innerHTML = hatsHTML(a);
   else if (atab === "upgrades") $("ac-upgrades").innerHTML = upgradesHTML(a);
   else els.accts.innerHTML = accountsHTML(o, a);

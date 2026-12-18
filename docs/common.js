@@ -939,7 +939,7 @@ function recruitHTML(h) {
    Purveyor's coins were last taken, hats: [the festival hats it has, ids of data/hats.js; left out when none],
    has: [what the account has bought, of USER_ACCT_HAS], panes, materials, mercs: the
    storage panes, material storage expansions and mercenary hero slots bought (each a whole number, left out at 0), note: the
-   player's one line about it, chars: [its characters, in the order shown: {id,
+   player's one line about it, goals: [the ids of the goals it is after or has reached, of ACCT_GOALS; left out when none], chars: [its characters, in the order shown: {id,
    name, profession: its primary (1 Warrior ... 10 Dervish), elites: [skill ids captured], vanquished: [area ids],
    missionsNM, missionsHM, dungeonsNM, dungeonsHM: [ids done in that mode], titles: {title id: rank}, modes: the optional game modes
    the character is bound to (and our pre-Searing mark), of USER_MODES, gender: "m" or "f" (for how the site speaks of it,
@@ -1331,7 +1331,16 @@ const accountName = a => a.name || `Account ${a.id}`;
 // the festival hats there are (data/hats.js: ids 1 to this); what an account can have bought, ticked (has) and
 // counted (at most); an account's keys
 const USER_HATS = 37, USER_ACCT_HAS = ["eotn", "bmp", "kits", "rations", "anniversary"], USER_ACCT_COUNTS = { panes: 9, materials: 9, mercs: 8 };
-const USER_ACCT_KEYS = ["id", "name", "titles", "reforgedCoinClock", "hats", "hatQuests", "has", "panes", "materials", "mercs", "note"];
+const USER_ACCT_KEYS = ["id", "name", "titles", "reforgedCoinClock", "hats", "hatQuests", "has", "panes", "materials", "mercs", "note", "goals"];
+// an account's goals, to pick from (its Goals tab, characters.js): each worked out from what is kept: its account
+// titles (titles: all of them maxed; any: one of them), its festival hats, its chest's panes
+const ACCT_GOALS = [
+  { id: "salvage", group: "Titles", name: "Max salvage", titles: [45, 46] },
+  { id: "lockpicks", group: "Titles", name: "Max lockpick retention", titles: [15, 45] },
+  { id: "faction", group: "Titles", name: "Kurzick or Luxon maxed", any: [5, 6] },
+  { id: "hats", group: "Account", name: "All festival hats" },
+  { id: "panes", group: "Account", name: "Storage maxed" },
+];
 /* An account's Reforged Coins, kept by the Purveyor for an account with the bell (its "reforgedCoinClock": 0 never
    taken, else when they last were; left out without the bell): one a day from 8:00 UTC, at most 3 */
 const COINS = { DAY: 864e5, RESET: 8 * 36e5, HOLD: 3 };
@@ -1391,6 +1400,8 @@ function userCheck(o) {
         return `${at}: "has" should list what it has, of ${USER_ACCT_HAS.join(", ")}, each once.`;
       for (const [key, max] of Object.entries(USER_ACCT_COUNTS)) if (a[key] !== undefined && !(Number.isInteger(a[key]) && a[key] > 0 && a[key] <= max))
         return `${at}: "${key}" should be a whole number from 1 to ${max}.`;
+      if (a.goals !== undefined && !(Array.isArray(a.goals) && a.goals.length && a.goals.every((g, j) => ACCT_GOALS.some(x => x.id === g) && a.goals.indexOf(g) === j)))
+        return `${at}: "goals" should list the account's goals, of ${ACCT_GOALS.map(g => g.id).join(", ")}, each once.`;
       if (a.note !== undefined && !(typeof a.note === "string" && a.note && a.note.length <= USER_NOTE_MAX && !/\n/.test(a.note))) return `${at}: "note" should be one line, at most ${USER_NOTE_MAX} characters.`;
     }
   }
