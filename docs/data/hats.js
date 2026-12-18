@@ -1,12 +1,13 @@
 // The festival hats, in the order shown: an account's "hats" (common.js) are their ids, ours, frozen. A group is a
 // festival and where its hats are had (how), of an event (events; none: on its own); an event's tokens are the hats
-// a year of it gives an account, of any of its groups, and its rank the order to get them in, best first (ours); a hat's year is the festival it first came with (0: every year's).
+// a year of it gives an account, of any of its groups, one for each of its quests (game/quests.js; its event the
+// calendar's, game/calendar.js), and its rank the order to get them in, best first (ours); a hat's year is the festival it first came with (0: every year's).
 // The pictures (img/hats) are the Guild Wars Wiki's.
 const HATS = {
  "events": [
-  { "name": "Dragon Festival", "tokens": 1, "rank": [8, 2, 3, 4, 5, 6, 7] },
-  { "name": "Halloween", "tokens": 2, "rank": [9, 16, 15, 21, 10, 11, 12, 13, 14, 17, 18, 19, 20] },
-  { "name": "Wintersday", "tokens": 2, "rank": [22, 30, 31, 23, 24, 25, 26, 27, 28, 29, 32, 33, 34, 35, 36, 37] }
+  { "name": "Dragon Festival", "event": 6, "quests": [100688], "tokens": 1, "rank": [8, 2, 3, 4, 5, 6, 7] },
+  { "name": "Halloween", "event": 11, "quests": [101121, 100868], "tokens": 2, "rank": [9, 16, 15, 21, 10, 11, 12, 13, 14, 17, 18, 19, 20] },
+  { "name": "Wintersday", "event": 13, "quests": [101087, 101289], "tokens": 2, "rank": [22, 30, 31, 23, 24, 25, 26, 27, 28, 29, 32, 33, 34, 35, 36, 37] }
  ],
  "groups": [
   { "name": "Canthan New Year", "how": "In Shing Jea Monastery when the celestial animal arrives at the finale" },

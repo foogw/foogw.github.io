@@ -1656,6 +1656,14 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 /* the Accounts view: the list's counts, New account under it, the account's characters */
 .ac-n { margin-left: auto; font-size: 12px; } .ac-new { padding: 8px 6px 0; } .ac-chars { max-width: 360px; }
 #ac-card .ch-card { justify-content: space-between; }
+/* (the Hats tab: a festival's yearly quests above its hats) */
+.hat-quests { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 22px 0 -6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 14px; }
+.hat-quests label { white-space: nowrap; cursor: pointer; }
+/* (the Titles tab: a row a title; the Upgrades tab: a line a thing bought) */
+.ac-titles { border-collapse: collapse; } .ac-titles td { padding: 5px 18px 5px 0; border-bottom: 1px solid var(--line); } .ac-titles .my-num { min-width: 52px; text-align: center; }
+.ac-maxed td:first-child { font-weight: 600; }
+.ac-ups { list-style: none; margin: 0; padding: 0; max-width: 760px; } .ac-ups li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.ac-ups label { min-width: 330px; cursor: pointer; } .ac-ups .dim { font-size: 13px; } .ac-count { width: 52px; margin-right: 4px; }
 /* the Edit tab's questions above the row: what the row can't show yet, each with its answers as buttons */
 .ch-qs { list-style: none; margin: 10px 0 0; padding: 0; } .ch-qs li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin-top: 6px; }
 .ch-qs-top { margin: 0 0 12px; } .ch-qa { display: flex; flex-wrap: wrap; gap: 6px; } .ch-qa .u-btn { text-decoration: none; }

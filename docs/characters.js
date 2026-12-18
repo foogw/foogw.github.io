@@ -460,8 +460,8 @@ const charRow = (o, c, cur) => { const sib = o.chars.filter(x => x.account === c
     <td>${moveBtns(lone, lone)}<button type="button" class="u-btn u-show" data-hide aria-pressed="${hid}" title="${hid ? "Hidden from the view: show it" : "Hide it from the view"}">${hid ? "Show" : "Hide"}</button><span class="u-slot${one || !hid ? " u-why" : ""}" ${one || !hid ? `data-tip="${one ? "The last character can't be deleted" : "Hide a character before deleting it, so it isn't done by mistake"}" tabindex="0"` : ""}><button type="button" class="u-btn danger" data-delete${one || !hid ? " disabled" : ""}>Delete</button></span></td></tr>`; };
 /* ---------- the Accounts view: the accounts at the left, the one picked at the right, with its tabs ---------- */
 // the account picked (kept in this browser; none yet, or gone: the picked character's), and its tab: its characters,
-// its festival hats, Edit
-const ACCT = "chars.acct", ATABS = [["chars", "Characters", "ac-chars"], ["hats", "Hats", "ac-hats"], ["edit", "Edit", "ac-edit"]], ATAB = "chars.atab";
+// its account titles, its festival hats, what it has bought, Edit
+const ACCT = "chars.acct", ATABS = [["chars", "Characters", "ac-chars"], ["titles", "Titles", "ac-titles"], ["hats", "Hats", "ac-hats"], ["upgrades", "Upgrades", "ac-upgrades"], ["edit", "Edit", "ac-edit"]], ATAB = "chars.atab";
 let acctId = (() => { try { return +localStorage.getItem(ACCT) || 0; } catch { return 0; } })();
 let atab = (() => { try { const t = localStorage.getItem(ATAB); return ATABS.some(x => x[0] === t) ? t : "chars"; } catch { return "chars"; } })();
 // (a tab asked for in the address: characters?view=accounts&tab=hats)
@@ -469,16 +469,74 @@ let atab = (() => { try { const t = localStorage.getItem(ATAB); return ATABS.som
   if (view === "accounts" && ATABS.some(x => x[0] === t)) { atab = t; try { localStorage.setItem(ATAB, t); } catch { /* storage blocked */ } q.delete("tab"); history.replaceState(null, "", `${location.pathname}?${q}`); } }
 const acctPicked = (o, cur) => o.accounts.find(a => a.id === acctId) || o.accounts.find(a => a.id === cur.account) || o.accounts[0];
 const acctPick = id => { acctId = id; try { localStorage.setItem(ACCT, id); } catch { /* storage blocked */ } };
-// the hats an account should get next: of each event, its best ones not had, as many as a year of it gives
-const hatsNext = a => { const got = new Set(a.hats || []); return HATS.events.flatMap(ev => ev.rank.filter(id => !got.has(id)).slice(0, ev.tokens)); };
-// the Hats tab: the festival hats (data/hats.js) the account has, by festival; a click ticks one
-function hatsHTML(a) {
+// the hats an account should get next: of each event, its best ones not had, as many as a year of it still gives
+// (one fewer for each of its quests done this year)
+const hatsNextOf = (a, ev) => { const got = new Set(a.hats || []); return ev.rank.filter(id => !got.has(id)).slice(0, Math.max(0, ev.tokens - ev.quests.filter(q => hatQuestDone(a, ev, q)).length)); };
+const hatsNext = a => HATS.events.flatMap(ev => hatsNextOf(a, ev));
+
+// a festival's hat quest done for the year: marked since the festival's latest run began (the one on, else the last)
+const hatRun = ev => { const w = eventWindow(CALENDAR.events[ev.event])[0], now = new Date();
+  return now >= w ? w : new Date(Date.UTC(w.getUTCFullYear() - 1, w.getUTCMonth(), w.getUTCDate(), w.getUTCHours(), w.getUTCMinutes())); };
+const hatQuestDone = (a, ev, q) => { const t = a.hatQuests?.[q]; return !!t && Date.parse(t) >= hatRun(ev); };
+// the Hats tab: the festival hats (data/hats.js) the account has, by festival; a click ticks one; each festival's hat
+// quests, ticked once done for the year
+function hatsHTML(o, a) {
   const got = new Set(a.hats || []), next = new Set(hatsNext(a));
   const btn = h => `<button type="button" class="hat-one${got.has(h.id) ? " got" : next.has(h.id) ? " hat-next" : ""}" data-hat="${h.id}" aria-pressed="${got.has(h.id)}" title="${esc(h.name)}${h.year ? ` (${h.year})` : ""}${next.has(h.id) ? ": the one to get next" : ""}"><img src="${h.icon}" alt=""><span>${esc(h.name)}</span>${next.has(h.id) ? `<span class="hat-tag">Get next</span>` : ""}</button>`;
   return `<div class="ch-tab-head"><span><b>${got.size}</b> <span class="dim">/ ${HATS.hats.length} festival hats, shared by the account's characters. Click one it has.</span></span></div>
-    ${HATS.groups.map((g, i) => { const hs = HATS.hats.filter(h => h.group === i);
-      return `<section class="hat-group"><h3>${esc(g.name)} <span class="dim">${hs.filter(h => got.has(h.id)).length} / ${hs.length}</span></h3><p class="dim">${esc(g.how)}</p><div class="hat-row">${hs.map(btn).join("")}</div></section>`; }).join("")}`;
+    ${HATS.groups.map((g, i) => { const hs = HATS.hats.filter(h => h.group === i), ev = HATS.events[g.event], first = ev && HATS.groups.findIndex(x => x.event === g.event) === i;
+      // (a festival's quests above its first group: each gives a token a year)
+      const quests = first ? `<div class="hat-quests"><span class="dim">${esc(ev.name)}'s token quest${ev.quests.length > 1 ? "s" : ""}, once a year:</span>${ev.quests.map(q => { const done = hatQuestDone(a, ev, q);
+        return `<label${done ? ` title="Marked done ${esc(new Date(a.hatQuests[q]).toLocaleDateString())}"` : ""}><input type="checkbox" data-hat-quest="${q}"${done ? " checked" : ""}> <a href="${HREF.quest(q)}">${esc(QUESTS[q]?.name || `Quest ${q}`)}</a></label>`; }).join("")}</div>` : "";
+      return `${quests}<section class="hat-group"><h3>${esc(g.name)} <span class="dim">${hs.filter(h => got.has(h.id)).length} / ${hs.length}</span></h3><p class="dim">${esc(g.how)}</p><div class="hat-row">${hs.map(btn).join("")}</div></section>`; }).join("")}`;
 }
+$("ac-hats").addEventListener("change", e => {
+  const b = e.target.closest("[data-hat-quest]");
+  if (!b) return;
+  if (User.broken() || readOnlyBlocks()) { b.checked = !b.checked; return; }
+  const o = User.data(), a = acctPicked(o, User.char(o)), q = b.dataset.hatQuest, qs = { ...a.hatQuests };
+  if (b.checked) qs[q] = new Date().toISOString().slice(0, 16) + "Z"; else delete qs[q];
+  if (Object.keys(qs).length) a.hatQuests = qs; else delete a.hatQuests;
+  User.save(o); render();
+});
+// the Titles tab: the account's titles, each with its rank to step (the PvP ones after the others)
+function acctTitlesHTML(a) {
+  const ts = Object.values(TITLES).filter(t => t.scope === "account").sort((x, y) => !!x.pvp - !!y.pvp || cmpStr(x.name, y.name));
+  const row = t => { const r = a.titles?.[t.id] || 0, max = titleMax(t), page = t.id === 6 ? 5 : t.id;
+    return `<tr${r >= max ? ' class="ac-maxed"' : ""}><td>${VIEWS.title.hasPage(page) ? `<a href="${HREF.title(page)}">${esc(t.name)}</a>` : esc(t.name)}${t.pvp ? ' <span class="dim">PvP</span>' : ""}</td><td class="dim">${esc(r ? t.rank_names?.[r - 1] || "" : "")}</td>
+      <td><span class="my-step"><button type="button" data-ac-step="-1" data-ac-title="${t.id}" aria-label="Rank down"${r ? "" : ' class="my-gone" disabled'}>▼</button><span class="my-num">${r} / ${max}</span><button type="button" data-ac-step="1" data-ac-title="${t.id}" aria-label="Rank up"${r < max ? "" : ' class="my-gone" disabled'}>▲</button></span></td></tr>`; };
+  return `<div class="ch-tab-head"><span><b>${ts.filter(t => (a.titles?.[t.id] || 0) >= titleMax(t)).length}</b> <span class="dim">/ ${ts.length} account titles maxed: the account's, shared by its characters (the same as on a character's Titles tab)</span></span></div>
+    <table class="ac-titles"><tbody>${ts.map(row).join("")}</tbody></table>`;
+}
+// the Upgrades tab: what the account has bought (the store's), ticked or counted, and the storage that makes
+const ACCT_HAS = { eotn: ["Eye of the North", "The expansion: its areas, heroes, dungeons and titles"], bmp: ["Bonus Mission Pack", "The four missions of Durmand's book, and their weapons"],
+  kits: ["Infinite Identification and Salvage Kits", "Kits that never run out"], rations: ["Infinite Stalker's Ration and Bird's Eye Compass", "For vanquishing and cartography"],
+  anniversary: ["Anniversary storage pane", "The Xunlai chest's extra pane, from the voucher"] };
+const ACCT_COUNTS = { panes: ["Storage panes bought", "25 slots each, on top of the four every account has"], materials: ["Material storage expansions", "250 more of each material, each"], mercs: ["Mercenary hero slots", ""] };
+function upgradesHTML(a) {
+  const has = new Set(a.has || []), bell = a.reforgedCoinClock !== undefined, panes = 4 + (a.panes || 0) + has.has("anniversary");
+  const tick = (attr, on, [name, what]) => `<li><label><input type="checkbox" ${attr}${on ? " checked" : ""}> ${esc(name)}</label>${what ? `<span class="dim">${esc(what)}</span>` : ""}</li>`;
+  return `<div class="ch-tab-head"><span class="dim">What the account has bought, shared by its characters. Its Xunlai chest: <b>${panes}</b> panes (${panes * 25} slots), ${(250 * (1 + (a.materials || 0))).toLocaleString("en")} of each material.</span></div>
+    <ul class="ac-ups">${USER_ACCT_HAS.slice(0, 2).map(k => tick(`data-ac-has="${k}"`, has.has(k), ACCT_HAS[k])).join("")}
+      ${tick("data-ac-bell", bell, ["Purveyor's Bell", "Summons the Purveyor; its Reforged Coins are counted"])}
+      ${USER_ACCT_HAS.slice(2).map(k => tick(`data-ac-has="${k}"`, has.has(k), ACCT_HAS[k])).join("")}
+      ${Object.entries(ACCT_COUNTS).map(([k, [name, what]]) => `<li><label><input type="number" class="calc-in ac-count" data-ac-count="${k}" min="0" max="${USER_ACCT_COUNTS[k]}" value="${a[k] || 0}"> ${esc(name)}</label><span class="dim">${esc([what, `at most ${USER_ACCT_COUNTS[k]}`].filter(Boolean).join("; "))}</span></li>`).join("")}</ul>`;
+}
+// a change to the picked account, saved and drawn again
+const editAcct = f => { if (User.broken() || readOnlyBlocks()) return render(); const o = User.data(); f(acctPicked(o, User.char(o))); User.save(o); render(); };
+$("ac-titles").addEventListener("click", e => {
+  const b = e.target.closest("[data-ac-step]");
+  if (b) editAcct(a => { const t = TITLES[b.dataset.acTitle], r = Math.max(0, Math.min(titleMax(t), (a.titles?.[t.id] || 0) + +b.dataset.acStep));
+    a.titles = { ...a.titles }; if (r) a.titles[t.id] = r; else delete a.titles[t.id];
+    if (!Object.keys(a.titles).length) delete a.titles; });
+});
+$("ac-upgrades").addEventListener("change", e => {
+  const h = e.target.closest("[data-ac-has]"), c = e.target.closest("[data-ac-count]");
+  if (h) editAcct(a => { const s = new Set(a.has || []); if (h.checked) s.add(h.dataset.acHas); else s.delete(h.dataset.acHas);
+    const list = USER_ACCT_HAS.filter(k => s.has(k)); if (list.length) a.has = list; else delete a.has; });
+  else if (e.target.closest("[data-ac-bell]")) editAcct(a => { if (a.reforgedCoinClock === undefined) a.reforgedCoinClock = 0; else delete a.reforgedCoinClock; });
+  else if (c) editAcct(a => { const k = c.dataset.acCount, n = Math.max(0, Math.min(USER_ACCT_COUNTS[k], Math.round(+c.value) || 0)); if (n) a[k] = n; else delete a[k]; });
+});
 $("ac-hats").addEventListener("click", e => {
   const b = e.target.closest("[data-hat]");
   if (!b || User.broken() || readOnlyBlocks()) return;
@@ -492,13 +550,17 @@ function drawAccounts(o, cur) {
   const a = acctPicked(o, cur), cs = o.chars.filter(c => c.account === a.id), n = x => o.chars.filter(c => c.account === x.id).length;
   $("ac-list").innerHTML = `<ul class="ch-list">${o.accounts.map(x => `<li><button type="button" class="ch-item${x === a ? " cur" : ""}" data-ac-pick="${x.id}"${x === a ? ' aria-current="true"' : ""}><span class="ch-iname">${esc(accountName(x))}</span><span class="ac-n dim" title="Characters">${n(x)}</span></button></li>`).join("")}</ul>`;
   $("ac-select").innerHTML = o.accounts.map(x => `<option value="${x.id}"${x === a ? " selected" : ""}>${esc(accountName(x))}</option>`).join("");
-  $("ac-card").innerHTML = `<section class="ch-card"><div class="ch-who"><h2>${esc(accountName(a))}</h2><div class="dim">${cs.length} character${cs.length === 1 ? "" : "s"} · ${(a.hats || []).length} / ${HATS.hats.length} festival hats</div></div>${coinsPill(a)}</section>`;
+  $("ac-card").innerHTML = `<section class="ch-card"><div class="ch-who"><h2>${esc(accountName(a))}</h2><div class="dim">${cs.length} character${cs.length === 1 ? "" : "s"} · ${(a.hats || []).length} / ${HATS.hats.length} festival hats${a.note ? ` · ${esc(a.note)}` : ""}</div></div>${coinsPill(a)}</section>`;
   $("ac-tabs").innerHTML = ATABS.map(([k, label]) => `<button type="button" role="tab" data-atab="${k}" aria-selected="${k === atab}">${label}</button>`).join("");
   for (const [k, , id] of ATABS) $(id).hidden = k !== atab;
   if (atab === "chars") $("ac-chars").innerHTML = cs.length ? `<ul class="ch-list ac-chars">${cs.map(c => `<li><button type="button" class="ch-item${c.hidden ? " hid" : ""}" data-ac-char="${c.id}" title="Open ${esc(c.name)} on Characters">
       <img src="${profImg(c.profession || 0)}" alt=""><span class="ch-iname">${esc(c.name)}</span>${lit(c)}</button></li>`).join("")}</ul>` : `<p class="dim">No characters on it yet: the + by its name on Characters makes one.</p>`;
-  else if (atab === "hats") $("ac-hats").innerHTML = hatsHTML(a);
-  else els.accts.innerHTML = accountsHTML(o, a);
+  else if (atab === "titles") $("ac-titles").innerHTML = acctTitlesHTML(a);
+  else if (atab === "hats") $("ac-hats").innerHTML = hatsHTML(o, a);
+  else if (atab === "upgrades") $("ac-upgrades").innerHTML = upgradesHTML(a);
+  else { els.accts.innerHTML = accountsHTML(o, a);
+    $("ac-note").innerHTML = `<label class="ch-edit-note">Note <input type="text" id="ac-note-in" maxlength="${USER_NOTE_MAX}" value="${esc(a.note || "")}"
+      placeholder="A line about ${esc(accountName(a))}: what it's for…" autocomplete="off"><span class="dim" id="ac-note-n">${(a.note || "").length} / ${USER_NOTE_MAX}</span></label>`; }
 }
 $("ch-accounts").addEventListener("click", e => {
   const p = e.target.closest("[data-ac-pick]"), t = e.target.closest("[data-atab]"), c = e.target.closest("[data-ac-char]");
@@ -507,6 +569,10 @@ $("ch-accounts").addEventListener("click", e => {
   else if (c) { User.pick(+c.dataset.acChar); setView("chars"); }
 });
 $("ac-select").addEventListener("change", e => { acctPick(+e.target.value); render(); });
+// the account's note: kept once it's left
+$("ac-note").addEventListener("change", e => { if (e.target.id === "ac-note-in") editAcct(a => { const v = e.target.value.trim(); if (v) a.note = v; else delete a.note; }); });
+$("ac-note").addEventListener("input", e => { if (e.target.id === "ac-note-in") $("ac-note-n").textContent = `${e.target.value.length} / ${USER_NOTE_MAX}`; });
+$("ac-note").addEventListener("keydown", e => { if (e.target.id === "ac-note-in" && e.key === "Enter") e.target.blur(); });
 // the Edit tab: the account's row: its name (none: its number), how many characters, the bell (its
 // Reforged Coins counted), its coins, its order among the accounts, and Delete once it has no characters
 function accountsHTML(o, only) {
@@ -759,7 +825,7 @@ onEdit("click", async e => {
   removeChar(c0.id, true);
 });
 // anything of the player's own on the accounts, that a last example character's deletion should keep
-const acctKept = o => o.accounts.length > 1 || o.accounts.some(a => a.name || a.reforgedCoinClock !== undefined || a.hats || Object.keys(a.titles || {}).length);
+const acctKept = o => o.accounts.length > 1 || o.accounts.some(a => a.name || Object.keys(a).some(k => k !== "id" && k !== "chars"));
 // a character deleted (hidden: only a hidden one, as the Edit tab's Delete asks; the card's hold button needs no hiding)
 // (the last one, an example: with the accounts untouched, nothing of yours is kept, so the record goes and the page
 // opens on About again; with an account named, titled, counting coins, or a second one, a blank character takes its place)

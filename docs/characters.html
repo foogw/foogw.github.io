@@ -32,15 +32,19 @@
     </aside>
     <div class="ch-main">
       <div id="ac-card"></div>
-      <!-- the account's tabs: its characters, its festival hats, and Edit: its row (name, bell, order, Delete) -->
+      <!-- the account's tabs: its characters, its account titles, its festival hats, what it has bought, and Edit: its row
+           (name, bell, order, Delete) and its note -->
       <div class="ch-tabs" id="ac-tabs" role="tablist"></div>
       <div id="ac-chars" role="tabpanel"></div>
+      <div id="ac-titles" role="tabpanel" hidden></div>
       <div id="ac-hats" role="tabpanel" hidden></div>
+      <div id="ac-upgrades" role="tabpanel" hidden></div>
       <div id="ac-edit" role="tabpanel" hidden>
         <p class="dim">An account holds its characters, its account titles (shared by them, ticked on a character's Titles tab), its festival
-          hats and its Reforged Coins, counted once it has the bell. A new character goes on an account from the + by its name on
+          hats, what it has bought and its Reforged Coins, counted once it has the bell. A new character goes on an account from the + by its name on
           Characters. An account is deleted once it has no characters.</p>
         <table class="u-chars"><tbody id="u-accts"></tbody></table>
+        <div id="ac-note"></div>
       </div>
     </div>
   </div>

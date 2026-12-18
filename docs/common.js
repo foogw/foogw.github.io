@@ -928,7 +928,11 @@ function recruitHTML(h) {
 
 /* ---------- the visitor's progress, per character, kept in this browser only (the Backup page backs it up) ----------
    Kept as {v: 3, accounts: [{id, name, titles: its account titles, reforgedCoinClock: (with the bell) 0 or when the
-   Purveyor's coins were last taken, hats: [the festival hats it has, ids of data/hats.js; left out when none], chars: [its characters, in the order shown: {id,
+   Purveyor's coins were last taken, hats: [the festival hats it has, ids of data/hats.js; left out when none],
+   hatQuests: {id of a festival's hat quest: when it was marked done, "2026-11-10T13:16Z"} (done for the year while that is
+   within the festival's latest run), has: [what the account has bought, of USER_ACCT_HAS], panes, materials, mercs: the
+   storage panes, material storage expansions and mercenary hero slots bought (each a whole number, left out at 0), note: the
+   player's one line about it, chars: [its characters, in the order shown: {id,
    name, profession: its primary (1 Warrior ... 10 Dervish), elites: [skill ids captured], vanquished: [area ids],
    missionsNM, missionsHM, dungeonsNM, dungeonsHM: [ids done in that mode], titles: {title id: rank}, modes: the optional game modes
    the character is bound to (and our pre-Searing mark), of USER_MODES, gender: "m" or "f" (for how the site speaks of it,
@@ -1315,8 +1319,10 @@ function userNormalize(o) {
   return o;
 }
 const accountName = a => a.name || `Account ${a.id}`;
-// the festival hats there are (data/hats.js: ids 1 to this)
-const USER_HATS = 37;
+// the festival hats there are (data/hats.js: ids 1 to this); what an account can have bought, ticked (has) and
+// counted (at most); an account's keys
+const USER_HATS = 37, USER_ACCT_HAS = ["eotn", "bmp", "kits", "rations", "anniversary"], USER_ACCT_COUNTS = { panes: 9, materials: 9, mercs: 8 };
+const USER_ACCT_KEYS = ["id", "name", "titles", "reforgedCoinClock", "hats", "hatQuests", "has", "panes", "materials", "mercs", "note"];
 /* An account's Reforged Coins, kept by the Purveyor for an account with the bell (its "reforgedCoinClock": 0 never
    taken, else when they last were; left out without the bell): one a day from 8:00 UTC, at most 3 */
 const COINS = { DAY: 864e5, RESET: 8 * 36e5, HOLD: 3 };
@@ -1338,7 +1344,7 @@ function userCheck(o) {
     let n = 0;
     for (const [i, a] of o.accounts.entries()) {
       if (!isObj(a)) return `Account ${i + 1} isn't an object.`;
-      const k = Object.keys(a).find(k => !["id", "name", "titles", "reforgedCoinClock", "hats", "chars"].includes(k));
+      const k = Object.keys(a).find(k => ![...USER_ACCT_KEYS, "chars"].includes(k));
       if (k) return `Account ${i + 1}: unknown key "${k}".`;
       if (!Array.isArray(a.chars)) return `Account ${i + 1}: "chars" should be a list of its characters.`;
       for (const c of a.chars) {
@@ -1361,7 +1367,7 @@ function userCheck(o) {
     for (const [i, a] of o.accounts.entries()) {
       const at = `Account ${i + 1}`;
       if (!isObj(a)) return `${at} isn't an object.`;
-      const k = Object.keys(a).find(k => !["id", "name", "titles", "reforgedCoinClock", "hats"].includes(k));
+      const k = Object.keys(a).find(k => !USER_ACCT_KEYS.includes(k));
       if (a.reforgedCoinClock !== undefined && a.reforgedCoinClock !== 0 && !(typeof a.reforgedCoinClock === "string" && !isNaN(Date.parse(a.reforgedCoinClock))))
         return `${at}: "reforgedCoinClock" should be 0 (never) or the time they were taken.`;
       if (k) return `${at}: unknown key "${k}".`;
@@ -1371,6 +1377,13 @@ function userCheck(o) {
       if (badTitles(a.titles)) return `${at}: "titles" should map title ids to the rank reached (a whole number from 1).`;
       if (a.hats !== undefined && !(Array.isArray(a.hats) && a.hats.length && a.hats.every((h, j) => Number.isInteger(h) && h > 0 && h <= USER_HATS && a.hats.indexOf(h) === j)))
         return `${at}: "hats" should list festival hat ids (1 to ${USER_HATS}), each once.`;
+      if (a.hatQuests !== undefined && !(isObj(a.hatQuests) && Object.keys(a.hatQuests).length && Object.entries(a.hatQuests).every(([q, t]) => /^\d+$/.test(q) && typeof t === "string" && !isNaN(Date.parse(t)))))
+        return `${at}: "hatQuests" should map quest ids to when each was marked done.`;
+      if (a.has !== undefined && !(Array.isArray(a.has) && a.has.length && a.has.every((h, j) => USER_ACCT_HAS.includes(h) && a.has.indexOf(h) === j)))
+        return `${at}: "has" should list what it has, of ${USER_ACCT_HAS.join(", ")}, each once.`;
+      for (const [key, max] of Object.entries(USER_ACCT_COUNTS)) if (a[key] !== undefined && !(Number.isInteger(a[key]) && a[key] > 0 && a[key] <= max))
+        return `${at}: "${key}" should be a whole number from 1 to ${max}.`;
+      if (a.note !== undefined && !(typeof a.note === "string" && a.note && a.note.length <= USER_NOTE_MAX && !/\n/.test(a.note))) return `${at}: "note" should be one line, at most ${USER_NOTE_MAX} characters.`;
     }
   }
   for (const [i, c] of o.chars.entries()) {
