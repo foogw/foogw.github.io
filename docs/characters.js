@@ -711,7 +711,7 @@ function sideHTML(o, a, cur, charOn) {
   const add = (attr, text) => `<li><button type="button" class="my-item my-add" ${attr}>+ ${text}</button></li>`;
   return `<button type="button" class="my-item my-all${over ? ` cur${charOn ? " my-back" : ""}` : ""}" data-side-acct="${OVER}"${over ? ' aria-current="true"' : ""}>Accounts</button>
     <div class="my-box"><div class="my-selrow">${selA}</div>
-      <ul class="my-list">${acct(ALL, "All", !a && !over)}${o.accounts.map(x => acct(x.id, esc(accountName(x)), x === a, "", coinsPill(x))).join("")}</ul></div>
+      <ul class="my-list">${acct(ALL, "All", !a && !over, "", `<button type="button" class="ch-plus" data-new-on="" title="New character" aria-label="New character">+</button>`)}${o.accounts.map(x => acct(x.id, esc(accountName(x)), x === a, "", coinsPill(x))).join("")}</ul></div>
     <div class="my-box"><div class="my-selrow">${selC}${plus(a || o.accounts.find(x => x.id === cur.account) || o.accounts[0])}</div>
       ${a ? `<ul class="my-list">${of(a).map(chr).join("")}${add(`data-new-on="${a.id}"`, "New character")}</ul>` : o.accounts.map(x => `<div class="my-sub"><span>${esc(accountName(x))}</span>${plus(x)}</div><ul class="my-list">${of(x).map(chr).join("")}</ul>`).join("")}</div>`;
 }
@@ -827,35 +827,106 @@ function exampleChar(o) {
   return c;
 }
 function aboutHTML() {
+  const o = User.data(), cur = User.char(o);
   return `<div class="ch-about-text">
-    <p><a href="characters">Add a character</a>, then:</p>
+    <p>Adding your characters lets you:</p>
     <ul>
-      <li><b>Tick off</b> its title ranks, elites, missions and dungeons in NM and HM, vanquishes — <b>and see</b> how far it is from completing each title, and from GWAMM, with lists of what's still missing.</li>
-      <li><b>Pick its goals</b> on its Goals tab — <b>and the site points out</b> what they still need, wherever that is: an elite on a skill or boss page, a mission, an area to vanquish, a Zaishen daily or bonus week on the <a href="./">front page</a> and <a href="rotations">Rotations</a>.</li>
-      <li><b>Note</b> what /age says, its XP, its heroes and builds — <b>and see</b> what it could do next, and today's dailies and events worth its while; a top-bar menu switches characters from any page.</li>
-      <li><b>Set up your accounts</b> in the <a href="characters">table at the top</a> — <b>and keep</b>, for each one, what its characters share: its account titles, its festival hats (with how to get the missing ones when a festival comes), what it has bought, its Reforged Coins, and goals of its own.</li>
-      <li><b>See it all side by side</b>: every account in one table (Accounts, at the top of the bar), and, with All picked, every character: <a href="characters?all&amp;tab=chars">their stats</a>, and <a href="characters?all&amp;tab=bdays">when each was made</a>, which says when asking /age is worth it.</li>
+      <li><b>Track progress</b>
+        <ul>
+          <li>toward <a href="gwamm">GWAMM</a>: titles maxed, and what each one still needs</li>
+          <li>elites, missions and dungeons in NM and HM, vanquishes</li>
+          <li>heroes, storage, builds</li>
+        </ul></li>
+      <li><b>Pick goals, and get pointed to them</b>
+        <ul>
+          <li>on the <a href="./">front page</a> and <a href="rotations">Rotations</a>: the dailies, Zaishen quests and bonus weeks worth doing, per character</li>
+          <li>on skill, boss, mission and area pages: who still needs it</li>
+        </ul></li>
+      <li><b>Keep what an account shares</b>
+        <ul>
+          <li>account titles, upgrades, Reforged Coins</li>
+          <li>festival hats, with how to get the missing ones when a festival comes</li>
+        </ul></li>
+      <li><b>Know when to ask /age</b>: each character's <a href="characters?all&amp;tab=bdays">birthday</a>, narrowed with every reading</li>
+      <li><b>See it side by side</b>: <a href="characters?all&amp;tab=chars">every character</a> and every account in one table</li>
+      <li><b>Switch characters</b> from any page, in the top bar</li>
     </ul>
     <p>Kept in this browser only (<a href="backup">Backup</a> moves it).</p>
   </div>
-  <div class="ch-about-try">
-    <h3 class="r-h">Try it with an example character</h3>
-    <p class="dim">Made-up name and progress; kept as yours or deleted from its card.</p>
-    <div class="u-row"><button type="button" class="u-btn" id="example-new">Make an example character</button></div>
-    <p>Or add your own: the + after an account's characters, in <a href="characters">your data</a>.</p>
-  </div>`;
+  ${addFormHTML(o, cur.account)}`;
 }
-$("ch-about").addEventListener("click", async e => {
-  if (e.target.id === "example-new") {
-    if (User.broken()) return askBroken();
-    const o = User.data();  // (nothing saved yet: the starter examples, kept along with the new one)
-    const c = exampleChar(o);
-    o.chars.push(c);
-    if (!User.save(o)) return;  // (read-only)
-    User.pick(c.id);
-    setAcctMode("char"); setView("accounts");
-  }
+// a new character's basics, to fill in and save: its name, its account (with more than one), its profession, where it
+// was made, its gender, the game modes it's bound to. In About, and in a dialog from any + (there with Cancel).
+// Unpicked is not set: a pick clicked again is dropped.
+const ADD_GENDER = { f: ["\u2640\uFE0E", "Female"], m: ["\u2642\uFE0E", "Male"] };
+function addFormHTML(o, account, dlg = false) {
+  const grp = (label, cls, inner) => `<div class="ch-add-f" role="group" aria-label="${label}"><div class="ch-add-pick ${cls}">${inner}</div></div>`;
+  return `<form class="ch-add${dlg ? "" : " ch-about-try"}" autocomplete="off">
+    ${dlg ? '<b id="ask-t">Add a character</b>' : '<h3 class="r-h">Add a character</h3>'}
+    <div class="ch-add-row">
+      <label class="ch-add-f"><input type="text" name="name" maxlength="40" required placeholder="Name" aria-label="Name"></label>
+      ${o.accounts.length > 1 ? `<label class="ch-add-f"><select name="account" aria-label="Account">${o.accounts.map(a => `<option value="${a.id}"${a.id === account ? " selected" : ""}>${esc(accountName(a))}</option>`).join("")}</select></label>` : ""}
+    </div>
+    <div class="ch-add-row">
+      ${grp("Profession", "ch-add-ico", [...Array(11).keys()].slice(1).map(p => `<label title="${PROFS[p]}"><input type="radio" name="prof" value="${p}"><img src="${profImg(p)}" alt="${PROFS[p]}"></label>`).join(""))}
+    </div>
+    <div class="ch-add-row">
+      ${grp("Made in", "", [1, 2, 3].map(v => `<label><input type="radio" name="camp" value="${v}">${CAMPAIGNS[v]}</label>`).join(""))}
+      ${grp("Gender", "ch-add-sym", Object.entries(ADD_GENDER).map(([v, [sym, name]]) => `<label title="${name}"><input type="radio" name="gender" value="${v}" aria-label="${name}">${sym}</label>`).join(""))}
+      ${grp("Bound to", "ch-add-ico", ["melandru", "dhuum"].map(m => `<label title="${esc(USER_MODES[m])}"><input type="checkbox" name="mode" value="${m}"><img src="img/modes/${m}.png" alt="${esc(USER_MODES[m])}"></label>`).join(""))}
+    </div>
+    <div class="ask-btns">${dlg ? '<button type="button" class="u-btn" data-add-cancel>Cancel</button>' : ""}<button type="submit" class="u-btn" disabled>Save</button></div>
+  </form>`;
+}
+// (a profession of one campaign only, Assassin to Dervish: made there, the pick set and locked)
+function addSync(f) {
+  const fixed = PROF_CAMPAIGN[+f.elements.prof.value];
+  for (const r of f.elements.camp) { if (fixed) r.checked = +r.value === fixed; r.disabled = !!fixed; }
+}
+// (Save: only with a name typed)
+document.addEventListener("input", e => { const f = e.target.form; if (e.target.name === "name" && f?.classList.contains("ch-add")) f.querySelector("[type=submit]").disabled = !e.target.value.trim(); });
+// (a radio clicked while picked: dropped, back to not set)
+document.addEventListener("click", e => { const r = e.target; if (r.type !== "radio" || !r.closest?.(".ch-add")) return;
+  if (r.dataset.on) { r.checked = false; delete r.dataset.on; }
+  else { for (const x of r.form.elements[r.name]) delete x.dataset.on; r.dataset.on = "1"; }
+  if (r.name === "prof") addSync(r.form); });
+document.addEventListener("submit", e => { const f = e.target; if (!f.classList?.contains("ch-add")) return; e.preventDefault();
+  if (User.broken()) return askBroken();
+  const name = f.elements.name.value.trim(); if (!name) return;
+  const o = User.data(), account = f.elements.account ? +f.elements.account.value : (o.accounts.length === 1 ? o.accounts[0].id : User.char(o).account);
+  const c = newUserChar(Math.max(...o.chars.map(x => x.id)) + 1, account);
+  c.name = name;
+  if (+f.elements.prof.value) c.profession = +f.elements.prof.value;
+  if (+f.elements.camp.value && !fixedCampaign(c)) c.campaign = +f.elements.camp.value;
+  if (f.elements.gender.value) c.gender = f.elements.gender.value;
+  const modes = [...f.elements.mode].filter(x => x.checked).map(x => x.value); if (modes.length) c.modes = modes;
+  if (o.chars.filter(x => x.inMenu).length < 3) c.inMenu = true;  // (in the top bar's menu by default, while under three are)
+  o.chars.push(c);
+  if (!User.save(o)) return;  // (read-only)
+  f.closest("dialog")?.close();
+  User.pick(c.id); acctPick(account); setAcctMode("char"); if (view === "accounts") render(); else setView("accounts");
 });
+// the form in a dialog (any +): on the account given, or the shown character's
+function addDialog(account) {
+  if (document.querySelector("dialog.ch-add-dlg")) return;
+  const o = User.data(), back = document.activeElement, d = document.createElement("dialog");
+  d.className = "ask ch-add-dlg"; d.setAttribute("aria-labelledby", "ask-t");
+  d.innerHTML = addFormHTML(o, account ?? User.char(o).account, true);
+  document.body.append(d);
+  d.addEventListener("click", e => { if (e.target.closest("[data-add-cancel]")) d.close(); });
+  d.addEventListener("close", () => { d.remove(); back?.focus?.(); });
+  d.showModal(); d.querySelector("input[name=name]").focus();
+}
+// an example character, made up: asked for by the Experiments page (characters?example=new), shown once made
+function makeExample() {
+  if (User.broken()) return askBroken();
+  const o = User.data();  // (nothing saved yet: the starter examples, kept along with the new one)
+  const c = exampleChar(o);
+  o.chars.push(c);
+  if (!User.save(o)) return;  // (read-only)
+  User.pick(c.id);
+  setAcctMode("char"); setView("accounts");
+}
 function render() {
   const broken = User.broken(), o = User.data(), cur = User.char(o);
   $("u-broken").hidden = !broken;
@@ -889,17 +960,9 @@ document.addEventListener("click", e => {
     return; }
   const p = e.target.closest("[data-pick]");
   if (p) { User.pick(+p.dataset.pick); return render(); }
-  // (a +: a new character on that account, named in a dialog, its Edit tab open for the questions)
+  // (a +: a new character, its basics asked in a dialog, on that account or, by All, the shown one's)
   const np = e.target.closest("[data-new-on]");
-  if (np) {
-    const a = User.data().accounts.find(x => x.id === +np.dataset.newOn);
-    ask({ title: `New character on ${accountName(a)}`, input: { placeholder: "Its name", maxlength: 40 }, ok: "Add" }).then(name => {
-      if (name === null) return;
-      tab = "edit"; try { localStorage.setItem(TAB, tab); } catch { /* storage blocked */ }
-      newChar(+np.dataset.newOn, name);
-      // (from Accounts: on to the new character, shown beside the bar)
-      setAcctMode("char"); if (view === "accounts") render(); else setView("accounts");
-    });
+  if (np) { addDialog(np.dataset.newOn ? +np.dataset.newOn : undefined);
     return;
   }
 });
@@ -1050,17 +1113,6 @@ function removeExamples() {
   if (User.save(o)) User.pick(kept[0].id);
   render();
 }
-// a new character, on the account it's added to (or the shown one's), with the name given, or named by its id (Char2)
-// to be renamed in its row
-function newChar(account = User.char().account, name = "") {
-  const o = User.data(), c = newUserChar(Math.max(...o.chars.map(c => c.id)) + 1, account);
-  if (name) c.name = name;
-  if (o.chars.filter(x => x.inMenu).length < 3) c.inMenu = true;  // (in the top bar's menu by default, while under three are)
-  o.chars.push(c);
-  if (!User.save(o)) return;  // (read-only)
-  User.pick(c.id); render();
-  if (!name) $("ch-edit").querySelector(`tr[data-id="${c.id}"] input[type=text]`)?.select();
-}
 // a new account, with no characters yet (the button under the accounts' table)
 $("ch-accounts").addEventListener("click", e => {
   if (!e.target.closest("[data-new-account]")) return;
@@ -1077,3 +1129,4 @@ $("ch-accounts").addEventListener("click", e => {
 // changed in another tab (all of it taken off there, Backup's reset: About again, as for nothing saved)
 addEventListener("userchange", render);
 render();
+if (new URLSearchParams(location.search).get("example") === "new") { history.replaceState(null, "", location.pathname); makeExample(); }
