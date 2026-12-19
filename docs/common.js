@@ -968,7 +968,7 @@ function recruitHTML(h) {
    name, profession: its primary, by its short name ("w", "r", "mo", "n", "me", "e", "a", "rt", "p", "d"; from before: 1 Warrior ... 10 Dervish), elites: [skill ids captured], vanquished: [area ids],
    missionsNM, missionsHM, dungeonsNM, dungeonsHM: [ids done in that mode], titles: {title id: rank}, modes: the optional game modes
    the character is bound to (and our pre-Searing mark), of USER_MODES, gender: "m" or "f" (for how the site speaks of it,
-   left out when not set), (hidden: from before 2026-12-18, when a character could be hidden from the lists: read, and dropped), inMenu: true when listed in the top bar's character menu, to pick from (left out otherwise), example: true for a made-up character (the starter ones, or one from My Characters' About tab; "mock" in older backups), to try the site with (left out otherwise), heroes: [hero ids
+   left out when not set), (hidden: from before 2026-12-18, when a character could be hidden from the lists: read, and dropped), inMenu: true when listed in the top bar's character menu, to pick from (left out otherwise), (example, and "mock" before it: from before 2026-12-19, when a made-up character could be tried: read, and dropped), heroes: [hero ids
    recruited] (or "all"), builds: [skill template codes saved, in the order shown], storage: its containers (see storageOk), campaign: the one it was made in (1 Prophecies, 2 Factions, 3
    Nightfall), note: the player's one line about it, goals: [the ids of the goals it is after or has reached, of GOALS] (or "all": every one
    it can have; the pages list what its goals still need; from before goals, still read: aim "gwamm", as all of them,
@@ -1081,7 +1081,7 @@ const storageOk = s => Array.isArray(s) && s.length === 5 && s.slice(0, 4).every
 const storageNew = s => (storageOk(s) ? [...s.slice(0, 4).map(x => [...x]), s[4]] : null);
 // (as it is kept: the five, or null when all of it is as a character starts)
 const storageKept = s => { const n = storageNew(s); return n && JSON.stringify(n) !== JSON.stringify(STORAGE_NONE) ? n : null; };
-// (made up for an example character, done: how far along it is, 0 to 1: the further, the more it holds; null: none set)
+// (made up for the example progress (data/example.js), done: how far along it is, 0 to 1: the further, the more it holds; null: none set)
 const exampleStorage = (done, rand = Math.random) => { const at = n => Math.min(n - 1, Math.floor((done + rand() * 0.6) * n));
   const bag = () => [[0, 0], [1, 1], [1, 2], [rand() < 0.5 ? 2 : 3, 2], [1, 3], [rand() < 0.5 ? 2 : 3, 3]][at(6)];
   return storageKept([[1, 4], [[0, 0], [1, 1], [1, 2]][at(3)], bag(), bag(), at(5)]); };
@@ -1286,7 +1286,6 @@ function userFromKept(o) {
     if (k.modes?.length) c.modes = [...k.modes];
     if (k.gender) c.gender = k.gender;
     if (k.inMenu) c.inMenu = true;
-    if (k.example || k.mock) c.example = true;
     if (o.v === 1) Object.assign(c, { elites: k.elites.filter(id => USER_ALL_V3.elites.includes(id)), vanquished: k.vanquished || [], missions: k.missions, dungeons: k.dungeons });
     else {
       const list = key => (k[key] === "all" ? [...allOf(key, v)] : k[key] || []);
@@ -1327,7 +1326,6 @@ function userToKept(o) {
     if (c.modes?.length) k.modes = Object.keys(USER_MODES).filter(m => c.modes.includes(m));
     if (c.gender) k.gender = c.gender;
     if (c.inMenu) k.inMenu = true;
-    if (c.example) k.example = true;
     const lists = { elites: c.elites.filter(id => USER_ALL_V3.elites.includes(id)), vanquished: c.vanquished || [] };
     // (a mission or dungeon with no ticks, as Urgoz's Warren, Destruction's Depths or the Piken Square ones, isn't kept)
     for (const part of ["missions", "dungeons"]) for (const [m, b] of [["NM", 1], ["HM", 2]])
@@ -1423,12 +1421,11 @@ function userCheck(o) {
         if (ck) return `Character ${n}: unknown key "${ck}".`;
       }
     }
-    if (!n) return "It needs at least one character.";
     o = userFlat(o);
   }
   const extra = Object.keys(o).find(k => !["v", "chars", "accounts"].includes(k));
   if (extra) return `Unknown key "${extra}".`;
-  if (!Array.isArray(o.chars) || !o.chars.length) return 'It needs "chars": a list of at least one character.';
+  if (!Array.isArray(o.chars)) return 'It needs "chars": a list of characters.';
   // titles reached, character or account: {title id: rank}, a title not reached is left out
   const badTitles = t => t !== undefined && !(isObj(t) && Object.entries(t).every(([id, r]) => /^\d+$/.test(id) && Number.isInteger(r) && r > 0 && r < 100));
   if (o.accounts !== undefined) {
@@ -1508,32 +1505,9 @@ function userCheck(o) {
   return "";
 }
 const userRaw = () => { try { return `${localStorage.getItem(USER_KEY)}|${localStorage.getItem(USER_CHAR_KEY)}`; } catch { return ""; } };
-/* The starter: what a newcomer sees before anything is saved, so the feature shows itself: two accounts, four example
-   characters (flagged example, so their cards say so and offer to keep or delete them), with progress of every kind
-   (ticks, titles, checklist marks, bags from a pouch alone to nearly all; on the accounts, festival hats, things
-   bought, goals, a note), made
-   for now (the ages as /age readings leave them, the coins); three in the top bar's menu, far apart in progress,
-   so the marks on the pages change with the one picked. In the backup's shape (v3). */
-function starterProgress(now = Date.now()) {
-  const D = 864e5, iso = t => new Date(t).toISOString().slice(0, 19) + "Z", all = USER_ALL_V3, first = (xs, n) => xs.slice(0, n);
-  const says = (T, t) => { const a = t - T; return a < AGE_TWO ? [Math.floor(a / AGE_DAY), "d"] : [Math.floor(a / AGE_MO), "m"]; };
-  const range = (ageDays, readDays) => { const T = now - ageDays * D; let made = null; for (const d of readDays) { const t = now - d * D, [n, u] = says(T, t), r = ageNarrow(made, n, u, t); if (r) made = r.map(iso); } return made; };
-  const at = iso(now - D), nf = [556, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528], fa = [257, 258, 260, 261, 262, 263, 264, 267, 268, 270, 271, 204, 215];
-  const pro = [28, 38, 10, 11, 12, 14, 15, 16, 19, 21, 22, 23, 24, 25, 29, 30, 32, 73, 116, 117, 118, 120, 122, 123, 124];
-  return { v: 3, accounts: [
-    { id: 1, name: "My example account", reforgedCoinClock: 0, has: ["eotn", "kits"], panes: 2, hats: [1, 9, 16, 22], goals: ["salvage", "hats"], note: "An example: a few hats, the kits, two goals", titles: { 5: 8, 44: 6, 45: 3, 46: 4 }, chars: [
-      { id: 1, name: "My example Necro", profession: 4, gender: "f", campaign: 1, goals: "all", inMenu: true, example: true, elites: first(all.elites, 120), vanquished: first(all.vanquished, 40),
-        missionsNM: [...pro, ...fa], missionsHM: first(pro, 12), dungeonsNM: first(all.dungeons, 8), dungeonsHM: first(all.dungeons, 2), heroes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27],
-        titles: { 1: 6, 2: 4, 7: 2, 9: 3, 17: 10, 20: 8, 38: 7, 39: 6, 40: 8, 41: 7, 13: 1, 14: 1, 25: 1, 35: 1 }, checks: ["attr", "ports", "prophecies", "factions", "wik"], storage: [[1, 4], [1, 2], [1, 3], [2, 2], 3],
-        builds: ["OAhjUwG6IPnB6CHpuUxk9UFoGA"], note: "An example: after every goal, halfway there", bornBetween: range(3 * 365 + 40, [900, 400, 31]), xp: [12400000, at], played: [2100, at], playedOutside: [800, at] },
-      { id: 2, name: "My example Warrior", profession: 1, gender: "m", campaign: 2, goals: ["attr", "campaigns", "lcarto", "lguardian"], inMenu: true, example: true, elites: first(all.elites, 30), vanquished: [], missionsNM: fa, missionsHM: [], dungeonsNM: [], dungeonsHM: [],
-        heroes: [13, 14, 15, 16], titles: { 14: 1, 2: 3, 9: 1 }, checks: ["factions"], storage: [[1, 4], [1, 1], [1, 2], [1, 1], 1], note: "An example: Cantha done, nothing else yet", bornBetween: range(400, [200, 3.4]), played: [310, at], playedOutside: [20, at] },
-      { id: 3, name: "My example Perma", profession: 5, gender: "f", modes: ["presearing"], goals: ["storage", "gear", "ldoa", "consumables"], example: true, elites: [], vanquished: [], missionsNM: [], missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [38],
-        titles: { 21: 1, 34: 1 }, checks: ["preoutposts", "headgear"], storage: [[1, 4], [1, 1], [2, 2], [2, 2], 0], note: "An example: stays in pre-Searing Ascalon", bornBetween: range(70.2, [40.3, 2.7]), played: [95, at], playedOutside: [95, at] } ] },
-    { id: 2, name: "My other account", has: ["eotn"], hats: [9], chars: [
-      { id: 4, name: "My example Ranger", profession: 2, campaign: 3, goals: ["attr", "campaigns", "sunspear", "lightbringer"], inMenu: true, example: true, elites: first(all.elites, 8), vanquished: [], missionsNM: first(nf, 5), missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [1, 2, 3, 6],
-        titles: { 17: 4, 9: 3 }, storage: [[1, 4], [1, 1], [1, 1], [0, 0], 0], note: "An example: just started in Elona", bornBetween: range(25.4, [20.2, 1.8]), xp: [320000, at], played: [60, at], playedOutside: [2, at] } ] } ] };
-}
+/* The starter: what a newcomer has before anything is saved: one account, with no characters (the Characters page
+   then opens on its About, with the form to add one). In the backup's shape (v3). */
+const starterProgress = () => ({ v: 3, accounts: [{ id: 1, chars: [] }] });
 /* The progress downloaded as a backup file, as the Backup page's Download makes it (the same name: the day, in your own
    time, and the count of characters and accounts; broken progress, as it is kept, by the day alone). False when
    nothing is saved. A [data-user-download] anywhere does it on a click, and says so. */
@@ -1579,7 +1553,7 @@ const User = {
   // kept progress that can't be read (broken, or by a newer site): the pages go without it, and nothing writes over it
   // but the Backup page's reset, once it's been copied
   broken() { const t = User.stored(); if (t == null) return false; try { return !!userCheck(JSON.parse(t)); } catch { return true; } },
-  // (nothing saved yet: the starter examples, unsaved until something is changed; made once per page, since the pages
+  // (nothing saved yet: the starter, unsaved until something is changed; made once per page, since the pages
   // ask for the data many times a draw, and handed out as a fresh copy each time, as the saved data is, so a change a
   // refused save left behind doesn't linger)
   data() {
@@ -1593,6 +1567,7 @@ const User = {
     try { localStorage.setItem(USER_KEY, JSON.stringify(userToKept(userNormalize(o)))); }
     catch { saveFailed(); return false; }
     userSeen = userRaw();
+    markPre();  // (the first character added, or the last deleted: the ticks show, or go)
     globalThis.goalsChanged?.();
     globalThis.headerChar?.();
     return true;
@@ -1600,10 +1575,13 @@ const User = {
   // the Backup page's way out of broken progress: all of it gone, a fresh start
   reset() { try { localStorage.removeItem(USER_KEY); localStorage.removeItem(USER_CHAR_KEY); } catch { /* storage blocked */ } userSeen = userRaw(); globalThis.headerChar?.(); },
   // the character shown: the one picked on My Characters, else the first
+  // (no characters yet: a blank one, of no list, so the pages read it as nothing done; User.none says so, and nothing
+  // is changed on it)
   char(o = User.data()) {
     let id = null; try { id = +localStorage.getItem(USER_CHAR_KEY); } catch { /* storage blocked */ }
-    return o.chars.find(c => c.id === id) || o.chars[0];
+    return o.chars.find(c => c.id === id) || o.chars[0] || { ...newUserChar(0, o.accounts[0]?.id ?? 1), name: "" };
   },
+  none(o = User.data()) { return !o.chars.length; },
   // (the ticks on the page follow the character picked; userchange tells the pages drawing more from it)
   pick(id) { try { localStorage.setItem(USER_CHAR_KEY, id); } catch { /* storage blocked */ } userSeen = null; userSync(); globalThis.headerChar?.(); },
   captured(id) { return User.char().elites.includes(+id); },
@@ -1617,6 +1595,7 @@ const User = {
   // set a title's rank (0: not reached, and left out; a titles list only while it holds one)
   setTitle(id, scope, rank) {
     const o = User.data(), c = User.char(o), holder = scope === "account" ? User.account(o) : c;
+    if (scope !== "account" && User.none(o)) return false;
     holder.titles = holder.titles || {};
     if (rank) holder.titles[id] = rank; else delete holder.titles[id];
     if (!Object.keys(holder.titles).length) delete holder.titles;
@@ -1626,7 +1605,7 @@ const User = {
   setEotnMap(map) { User.change(c => { if (map === undefined) delete c.eotnMap; else c.eotnMap = map; }); },
   done(part, id) { return User.char()[part][id] || 0; },
   // change the shown character's progress
-  change(f) { const o = User.data(); f(User.char(o)); User.save(o); },
+  change(f) { const o = User.data(); if (User.none(o)) return; f(User.char(o)); User.save(o); },
   setCaptured(id, on) { User.change(c => { c.elites = c.elites.filter(x => x !== +id); if (on) c.elites.push(+id); c.elites.sort((a, b) => a - b); }); },
   setDone(part, id, v) { User.change(c => { if (v) c[part][id] = v; else delete c[part][id]; }); },
   // many at once, saved once
@@ -1646,6 +1625,8 @@ const User = {
 const prePicked = () => !User.broken() && isPreSearing(User.char());
 function markPre() {
   const pre = prePicked();
+  // (no characters yet: nothing to tick for, the ticks hidden likewise, the page's u-nochar class)
+  document.documentElement.classList.toggle("u-nochar", !User.broken() && User.none());
   document.documentElement.classList.toggle("u-pre", pre);
   if (pre) for (const p of document.querySelectorAll(".u-pre-note")) p.innerHTML = `${charLabel(User.char())} stays in pre-Searing: nothing here to tick.`;
 }
@@ -1669,7 +1650,7 @@ addEventListener("storage", e => { if (e.key === USER_KEY || e.key === USER_CHAR
 addEventListener("focus", userSync);
 addEventListener("pageshow", userSync);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) userSync(); });
-// (the top bar drew its character menu before this script: again now, so the starter examples show there too)
+// (the top bar drew its character menu before this script: again now)
 globalThis.headerChar?.();
 // an elite there is to capture: not a PvP version, nor the Eye of the North's blessings (Ursan, Volfen, Raven: title
 // skills, taken from no boss, counted by no Skill Hunter title). The 300 the elite pages, the captures and the counts go by

@@ -2,10 +2,10 @@
 /* An example of saved progress, to try the site with (the Dev page applies it): four accounts and sixteen characters, one
    of every kind the site shows: a finished one after every goal, one halfway with a shorter list, pre-Searing permanents (Melandru's Accord too), a
    Dhuum's Covenant one, a retired one, a plain player, a character just made with nothing filled in,
-   an account of alts made up at random, as the About tab's example character is, and an account of wannabes, one at
+   an account of alts made up at random, and an account of wannabes, one at
    each step of the GWAMM route; ten in the top bar's menu, the wannabes among them far apart in progress; account titles and the bell, with
    coins waiting, taken lately, or no bell; festival hats, what an account has bought, its goals and its note, from all of it to none; notes, builds and readings; bags of every kind, from none set to all of them
-   at their largest. Every character is flagged example, so its card says so.
+   at their largest.
    Everything dated is made for now, exampleProgress(now): the ages are ranges as /age readings leave them (a first reading
    long ago, then the ones given, by how many days ago), some found so the Birthdays page has a window closing, one just
    opened, one at its best check and a short one about to open; the coin clocks and the readings' dates likewise. The
@@ -95,8 +95,7 @@ function exampleProgress(now = Date.now()) {
       titles: Object.fromEntries(Object.keys(TITLES).filter(t => TITLES[t].scope === "character" && tmax(t) > 1).map(t => [t, tmax(t) - 1])),
       checks: ["attr", "ports", "prophecies", "factions", "nightfall", "eotn", "wik", "uw", "fow", "sf", "deep", "urgoz", "doa", "outposts", "skills"], storage: [[1, 4], [1, 2], [1, 3], [1, 3], 4], note: "Every title a rank from its top" },
   ];
-  // the third account's alts, made up at random (new ones every time): an example character each, as the
-  // About tab makes them: profession, gender, campaign, GWAMM as the aim, progress between a little and most of the way,
+  // the third account's alts, made up at random (new ones every time): each with a profession, gender, campaign, GWAMM as the aim, progress between a little and most of the way,
   // a few titles, its bags (exampleStorage, common.js), made on some day between its campaign's release and the end of 2012 and read once since
   const EXAMPLE_FIRST = ["Aldric", "Mira", "Teodor", "Sabela", "Korin", "Yllis", "Dagny", "Ruven", "Ilsa", "Haron", "Nessa", "Brannoc"];
   const EXAMPLE_LAST = ["Stormcaller", "Ashwalker", "Silverleaf", "Duskbane", "Emberhold", "Greywind", "Thornvale", "of the Dunes", "Frostmantle", "Nightsong"];
@@ -123,7 +122,6 @@ function exampleProgress(now = Date.now()) {
     return c;
   };
   for (let id = 8; id <= 10; id++) chars.push(example(id));
-  for (const c of chars) c.example = true;
   // the accounts: the bell with coins never taken (all waiting), no bell, the bell with coins taken a day and a half ago;
   // and what an account keeps of its own: every festival hat, a few, a festival's all (its grab bag shows), none; everything
   // bought, some of it, only Eye of the North; goals all picked (some reached), a few, none; a note or not

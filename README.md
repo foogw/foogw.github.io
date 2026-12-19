@@ -10,7 +10,7 @@ builds); guides for farms and quest runs; and a reference to the game (areas, mi
 maps, storylines, skills, bosses, heroes, armor, titles).
 
 Characters' progress is ticked off on the pages and kept in the browser only, with a Backup page to save it
-to a file and load it back; with nothing saved yet, example characters show the site working.
+to a file and load it back.
 
 No build step: the `docs/` folder is served as it is by GitHub Pages, at <https://foogw.github.io>; the
 repository's root holds only this file and the licenses. The game's data

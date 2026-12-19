@@ -4,7 +4,7 @@
    picked: its card, its progress and its titles (titles.js), and its Edit tab: its name, profession, game modes, gender,
    campaign, order, deleted, its note, age and readings. That is the Characters tab;
    the page's other views (view, in the code, from the address: characters?view=accounts) are About, what characters give
-   and an example one to try with, where a newcomer lands, and Accounts: each named, with the bell, in order, deleted once
+   and a form to add one, where a newcomer lands, and Accounts: each named, with the bell, in order, deleted once
    empty, new ones. */
 const els = { accts: $("u-accts") };
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
@@ -22,7 +22,7 @@ let tab = (() => { try { const t = tabNamed(localStorage.getItem(TAB)); return T
 // (the accounts and their characters are one view, "accounts": a character shows in it, picked in the left bar; the Characters
 // view it had until 2026-12-18, "chars" in an old address, is that)
 const PAGE_VIEWS = ["about", "accounts"];
-let view = new URLSearchParams(location.search).get("view") === "about" ? "about" : "accounts";
+let view = (q => q.get("view") === "about" || (!q.has("view") && !q.has("acct") && !q.has("all") && !User.broken() && User.none()))(new URLSearchParams(location.search)) ? "about" : "accounts";
 // a tab asked for in the address (characters?tab=edit, from Today's birthdays): picked, kept, and taken off the address
 // (the view, if any, stays in it)
 // (a character's tab, unless the address is about an account: view=accounts, acct, all; the character then shows:
@@ -430,9 +430,9 @@ function cardHTML(o, c) {
       <div class="ch-who"><h2>${esc(c.name)}</h2><div class="dim">${[["", "Tyrian", "Canthan", "Elonian"][madeIn(c)] || "", bigDeal(c, o), lit(c)].filter(Boolean).join(" · ")}</div>${hdNote("char", c.note, `A line about ${esc(c.name)}…`)}</div>
     </section>`;
 }
-// (under the tabs, so they stay where an account's are: an example's buttons, or the way to name a new one)
+// (under the tabs, so they stay where an account's are: the way to name a new one)
 function cardHintHTML(o, c) {
-  return `${c.example ? `<p class="ch-hint ch-example">An example character, made up to show the site with. Hold a button: <button type="button" class="u-btn u-hold" id="ex-keep" data-hold="1000" title="Hold a second: it's yours from now on">Keep it as mine</button><button type="button" class="u-btn u-hold danger" id="ex-delete" data-hold="2000" title="Hold 2 seconds: it goes, with its progress">Delete it</button>${o.chars.filter(x => x.example).length > 1 ? `<button type="button" class="u-btn u-hold danger" id="ex-delete-all" data-hold="3000" title="Hold 3 seconds: every example character goes">Delete all ${o.chars.filter(x => x.example).length} examples</button>` : ""}</p>` : unnamed(c) ? `<p class="ch-hint">Give this character its name and profession: <button type="button" class="link" data-tab="edit" data-focus-name>Edit</button>.</p>` : ""}
+  return `${unnamed(c) ? `<p class="ch-hint">Give this character its name and profession: <button type="button" class="link" data-tab="edit" data-focus-name>Edit</button>.</p>` : ""}
 `;
 }
 // its progress by subject, each count a link to what's left (under the titles' heading, titles.js)
@@ -449,10 +449,10 @@ const campPick = c => `<label class="ch-edit-camp">Made in <select id="edit-camp
 const menuPick = c => `<label class="ch-edit-menu" title="Listed in the top bar's character menu, to pick it from any page"><input type="checkbox" id="edit-inmenu"${c.inMenu ? " checked" : ""}> In the menu</label>`;
 // the character's row on its Edit tab: its profession, name, mode badges, He / She, where it was made, the menu;
 // then its order among its account's, and Delete
-const charRow = (o, c, cur) => { const sib = o.chars.filter(x => x.account === c.account), one = o.chars.length < 2 && !c.example, lone = sib.length < 2;
+const charRow = (o, c, cur) => { const sib = o.chars.filter(x => x.account === c.account), lone = sib.length < 2;
   return `<tr${c === cur ? ' class="cur"' : ""} data-id="${c.id}">
     <td><div class="u-name">${profPick(c)}<input type="text" maxlength="40" value="${esc(c.name)}" aria-label="Name">${modeBadges(c)}${genderBtn(c)}${campPick(c)}${menuPick(c)}</div></td>
-    <td>${moveBtns(lone, lone)}<span class="u-slot${one ? " u-why" : ""}" ${one ? 'data-tip="The last character can\'t be deleted" tabindex="0"' : ""}><button type="button" class="u-btn danger" data-delete${one ? " disabled" : ""}>Delete</button></span></td></tr>`; };
+    <td>${moveBtns(lone, lone)}<span class="u-slot"><button type="button" class="u-btn danger" data-delete>Delete</button></span></td></tr>`; };
 /* ---------- the accounts: picked in the left bar (one, or all of them), shown beside it with its tabs ---------- */
 // the account picked (kept in this browser; none yet, or gone: the picked character's), and its tab: its characters
 // (the All character stats table, its own only), their birthdays (the All birthdays table, likewise), its account titles, its goals, its
@@ -717,7 +717,7 @@ function sideHTML(o, a, cur, charOn) {
 }
 // (said back: is the picked character what shows beside the bar, for the page to draw it there)
 function drawAccounts(o, cur) {
-  const all = acctAll(), charOn = acctMode === "char";
+  const all = acctAll(), charOn = acctMode === "char" && !User.none(o);  // (no characters: the account shows)
   // (a character shown, of another account than the one picked, as when the top bar's menu picks it: its account is)
   if (charOn && !all && acctPicked(o, cur).id !== cur.account) acctId = cur.account;
   // (the account picked, or none: all of them)
@@ -779,55 +779,20 @@ $("my-side").addEventListener("change", e => {
 $("ac-edit").addEventListener("change", e => { if (e.target.id === "ac-note-in") editAcct(a => { const v = e.target.value.trim(); if (v) a.note = v; else delete a.note; }); });
 $("ac-edit").addEventListener("input", e => { if (e.target.id === "ac-note-in") $("ac-note-n").textContent = `${e.target.value.length} / ${USER_NOTE_MAX}`; });
 // the Edit tab: the account's form, a line a thing: its name (none: its number), its note, its place among the
-// accounts, a new character on it, and Delete (off, and saying why, while it has characters)
+// accounts, a new character on it, and Delete (off, and saying why, while it has characters, or is the only account)
 function accountsHTML(o, a) {
-  const n = o.chars.filter(c => c.account === a.id).length, i = o.accounts.indexOf(a);
+  const n = o.chars.filter(c => c.account === a.id).length, i = o.accounts.indexOf(a), only = o.accounts.length < 2;
   const line = (label, body) => `<div class="ae-line"><span class="ae-k">${label}</span><span class="ae-v">${body}</span></div>`;
   return `<tr class="u-acct" data-account="${a.id}"><td><div class="ae">
     ${line("Name", `<input type="text" maxlength="40" value="${esc(a.name || "")}" placeholder="${esc(accountName(a))}" aria-label="Account name">`)}
     ${line("Note", `<input type="text" id="ac-note-in" maxlength="${USER_NOTE_MAX}" value="${esc(a.note || "")}" placeholder="A line about it: what it's for…" autocomplete="off" aria-label="Note"><span class="dim" id="ac-note-n">${(a.note || "").length} / ${USER_NOTE_MAX}</span>`)}
     ${line("Order", `${moveBtns(!i, i === o.accounts.length - 1)}<span class="dim">${i + 1} of ${o.accounts.length}</span>`)}
     ${line("Characters", `<button type="button" class="u-btn" data-new-on="${a.id}">New character</button><span class="dim">${n ? `It has ${n}` : "None yet"}</span>`)}
-    ${line("Delete", `<button type="button" class="u-btn danger" data-delete-account${n ? " disabled" : ""}>Delete account</button>${n ? `<span class="dim">Move or delete its ${n === 1 ? "character" : `${n} characters`} first</span>` : ""}`)}
+    ${line("Delete", `<button type="button" class="u-btn danger" data-delete-account${n || only ? " disabled" : ""}>Delete account</button>${n ? `<span class="dim">Move or delete its ${n === 1 ? "character" : `${n} characters`} first</span>` : only ? '<span class="dim">The only account stays</span>' : ""}`)}
   </div></td></tr>`;
 }
 /* ---------- the About tab ---------- */
-// what characters give, in short, and an example character to try it all with: made up at random (name, profession,
-// gender, progress, bags, a creation day), flagged example so its card says so; deleted as any character. The page then shows it
-const EXAMPLE_FIRST = ["Aldric", "Mira", "Teodor", "Sabela", "Korin", "Yllis", "Dagny", "Ruven", "Ilsa", "Haron", "Nessa", "Brannoc"];
-const EXAMPLE_LAST = ["Stormcaller", "Ashwalker", "Silverleaf", "Duskbane", "Emberhold", "Greywind", "Thornvale", "of the Dunes", "Frostmantle", "Nightsong"];
-const rnd = n => Math.floor(Math.random() * n), pick = xs => xs[rnd(xs.length)];
-const sample = (xs, share) => { const n = Math.round(xs.length * share), a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n).sort((x, y) => x - y); };
-const between = (lo, hi) => lo + Math.random() * (hi - lo);
-function exampleChar(o) {
-  const c = newUserChar(Math.max(0, ...o.chars.map(c => c.id)) + 1, User.char(o)?.account ?? o.accounts[0].id);
-  c.example = true; c.name = `${pick(EXAMPLE_FIRST)} ${pick(EXAMPLE_LAST)}`; c.profession = 1 + rnd(10); c.gender = pick(["m", "f"]);
-  if (!fixedCampaign(c)) c.campaign = 1 + rnd(3);
-  c.goals = goalsFor(c).map(g => g.id);
-  const done = between(0.15, 0.7);
-  c.elites = sample(capturableElites(), done * between(0.4, 0.9));
-  c.vanquished = sample(USER_ALL.vanquished, done * between(0.2, 0.8));
-  const mNM = sample(USER_ALL_V3.missions, done), mHM = sample(mNM, between(0.2, 0.7));
-  const dNM = sample(USER_ALL_V3.dungeons, Math.min(1, done * between(0.5, 1.2))), dHM = sample(dNM, between(0, 0.6));
-  c.missions = {}; for (const id of mNM) c.missions[id] = mHM.includes(id) ? 3 : 1;
-  c.dungeons = {}; for (const id of dNM) c.dungeons[id] = dHM.includes(id) ? 3 : 1;
-  c.heroes = sample(USER_ALL_V3.heroes, Math.min(1, done * between(0.6, 1.4)));
-  { const st = exampleStorage(done); if (st) c.storage = st; }
-  // its own titles, each maxed half the time: Drunkard, Sweet Tooth, Party Animal, the three Cartographers and Survivor
-  // are maxed or not at all (the Titles tab ticks them); Sunspear, Lightbringer and the four reputations may sit at a lower
-  // rank instead (stepped there). The derived ones are left out
-  c.titles = {};
-  const tmax = id => titleMax(TITLES[id]);
-  for (const id of [7, 34, 43, 1, 2, 18, 9]) if (Math.random() < 0.5) c.titles[id] = tmax(id);
-  for (const id of [17, 20, 38, 39, 40, 41]) { const r = Math.random() < 0.5 ? tmax(id) : rnd(tmax(id)); if (r) c.titles[id] = r; }
-  // created on some day from its campaign's release (Prophecies April 2005, Factions April 2006, Nightfall October 2006)
-  // to the end of 2012 (the day known, as from one early /age reading)
-  const from = [0, Date.UTC(2005, 3, 28), Date.UTC(2006, 3, 28), Date.UTC(2006, 9, 27)][madeIn(c)];
-  const born = Math.floor(between(from, Date.UTC(2013, 0, 1)) / 864e5) * 864e5 + (8 + rnd(10)) * 36e5;
-  c.bornBetween = [isoMin(born), isoMin(born + 3 * 36e5)];
-  if (o.chars.filter(x => x.inMenu).length < 3) c.inMenu = true;
-  return c;
-}
+// what characters give, in short, and a form to add one
 function aboutHTML() {
   const o = User.data(), cur = User.char(o);
   return `<div class="ch-about-text">
@@ -901,7 +866,7 @@ document.addEventListener("submit", e => { const f = e.target; if (!f.classList?
   if (User.broken()) return askBroken();
   const name = f.elements.name.value.trim(); if (!name) return;
   const o = User.data(), account = f.elements.account ? +f.elements.account.value : (o.accounts.length === 1 ? o.accounts[0].id : User.char(o).account);
-  const c = newUserChar(Math.max(...o.chars.map(x => x.id)) + 1, account);
+  const c = newUserChar(Math.max(0, ...o.chars.map(x => x.id)) + 1, account);
   c.name = name;
   if (+f.elements.prof.value) c.profession = +f.elements.prof.value;
   if (+f.elements.camp.value && !fixedCampaign(c)) c.campaign = +f.elements.camp.value;
@@ -926,16 +891,6 @@ function addDialog(account) {
   d.addEventListener("close", () => { d.remove(); back?.focus?.(); });
   d.showModal(); d.querySelector("input[name=name]").focus();
 }
-// an example character, made up: asked for by the Experiments page (characters?example=new), shown once made
-function makeExample() {
-  if (User.broken()) return askBroken();
-  const o = User.data();  // (nothing saved yet: the starter examples, kept along with the new one)
-  const c = exampleChar(o);
-  o.chars.push(c);
-  if (!User.save(o)) return;  // (read-only)
-  User.pick(c.id);
-  setAcctMode("char"); setView("accounts");
-}
 function render() {
   const broken = User.broken(), o = User.data(), cur = User.char(o);
   $("u-broken").hidden = !broken;
@@ -945,20 +900,16 @@ function render() {
   const solo = view === "accounts" && !broken && drawAccounts(o, cur);
   $("ch-view").hidden = broken || !solo;
   // (the title's link: to About, and from it back)
-  $("pt-about").innerHTML = view === "about" ? '<a href="characters">← Back to your data</a>' : '<a href="characters?view=about">About</a>';
+  $("pt-about").innerHTML = view === "about" ? '<a href="characters?view=accounts">← Back to your data</a>' : '<a href="characters?view=about">About</a>';
   if (view === "about") $("ch-about").innerHTML = aboutHTML();
   else if (solo) {
     $("ch-card").innerHTML = cardHTML(o, cur);
     $("ch-ex").innerHTML = cardHintHTML(o, cur);
-    // (an example character's card: kept as the player's own, or deleted, each on a hold)
-    if ($("ex-keep")) holdToAct($("ex-keep"), () => { if (User.broken()) return askBroken(); if (readOnlyBlocks()) return; editChar(c => { delete c.example; }); });
-    if ($("ex-delete")) holdToAct($("ex-delete"), () => { if (User.broken()) return askBroken(); if (readOnlyBlocks()) return; removeChar(User.char().id); });
-    if ($("ex-delete-all")) holdToAct($("ex-delete-all"), () => { if (User.broken()) return askBroken(); if (readOnlyBlocks()) return; removeExamples(); });
     drawTabs(o, cur);
     fitTabs(o, cur);
   }
 }
-// a view picked by code (an example made): shown, and the address says so
+// a view picked by code (a character added): shown, and the address says so
 const setView = v => { view = v; history.replaceState(null, "", v === "accounts" ? location.pathname : `${location.pathname}?view=${v}`); globalThis.headerView?.(v); render(); scrollTo(0, 0); };
 // picking a character (its name at the left, or the menu), a tab, an account folded
 document.addEventListener("click", e => {
@@ -1074,7 +1025,7 @@ onEdit("click", async e => {
   }
   if (e.target.closest("[data-delete-account]")) {
     const a0 = rowAccount(User.data(), e.target);
-    if (!a0 || User.data().chars.some(c => c.account === a0.id) || !await ask({ title: `Delete the account "${accountName(a0)}"?`, body: "And its account titles. This can't be undone.", ok: "Delete", danger: true, focus: "cancel" })) return;
+    if (!a0 || User.data().accounts.length < 2 || User.data().chars.some(c => c.account === a0.id) || !await ask({ title: `Delete the account "${accountName(a0)}"?`, body: "And its account titles. This can't be undone.", ok: "Delete", danger: true, focus: "cancel" })) return;
     const o = User.data();  // (read again after the dialog)
     if (o.chars.some(c => c.account === a0.id)) return render();
     o.accounts = o.accounts.filter(x => x.id !== a0.id);
@@ -1082,44 +1033,17 @@ onEdit("click", async e => {
   }
   if (!e.target.closest("[data-delete]")) return;
   const c0 = rowChar(User.data(), e.target);
-  const o0 = User.data(), last = c0 && o0.chars.length < 2;
-  const lastSaid = last && (acctKept(o0) ? "The example character was the only one: a blank character takes its place, your accounts stay." : "The example character was all there is: a fresh start.");
-  if (!c0 || (last && !c0.example) || !await ask({ title: `Delete "${c0.name}"?`, body: lastSaid || `And all its progress (${charCounts(c0)}). This can't be undone.`, html: User.stored() == null ? "" : '<p class="ask-body"><button type="button" class="link" data-user-download>Download all your data first</button></p>', ok: "Hold to delete", hold: 2000, danger: true, focus: "cancel" })) return;
+  if (!c0 || !await ask({ title: `Delete "${c0.name}"?`, body: `And all its progress (${charCounts(c0)}). This can't be undone.`, html: User.stored() == null ? "" : '<p class="ask-body"><button type="button" class="link" data-user-download>Download all your data first</button></p>', ok: "Hold to delete", hold: 2000, danger: true, focus: "cancel" })) return;
   removeChar(c0.id);
 });
-// anything of the player's own on the accounts, that a last example character's deletion should keep
-const acctKept = o => o.accounts.length > 1 || o.accounts.some(a => a.name || Object.keys(a).some(k => k !== "id" && k !== "chars" && !(k === "has" && String(a.has) === "eotn")));
-// a character deleted (asked first, with a held button, on its Edit tab; an example's card has a hold button of its own)
-// (the last one, an example: with the accounts untouched, nothing of yours is kept, so the record goes and the page
-// opens on About again; with an account named, titled, counting coins, or a second one, a blank character takes its place)
+// a character deleted (asked first, with a held button, on its Edit tab): the last one too, its account staying
 function removeChar(id) {
   const o = User.data(), c = o.chars.find(x => x.id === id);
-  if (!c || (o.chars.length < 2 && !c.example)) return render();
-  if (o.chars.length < 2) {
-    // (the starter's last example, never saved: a blank account and character saved; nothing of yours left: a reset,
-    // which shows the starter again)
-    if (User.stored() == null) { o.accounts = [{ id: 1 }]; o.chars = [newUserChar(1, 1)]; if (User.save(o)) User.pick(1); return render(); }
-    if (!acctKept(o)) { User.reset(); return render(); }
-    o.chars = [newUserChar(c.id + 1, c.account)];
-    if (User.save(o)) User.pick(o.chars[0].id); return render();
-  }
+  if (!c) return render();
   const shown = User.char(o) === c;
   o.chars = o.chars.filter(x => x !== c);
-  User.save(o);
-  if (shown) User.pick(o.chars[0].id);
-  render();
-}
-// every example character deleted at once (none left: as the last one's deletion, a blank character; the starter,
-// never saved: its accounts go too, one blank account and character saved in their place)
-function removeExamples() {
-  const o = User.data(), kept = o.chars.filter(c => !c.example);
-  if (!kept.length) {
-    if (User.stored() == null) { o.accounts = [{ id: 1 }]; kept.push(newUserChar(1, 1)); }
-    else if (!acctKept(o)) { User.reset(); return render(); }
-    else kept.push(newUserChar(Math.max(...o.chars.map(c => c.id)) + 1, o.accounts[0].id));
-  }
-  o.chars = kept;
-  if (User.save(o)) User.pick(kept[0].id);
+  if (!User.save(o)) return render();
+  if (shown && o.chars.length) User.pick(o.chars[0].id);
   render();
 }
 // a new account, with no characters yet (the button under the accounts' table)
@@ -1138,4 +1062,3 @@ $("ch-accounts").addEventListener("click", e => {
 // changed in another tab (all of it taken off there, Backup's reset: About again, as for nothing saved)
 addEventListener("userchange", render);
 render();
-if (new URLSearchParams(location.search).get("example") === "new") { history.replaceState(null, "", location.pathname); makeExample(); }

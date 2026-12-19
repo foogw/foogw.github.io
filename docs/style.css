@@ -240,6 +240,7 @@ nav.pages .gmenu a[aria-current=page] { color: var(--accent); }
 .pbox small { color: var(--muted); font-size: 12.5px; margin-top: auto; }
 /* a pre-Searing character picked (common.js): no ticks, nor the filters by progress; a line instead */
 .u-pre .col-tick, .u-pre .utick, .u-pre .uticks, .u-pre .c-vq, .u-pre .u-char { display: none; }
+.u-nochar body:not(.characters) :is(.col-tick, .utick, .uticks, .c-vq, .u-char) { display: none; }  /* (no characters yet: no ticks) */
 .u-pre .utick[data-hero] { display: inline-flex; }  /* (a hero a pre-Searing character can recruit: its page shows the tick) */
 .u-pre-note { display: none; margin: 8px 0; }
 .u-pre .u-pre-note { display: block; }
@@ -1559,8 +1560,6 @@ tr[data-id] .u-move { margin-right: 14px; }  /* (a character row: the arrows, th
 .u-shake { animation: u-shake .35s ease-in-out; }
 @keyframes u-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
 .u-hold-hint { opacity: 1; }
-/* an example character's card note, its two hold buttons beside the words */
-.ch-example { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .u-text { width: min(1200px, calc(100vw - 32px)); min-height: 70vh; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); background: var(--panel);
   border: 1px solid var(--line); border-radius: 8px; padding: 10px; resize: vertical; }
 .u-text:not(:focus) { color: color-mix(in srgb, var(--muted) 45%, var(--panel)); }

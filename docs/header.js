@@ -79,8 +79,8 @@
   const modes = c => Object.keys(MODES).filter(m => (c.modes || []).includes(m)).map((m, i) => `${i ? "" : " "}<img class="ch-mel" src="img/modes/${m}.png" alt="${MODES[m]}" title="${MODES[m]}">`).join("");
   const readChars = () => {
     try {
-      // (nothing saved: the starter examples, once common.js is here to make them; this script runs first, and is called
-      // again by common.js)
+      // (nothing saved: the starter, no characters, once common.js is here to make it; this script runs first, and is
+      // called again by common.js)
       const o = JSON.parse(localStorage.getItem("gw-user")) ?? globalThis.starterProgress?.() ?? null, id = +localStorage.getItem("gw-user-char");
       // (version 3 keeps the characters under their accounts, version 2 in one list)
       const kept = o?.chars ?? o?.accounts?.flatMap(a => (a.chars || []).map(c => ({ ...c, account: a.id }))) ?? [];
@@ -117,7 +117,7 @@
   };
   showChar();
   globalThis.headerChar = showChar;
-  // the view My Characters moved to in the page (an example made, the last one deleted): its links marked again
+  // the view My Characters moved to in the page (a character added): its links marked again
   globalThis.headerView = v => { view = v === "about" ? v : null;
     for (const a of header.querySelectorAll('a[href^="characters"]:not([href*="-"])')) { if (isCurrent(a.getAttribute("href"))) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); } };
   addEventListener("storage", showChar);  // (another tab)
