@@ -1689,7 +1689,7 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ao-table tbody tr { cursor: pointer; } .ao-table tbody tr:hover { background: var(--panel-2); }
 .ao-table tbody tr.cur { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .ao-table tbody tr { height: 43px; }
-.ao-table .ao-c, .ao-table thead th:nth-child(n+8) { text-align: center; } .ao-ask { color: var(--todo); margin-left: 2px; }
+.ao-table .ao-c, .ao-table thead th:nth-child(n+7) { text-align: center; }
 .ao-inf img { width: 24px; height: 24px; vertical-align: middle; margin-right: 2px; } .ao-inf img.off { filter: grayscale(1); opacity: .16; }
 /* the table's last row, all the accounts: New account at its end */
 .ao-table .ao-sum th, .ao-table .ao-sum td { border-top: 2px solid var(--line); border-bottom: 0; } .ao-table tr.ao-sum { cursor: default; } .ao-table tbody tr.ao-sum:hover { background: none; }

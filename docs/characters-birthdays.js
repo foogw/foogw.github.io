@@ -62,8 +62,6 @@
     if (a.inside) return [1, start + ASK * W - now, "early"];
     return [2, target - now, ""];
   }
-  // of some characters, how many are to ask /age now: the window open and far enough in (the Accounts table's column)
-  globalThis.bdToCheck = (cs, now = Date.now()) => cs.filter(c => ageToAsk(c, now)).length;
   // the rows' order: by a column (its header clicked: again, the other way), set when the page loads (as kept, by
   // account) and when a header is clicked, then kept as ages are added (a new character last); by the check column,
   // redone each minute
@@ -178,8 +176,6 @@
   zoneSaid();
   render();
   globalThis.bdDraw = render;
-  // (asked from outside, the accounts' table's birthdays to check: sorted by a column, at the next draw)
-  globalThis.bdSortBy = k => { sortBy = k; sortDir = 1; prev = order || []; order = null; };
   addEventListener("userchange", render);
   setInterval(tick, 1000);
 }

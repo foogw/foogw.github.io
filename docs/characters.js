@@ -502,7 +502,7 @@ const hatBagSaid = ev => `${ev.bag.name}: every ${ev.name} hat had, a token buys
 const acctOldest = cs => cs.filter(c => c.bornBetween).map(c => { const [lo, hi] = c.bornBetween.map(Date.parse); return { c, lo, hi, mid: (lo + hi) / 2 }; }).sort((x, y) => x.mid - y.mid)[0];
 const acctAge = cs => { const old = acctOldest(cs); return old ? `<span title="${esc(old.c.name)}, its oldest character">${ageSaid(old.lo, old.hi, Date.now())}</span>` : ""; };
 // the accounts, a row each (all of them picked: its first tab; a row clicked picks that account): its characters counted, its
-// age, its own maxed titles, its goals left, its festival hats, its characters to ask /age now, its coins (with the bell), what it has bought (a column each)
+// age, its own maxed titles, its goals left, its festival hats, its coins (with the bell), what it has bought (a column each)
 // (what an account has, a column each: its key, the column's title, its name)
 const ACCT_COLS = [["eotn", "EotN", "Eye of the North"]];
 // (and its infinite things, one column, a picture each: in colour once it has it, else faint: [key, picture, name])
@@ -510,28 +510,23 @@ const ACCT_INF = [["bell", "purveyors-bell", "Purveyor's Bell"], ["kits", "infin
   ["rations", "infinite-stalkers-ration", "Infinite Stalker's Ration"], ["rations", "infinite-birds-eye-compass", "Infinite Bird's Eye Compass"]];
 function acctOverHTML(o) {
   const ts = Object.values(TITLES).filter(t => t.scope === "account" && !t.pvp);
-  // the last row, all of them: what adds up (the accounts, their characters, the birthdays to check), the rest left blank
-  const sum = () => { const ask = globalThis.bdToCheck?.(o.chars) || 0;
-    return `<tr class="ao-sum"><th>${o.accounts.length} account${o.accounts.length === 1 ? "" : "s"}</th>
-      <td class="num">${o.chars.length}</td><td></td><td></td><td></td><td></td>
-      <td class="ao-c">${ask ? `<button type="button" class="link ao-bd" data-ao-tab="bdays" title="${ask} characters to ask /age now: see them first in All's Birthdays">${ask}<b class="ao-ask">!</b></button>` : ""}</td>
-      <td colspan="${2 + ACCT_COLS.length}"></td></tr>`; };
+  // the last row, all of them: what adds up (the accounts, their characters), the rest left blank
+  const sum = () => `<tr class="ao-sum"><th>${o.accounts.length} account${o.accounts.length === 1 ? "" : "s"}</th>
+      <td class="num">${o.chars.length}</td><td colspan="${6 + ACCT_COLS.length}"></td></tr>`;
   const yes = (has, name) => (has ? `<span class="hat-yes" title="${esc(name)}">✓</span>` : "");
   const row = a => { const has = new Set(a.has || []), cs = o.chars.filter(c => c.account === a.id);
-    // (its characters to ask /age now, as the Birthdays table tags them: characters-birthdays.js)
-    const ask = globalThis.bdToCheck?.(cs) || 0, left = acctGoalsLeft(a, o);
+    const left = acctGoalsLeft(a, o);
     return `<tr data-ac-pick="${a.id}"><th><button type="button" class="link">${esc(accountName(a))}</button></th>
       <td class="num">${cs.length}</td>
       <td>${acctAge(cs)}</td>
       <td class="num">${ts.filter(t => (a.titles?.[t.id] || 0) >= titleMax(t)).length} <span class="dim">/ ${ts.length}</span></td>
       <td class="num" data-ao-tab="goals" title="${left.length ? esc(left.map(g => g.name).join("\n")) : (a.goals || []).length ? "Every goal reached" : "No goals picked"}">${left.length || '<span class="dim">–</span>'}</td>
       <td class="num" data-ao-tab="hats" title="Its Hats tab">${(a.hats || []).length} <span class="dim">/ ${HATS.hats.length}</span></td>
-      <td class="ao-c">${ask ? `<button type="button" class="link ao-bd" data-ao-tab="bdays" title="${ask} of its characters to ask /age now: the window is open and far enough in. See its Birthdays tab">${ask}<b class="ao-ask">!</b></button>` : ""}</td>
       <td>${coinsPill(a)}</td>
       ${ACCT_COLS.map(([k, , name]) => `<td class="ao-c">${yes(has.has(k), name)}</td>`).join("")}
       <td class="ao-inf">${ACCT_INF.map(([k, img, name]) => { const on = k === "bell" ? a.reforgedCoinClock !== undefined : has.has(k);
         return `<img src="img/items/${img}.png" alt="${esc(name)}${on ? "" : " (not had)"}" title="${esc(name)}${on ? "" : ": not had"}"${on ? "" : ' class="off"'}>`; }).join("")}</td></tr>`; };
-  return `<div class="ao-wrap"><table class="ao-table"><thead><tr><th>Account</th><th>Characters</th><th title="Its oldest character's">Age</th><th title="Account titles maxed, the PvP ones aside">Maxed titles</th><th title="The goals it is after and hasn't reached: picked on its Goals tab">Goals left</th><th>Festival hats</th><th title="Its characters to ask /age now: the window open and far enough in (the Birthdays table's &quot;ask&quot;)">Birthdays to check</th><th>Reforged Coins</th>${ACCT_COLS.map(([, short, name]) => `<th title="${esc(name)}">${esc(short)}</th>`).join("")}<th title="The Purveyor's Bell, the infinite kits, the infinite Stalker's Ration and Bird's Eye Compass: in colour once the account has it">Infinites</th></tr></thead>
+  return `<div class="ao-wrap"><table class="ao-table"><thead><tr><th>Account</th><th>Characters</th><th title="Its oldest character's">Age</th><th title="Account titles maxed, the PvP ones aside">Maxed titles</th><th title="The goals it is after and hasn't reached: picked on its Goals tab">Goals left</th><th>Festival hats</th><th>Reforged Coins</th>${ACCT_COLS.map(([, short, name]) => `<th title="${esc(name)}">${esc(short)}</th>`).join("")}<th title="The Purveyor's Bell, the infinite kits, the infinite Stalker's Ration and Bird's Eye Compass: in colour once the account has it">Infinites</th></tr></thead>
     <tbody>${o.accounts.map(row).join("")}${sum()}</tbody></table></div>
     <p class="ao-add"><button type="button" class="u-btn" data-new-account>+ New account</button></p>`;
 }
@@ -758,10 +753,8 @@ function drawAccounts(o, cur) {
 }
 $("ch-accounts").addEventListener("click", e => {
   const t = e.target.closest("[data-atab]"), p = !e.target.closest("[data-coins]") && e.target.closest("[data-ac-pick]");
-  // (a row's cell that is a tab's matter, its hats, its birthdays to check: the account picked, on that tab)
+  // (a row's cell that is a tab's matter, its hats: the account picked, on that tab)
   const to = e.target.closest("[data-ao-tab]");
-  // (its birthdays to check: the Birthdays table sorted by when to ask, the ones to ask now first)
-  if (to?.dataset.aoTab === "bdays") globalThis.bdSortBy?.("check");
   if (p) { acctPick(+p.dataset.acPick); setAcctMode("acct"); if (to) { atab = to.dataset.aoTab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } } render(); }
   else if (t || to) { if (!t) acctPick(ALL); atab = (t || to).dataset.atab || to.dataset.aoTab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } render(); }
 });
