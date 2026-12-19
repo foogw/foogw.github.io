@@ -1582,6 +1582,8 @@ tr[data-id] .u-move { margin-right: 14px; }  /* (a character row: the arrows, th
 /* My data: the left bar (the accounts, then the picked one's characters) and what the two picks show beside it */
 .my-page { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 14px; } .my-page[hidden] { display: none; }
 .my-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; display: grid; gap: 12px; }
+#my-side, .my-box { min-width: 0; }  /* (a long name: cut with an ellipsis, not widening the bar) */
+.my-subname { all: unset; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; } .my-subname:hover, .my-subname:focus-visible { color: var(--text); text-decoration: underline; }  /* (an account's name over its characters: picks it) */
 .my-box { padding: 10px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .my-list { list-style: none; margin: 0; padding: 0; }
 .my-item { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 7px; width: 100%; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 14px; }
