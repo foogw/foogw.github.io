@@ -758,6 +758,10 @@ $("ch-accounts").addEventListener("click", e => {
   if (p) { acctPick(+p.dataset.acPick); setAcctMode("acct"); if (to) { atab = to.dataset.aoTab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } shareTab("acct"); } render(); }
   else if (t || to) { if (!t) acctPick(ALL); atab = (t || to).dataset.atab || to.dataset.aoTab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } shareTab("acct"); render(); }
 });
+// the page's title: every character, All's Characters tab
+$("pt-home").addEventListener("click", e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault();
+  acctPick(ALL); setAcctMode("acct"); atab = "chars"; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ }
+  if (view === "accounts") render(); else setView("accounts"); });
 // the bar: an account picked (or all of them): it shows; a character: it does (picked by the page's own click, below,
 // which draws again); a phone's drop-downs likewise
 $("my-side").addEventListener("click", e => {
