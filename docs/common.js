@@ -1215,7 +1215,8 @@ const PRE_HEROES = ["Devona"];
 // (and not the Eye of the North's, Keiran among them, for a character whose account hasn't it: its Upgrades tab; an
 // account from before that was kept has it)
 const charHasEotn = (c, o = User.data()) => (o.accounts.find(a => a.id === c.account)?.has || ["eotn"]).includes("eotn");
-const heroNeedsEotn = h => (h.campaigns || []).includes(4);
+// (a page without the heroes' table, game/heroes.js: none known to need it, so nothing breaks there)
+const heroNeedsEotn = h => (h?.campaigns || []).includes(4);
 const canRecruit = c => { const eotn = User.broken() || charHasEotn(c);
   return ((c.modes || []).includes("presearing") ? PRE_HEROES.map(n => Object.values(HEROES).find(h => h.name === n)).filter(Boolean) : Object.values(HEROES)).filter(h => eotn || !heroNeedsEotn(h)); };
 const PRE_TITLES = new Set([10, 7, 34, 43, 9, 21]);
