@@ -147,7 +147,7 @@
         <td data-f="age"></td><td data-f="created"></td><td class="num" data-f="range"></td><td class="dim" data-f="check"></td><td class="add" data-f="add"></td></tr>`;
       return r;
     });
-    if (!rows.length) { shown = []; $("bd").innerHTML = `<p class="dim pg-empty">${all ? "No characters yet" : "No characters on it yet"}: add one on the <a href="characters">Characters</a> tab.</p>`; return; }
+    if (!rows.length) { shown = []; $("bd").innerHTML = `<p class="dim pg-empty">${all ? "No characters yet" : "No characters on it yet"}.</p>`; return; }
     shown = rows;
     const head = COLS.filter(([k]) => all || k !== "acct").map(([k, t, tip, cls]) => `<th class="sort${k === "acct" ? " tb-acct" : cls ? ` ${cls}` : ""}"${tip ? ` title="${tip}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
     $("bd").innerHTML = `<table class="xp-bd"><thead><tr>${head}<th class="bd-says"><span tabindex="0" data-tip="${esc(SAYS_TIP)}">What /age says</span></th></tr></thead><tbody>${rows.map(x => x.html).join("")}</tbody></table>`;

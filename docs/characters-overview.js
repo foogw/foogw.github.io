@@ -79,7 +79,7 @@
     const oldest = {};
     for (const c of o.chars) { const m = bday(c)[1]; if (!Number.isNaN(m) && !(m >= oldest[c.account])) oldest[c.account] = m; }
     const shown = o.chars.filter(c => all || c.account === only);
-    if (!shown.length) { $("ov").innerHTML = `<p class="dim pg-empty">No characters on it yet: the + by its name on <a href="characters">Characters</a> makes one.</p>`; return; }
+    if (!shown.length) { $("ov").innerHTML = globalThis.addFormHTML?.(o, all ? User.char(o).account : only) ?? '<p class="dim pg-empty">No characters yet.</p>'; return; }  // (none: the form to add one, characters.js)
     const rows = shown.map(c => { const i = o.chars.indexOf(c);
       const [bd, bdKey] = bday(c), made = madeIn(c), maxed = titlesMaxed(c, o), kbd = titleRankOf(TITLES[10], c, o), done = checklistDone(c), total = checklistFor(c).length;
       const edit = (tip, body) => go(c, "characters?tab=edit", tip, body), left = goalsLeft(c, o);

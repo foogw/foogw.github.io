@@ -219,6 +219,7 @@ nav.pages .gmenu a[aria-current=page] { color: var(--accent); }
 .gchar.cur { color: var(--text); } .gchar.cur::after { content: "✓"; margin-left: auto; color: var(--accent); font-size: 12px; }
 .gpic { width: 16px; height: 16px; border-radius: 4px; }  /* (the bar's 4px gap alone before the name) */
 .gpick[hidden] { display: none; }
+.hdr-add[hidden] { display: none; }
 .gpick .gmenu a { display: flex; }
 .gsep { border-top: 1px solid var(--line); margin: 4px 6px; }
 .gsep.thin { margin: 3px 12px; opacity: .7; } /* between one account's characters and the next's */
@@ -1746,6 +1747,7 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ch-about-try { margin-top: 18px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .ch-about-try .r-h { margin-top: 0; }
 .ch-add-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 18px; margin: 10px 0; }
+.ch-add.ch-about-try { max-width: 760px; box-sizing: border-box; }
 .ch-add-f { display: grid; }
 .ch-add-f > input, .ch-add-f > select { font: inherit; font-size: 14px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
 .ch-add-f > input { width: 200px; }
@@ -1760,7 +1762,7 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ch-add-pick label:has(input:checked) { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .ch-add-pick label:has(input:checked) img { filter: none; opacity: 1; }
 .ch-add-pick label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
-.ch-add-pick label:has(input:disabled:not(:checked)) { opacity: .4; cursor: default; } .ch-add-pick input:disabled { cursor: default; }
+.ch-add-pick label:has(input:disabled:not(:checked)) { opacity: .22; border-style: dashed; cursor: not-allowed; } .ch-add-pick input:disabled { cursor: not-allowed; }
 .ch-add .u-btn:disabled { opacity: .45; cursor: default; }
 .ask.ch-add-dlg { max-width: min(480px, calc(100vw - 32px)); } .ch-add-dlg .ch-add-row:first-of-type { margin-top: 14px; }
 .ch-about-try .u-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }

@@ -838,7 +838,7 @@ function addFormHTML(o, account, dlg = false) {
       ${grp("Made in", "", [1, 2, 3].map(v => `<label><input type="radio" name="camp" value="${v}">${CAMPAIGNS[v]}</label>`).join(""))}
     </div>
     <div class="ch-add-row">
-      ${grp("Profession", "ch-add-ico", [...Array(11).keys()].slice(1).map(p => `<label title="${PROFS[p]}"><input type="radio" name="prof" value="${p}"><img src="${profImg(p)}" alt="${PROFS[p]}"></label>`).join(""))}
+      ${grp("Profession", "ch-add-ico", [...Array(11).keys()].slice(1).map(p => `<label title="${PROFS[p]}${PROF_CAMPAIGN[p] ? ` (${CAMPAIGNS[PROF_CAMPAIGN[p]]} only)` : ""}"><input type="radio" name="prof" value="${p}"><img src="${profImg(p)}" alt="${PROFS[p]}"></label>`).join(""))}
     </div>
     <div class="ch-add-row">
       ${grp("Gender", "ch-add-sym", Object.entries(ADD_GENDER).map(([v, [sym, name]]) => `<label title="${name}"><input type="radio" name="gender" value="${v}" aria-label="${name}">${sym}</label>`).join(""))}

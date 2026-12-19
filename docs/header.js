@@ -52,13 +52,14 @@
       <div class="gmenu" role="menu"><div class="gchars"></div><div class="gsep"></div><a href="characters?tab=edit">Edit…</a></div></div>`;
   // the plain page of the bar, before the groups: the rotations
   const PLAIN = [["rotations", "Rotations"]];
-  header.innerHTML = `<nav class="pages">${link("./", HOME + "Today", "hdr-home")}${PLAIN.map(([h, n]) => link(h, n)).join("")}${GROUPS.map(group).join("")}${charGroup()}${pickedGroup()}</nav>
+  header.innerHTML = `<nav class="pages">${link("./", HOME + "Today", "hdr-home")}${PLAIN.map(([h, n]) => link(h, n)).join("")}${GROUPS.map(group).join("")}${charGroup()}${pickedGroup()}<a class="hdr-add" href="characters?view=about" hidden>+ Add character</a></nav>
     <button type="button" class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
     ${SMALL.map(([h, n], i) => link(h, n, i ? "hdr-link" : "hdr-link push")).join("")}
     <div class="sheet" hidden><div class="sheet-g">${PLAIN.map(([h, n]) => link(h, n)).join("")}</div>${GROUPS.map(([name, landing, pages]) => `<div class="sheet-g"><a class="sheet-t" href="${landing}">${name}</a>${Array.isArray(pages) ? pages.map(([h, n, c]) => link(h, n, c)).join("")
       : pages.cols.flat().map(([h, ps]) => `<span class="sheet-h">${h}</span>${ps.map(([hr, n, c]) => link(hr, n, c)).join("")}`).join("")}</div>`).join("")}
       <div class="sheet-g"><a class="sheet-t" href="characters">Characters</a></div>
       <div class="sheet-g gpick" hidden><a class="sheet-t hdr-char" href="characters?char"><span></span></a><div class="gchars"></div></div>
+      <div class="sheet-g hdr-add" hidden><a class="sheet-t" href="characters?view=about">+ Add character</a></div>
       <div class="sheet-g"><a class="sheet-t" href="./">Today</a>${SMALL.map(([h, n]) => link(h, n)).join("")}</div></div>`;
   // the menus: open on hover or focus by CSS; on a touch screen (no hover) the first tap on a group's name opens its
   // menu and the second follows the link; a tap elsewhere or Escape closes
@@ -111,6 +112,7 @@
   const showChar = () => {
     const { chars, cur } = readChars(), n = charName();
     for (const g of header.querySelectorAll(".gpick")) g.hidden = !chars.length;
+    for (const a of header.querySelectorAll(".hdr-add")) a.hidden = !!chars.length;  // (no characters yet: the way to add one, where the name goes)
     for (const a of header.querySelectorAll(".hdr-char")) { a.querySelector("span").innerHTML = (n ?? (cur ? cur.name : "")).replace(/[&<>]/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[x]) + (cur ? modes(cur) : ""); a.title = "The character picked: its page"; a.classList.toggle("named", !!n);
       const pic = a.querySelector(".gpic"); if (pic) pic.src = `img/prof/${PROF_PIC[cur?.profession] || "Any"}.png`; }
     showMenuChars();

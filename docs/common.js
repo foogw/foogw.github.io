@@ -1504,6 +1504,8 @@ function userCheck(o) {
   }
   return "";
 }
+// (said where a page is about a character and there is none yet: the way to add one, the Characters page's About)
+const ADD_CHAR = '<a href="characters?view=about">Add a character</a>';
 const userRaw = () => { try { return `${localStorage.getItem(USER_KEY)}|${localStorage.getItem(USER_CHAR_KEY)}`; } catch { return ""; } };
 /* The starter: what a newcomer has before anything is saved: one account, with no characters (the Characters page
    then opens on its About, with the form to add one). In the backup's shape (v3). */

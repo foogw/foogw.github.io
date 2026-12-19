@@ -74,7 +74,7 @@ const shown = () => {
 // the character and its Skill Hunter counts: Core elites count for all three campaigns
 const ALL_ELITES = capturableElites();
 const missingOf = c => { const got = new Set(c.elites); return ALL_ELITES.filter(id => !got.has(id)).length; };
-const charKept = () => !User.broken();
+const charKept = () => !User.broken() && !User.none();  // (nor with no characters yet)
 // a character with every elite: nothing to capture, so none of the page; the other characters still at it instead
 function doneHTML(c) {
   // (the characters whose goals still want elites, Legendary Skill Hunter or All skills; not the hidden ones)
@@ -87,7 +87,7 @@ function summaryHTML() {
   const missing = missingOf(c);
   const hunter = SKILL_HUNTER.map(([camp, need, name]) => { const all = capturedIn(camp), n = all.filter(id => got.has(id)).length;
     return `<span class="lstat${n >= need ? " done" : ""}"><small>${name}</small><b>${n} <span class="dim">/ ${need}</span></b><small>${n >= need ? "Skill Hunter done" : `${need - n} more for Skill Hunter`}</small></span>`; }).join("");
-  return `<div class="cap-who">${kept ? `<img class="ip" src="${profImg(c.profession)}" alt=""> <b>${charLabel(c)}</b> is missing <b>${missing}</b> of the ${new Set([1, 2, 3].flatMap(capturedIn)).size} elites` : `<b>No character picked</b>: every elite is listed. <a href="characters">Characters</a> keeps what you've captured`}</div>
+  return `<div class="cap-who">${kept ? `<img class="ip" src="${profImg(c.profession)}" alt=""> <b>${charLabel(c)}</b> is missing <b>${missing}</b> of the ${new Set([1, 2, 3].flatMap(capturedIn)).size} elites` : `${ADD_CHAR} to keep what you've captured: until then, every elite is listed`}</div>
     <div class="lstats">${hunter}</div>`;
 }
 
