@@ -701,13 +701,14 @@ function ageAddHTML(c, t = Date.now(), said = true) {  // (said: the readings le
   else {
     const [lo, hi] = c.bornBetween.map(Date.parse), vals = ageReadings(lo, hi, t);
     main = hi - lo <= 6e4 ? `<span class="dim age-known">Known to the minute</span>`
-      : vals.length === 1 ? `<span class="dim age-known" title="Whenever it was made in the time still open, /age says this now: check again when its window opens">${said ? "/age says " : ""}${ageReadingSaid(vals[0])}: nothing to learn yet</span>`
-      : vals.length <= 4 ? `${said ? `<span class="dim">/age says</span> ` : ""}${vals.map(v => `<button type="button" class="u-btn age-hold" data-age-set="${c.id}:${v.n}:${v.u}" title="Hold to set it, if /age says this in the game now: it narrows when it was made">${ageReadingSaid(v)}</button>`).join(` <span class="dim">or</span> `)}`
+      // (just set, Undo beside it: the reading alone, so the cell keeps its width)
+      : vals.length === 1 ? `<span class="dim age-known age-lone" title="Whenever it was made in the time still open, /age says this now: check again when its window opens">${said ? "/age says " : ""}${ageReadingSaid(vals[0])}${u && u.until > t ? "" : ": nothing to learn yet"}</span>`
+      : vals.length <= 4 ? `${said ? `<span class="dim">/age says</span> ` : ""}${vals.map(v => `<button type="button" class="u-btn age-hold" data-age-set="${c.id}:${v.n}:${v.u}" title="Hold to set it, if /age says this in the game now: it narrows when it was made">${ageReadingSaid(v)}</button>`).join(` <span class="dim age-or">or</span> `)}`
       : box(`X ${t - (lo + hi) / 2 < AGE_TWO ? "days" : "months"}`);
   }
   const ago = u && u.until > t && ageAgoRange(c, u) ? ` <button type="button" class="u-btn age-hold" data-age-ago="${c.id}" title="Hold to set it: it still said ${ageReadingSaid(u.ago)} within the minute before you set ${esc(u.said)}">Just turned ${esc(u.said)}</button>` : "";
   // (the offer in place of "nothing to learn yet", so the cell keeps to a line)
-  if (ago && main.includes("nothing to learn yet")) main = "";
+  if (ago && main.includes("age-lone")) main = "";
   return main + ago.slice(main ? 0 : 1) + (u && u.until > t ? ` <button type="button" class="u-btn age-undo" data-age-undo="${c.id}" title="Back to the range before ${esc(u.said)}: for ${Math.ceil((u.until - t) / 6e4)} min">Undo</button>` : "");
 }
 // a reading of n in unit u for character id: the range narrowed (the one before kept, to undo); one /age couldn't say
