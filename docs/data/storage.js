@@ -1,4 +1,4 @@
-// A character's containers, as a growth chart (grow.js): the storage guide's, and My Characters' Storage tab's.
+// A character's containers, as a growth chart (grow.js): the storage guide's, and Characters' Storage tab's.
 // Its rows, in order: backpack, belt pouch, bag, second bag, equipment pack: the five of a character's "storage"
 // (common.js), a kind's "kind" here being its type there (pouch 1; bag 1 Bag, 2 Charr Bag, 3 Zehtuka's Pack; pack 1 Small
 // to 4 Heavy), type 0 the empty slot.

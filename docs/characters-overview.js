@@ -1,5 +1,5 @@
 "use strict";
-/* The All character stats page (and an account's Character stats tab, on My Characters' Accounts: its own only): every character, a row each, by account in the saved order (or by a column, its header
+/* The All character stats page (and an account's Character stats tab, on Characters' Accounts: its own only): every character, a row each, by account in the saved order (or by a column, its header
    clicked: again, the other way): who it is, its birthday as far as it's known, the titles it has maxed,
    its storage (four icons), its experience and hours as last typed in, its goals still to reach. More columns to come. */
 {
@@ -72,7 +72,7 @@
   let sortBy = "acct", sortDir = 1, prev = [];
   function render() {
     if (User.broken()) { $("ov").innerHTML = `<p class="dim pg-empty">Your saved progress can't be read: see the <a href="backup">Backup</a> page to keep a copy of it and fix it.</p>`; return; }
-    // (in an account's tab, on My Characters' Accounts: its characters only, the Account column left out)
+    // (in an account's tab, on Characters' Accounts: its characters only, the Account column left out)
     const only = globalThis.acctOnly?.() ?? null, all = only == null;
     const o = User.data(), acctOf = c => o.accounts.find(a => a.id === c.account) || { id: c.account };
     const mids = o.chars.map(c => bday(c)[1]).filter(x => !Number.isNaN(x)), bdLo = Math.min(...mids), bdHi = Math.max(...mids);

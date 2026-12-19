@@ -1,5 +1,5 @@
 "use strict";
-/* The Characters Birthdays page (characters-birthdays; birthdays leads here): every character, with the range it was made in ("bornBetween", narrowed here or on My Characters'
+/* The Characters Birthdays page (characters-birthdays; birthdays leads here): every character, with the range it was made in ("bornBetween", narrowed here or on Characters'
    Edit tab), its age and when it was made as far as known, and when a check of /age narrows the range. */
 // every character, with the range it was made in ("bornBetween"), oldest first (by the range's middle; one with no
 // range yet has only the box for its first reading, and sorts last). What /age can say for it now (ageReadings, common.js): a button each, held to
@@ -130,7 +130,7 @@
   const SAYS_TIP = "Type /age in the game, then hold the button that matches its answer: it narrows when the character was made. Undo takes it back, for five minutes.\nA character with no age yet has a box to type the answer in.\nTo pin the minute, watch an open window: set the reading, check /age each minute, and hold \"Just turned\" when it changes.";
   function render() {
     if (User.broken()) { shown = []; $("bd").innerHTML = `<p class="dim pg-empty">Your saved progress can't be read: see the <a href="backup">Backup</a> page to keep a copy of it and fix it.</p>`; return; }
-    // (in an account's tab, on My Characters' Accounts: its characters only, the Account column left out)
+    // (in an account's tab, on Characters' Accounts: its characters only, the Account column left out)
     const only = globalThis.acctOnly?.() ?? null, all = only == null;
     const o = User.data(), acct = c => accountName(o.accounts.find(a => a.id === c.account) || { id: c.account });
     const mids = o.chars.filter(c => c.bornBetween).map(c => c.bornBetween.map(Date.parse)).map(([a, b]) => (a + b) / 2);
@@ -168,7 +168,7 @@
     order = null;
     render();
   });
-  // a character's name: My Characters, with it picked
+  // a character's name: Characters, with it picked
   document.addEventListener("click", e => { const a = e.target.closest("[data-go]"); if (a) User.pick(+a.dataset.go); });
   // the title's line: which time the page is in, and its link to flip it
   const zoneSaid = () => { $("bd-tz").innerHTML = utc ? `Times are in UTC (<a id="bd-tzflip">change to your time</a>).` : `Times are in your time (<a id="bd-tzflip">change to UTC</a>).`; };

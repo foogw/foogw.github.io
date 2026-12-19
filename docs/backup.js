@@ -2,7 +2,7 @@
 (() => {  // (a scope of its own: the page's names stay out of the other scripts' way; not indented)
 /* The Backup page: the progress the site keeps in this browser (User, in common.js) as text to copy, download, or paste
    or load back in place of it. Saved progress the site can't read is shown as it is, to be copied, then replaced or
-   reset. (The characters and accounts are on My Characters.) */
+   reset. (The characters and accounts are on Characters.) */
 const els = { text: $("u-text"), status: $("u-status"), submit: $("u-submit"), reset: $("u-reset") };
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 // a backup in short: its accounts and characters (o as the pages see it), and its format's version when older than this one

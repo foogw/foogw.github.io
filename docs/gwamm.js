@@ -6,7 +6,7 @@
    vanquishes; then all the vanquishes, the maps, the elites left, and the Eye of the North's dungeons and reputations with
    topping up the titles the route left short. Every mission with its
    bonus, capturing the elites there and mapping on the way, the right storybook on you. Worked out from the character's
-   ticks and marks (My Characters), nothing kept here. */
+   ticks and marks (Characters), nothing kept here. */
 {
   const els = { who: $("gw-who"), goals: $("gw-goals"), main: $("gw-main") };
   const ckUser = () => !User.broken();
@@ -198,7 +198,7 @@
   const titlesLeft = (ids, c, o) => ids.filter(id => rankOf(id, c, o) < maxOf(id));
   // stage 6: the three continents' maps, what the missions and vanquishes left unmapped
   const CARTO = [1, 2, 18];
-  const cartoHTML = (c, o) => `<section><h2>Cartography</h2><p class="dim">Each continent's Cartographer is at 100% of its map: the missions and vanquishes have shown you most of it. Tick the ranks on <a href="characters?tab=titles">My Characters</a> as they come.</p>
+  const cartoHTML = (c, o) => `<section><h2>Cartography</h2><p class="dim">Each continent's Cartographer is at 100% of its map: the missions and vanquishes have shown you most of it. Tick the ranks on <a href="characters?tab=titles">Characters</a> as they come.</p>
     <ul class="gw-list">${CARTO.map(id => titleLine(id, c, o)).join("")}</ul></section>`;
   // stage 7: the elites left, the easiest capture first (data/captures.js: the pick ranked first, closest from its
   // start), the rest on the Elite captures tool

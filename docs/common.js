@@ -457,7 +457,7 @@ function bonusNeeds(id, c, o, scope = null) {
   const say = (ts, who) => ts.length && `${who} hasn't maxed the ${andList(ts.map(t => t.own_name || t.name))} title${ts.length > 1 ? "s" : ""}`;
   return [say(left.filter(t => t.scope === "character"), c.name), say(left.filter(t => t.scope === "account"), acctSaid(o, c))].filter(Boolean);
 }
-// a character as a pill linking to My Characters (with it picked: data-go, handled below), a note inside it
+// a character as a pill linking to Characters (with it picked: data-go, handled below), a note inside it
 // a character's name for a page, with the icons of the modes it plays by after it (pre-Searing, Melandru's Accord, Dhuum's Covenant)
 const NAME_MODES = { presearing: "Pre-Searing", melandru: "Melandru's Accord", dhuum: "Dhuum's Covenant" };  // (header.js has a copy)
 const nameModes = c => Object.keys(NAME_MODES).filter(m => (c.modes || []).includes(m));
@@ -973,9 +973,9 @@ function recruitHTML(h) {
    Nightfall), note: the player's one line about it, goals: [the ids of the goals it is after or has reached, of GOALS] (or "all": every one
    it can have; the pages list what its goals still need; from before goals, still read: aim "gwamm", as all of them,
    aim "retired" or retired: true, as none, neither, as the usual two), bornBetween: [the earliest, the latest]
-   time it can have been made, narrowed by the ages /age gave (My Characters' Edit), eotnMap: the percent of the Eye of the North map
-   explored, as worked out on My Characters from Master of the North's points, xp, played, playedOutside: its experience,
-   hours played and hours played outside, each the last typed in (My Characters' Edit), a whole number, and when: [amount, "2026-11-10T13:16Z"],
+   time it can have been made, narrowed by the ages /age gave (Characters' Edit), eotnMap: the percent of the Eye of the North map
+   explored, as worked out on Characters from Master of the North's points, xp, played, playedOutside: its experience,
+   hours played and hours played outside, each the last typed in (Characters' Edit), a whole number, and when: [amount, "2026-11-10T13:16Z"],
    checks: [the Checklist tab's items marked done by hand, of USER_CHECKS; left out when none]}]}]}, the accounts in the order shown.
    A list may be "all": every id in USER_ALL_V3 (frozen: should the game ever have more, they'd come with a
    new version; the one change, 2026-11-18: the elites are the 300 there are to capture, the Eye of the North's three
@@ -1207,7 +1207,7 @@ const USER_MODES = { presearing: "Pre-Searing: stays in pre-Searing Ascalon", me
 // a pre-Searing character's own titles: the only ones it can work on there (Kind of a Big Deal, Drunkard, Sweet Tooth,
 // Party Animal, Survivor, Legendary Defender of Ascalon); its account's all the same
 // the campaign a character was made in: an Assassin or Ritualist, Factions, a Paragon or Dervish, Nightfall, a
-// pre-Searing one, Prophecies, whatever is kept; the others, as picked in My Characters' Edit tab (or none)
+// pre-Searing one, Prophecies, whatever is kept; the others, as picked in Characters' Edit tab (or none)
 const PROF_CAMPAIGN = { 7: 2, 8: 2, 9: 3, 10: 3 };
 const fixedCampaign = c => PROF_CAMPAIGN[c.profession] || ((c.modes || []).includes("presearing") ? 1 : 0);
 const madeIn = c => fixedCampaign(c) || c.campaign || 0;
@@ -1222,7 +1222,7 @@ const canRecruit = c => { const eotn = User.broken() || charHasEotn(c);
   return ((c.modes || []).includes("presearing") ? PRE_HEROES.map(n => Object.values(HEROES).find(h => h.name === n)).filter(Boolean) : Object.values(HEROES)).filter(h => eotn || !heroNeedsEotn(h)); };
 const PRE_TITLES = new Set([10, 7, 34, 43, 9, 21]);
 const isPreSearing = c => (c.modes || []).includes("presearing");
-/* A character's goals: what it is after, picked on My Characters' Goals tab; the pages list what the goals still need,
+/* A character's goals: what it is after, picked on Characters' Goals tab; the pages list what the goals still need,
    and the Checklist holds their items. Each: id, group, name, titles: the titles it stands for (all of them maxed: the
    goal reached), checks: its Checklist items (mytitles.js CHECKLIST; preChecks: a pre-Searing character's, of
    PRE_CHECKLIST), pre: true for one a pre-Searing character can have too, "only" for one only it can. An item can be
@@ -1574,7 +1574,7 @@ const User = {
   },
   // the Backup page's way out of broken progress: all of it gone, a fresh start
   reset() { try { localStorage.removeItem(USER_KEY); localStorage.removeItem(USER_CHAR_KEY); } catch { /* storage blocked */ } userSeen = userRaw(); globalThis.headerChar?.(); },
-  // the character shown: the one picked on My Characters, else the first
+  // the character shown: the one picked on Characters, else the first
   // (no characters yet: a blank one, of no list, so the pages read it as nothing done; User.none says so, and nothing
   // is changed on it)
   char(o = User.data()) {
@@ -1659,7 +1659,7 @@ let CAPTURABLE = null; const capturableElites = () => (CAPTURABLE ??= Object.key
 // the ticks: an elite captured, a mission or dungeon done in normal and hard mode
 // (a list passes what it knows already: reading the progress for each row is slow)
 const eliteTick = (id, on = User.captured(id), label = "") => `<button type="button" class="utick${label ? "" : " ck"}" data-elite="${id}" aria-pressed="${on}" title="Captured">${label ? `<span class="ubox"></span>${label}` : "✓"}</button>`;
-// a hero recruited (the hero's page; My Characters' Heroes tab has its own pills)
+// a hero recruited (the hero's page; Characters' Heroes tab has its own pills)
 const heroTick = (id, on = User.recruited(id), label = "") => `<button type="button" class="utick${label ? "" : " ck"}" data-hero="${id}" aria-pressed="${on}" title="Recruited">${label ? `<span class="ubox"></span>${label}` : "✓"}</button>`;
 // an area vanquished (one with foes to vanquish)
 const vanqTick = (id, on = User.vanquished(id), label = "") => `<button type="button" class="utick${label ? "" : " ck"}" data-vanq="${id}" aria-pressed="${on}" title="Vanquished">${label ? `<span class="ubox"></span>${label}` : "✓"}</button>`;

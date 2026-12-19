@@ -2,7 +2,7 @@
 /* The top bar, the same on every page: each page has an empty <header class="top"> with this script right after it,
    so adding or changing a link is done here only. Today (the front page, a house), then three groups, each a link to its landing page
    with a menu of its pages (open on hover or focus; on a touch screen the first tap opens it, the second follows the
-   link), then My Characters with its tabs as a menu, then (once there is a character) the picked character with the ones marked In the menu to pick from; the small links at the right. On a phone the groups
+   link), then Characters with its tabs as a menu, then (once there is a character) the picked character with the ones marked In the menu to pick from; the small links at the right. On a phone the groups
    fold into one menu button that opens a full-screen list. The page's own link and its group are marked current. */
 {
   const HOME = '<svg class="home-ic" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -26,7 +26,7 @@
   const pagesOf = pages => (Array.isArray(pages) ? pages : pages.cols.flatMap(col => col.flatMap(([, ps]) => ps)));
   const SMALL = [["about", "About"], ["thanks", "Thanks"], ["contact", "Contact"], ["license", "License"], ["backup", "Backup"]];
   const page = location.pathname.match(/([\w-]*?)(\.html)?$/)[1].replace(/^index$/, "") || "./";
-  // (on My Characters, the view shown: characters?view=accounts marks Accounts, not Characters)
+  // (on Characters, the view shown: characters?view=accounts marks Accounts, not Characters)
   const v = new URLSearchParams(location.search).get("view");
   let view = v === "about" ? v : null;
   // (a guide's link is current on its guide only, and "All guides" on the index alone)
@@ -70,7 +70,7 @@
   });
   document.addEventListener("click", e => { if (!e.target.closest(".grp")) header.querySelectorAll(".grp.open").forEach(g => g.classList.remove("open")); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") { header.querySelectorAll(".grp.open").forEach(g => g.classList.remove("open")); if (header.classList.contains("sheet-open")) header.querySelector(".burger").click(); } });
-  // My Characters by the picked character's name, once it has one of its own (not the default Char<id>): read from the
+  // Characters by the picked character's name, once it has one of its own (not the default Char<id>): read from the
   // progress kept in this browser (common.js's User; this script runs before it), and again when it changes
   const PROF_KEPT = ["", "w", "r", "mo", "n", "me", "e", "a", "rt", "p", "d"];
   const PROF_PIC = ["Any", "Warrior", "Ranger", "Monk", "Necromancer", "Mesmer", "Elementalist", "Assassin", "Ritualist", "Paragon", "Dervish"];
@@ -117,7 +117,7 @@
   };
   showChar();
   globalThis.headerChar = showChar;
-  // the view My Characters moved to in the page (a character added): its links marked again
+  // the view Characters moved to in the page (a character added): its links marked again
   globalThis.headerView = v => { view = v === "about" ? v : null;
     for (const a of header.querySelectorAll('a[href^="characters"]:not([href*="-"])')) { if (isCurrent(a.getAttribute("href"))) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); } };
   addEventListener("storage", showChar);  // (another tab)

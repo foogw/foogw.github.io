@@ -1,6 +1,6 @@
 "use strict";
 
-/* My Characters' titles (beside its list, characters.js): every title of the character picked and its account. A
+/* Characters' titles (beside its list, characters.js): every title of the character picked and its account. A
    title's own page is on the front page (title.js). */
 
 /* ---------- my titles ---------- */

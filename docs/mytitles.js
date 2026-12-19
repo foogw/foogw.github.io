@@ -1,6 +1,6 @@
 "use strict";
 /* A character's titles, worked out from its progress (User, in common.js): the ones reached through its ticks or
-   through other titles, the others as kept on it or its account. Used by My Characters (characters).
+   through other titles, the others as kept on it or its account. Used by Characters (characters).
    Needs game/titles.js, game/skills.js, game/ground.js and game/missions.js. Every function takes the character c and
    the progress o it's in. */
 const titleMax = t => t.max ?? t.ranks.length;
@@ -14,7 +14,7 @@ const storyIn = camp => once("story" + camp, () => Object.values(MISSIONS).filte
 // the areas of a campaign to vanquish (those with foes to kill for it)
 const vanquishIn = camp => once("vanq" + camp, () => Object.values(AREAS).filter(l => l.foes && l.campaign === camp).map(l => l.id));
 // the derived titles: [title id, (c, o) => [have, need, unit, left]]; a title is reached when have >= need; left is
-// what its list of things still to do holds (My Characters' Titles tab links it while there is something), which can
+// what its list of things still to do holds (Characters' Titles tab links it while there is something), which can
 // outlast the title: a campaign's Skill Hunter needs fewer elites than it counts
 const uncaptured = (c, camps) => { const got = new Set(c.elites); return [...new Set(camps.flatMap(capturedIn))].filter(s => !got.has(s)).length; };
 const DERIVED_TITLES = new Map([
@@ -87,7 +87,7 @@ function titleRankOf(t, c, o) {
 }
 function titleMaxed(id, c, o) { const t = TITLES[id]; return !!t && titleRankOf(t, c, o) >= titleMax(t); }
 
-/* ---------- the Checklist tab's items (My Characters' Checklist; counted on the Overview) ---------- */
+/* ---------- the Checklist tab's items (Characters' Checklist; counted on the Overview) ---------- */
 const ATTR_QUESTS = { 1: [101164, 101270], 2: [100605, 100485], 3: [100985, 100984] };  // each campaign's two attribute point quests
 const LAST = { 1: 124, 2: 271, 3: 528, 4: 673 };  // each campaign's last mission: Hell's Precipice, Imperial Sanctum, Abaddon's Gate, A Time for Heroes
 const MARK = "Marked by hand", TICKS = "From your ticks";

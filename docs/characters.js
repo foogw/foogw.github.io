@@ -1,5 +1,5 @@
 "use strict";
-/* My Characters: the accounts and characters whose progress the site keeps in this browser (User, in common.js). At the
+/* Characters: the accounts and characters whose progress the site keeps in this browser (User, in common.js). At the
    left, the characters to pick from (the one picked is the one the whole site shows the ticks of); at the right, the one
    picked: its card, its progress and its titles (titles.js), and its Edit tab: its name, profession, game modes, gender,
    campaign, order, deleted, its note, age and readings. That is the Characters tab;

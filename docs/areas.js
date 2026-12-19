@@ -6,7 +6,7 @@ const ALL_AREAS = Object.values(AREAS);
 const els = { name: $("f-name"), vq: $("f-vq"), index: $("index"), empty: $("empty"), count: $("count") };
 const TABS = [1, 2, 3, 4, 0, 5, 6];  // campaigns: the four, Core, the Bonus Mission Pack, and the game's unknown one
 // the campaign tab picked: a campaign's number, or "all"; or several campaigns from a link (c=1,2,3: the three
-// campaigns' areas, from My Characters), their tabs all pressed
+// campaigns' areas, from Characters), their tabs all pressed
 const inCamps = c => (Array.isArray(state.camp) ? state.camp.includes(c) : c === state.camp);
 const inCamp = l => state.camp === "all" || inCamps(campaignOf(l));
 // the type filters (ours), each one or more of the game's area types (the Type column still shows the area's own):
@@ -30,7 +30,7 @@ const listed = l => state.all || !HIDDEN.has(l.id);
 // regions in the order each story visits them
 const REGION_ORDER = [7, 2, 101, 0, 1, 5, 3, 6, 11, 8, 9, 10, 15, 12, 13, 14, 16, 100, 19, 20, 17, 18, 21, 4, 25, 24, 22, 23, 26, 27, 28];
 const regionIdx = r => REGION_ORDER.indexOf(r) + 1 || 99;
-// the vanquish filter: "v" the areas that can be vanquished, "n" those not yet vanquished by the character picked on My Characters
+// the vanquish filter: "v" the areas that can be vanquished, "n" those not yet vanquished by the character picked on Characters
 let vanqSet = new Set();
 // (a pre-Searing character: "n" as "v", and not offered)
 const vqOk = l => !state.vq || (l.foes && (state.vq === "v" || prePicked() || !vanqSet.has(l.id)));
@@ -68,7 +68,7 @@ function renderIndex(ts) {
   if (state.desc) rows.reverse();
   // the Vanquished column's title: Check all and Uncheck all, for the areas shown
   els.index.innerHTML = !rows.length ? "" : `<table class="dgtable loctable"><thead><tr>${COLS.map(([k, label]) => k === "vq"
-    ? `<th class="c-vq bulk" tabindex="0" title="Vanquished, for the character picked on My Characters">${label}${bulkMenu("#index tbody")}</th>`
+    ? `<th class="c-vq bulk" tabindex="0" title="Vanquished, for the character picked on Characters">${label}${bulkMenu("#index tbody")}</th>`
     : `<th class="c-${k}${NUM.has(k) ? " num" : ""}"><button type="button" data-sort="${k}" class="${k === (state.sort || "region") ? `sorted${state.desc ? " desc" : ""}` : ""}">${label}</button></th>`).join("")}</tr></thead>
     <tbody>${rows.map(l => `<tr class="${areaGroup(l)}">${COLS.map(([k, , , cell]) => `<td class="c-${k}${NUM.has(k) ? " num" : ""}">${cell(l, ts)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }

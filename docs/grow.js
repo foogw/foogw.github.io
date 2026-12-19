@@ -1,5 +1,5 @@
 "use strict";
-/* A growth chart: a guide's (guides.js, its "grow" block) and My Characters' Storage tab (characters.js). Drawn by
+/* A growth chart: a guide's (guides.js, its "grow" block) and Characters' Storage tab (characters.js). Drawn by
    growHTML; every click on it handled here, the chart telling of it after ("growchange", on the chart, bubbling);
    growRead and growApply for a page that keeps what the chart shows. */
 // a growth chart: one row a thing, its size at the start and after each step, the step's item and price on the arrow

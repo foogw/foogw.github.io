@@ -184,7 +184,7 @@ function hpCalcHTML(c, g) {
         <span class="gd-hp-rank">who has Lightbringer <span class="gd-rank" data-max="${c.lbMax}" data-hp-lb><button type="button" data-step="-1" aria-label="Lower rank">${CHEVRON("M3 6l5 5 5-5")}</button><b>${lb}</b><button type="button" data-step="1" aria-label="Higher rank">${CHEVRON("M3 10l5-5 5 5")}</button></span></span>
         <span class="dim why" data-hp-low hidden tabindex="0" data-tip="By Gate of Madness the story's Lightbringer points make it at least LB${c.lbMin ?? 0}: check the title, and the LB${c.lbMin ?? 0} row applies.">surely LB${c.lbMin ?? 0}<sup>?</sup></span>
         ${ch.derv ? `<span class="dim">A Dervish: the chest piece's +${c.dervChest} is counted.</span>` : ""}</div>`
-      : `<div class="gd-hp-char dim">No character picked: <a href="characters">add one on My Characters</a> to see your rank's row. <span class="gd-hp-rank" hidden><span class="gd-rank" data-max="${c.lbMax}" data-hp-lb><b>${lb}</b></span></span></div>`}
+      : `<div class="gd-hp-char dim">No character picked: <a href="characters">add one on Characters</a> to see your rank's row. <span class="gd-hp-rank" hidden><span class="gd-rank" data-max="${c.lbMax}" data-hp-lb><b>${lb}</b></span></span></div>`}
     <table><thead><tr><th>LB</th><th>${text(`{why:Target HP|Your maximum health in the low-health set.}`)}</th><th>${text(`{why:With morale|After closing the Torment rift (+2% morale): +10 health, 2% of the base 480 whatever you wear. The sets listed work either way: with the morale, or without it if a death on the way cost you it.}`)}</th><th>How${c.notes?.length ? "¹" : ""}</th>${c.safety ? "<th>Safety</th>" : ""}</tr></thead><tbody data-hp-rows></tbody></table>
     ${(c.notes || []).length ? `<ul class="gd-notes">${c.notes.map(n => `<li>${text(n)}</li>`).join("")}</ul>` : ""}</div>`;
 }
@@ -322,7 +322,7 @@ function blockHTML(x, g) {
   // (size: [width, height] of the picture: its space held before it loads, so the page doesn't jump when it does)
   if (x.img) return `<figure class="gd-fig${x.img.side ? " side" : x.img.center ? " center" : ""}"${(x.img.side || x.img.center) && x.img.width ? ` style="width: min(${+x.img.width}px, ${x.img.side ? 55 : 100}%)"` : ""}><a href="${esc(x.img.src)}" target="_blank"><img src="${esc(x.img.src)}" alt="" loading="lazy"${x.img.size ? ` width="${+x.img.size[0]}" height="${+x.img.size[1]}"` : ""}></a>
     <figcaption>${text(x.img.caption)}</figcaption></figure>`;
-  // a growth chart (grow.js): one given here, or the storage one (data/storage.js), which My Characters' Storage tab shows too
+  // a growth chart (grow.js): one given here, or the storage one (data/storage.js), which Characters' Storage tab shows too
   if (x.grow) return growHTML(x.grow);
   if (x.chart === "storage") return growHTML(STORAGE_CHART);
   // a row of small pictures, each with its word under it ({icons: [[src, word]]})
