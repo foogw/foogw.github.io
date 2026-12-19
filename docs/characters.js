@@ -858,7 +858,7 @@ function aboutHTML() {
   ${addFormHTML(o, cur.account)}`;
 }
 // a new character's basics, to fill in and save: its name, its account (with more than one), its profession, where it
-// was made, its gender, the game modes it's bound to. In About, and in a dialog from any + (there with Cancel).
+// was made, its profession (those of that campaign's), its gender, the game modes it's bound to, a line each. In About, and in a dialog from any + (there with Cancel).
 // Unpicked is not set: a pick clicked again is dropped.
 const ADD_GENDER = { f: ["\u2640\uFE0E", "Female"], m: ["\u2642\uFE0E", "Male"] };
 function addFormHTML(o, account, dlg = false) {
@@ -870,20 +870,25 @@ function addFormHTML(o, account, dlg = false) {
       ${o.accounts.length > 1 ? `<label class="ch-add-f"><select name="account" aria-label="Account">${o.accounts.map(a => `<option value="${a.id}"${a.id === account ? " selected" : ""}>${esc(accountName(a))}</option>`).join("")}</select></label>` : ""}
     </div>
     <div class="ch-add-row">
+      ${grp("Made in", "", [1, 2, 3].map(v => `<label><input type="radio" name="camp" value="${v}">${CAMPAIGNS[v]}</label>`).join(""))}
+    </div>
+    <div class="ch-add-row">
       ${grp("Profession", "ch-add-ico", [...Array(11).keys()].slice(1).map(p => `<label title="${PROFS[p]}"><input type="radio" name="prof" value="${p}"><img src="${profImg(p)}" alt="${PROFS[p]}"></label>`).join(""))}
     </div>
     <div class="ch-add-row">
-      ${grp("Made in", "", [1, 2, 3].map(v => `<label><input type="radio" name="camp" value="${v}">${CAMPAIGNS[v]}</label>`).join(""))}
       ${grp("Gender", "ch-add-sym", Object.entries(ADD_GENDER).map(([v, [sym, name]]) => `<label title="${name}"><input type="radio" name="gender" value="${v}" aria-label="${name}">${sym}</label>`).join(""))}
-      ${grp("Bound to", "ch-add-ico", ["melandru", "dhuum"].map(m => `<label title="${esc(USER_MODES[m])}"><input type="checkbox" name="mode" value="${m}"><img src="img/modes/${m}.png" alt="${esc(USER_MODES[m])}"></label>`).join(""))}
+      ${grp("Bound to", "ch-add-ico ch-add-modes", ["melandru", "dhuum"].map(m => `<label title="${esc(USER_MODES[m])}"><input type="checkbox" name="mode" value="${m}"><img src="img/modes/${m}.png" alt="${esc(USER_MODES[m])}"></label>`).join(""))}
     </div>
     <div class="ask-btns">${dlg ? '<button type="button" class="u-btn" data-add-cancel>Cancel</button>' : ""}<button type="submit" class="u-btn" disabled>Save</button></div>
   </form>`;
 }
-// (a profession of one campaign only, Assassin to Dervish: made there, the pick set and locked)
-function addSync(f) {
-  const fixed = PROF_CAMPAIGN[+f.elements.prof.value];
-  for (const r of f.elements.camp) { if (fixed) r.checked = +r.value === fixed; r.disabled = !!fixed; }
+// (a profession of one campaign only, Assassin to Dervish: off while another campaign is picked, and dropped when one
+// is; picked with no campaign yet, its campaign is)
+function addSync(f, from) {
+  const camp = () => +f.elements.camp.value, fixed = PROF_CAMPAIGN[+f.elements.prof.value];
+  if (from === "prof" && fixed && !camp()) for (const r of f.elements.camp) { r.checked = +r.value === fixed; if (r.checked) r.dataset.on = "1"; else delete r.dataset.on; }
+  for (const r of f.elements.prof) { const off = !!camp() && !!PROF_CAMPAIGN[+r.value] && PROF_CAMPAIGN[+r.value] !== camp();
+    r.disabled = off; if (off && r.checked) { r.checked = false; delete r.dataset.on; } }
 }
 // (Save: only with a name typed)
 document.addEventListener("input", e => { const f = e.target.form; if (e.target.name === "name" && f?.classList.contains("ch-add")) f.querySelector("[type=submit]").disabled = !e.target.value.trim(); });
@@ -891,7 +896,7 @@ document.addEventListener("input", e => { const f = e.target.form; if (e.target.
 document.addEventListener("click", e => { const r = e.target; if (r.type !== "radio" || !r.closest?.(".ch-add")) return;
   if (r.dataset.on) { r.checked = false; delete r.dataset.on; }
   else { for (const x of r.form.elements[r.name]) delete x.dataset.on; r.dataset.on = "1"; }
-  if (r.name === "prof") addSync(r.form); });
+  if (r.name === "prof" || r.name === "camp") addSync(r.form, r.name); });
 document.addEventListener("submit", e => { const f = e.target; if (!f.classList?.contains("ch-add")) return; e.preventDefault();
   if (User.broken()) return askBroken();
   const name = f.elements.name.value.trim(); if (!name) return;
@@ -915,7 +920,9 @@ function addDialog(account) {
   d.className = "ask ch-add-dlg"; d.setAttribute("aria-labelledby", "ask-t");
   d.innerHTML = addFormHTML(o, account ?? User.char(o).account, true);
   document.body.append(d);
-  d.addEventListener("click", e => { if (e.target.closest("[data-add-cancel]")) d.close(); });
+  // (Cancel, or a click outside it: the backdrop, which is the dialog's own)
+  d.addEventListener("click", e => { const r = d.getBoundingClientRect();
+    if (e.target.closest("[data-add-cancel]") || (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom))) d.close(); });
   d.addEventListener("close", () => { d.remove(); back?.focus?.(); });
   d.showModal(); d.querySelector("input[name=name]").focus();
 }
