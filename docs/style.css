@@ -1583,7 +1583,10 @@ tr[data-id] .u-move { margin-right: 14px; }  /* (a character row: the arrows, th
 .ch-page { margin-top: 0; }
 /* My data: the left bar (the accounts, then the picked one's characters) and what the two picks show beside it */
 .my-page { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 14px; } .my-page[hidden] { display: none; }
-.my-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; display: grid; gap: 12px; }
+.my-side { position: sticky; top: 12px; max-height: calc(100vh - var(--my-top, 12px) - 12px); display: flex; flex-direction: column; gap: 12px; }
+/* (many characters: their box alone scrolls, inside its border, a thin bar; the accounts stay in view) */
+.my-side > * { flex: none; }
+.my-side > .my-box:last-child { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 #my-side, .my-box { min-width: 0; }  /* (a long name: cut with an ellipsis, not widening the bar) */
 .my-subname { all: unset; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; } .my-subname:hover, .my-subname:focus-visible { color: var(--text); text-decoration: underline; }  /* (an account's name over its characters: picks it) */
 .my-box { padding: 10px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
@@ -1606,7 +1609,8 @@ tr[data-id] .u-move { margin-right: 14px; }  /* (a character row: the arrows, th
 .my-selrow { display: none; }
 @media (max-width: 800px) {
   .my-page { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .my-side { position: static; max-height: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .my-side { position: static; max-height: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .my-side > .my-box:last-child { overflow: visible; }
   .my-box { padding: 6px; min-width: 0; } .my-list, .my-sub, .my-all { display: none; }
   .my-selrow { display: flex; align-items: center; gap: 4px; }
   .my-sel { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }

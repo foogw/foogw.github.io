@@ -728,6 +728,7 @@ function drawAccounts(o, cur) {
   const over = acctId === OVER;
   const tabs = ATABS.filter(x => (over ? x[0] === "accts" : a ? x[0] !== "accts" : ["chars", "bdays"].includes(x[0]))), at = tabs.some(x => x[0] === atab) ? atab : tabs[0][0];
   $("my-side").innerHTML = sideHTML(o, a, cur, charOn);
+  sideFit();
   // (a name cut short by the bar's width: whole in a tooltip, at once)
   for (const el of $("my-side").querySelectorAll("[data-cut]")) if (el.scrollWidth > el.clientWidth) el.dataset.tip = el.dataset.cut;
   $("ch-accounts").classList.toggle("ac-is-all", !a);
@@ -1059,6 +1060,10 @@ $("ch-accounts").addEventListener("click", e => {
   els.accts.querySelector(`tr[data-account="${id}"] input[type=text]`)?.focus();
 });
 
+// the left bar ends at the window's foot, wherever the page is scrolled (its top under the title at first, then stuck
+// at the window's top), so its characters' box scrolls only for what the window can't hold
+const sideFit = () => { const s = $("my-side"); if (s.offsetParent) s.style.setProperty("--my-top", `${Math.max(12, Math.round(s.getBoundingClientRect().top))}px`); };
+addEventListener("scroll", sideFit, { passive: true }); addEventListener("resize", sideFit);
 // changed in another tab (all of it taken off there, Backup's reset: About again, as for nothing saved)
 addEventListener("userchange", render);
 render();
