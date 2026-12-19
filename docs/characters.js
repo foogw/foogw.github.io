@@ -11,14 +11,14 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const modes = vs => `${vs.filter(v => v & 1).length} NM, ${vs.filter(v => v & 2).length} HM`;
 const charCounts = c => `${plural(c.elites.length, "elite")} captured · missions ${modes(modeProgress(c, "missions"))} · dungeons ${modes(modeProgress(c, "dungeons"))}`;
 // the picked character's tabs, [key, label, its panel]: the one shown, the same for every character, kept in this
-// browser (first Titles)
-// (what it has: Titles; what it is after: Goals, with their Checklist beside them; what it brings: Heroes, Storage; then Builds and Edit)
-const TABS = [["titles", "Titles", "title"], ["goals", "Goals", "ch-goalwrap"], ["heroes", "Heroes", "ch-heroes"], ["storage", "Storage", "ch-storage"], ["builds", "Builds", "ch-builds"], ["edit", "Edit", "ch-edit"]], TAB = "chars.tab";
+// browser (first Goals)
+// (what it is after: Goals, with their Checklist beside them; what it has: Titles; what it brings: Heroes, Storage; then Builds and Edit)
+const TABS = [["goals", "Goals", "ch-goalwrap"], ["titles", "Titles", "title"], ["heroes", "Heroes", "ch-heroes"], ["storage", "Storage", "ch-storage"], ["builds", "Builds", "ch-builds"], ["edit", "Edit", "ch-edit"]], TAB = "chars.tab";
 // (the Checklist had a tab of its own until 2026-12-14: asked for, or kept, it is the Goals tab)
 const tabNamed = t => (t === "check" ? "goals" : t);
-let tab = (() => { try { const t = tabNamed(localStorage.getItem(TAB)); return TABS.some(x => x[0] === t) ? t : "titles"; } catch { return "titles"; } })();
-// the page's view: About (what characters are for, an example one to try; characters?view=about), else the accounts
-// and their characters (nothing saved yet: the starter examples show)
+let tab = (() => { try { const t = tabNamed(localStorage.getItem(TAB)); return TABS.some(x => x[0] === t) ? t : "goals"; } catch { return "goals"; } })();
+// the page's view: About (what characters are for, a form to add one; characters?view=about), else the accounts
+// and their characters (no characters yet, and nothing else asked for: About)
 // (the accounts and their characters are one view, "accounts": a character shows in it, picked in the left bar; the Characters
 // view it had until 2026-12-18, "chars" in an old address, is that)
 const PAGE_VIEWS = ["about", "accounts"];
@@ -457,7 +457,7 @@ const charRow = (o, c, cur) => { const sib = o.chars.filter(x => x.account === c
 // the account picked (kept in this browser; none yet, or gone: the picked character's), and its tab: its characters
 // (the All character stats table, its own only), their birthdays (the All birthdays table, likewise), its account titles, its goals, its
 // festival hats, what it has bought, Edit
-const ACCT = "chars.acct", ATABS = [["accts", "Accounts", "ac-over"], ["chars", "Characters", "ac-chars"], ["bdays", "Birthdays", "ac-bdays"], ["titles", "Titles", "ac-titles"], ["goals", "Goals", "ac-goals"], ["hats", "Hats", "ac-hats"], ["upgrades", "Upgrades", "ac-upgrades"], ["edit", "Edit", "ac-edit"]], ATAB = "chars.atab";
+const ACCT = "chars.acct", ATABS = [["accts", "Accounts", "ac-over"], ["chars", "Characters", "ac-chars"], ["bdays", "Birthdays", "ac-bdays"], ["goals", "Goals", "ac-goals"], ["titles", "Titles", "ac-titles"], ["hats", "Hats", "ac-hats"], ["upgrades", "Upgrades", "ac-upgrades"], ["edit", "Edit", "ac-edit"]], ATAB = "chars.atab";
 let acctId = (() => { try { return +localStorage.getItem(ACCT) || 0; } catch { return 0; } })();
 let atab = (() => { try { const t = localStorage.getItem(ATAB); return ATABS.some(x => x[0] === t) ? t : "chars"; } catch { return "chars"; } })();
 // (every account picked, the bar's first line: ALL for its id; and what shows beside the bar, kept too: the account
