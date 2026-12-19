@@ -12,22 +12,29 @@
   // browser, the one choice Yearly Events and Rotations keep: "events-utc"); the formats made again for it, a time in UTC saying so
   let utc = false, fmtWhen, fmtDay, fmtDayTime, fmtMonth;
   try { utc = localStorage.getItem("events-utc") === "1"; } catch { /* (no storage: your time) */ }
-  const setZone = () => { const f = o => { const d = new Intl.DateTimeFormat(undefined, { ...o, ...(utc ? { timeZone: "UTC", ...(o.hour ? { hourCycle: "h23" } : {}) } : {}) });
-      return { format: t => d.format(t) + (utc && o.hour ? " UTC" : "") }; };
-    fmtWhen = f({ weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-    fmtDay = f({ day: "numeric", month: "short", year: "numeric" });
-    fmtDayTime = f({ day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
-    fmtMonth = f({ month: "short", year: "numeric" }); };
+  // (both zones' formats, made once: the one in use, and the other for the room its text would take)
+  const mkZone = u => { const f = o => { const d = new Intl.DateTimeFormat(undefined, { ...o, ...(u ? { timeZone: "UTC", ...(o.hour ? { hourCycle: "h23" } : {}) } : {}) });
+      return { format: t => d.format(t) + (u && o.hour ? " UTC" : "") }; };
+    return { when: f({ weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }),
+      day: f({ day: "numeric", month: "short", year: "numeric" }),
+      dayTime: f({ day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }),
+      month: f({ month: "short", year: "numeric" }) }; };
+  const ZONES = [mkZone(false), mkZone(true)];
+  const setZone = () => { ({ when: fmtWhen, day: fmtDay, dayTime: fmtDayTime, month: fmtMonth } = ZONES[+utc]); };
   setZone();
   // when it was made, in your own time, as far as it's known: "2019–2021" while the year isn't, then the year, the
   // month, the day, and with the time once known to the minute; the better known, the brighter (bd-made-0 to 4); the tip: the whole range
-  const madeSaid = (lo, hi) => {
-    const a = new Date(lo), b = new Date(hi), year = d => (utc ? d.getUTCFullYear() : d.getFullYear()), same = get => get(a) === get(b);
-    const [level, text] = hi - lo <= 6e4 ? [4, fmtDayTime.format(lo)]
+  // (under it, unseen, what the other zone would say: the cell as wide as the wider, so flipping the zone moves no column)
+  const madeIn = (lo, hi, u) => {
+    const z = ZONES[+u], a = new Date(lo), b = new Date(hi), year = d => (u ? d.getUTCFullYear() : d.getFullYear()), same = get => get(a) === get(b);
+    return hi - lo <= 6e4 ? [4, z.dayTime.format(lo)]
       : !same(year) ? [0, `${year(a)}–${year(b)}`]
-      : !same(d => (utc ? d.getUTCMonth() : d.getMonth())) ? [1, year(a)]
-      : !same(d => (utc ? d.getUTCDate() : d.getDate())) ? [2, fmtMonth.format(lo)] : [3, fmtDay.format(lo)];
-    return `<span class="bd-made-${level}"${level < 4 ? ` title="${fmtDayTime.format(lo)} – ${fmtDayTime.format(hi)}"` : ""}>${text}</span>`;
+      : !same(d => (u ? d.getUTCMonth() : d.getMonth())) ? [1, year(a)]
+      : !same(d => (u ? d.getUTCDate() : d.getDate())) ? [2, z.month.format(lo)] : [3, z.day.format(lo)];
+  };
+  const madeSaid = (lo, hi) => {
+    const [level, text] = madeIn(lo, hi, utc), other = madeIn(lo, hi, !utc)[1];
+    return `<span class="bd-both"><span class="bd-made-${level}"${level < 4 ? ` title="${fmtDayTime.format(lo)} – ${fmtDayTime.format(hi)}"` : ""}>${text}</span><span class="bd-ghost" aria-hidden="true">${other}</span></span>`;
   };
   // a length of time, in its largest unit and the next: "3d 5h", "7h 40m", "12m 30s" (a second unit of none left out)
   const length = ms => {

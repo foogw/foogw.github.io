@@ -2133,6 +2133,8 @@ a.rep.now::after { content: "⚡"; }
 .xp-bd td[data-f="check"] { font-variant-numeric: tabular-nums; }
 /* (room for a day and time in UTC, the longest it says, so flipping the times leaves the columns where they were) */
 .xp-bd td[data-f="created"] { min-width: 130px; font-variant-numeric: tabular-nums; }
+/* (the text of the other zone, unseen, in the same place: the cell is as wide as the wider of the two) */
+.bd-both { display: inline-grid; } .bd-both > * { grid-area: 1 / 1; } .bd-ghost { visibility: hidden; }
 .bd-tz { font-size: 14px; } .bd-tz a { cursor: pointer; }  /* (which time the page is in, and the link to flip it: as on Yearly Events) */
 /* when it was made: the better known, the brighter */
 .xp-bd .bd-made-0 { opacity: 0.25; } .xp-bd .bd-made-1 { opacity: 0.4; } .xp-bd .bd-made-2 { opacity: 0.58; }
