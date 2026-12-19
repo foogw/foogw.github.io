@@ -27,10 +27,10 @@ let view = (q => q.get("view") === "about" || (!q.has("view") && !q.has("acct") 
 // (the view, if any, stays in it)
 // (a character's tab, unless the address is about an account: view=accounts, acct, all; the character then shows:
 // charAsked, as "char" in the address asks by itself)
-let charAsked = false;
+let charAsked = false, tabAsked = false;
 { const q = new URLSearchParams(location.search), t = tabNamed(q.get("tab")), ofAcct = q.get("view") === "accounts" || q.has("acct") || q.has("all");
   if (q.has("char")) { charAsked = true; q.delete("char"); history.replaceState(null, "", location.pathname + (q.toString() ? `?${q}` : "")); }
-  if (!ofAcct && TABS.some(x => x[0] === t)) { charAsked = true; tab = t; try { localStorage.setItem(TAB, t); } catch { /* storage blocked */ } q.delete("tab"); history.replaceState(null, "", location.pathname + (q.toString() ? `?${q}` : "")); } }
+  if (!ofAcct && TABS.some(x => x[0] === t)) { charAsked = tabAsked = true; tab = t; try { localStorage.setItem(TAB, t); } catch { /* storage blocked */ } q.delete("tab"); history.replaceState(null, "", location.pathname + (q.toString() ? `?${q}` : "")); } }
 // the tabs, and the one shown drawn (only it: the others are drawn when picked)
 const drawTabs = (o = User.data(), cur = User.char(o)) => {
   $("ch-tabs").innerHTML = TABS.map(([k, label]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${label}</button>`).join("");
@@ -462,20 +462,22 @@ let acctId = (() => { try { return +localStorage.getItem(ACCT) || 0; } catch { r
 let atab = (() => { try { const t = localStorage.getItem(ATAB); return ATABS.some(x => x[0] === t) ? t : "chars"; } catch { return "chars"; } })();
 // (every account picked, the bar's first line: ALL for its id; and what shows beside the bar, kept too: the account
 // (or all of them), or the picked character)
-// (a tab an account and a character both have, picked on either: the other's too, so going between them stays on it)
-const SHARED_TABS = ["titles", "goals", "edit"];
-const shareTab = from => { const k = from === "char" ? tab : atab; if (!SHARED_TABS.includes(k)) return;
-  tab = atab = k; try { localStorage.setItem(TAB, k); localStorage.setItem(ATAB, k); } catch { /* storage blocked */ } };
 // (OVER: the bar's top line, Accounts: the accounts' table alone; no one account picked then either)
 const ALL = -1, OVER = -2, AMODE = "chars.amode", acctAll = () => acctId === ALL || acctId === OVER;
 let acctMode = (() => { try { return localStorage.getItem(AMODE) === "char" ? "char" : "acct"; } catch { return "acct"; } })();
-const setAcctMode = m => { acctMode = m; try { localStorage.setItem(AMODE, m); } catch { /* storage blocked */ } };
+// (a tab lasts among its own kind: from account to account, All among them, and from character to character. Come to
+// from elsewhere, an account opens on Characters and a character on Goals; keep: a tab was asked for)
+const setTab = t => { tab = t; try { localStorage.setItem(TAB, t); } catch { /* storage blocked */ } };
+const setAtab = t => { atab = t; try { localStorage.setItem(ATAB, t); } catch { /* storage blocked */ } };
+const setAcctMode = (m, keep = false) => { if (m !== acctMode && !keep) { if (m === "char") setTab("goals"); else setAtab("chars"); }
+  acctMode = m; try { localStorage.setItem(AMODE, m); } catch { /* storage blocked */ } };
 const acctPicked = (o, cur) => o.accounts.find(a => a.id === acctId) || o.accounts.find(a => a.id === cur.account) || o.accounts[0];
-const acctPick = id => { acctId = id; try { localStorage.setItem(ACCT, id); } catch { /* storage blocked */ } };
+// (from Accounts, the table alone, to an account or All: its Characters tab)
+const acctPick = id => { if (acctId === OVER && id !== OVER) setAtab("chars"); acctId = id; try { localStorage.setItem(ACCT, id); } catch { /* storage blocked */ } };
 // (a tab asked for in the address, and an account: characters?view=accounts&tab=hats&acct=2)
 // (all: every account; an account or its tab asked for: the account shows, not a character)
 { const q = new URLSearchParams(location.search), t = q.get("tab"), id = +q.get("acct"), bare = () => history.replaceState(null, "", location.pathname + (q.toString() ? `?${q}` : ""));
-  if (charAsked) setAcctMode("char");
+  if (charAsked) setAcctMode("char", tabAsked);
   if (view === "accounts" && q.has("all")) { acctPick(ALL); setAcctMode("acct"); q.delete("all"); bare(); }
   if (view === "accounts" && id) { acctId = id; setAcctMode("acct"); q.delete("acct"); bare(); }
   if (view === "accounts" && ATABS.some(x => x[0] === t)) { setAcctMode("acct"); atab = t; try { localStorage.setItem(ATAB, t); } catch { /* storage blocked */ } q.delete("tab"); history.replaceState(null, "", `${location.pathname}?${q}`); } }
@@ -727,6 +729,8 @@ function drawAccounts(o, cur) {
   // (Accounts: the accounts' table alone, no tabs; All: the two tables of every character; an account's tabs are its own)
   const over = acctId === OVER;
   const tabs = ATABS.filter(x => (over ? x[0] === "accts" : a ? x[0] !== "accts" : ["chars", "bdays"].includes(x[0]))), at = tabs.some(x => x[0] === atab) ? atab : tabs[0][0];
+  // (All, a tab picked that it lacks: its Characters, which is then the tab kept)
+  if (!over && !charOn && at !== atab) setAtab(at);
   $("my-side").innerHTML = sideHTML(o, a, cur, charOn);
   sideFit();
   // (a name cut short by the bar's width: whole in a tooltip, at once)
@@ -758,8 +762,8 @@ $("ch-accounts").addEventListener("click", e => {
   const to = e.target.closest("[data-ao-tab]");
   // (its birthdays to check: the Birthdays table sorted by when to ask, the ones to ask now first)
   if (to?.dataset.aoTab === "bdays") globalThis.bdSortBy?.("check");
-  if (p) { acctPick(+p.dataset.acPick); setAcctMode("acct"); if (to) { atab = to.dataset.aoTab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } shareTab("acct"); } render(); }
-  else if (t || to) { if (!t) acctPick(ALL); atab = (t || to).dataset.atab || to.dataset.aoTab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } shareTab("acct"); render(); }
+  if (p) { acctPick(+p.dataset.acPick); setAcctMode("acct"); if (to) { atab = to.dataset.aoTab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } } render(); }
+  else if (t || to) { if (!t) acctPick(ALL); atab = (t || to).dataset.atab || to.dataset.aoTab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } render(); }
 });
 // the page's title: every character, All's Characters tab
 $("pt-home").addEventListener("click", e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault();
@@ -915,7 +919,7 @@ const setView = v => { view = v; history.replaceState(null, "", v === "accounts"
 // picking a character (its name at the left, or the menu), a tab, an account folded
 document.addEventListener("click", e => {
   const tb = e.target.closest("[data-tab]");
-  if (tb) { tab = tb.dataset.tab; try { localStorage.setItem(TAB, tab); } catch { /* storage blocked */ } shareTab("char"); drawTabs();
+  if (tb) { tab = tb.dataset.tab; try { localStorage.setItem(TAB, tab); } catch { /* storage blocked */ } drawTabs();
     // (the card's hint: the Edit tab open, and the name box focused and selected, already there or not)
     if (tb.dataset.focusName != null) { const i = $("ch-edit").querySelector("tr[data-id] input[type=text]"); i?.focus(); i?.select(); }
     return; }
