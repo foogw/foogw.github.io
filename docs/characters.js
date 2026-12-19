@@ -22,7 +22,7 @@ let tab = (() => { try { const t = tabNamed(localStorage.getItem(TAB)); return T
 // (the accounts and their characters are one view, "accounts": a character shows in it, picked in the left bar; the Characters
 // view it had until 2026-12-18, "chars" in an old address, is that)
 const PAGE_VIEWS = ["about", "accounts"];
-let view = (q => q.get("view") === "about" || (!q.has("view") && !q.has("acct") && !q.has("all") && !User.broken() && User.none()))(new URLSearchParams(location.search)) ? "about" : "accounts";
+let view = (q => q.get("view") === "about" || (!q.has("view") && !q.has("acct") && !User.broken() && User.none()))(new URLSearchParams(location.search)) ? "about" : "accounts";
 // a tab asked for in the address (characters?tab=edit, from Today's birthdays): picked, kept, and taken off the address
 // (the view, if any, stays in it)
 // (a character's tab, unless the address is about an account: view=accounts, acct, all; the character then shows:
