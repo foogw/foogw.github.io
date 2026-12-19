@@ -44,8 +44,8 @@
       <div class="gmenu${Array.isArray(pages) ? "" : " cols"}" role="menu">${menu(pages)}</div></div>`;
   };
   const header = document.currentScript.previousElementSibling;
-  // (My data: one page, the accounts and their characters; a plain link)
-  const charGroup = () => link("characters", "My data");
+  // (Characters: one page, the accounts and their characters; a plain link)
+  const charGroup = () => link("characters", "Characters");
   // the picked character, a menu of its own at the bar's end once there is a character: the ones marked In the menu to
   // pick from (the picked one ticked), and the way to its Edit tab; its title opens the character's page
   const pickedGroup = () => `<div class="grp gpick" hidden><a class="gt hdr-char" href="characters?char" aria-haspopup="true"><img class="gpic" src="img/prof/Any.png" alt=""><span></span><span class="gchev" aria-hidden="true"></span></a>
@@ -57,7 +57,7 @@
     ${SMALL.map(([h, n], i) => link(h, n, i ? "hdr-link" : "hdr-link push")).join("")}
     <div class="sheet" hidden><div class="sheet-g">${PLAIN.map(([h, n]) => link(h, n)).join("")}</div>${GROUPS.map(([name, landing, pages]) => `<div class="sheet-g"><a class="sheet-t" href="${landing}">${name}</a>${Array.isArray(pages) ? pages.map(([h, n, c]) => link(h, n, c)).join("")
       : pages.cols.flat().map(([h, ps]) => `<span class="sheet-h">${h}</span>${ps.map(([hr, n, c]) => link(hr, n, c)).join("")}`).join("")}</div>`).join("")}
-      <div class="sheet-g"><a class="sheet-t" href="characters">My data</a></div>
+      <div class="sheet-g"><a class="sheet-t" href="characters">Characters</a></div>
       <div class="sheet-g gpick" hidden><a class="sheet-t hdr-char" href="characters?char"><span></span></a><div class="gchars"></div></div>
       <div class="sheet-g"><a class="sheet-t" href="./">Today</a>${SMALL.map(([h, n]) => link(h, n)).join("")}</div></div>`;
   // the menus: open on hover or focus by CSS; on a touch screen (no hover) the first tap on a group's name opens its

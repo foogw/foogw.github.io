@@ -5,32 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
-<title>GW My Characters</title>
+<title>GW Characters</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="characters">
 <div class="wrap">
   <header class="top"></header><script src="header.js"></script>
-  <div class="page-title"><h1>My data</h1><p>Your accounts and each of their characters: progress and titles, what to do next, heroes and builds <span class="pt-about" id="pt-about"></span></p></div>
+  <div class="page-title"><h1>Characters</h1><p>Your accounts and each of their characters: progress and titles, what to do next, heroes and builds <span class="pt-about" id="pt-about"></span></p></div>
   <!-- one view, the accounts and their characters (characters.js), and About, what it is all for, by the title's link -->
   <div class="u-broken" id="u-broken" hidden>
     <b>Your saved progress is broken: the site can't read it.</b> See the <a href="backup">Backup</a> page to keep a copy of it and fix it.
   </div>
   <!-- About: what characters give, and an example one to try it with (characters.js draws it) -->
   <section class="ch-about" id="ch-about" hidden></section>
-  <!-- Accounts: every account a row at the top, the one picked under it, with its tabs (characters.js draws them) -->
+  <!-- the left bar (characters.js draws it): the accounts, with all of them, then the picked account's characters (every
+       account's with all picked); the two picks decide what shows beside it: the account or all of them, with its tabs,
+       or the picked character with its own -->
+  <div class="my-page" id="my-page" hidden>
+  <aside class="my-side" id="my-side"></aside>
+  <div class="my-main">
   <section class="ac-view" id="ch-accounts" hidden>
-    <div id="ac-over"></div>
-    <!-- the picked account, then its characters, a pill each (every account's, with all of them picked): one picked
-         shows as on the Characters view, under here -->
-    <div class="ac-pills" id="ac-pills"></div>
     <div id="ac-card"></div>
-    <!-- the account's tabs: its characters' stats (the All character stats table, its own only), their birthdays (the All birthdays table,
+    <!-- the account's tabs (all of them: the accounts, a row each, then the two tables): its characters' stats (the All character stats table, its own only), their birthdays (the All birthdays table,
          likewise), its account titles, its festival hats, what it has bought, and Edit: its name, note, order, a new
          character, Delete -->
     <div class="ch-tabs" id="ac-tabs" role="tablist"></div>
     <div class="tab-fit" id="ac-panels">
-    <div id="ac-chars" role="tabpanel"><p class="dim ac-all"><span class="ac-all-said">This account's characters. <a href="characters?all&amp;tab=chars">All character stats</a></span></p><div id="ov"></div></div>
+    <div id="ac-over" role="tabpanel" hidden></div>
+    <div id="ac-chars" role="tabpanel"><p class="dim ac-all"><span class="ac-all-said">This account's characters. <a href="characters?all&amp;tab=chars">All characters</a></span></p><div id="ov"></div></div>
     <div id="ac-bdays" role="tabpanel" hidden><p class="dim ac-all"><span class="ac-all-said">This account's characters. <a href="characters?all&amp;tab=bdays">All birthdays</a></span> <span class="bd-tz" id="bd-tz"></span></p><div id="bd"></div></div>
     <div id="ac-titles" role="tabpanel" hidden></div>
     <div id="ac-goals" role="tabpanel" hidden></div>
@@ -41,13 +43,14 @@
     </div>
     </div>
   </section>
-  <!-- the character picked by its pill, under the pills -->
+  <!-- the character picked in the bar -->
   <div class="ch-page" id="ch-view">
     <div class="ch-main">
       <div id="ch-card"></div>
       <!-- the character's tabs: its titles (titles.js), its checklist, its heroes, its storage, its builds, and Edit: its row
            to change, its note, age and readings -->
       <div class="ch-tabs" id="ch-tabs" role="tablist"></div>
+      <div id="ch-ex"></div>
       <div class="tab-fit" id="ch-panels">
       <div id="title" role="tabpanel"></div>
       <div id="ch-goalwrap" class="gl-cols" role="tabpanel" hidden><div id="ch-goals"></div><div id="ch-check"></div></div>
@@ -57,6 +60,8 @@
       <div id="ch-edit" role="tabpanel" hidden></div>
       </div>
     </div>
+  </div>
+  </div>
   </div>
 
   <footer class="site-footer"><a href="about">About</a> · <a href="thanks">Thanks</a> · <a href="contact">Contact</a> · <a href="license">License &amp; credits</a> · Code MIT · Data CC BY-NC-SA 4.0 from GuildWiki.de · Not affiliated with ArenaNet or NCSOFT</footer>

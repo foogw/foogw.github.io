@@ -22,11 +22,11 @@
   const COLS = [["acct", "Account"], ["name", "Character"], ["made", "Made in", "The campaign it was made in"],
     ...Object.keys(USER_MODES).map(m => [m, badge(m), USER_MODES[m].split(":")[0], "mode"]),
     ["bday", "Birthday", "The day it was made (UTC), as far as its age tells"],
-    ["titles", "Titles maxed", "Those Kind of a Big Deal counts", "num"],
+    ["titles", "Titles", "Titles maxed: those Kind of a Big Deal counts", "num"],
     ["checks", "Checklist", "Items done", "num"],
     ["bags", "Storage", "Belt pouch, two bags, equipment pack\nGray: can still grow\nGreen line: a Charr Bag\nFramed: maxed"],
-    ["xp", "Experience", "As last typed in", "num"],
-    ["hours", "Hours outside / played", "As last typed in, and the share outside", "num"],
+    ["xp", "Exp", "Experience, as last typed in", "num"],
+    ["hours", "Hours out / played", "Hours outside and played, as last typed in, and the share outside", "num"],
     ["goals", "Goals left", "The goals it is after and hasn't reached\nThe pages list what they still need\nPicked on its Goals tab", "num"]];
   // its bags, four icons: the belt pouch, the two bags, the equipment pack. One not held: a faint place. A pouch or bag
   // short of its runes of holding: gray (a plain bag with none: dark gray); as large as it gets: in color. A Charr Bag
@@ -58,10 +58,14 @@
   const outsidePct = c => (c.played && c.playedOutside ? 100 * c.playedOutside[0] / c.played[0] : NaN);
   // a reading typed in on the Edit tab: its amount as there (amountSaid: 12.5m, 12,345), when in the tip
   const fmtAt = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
-  const reading = (c, k) => !c[k] ? '<span class="dim" title="Not typed in yet: on its Edit tab">?</span>'
-    : `<span title="${fmtAt.format(Date.parse(c[k][1]))}">${amountSaid(c[k][0])}</span>`;
+  // (hours: a thousand or more as 6.1k)
+  const hrs = v => (v >= 1000 ? `${+(v / 1000).toFixed(1)}k` : amountSaid(v));
+  // (the campaign it was made in, short, its name on hover)
+  const CAMP_SHORT = ["", "Proph", "Factions", "NF"];
+  const reading = (c, k, said = amountSaid) => !c[k] ? '<span class="dim" title="Not typed in yet: on its Edit tab">?</span>'
+    : `<span title="${fmtAt.format(Date.parse(c[k][1]))}">${said(c[k][0])}</span>`;
   // the hours: outside / played (xx%), each ? until typed in
-  const hours = c => `${reading(c, "playedOutside")} <span class="dim">/</span> ${reading(c, "played")}${Number.isNaN(outsidePct(c)) ? "" : ` <span class="dim">(${Math.round(outsidePct(c))}%)</span>`}`;
+  const hours = c => `${reading(c, "playedOutside", hrs)} <span class="dim">/</span> ${reading(c, "played", hrs)}${Number.isNaN(outsidePct(c)) ? "" : ` <span class="dim">(${Math.round(outsidePct(c))}%)</span>`}`;
   // a birthday's colour: a gradient over the characters' known birthdays, oldest to newest
   const bdColor = (mid, lo, hi) => (Number.isNaN(mid) || hi === lo ? "" : ` style="color: color-mix(in oklab, var(--gw6) ${Math.round(100 * (mid - lo) / (hi - lo))}%, var(--gw3))"`);
   // an account's name: in the colour of its oldest character's birthday
@@ -81,7 +85,7 @@
       const edit = (tip, body) => go(c, "characters?tab=edit", tip, body), left = goalsLeft(c, o);
       const html = `<tr>${all ? `<td class="tb-acct${c.account in oldest ? "" : " dim"}"${c.account in oldest ? bdColor(oldest[c.account], bdLo, bdHi) : ""} title="${esc(accountName(acctOf(c)))}">${esc(accountName(acctOf(c)))}</td>` : ""}
         <td><a class="n" href="characters" data-go="${c.id}"><img src="${profImg(c.profession || 0)}" alt="">${esc(c.name)}</a></td>
-        <td>${made ? `<span style="color: var(${CAMP_COLOR[made]})">${esc(CAMPAIGNS[made])}</span>` : edit("Not set: pick it on its Edit tab", '<span class="dim">?</span>')}</td>${Object.keys(USER_MODES).map(m => `<td class="mode">${lit(c, m)}</td>`).join("")}
+        <td>${made ? `<span style="color: var(${CAMP_COLOR[made]})" title="${esc(CAMPAIGNS[made])}">${esc(CAMP_SHORT[made] || CAMPAIGNS[made])}</span>` : edit("Not set: pick it on its Edit tab", '<span class="dim">?</span>')}</td>${Object.keys(USER_MODES).map(m => `<td class="mode">${lit(c, m)}</td>`).join("")}
         <td${bd === "?" ? ' class="dim"' : bdColor(bdKey, bdLo, bdHi)}>${bd === "?" ? edit("Not known closely enough yet: add what /age says on its Edit tab", "?") : go(c, "characters-birthdays", "Its Birthdays row: the age, the range, when to check /age", bd)}</td>
         <td class="num">${go(c, "characters?tab=titles", `Its Titles tab (Kind of a Big Deal rank ${kbd})`, `<span class="u-gwamm" data-rank="${kbd}" style="font-weight: 600">${maxed}</span>`)}</td>
         <td class="num">${go(c, "characters?tab=goals", "Its Checklist, on its Goals tab", total ? `<span class="u-gwamm" data-rank="${Math.round(6 * done / total)}" style="font-weight: 600">${done}</span> <span class="dim">/ ${total}</span>` : '<span class="dim">–</span>')}</td>

@@ -1506,7 +1506,8 @@ button.gd-grow-box:hover, button.gd-grow-box:focus-visible { background: var(--p
 .u-gender { margin-left: 8px; padding: 2px 8px; min-width: 66px; text-align: center; font: inherit; font-size: 12px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; white-space: nowrap; }  /* (as wide as "He / She", so what follows lines up) */
 .u-gender.unset { color: var(--muted); }
 .u-gender:hover { border-color: var(--accent); }
-tr[data-id] .u-move { margin-right: 14px; }  /* (a character row: the arrows, then Hide and Delete) */
+tr[data-id] .u-move { margin-right: 14px; }  /* (a character row: the arrows, then Delete) */
+.ae .u-move { margin-right: 10px; }  /* (an account's Order line: the arrows, then its place) */
 /* (on the Edit tab, only its profession and name dimmed: Made in and Retired there still look as usable as they are) */
 /* (the Edit tab's row carries more than the old list's: it wraps rather than running off the panel) */
 #ch-edit .u-chars td:first-child { white-space: normal; width: auto; padding-right: 10px; }
@@ -1577,15 +1578,45 @@ tr[data-id] .u-move { margin-right: 14px; }  /* (a character row: the arrows, th
 .u-status.ok { color: var(--loc-exp); }
 
 /* My Characters: the characters to pick from at the left, the one picked at the right */
-.ch-page { margin-top: 14px; }
+.ch-page { margin-top: 0; }
+/* My data: the left bar (the accounts, then the picked one's characters) and what the two picks show beside it */
+.my-page { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 14px; } .my-page[hidden] { display: none; }
+.my-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; display: grid; gap: 12px; }
+.my-box { padding: 10px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.my-list { list-style: none; margin: 0; padding: 0; }
+.my-item { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 7px; width: 100%; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.my-item:hover, .my-item:focus-visible { background: var(--panel-2); }
+.my-item.cur { background: color-mix(in srgb, var(--accent) 18%, transparent); font-weight: 600; }
+.my-item > img { width: 18px; height: 18px; flex: none; }
+.my-iname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.my-row { display: flex; align-items: center; border-radius: 6px; } .my-row .my-item { flex: 1; min-width: 0; width: auto; }
+.my-row.cur { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.my-row.my-back, .my-all.my-back { background: color-mix(in srgb, var(--accent) 7%, transparent); } .my-back .my-item, .my-all.my-back { font-weight: 400; }  /* (a character shows: its account's pick steps back) */ .my-row .my-item.cur { background: none; }
+.my-row .ch-coins { padding: 1px 3px; margin-right: 3px; } .my-row .ch-coins img { width: 14px; height: 14px; } .my-row .ch-coins-got { left: auto; right: -1px; transform: none; }
+.my-all { padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-weight: 600; }
+.my-all.cur { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
+.my-sub { display: flex; align-items: center; justify-content: space-between; padding: 8px 6px 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.ao-add { margin: 14px 0 0; }
+.my-add { color: var(--muted); font-size: 13px; } .my-add:hover { color: var(--text); }
+.my-box > .my-sub:first-of-type { padding-top: 0; }
+.my-selrow { display: none; }
+@media (max-width: 800px) {
+  .my-page { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .my-side { position: static; max-height: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .my-box { padding: 6px; min-width: 0; } .my-list, .my-sub, .my-all { display: none; }
+  .my-selrow { display: flex; align-items: center; gap: 4px; }
+  .my-sel { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+}
 .ch-mode { width: 16px; height: 16px; vertical-align: -3px; }
 img.ch-mel, .gchar img.ch-mel, .todo-card img.ch-mel, .c-pill img.ch-mel { width: 14px; height: 14px; border-radius: 0; vertical-align: -2px; margin-left: 2px; }  /* (the modes after a character's name, common.js nameIcons) */
 img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from the first as the first from the name: the pictures have clear sides) */
 .u-n { color: var(--muted); font-variant-numeric: tabular-nums; }
 .ch-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
-.ch-prof { width: 48px; height: 48px; flex: none; }
-.ch-who h2 { margin: 0 0 2px; font-size: 24px; }
-.ch-who .dim { min-height: 1.5em; }  /* (kept, empty, when there is nothing to say: the card stays the same height) */
+.ch-prof { width: 32px; height: 32px; flex: none; }
+.ch-who { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; min-width: 0; }  /* (its name, then the rest on the same line, as an account's heading) */
+.ch-who h2 { margin: 0; font-size: 24px; }
+.hd-note { flex: 1; min-width: 160px; font: inherit; font-style: italic; color: var(--text); background: none; border: 1px solid transparent; border-radius: 6px; padding: 3px 6px; margin: -4px -6px -4px -7px; }
+.hd-note::placeholder { color: var(--muted); opacity: .6; } .hd-note:hover { border-color: var(--line); } .hd-note:focus { border-color: var(--accent); outline: none; background: var(--bg); }  /* (a character's or an account's own note, in its header: apart from the facts before it) */
 .ch-says { color: var(--muted); }
 .ch-hint { margin: 10px 0 0; padding: 8px 12px; border: 1px solid var(--accent); border-radius: 8px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .ch-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 10px 0 0; }
@@ -1644,8 +1675,8 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .hat-yes { color: var(--loc-exp); font-weight: 700; }
 /* the Accounts view: the accounts' table (a row an account, the picked one marked), New account under it, the picked
    one's name, its tabs */
-.ac-view[hidden] { display: none; } .ac-view { margin-top: 14px; } .ao-wrap { overflow-x: auto; }
-.ao-table { border-collapse: collapse; font-size: 14px; } .ao-table th, .ao-table td { padding: 7px 14px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; vertical-align: middle; }
+.ac-view[hidden] { display: none; } .ac-view { margin-top: 0; } .ao-wrap { overflow-x: auto; }
+.ao-table { border-collapse: collapse; font-size: 14px; } .ao-table th, .ao-table td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; vertical-align: middle; }
 .ao-table thead th { font-size: 12px; font-weight: 600; color: var(--muted); } .ao-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .ao-table tbody tr { cursor: pointer; } .ao-table tbody tr:hover { background: var(--panel-2); }
 .ao-table tbody tr.cur { background: color-mix(in srgb, var(--accent) 14%, transparent); }
@@ -1653,15 +1684,12 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ao-table .ao-c, .ao-table thead th:nth-child(n+8) { text-align: center; } .ao-ask { color: var(--todo); margin-left: 2px; }
 .ao-inf img { width: 24px; height: 24px; vertical-align: middle; margin-right: 2px; } .ao-inf img.off { filter: grayscale(1); opacity: .16; }
 /* the table's last row, all the accounts: New account at its end */
-.ao-table .ao-sum th, .ao-table .ao-sum td { border-top: 2px solid var(--line); border-bottom: 0; } .ao-table .ao-new { text-align: right; }
+.ao-table .ao-sum th, .ao-table .ao-sum td { border-top: 2px solid var(--line); border-bottom: 0; } .ao-table tr.ao-sum { cursor: default; } .ao-table tbody tr.ao-sum:hover { background: none; }
 /* the pills under it: the account, then its characters; the picked one's view under them, the Characters view's without its list */
-.ac-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 16px 0 0; }
-.ac-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 6px; font: inherit; font-size: 13px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; white-space: nowrap; }
-.ac-pill img { width: 16px; height: 16px; } .ac-pill img.ch-mel { width: 14px; height: 14px; }
-.ac-pill:hover { border-color: var(--accent); } .ac-pill.cur { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
-.ac-pill-acct { padding-left: 10px; font-weight: 600; } .ac-pill-br { flex-basis: 100%; height: 0; }
 .ac-is-all .ac-all-said { display: none; } .ch-tabs[hidden] { display: none; }
-.ac-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 26px 0 0; } .ac-head h2 { margin: 0; font-size: 24px; }
+.ac-head { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 4px 14px; margin: 0; padding: 14px 16px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }  /* (a box as tall as a character's card, so the tabs under either stay put) */
+.ac-head-over { margin-bottom: 14px; }
+#ch-ex .ch-hint { margin: 0 0 12px; } .ac-head h2 { margin: 0; font-size: 24px; }
 .ac-chest { margin: 12px 0 0; font-size: 13px; }
 /* an account's Edit tab: a line a thing, its label at the left */
 .ae-table { margin-top: 0; } .u-chars.ae-table tr.u-acct td { padding: 0; border: 0; }
@@ -1719,7 +1747,7 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ch-about-try .u-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
 @media (max-width: 800px) {
   .pg-tabs a { padding: 8px 10px; font-size: 15px; }  /* (five tabs across a phone) */
-  .ch-tabs button { padding: 8px 9px; }
+  .ch-tabs button { padding: 8px 9px; } .ch-tabs { flex-wrap: wrap; overflow-x: visible; }
   .ch-card { flex-wrap: wrap; }
 }
 /* Titles: My titles */
@@ -1777,12 +1805,11 @@ button.link.my-group:hover { color: var(--text); text-decoration: none; }
 .ch-plus:hover, .ch-plus:focus-visible { color: var(--text); background: var(--panel-2); }
 .ch-coins { flex: none; display: inline-flex; gap: 1px; padding: 1px 4px; background: none; border: 1px solid transparent; border-radius: 999px; cursor: pointer; }
 .ch-coins img { width: 18px; height: 18px; display: block; }
-.ch-coins.none img { opacity: .3; filter: grayscale(1); }
-.ch-coins.full { border-color: var(--accent); }
-.ch-coins:hover { border-color: var(--accent); }
+.ch-coins img.off { opacity: .25; filter: grayscale(1); }  /* (a coin not there yet: dark) */
+.ch-coins:not(.full) img:not(.off) { opacity: .75; }  /* (one or two waiting: a little dimmer than all three; no outline) */
 /* (with coins waiting, under the pointer or the focus: "Got them" over the coins, as wide as it needs, held to act: a fill
    creeps across it meanwhile) */
-.ch-coins { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; } .ch-coins.none { cursor: default; } .ch-coins.none:hover { border-color: transparent; }
+.ch-coins { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; } .ch-coins.none { cursor: default; }
 .ch-coins-got { display: none; position: absolute; top: -1px; bottom: -1px; left: 50%; transform: translateX(-50%); min-width: calc(100% + 2px); box-sizing: border-box; padding: 0 9px; align-items: center; justify-content: center;
   white-space: nowrap; font: inherit; font-size: 12px; font-weight: 600; color: var(--text); background: var(--panel-2); border: 1px solid var(--accent); border-radius: 999px; overflow: hidden; z-index: 1; }
 .ch-coins:hover .ch-coins-got, .ch-coins:focus-visible .ch-coins-got, .ch-coins.holding .ch-coins-got { display: flex; }
@@ -2022,8 +2049,8 @@ a.rep.now::after { content: "⚡"; }
 /* the All character stats table (its page, and an account's Character stats tab) */
 .ov-wrap { overflow-x: auto; }
 .ov { width: 100%; border-collapse: collapse; font-size: 14px; }
-.ov th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.ov td { padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+.ov th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ov td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
 .ov .num { text-align: right; font-variant-numeric: tabular-nums; }
 .ov .dim { color: var(--muted); }
 .ov .n { font-weight: 600; display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
@@ -2031,10 +2058,10 @@ a.rep.now::after { content: "⚡"; }
 .ov .n img { width: 20px; height: 20px; }
 .ov th button { all: unset; cursor: pointer; }
 .ov th .ch-mode { vertical-align: -4px; }
-.ov .mode { padding-right: 2px; width: 1%; }  /* (the three badge columns as narrow as their badges, one group) */
+.ov .mode { padding-right: 0; width: 1%; }  /* (the three badge columns as narrow as their badges, one group) */
 .ov td.mode .ch-mode { display: inline-block; }  /* (an empty place keeps the badge's width) */
-.ov th.mode .sort-ar { width: 8px; }  /* (the arrow's room kept beside the badge, just as wide as the arrow) */
-.ov td.mode + td:not(.mode), .ov th.mode + th:not(.mode) { padding-left: 24px; }  /* (the gap back, after the group) */
+.ov th.mode { position: relative; } .ov th.mode .sort-ar { position: absolute; top: 0; left: 4px; font-size: 8px; }  /* (the arrow over the badge: no room kept for it, the badges close) */
+.ov td.mode + td:not(.mode), .ov th.mode + th:not(.mode) { padding-left: 14px; }  /* (the gap back, after the group) */
 /* a cell linking to a page of the character: looks as it did, the pointer and a tip tell */
 .ov a.ov-go { color: inherit; text-decoration: none; cursor: pointer; }
 .ov th button:hover { color: var(--text); }
@@ -2051,8 +2078,8 @@ a.rep.now::after { content: "⚡"; }
 .ov-modes .ch-mode { display: block; vertical-align: 0; }
 /* the All birthdays table (its page, and an account's Birthdays tab) */
 .xp-bd { width: 100%; border-collapse: collapse; font-size: 14px; }
-.xp-bd th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.xp-bd td { padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+.xp-bd th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.xp-bd td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
 .xp-bd .n { font-weight: 600; display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
 .xp-bd a.n:hover { color: var(--accent); }
 .xp-bd .n img { width: 20px; height: 20px; }
@@ -2064,13 +2091,13 @@ a.rep.now::after { content: "⚡"; }
 .xp-bd .why { font-size: 12px; color: var(--muted); }
 .xp-bd .bd-tag-ask { color: var(--todo); font-weight: 600; }
 .xp-bd .bd-tag-early { color: var(--muted); }
-.xp-bd .chk { width: 340px; }
+.xp-bd .chk { width: 280px; }
 /* (room for two readings and Undo, so setting one leaves the columns where they were; the span holds it on a narrow window too) */
-.xp-bd .bd-says { width: 300px; }
-.xp-bd .bd-says span { display: inline-block; min-width: 286px; }
+.xp-bd .bd-says { width: 244px; }
+.xp-bd .bd-says span { display: inline-block; min-width: 230px; }
 .xp-bd td[data-f="check"] { font-variant-numeric: tabular-nums; }
 /* (room for a day and time in UTC, the longest it says, so flipping the times leaves the columns where they were) */
-.xp-bd td[data-f="created"] { min-width: 185px; font-variant-numeric: tabular-nums; }
+.xp-bd td[data-f="created"] { min-width: 130px; font-variant-numeric: tabular-nums; }
 .bd-tz { font-size: 14px; } .bd-tz a { cursor: pointer; }  /* (which time the page is in, and the link to flip it: as on Yearly Events) */
 /* when it was made: the better known, the brighter */
 .xp-bd .bd-made-0 { opacity: 0.25; } .xp-bd .bd-made-1 { opacity: 0.4; } .xp-bd .bd-made-2 { opacity: 0.58; }
@@ -2084,9 +2111,9 @@ a.rep.now::after { content: "⚡"; }
 .ov tbody tr, .xp-bd tbody tr { height: 38px; }
 .xp-bd .u-btn { padding: 2px 8px; font-size: 13px; line-height: 16px; } .xp-bd .age-known { padding: 2px 0; line-height: 16px; } .xp-bd .age-box { padding: 1px 6px; font-size: 13px; line-height: 16px; height: 22px; box-sizing: border-box; }
 /* (and their Account column as wide as each other, a long name cut short, so the Character columns line up too) */
-.ov .tb-acct, .xp-bd .tb-acct { width: 170px; min-width: 170px; max-width: 170px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
+.ov .tb-acct, .xp-bd .tb-acct { width: 96px; min-width: 96px; max-width: 96px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
 /* (and the Character column after it, or first: as wide in both, so the two tables switch without a shift) */
-.ov tr > .tb-acct + *, .xp-bd tr > .tb-acct + *, .ov tr > :first-child:not(.tb-acct), .xp-bd tr > :first-child:not(.tb-acct) { width: 200px; min-width: 200px; max-width: 200px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
+.ov tr > .tb-acct + *, .xp-bd tr > .tb-acct + *, .ov tr > :first-child:not(.tb-acct), .xp-bd tr > :first-child:not(.tb-acct) { width: 180px; min-width: 180px; max-width: 180px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
 /* (the line over them: as tall with nothing to say, all the accounts' tables, as with) */
 .ac-all { min-height: 20px; }
 

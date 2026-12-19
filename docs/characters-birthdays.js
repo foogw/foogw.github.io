@@ -178,6 +178,8 @@
   zoneSaid();
   render();
   globalThis.bdDraw = render;
+  // (asked from outside, the accounts' table's birthdays to check: sorted by a column, at the next draw)
+  globalThis.bdSortBy = k => { sortBy = k; sortDir = 1; prev = order || []; order = null; };
   addEventListener("userchange", render);
   setInterval(tick, 1000);
 }
