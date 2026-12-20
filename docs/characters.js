@@ -794,7 +794,10 @@ function drawAccounts(o, cur) {
   const tabs = ATABS.filter(x => (over ? x[0] === "accts" : a ? x[0] !== "accts" : ["chars", "bdays"].includes(x[0]))), at = tabs.some(x => x[0] === atab) ? atab : tabs[0][0];
   // (All, a tab picked that it lacks: its Characters, which is then the tab kept)
   if (!over && !charOn && at !== atab) setAtab(at);
+  // (the characters' box scrolls on its own when it is long: where it was, kept over the redraw)
+  const sideAt = $("my-side").querySelector(".my-box:last-child")?.scrollTop || 0;
   $("my-side").innerHTML = sideHTML(o, a, cur, charOn);
+  if (sideAt) { const box = $("my-side").querySelector(".my-box:last-child"); if (box) box.scrollTop = sideAt; }
   sideFit();
   // (a name cut short by the bar's width: whole in a tooltip, at once)
   for (const el of $("my-side").querySelectorAll("[data-cut]")) if (el.scrollWidth > el.clientWidth) el.dataset.tip = el.dataset.cut;
