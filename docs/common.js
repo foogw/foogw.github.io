@@ -366,16 +366,19 @@ const isTickedDungeon = id => USER_ALL_V3.dungeons.includes(+id);
    Nothing when no character has a goal that needs it. need(kind, id) gives the rows, [character, what]. */
 function need(kind, id) {
   const cs = goalChars(); if (!cs?.length) return [];
-  // (a bonus week: the titles it doubles that a character's goals are after; its account's too, said of a character
-  // that still has goals to reach, not of one with none left: it is after nothing)
-  if (kind === "bonus") { const o = User.data(); return cs.filter(c => typeof goalsLeft === "function" && goalsLeft(c, o).length).map(c => [c, bonusNeeds(id, c, o).map(x => x.replace(/^.* hasn't maxed the /, "").replace(/ titles?$/, "")).join("; ")]).filter(([, x]) => x); }
+  // (a bonus week: the titles it doubles that a character's goals are after; and, first, the accounts whose own goals
+  // are after one of its account titles: a row for the account, not for each of its characters)
+  if (kind === "bonus") { const o = User.data(); if (typeof goalsLeft !== "function") return [];
+    return [...o.accounts.map(a => [{ name: accountName(a), acctRow: true }, bonusAcctNeeds(id, a).join("; ")]),
+      ...cs.map(c => [c, bonusNeeds(id, c, o).map(x => x.replace(/^.* hasn't maxed the /, "").replace(/ titles?$/, "")).join("; ")])].filter(([, x]) => x); }
   // (a need said short: "NM, HM" for a mission or dungeon; vanquish and elite needs have no words, " ")
   return cs.map(c => [c, NEEDS[kind](c, id)]).filter(([, x]) => x).map(([c, x]) => [c, x.trim()]);
 }
 // the hover card's rows: each character with its profession and what it still needs, kept on the link (data-todo); its
 // account's name too, the rows grouped under it (with more than one account); and the modes shown after its name
 const acctOf = c => { const o = User.broken() ? null : User.data(); return o && o.accounts.length > 1 ? accountName(o.accounts.find(a => a.id === c.account) || { id: c.account }) : ""; };
-const todoRows = rows => esc(JSON.stringify(rows.map(([c, x]) => [c.name, c.profession || 0, x, acctOf(c), nameModes(c)])));
+// (an account's own row, a bonus week's: its name alone, no profession, under no account)
+const todoRows = rows => esc(JSON.stringify(rows.map(([c, x]) => (c.acctRow ? [c.name, null, x, "", []] : [c.name, c.profession || 0, x, acctOf(c), nameModes(c)]))));
 // a link, styled as a thing to do when any character's goals need it (the picked character or another: one green), with the
 // card naming them on hover
 const todoClass = () => "todo";
@@ -446,16 +449,23 @@ const noteLi = n => `<li>${n}</li>`;
 // (titleKept, mytitles.js)
 const BONUS_TITLES = { 2: [17, 20], 5: [38, 39, 40, 41], 8: [6] };
 const andList = xs => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
-// an account as a sentence names it: Account "Main" (one with no name of its own: Account 2)
-const acctSaid = (o, c) => { const a = o.accounts.find(x => x.id === c.account); return a?.name ? `Account "${a.name}"` : `Account ${c.account}`; };
-// (only the character's titles, or only its account's, when scope says so; several bonuses at once, as a list of ids)
-function bonusNeeds(id, c, o, scope = null) {
+// (the character's own titles, while a goal of its is after them; several bonuses at once, as a list of ids)
+function bonusNeeds(id, c, o) {
   if (typeof titleKept !== "function") return [];
-  // (a character's own title: only while a goal of its is after it; an account's: as ever, accounts have no goals)
-  const left = [id].flat().flatMap(b => BONUS_TITLES[b] || []).map(t => TITLES[t]).filter(t => t && (!scope || t.scope === scope) && titleKept(t, c, o) < titleMax(t)
-    && (t.scope !== "character" || goalsLeft(c, o).some(g => (g.titles || []).includes(t.id))));
-  const say = (ts, who) => ts.length && `${who} hasn't maxed the ${andList(ts.map(t => t.own_name || t.name))} title${ts.length > 1 ? "s" : ""}`;
-  return [say(left.filter(t => t.scope === "character"), c.name), say(left.filter(t => t.scope === "account"), acctSaid(o, c))].filter(Boolean);
+  const left = [id].flat().flatMap(b => BONUS_TITLES[b] || []).map(t => TITLES[t]).filter(t => t && t.scope === "character" && titleKept(t, c, o) < titleMax(t)
+    && goalsLeft(c, o).some(g => (g.titles || []).includes(t.id)));
+  return left.length ? [`${c.name} hasn't maxed the ${andList(left.map(t => t.own_name || t.name))} title${left.length > 1 ? "s" : ""}`] : [];
+}
+// (an account's: the titles of the bonus that a goal it has picked (ACCT_GOALS) is still after. A goal after one of a
+// pair, Kurzick or Luxon: while neither is maxed, the side it is further along on, with its rank; even: the bonus's own)
+function bonusAcctNeeds(id, a) {
+  if (typeof titleMax !== "function") return [];
+  const ts = [id].flat().flatMap(b => BONUS_TITLES[b] || []), rank = t => a.titles?.[t] || 0, maxed = t => rank(t) >= titleMax(TITLES[t]), said = t => TITLES[t].own_name || TITLES[t].name;
+  return ACCT_GOALS.filter(g => (a.goals || []).includes(g.id)).flatMap(g => {
+    const own = (g.titles || []).filter(t => ts.includes(t) && TITLES[t]?.scope === "account" && !maxed(t)).map(said);
+    if (!g.any?.some(t => ts.includes(t)) || g.any.some(maxed)) return own;
+    const best = [...g.any].sort((x, y) => rank(y) - rank(x) || ts.includes(y) - ts.includes(x))[0];
+    return [...own, `${said(best)}: rank ${rank(best)} of ${titleMax(TITLES[best])}`]; });
 }
 // a character as a pill linking to Characters (with it picked: data-go, handled below), a note inside it
 // a character's name for a page, with the icons of the modes it plays by after it (pre-Searing, Melandru's Accord, Dhuum's Covenant)
