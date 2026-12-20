@@ -1211,9 +1211,9 @@ const gearOf = c => { const w = ANNI_WEAPONS[c.profession];
     return [["headgear", "Collector headgear", "img/gear/headgear.png", "The headpiece a pre-Searing collector trades for."],
       ["vigor", "Rune of Vigor", "img/gear/rune-all-minor.png", "A Rune of Vigor on its armor."],
       ["runes", "Profession runes", `img/gear/rune-${PRE_GEAR_RUNE[c.profession] || "all"}-minor.png`, runes.length ? `A minor rune of each attribute: ${runes.join(", ")}.` : "A minor rune of each of its profession's attributes."]]; }
-  return [["stone", "Legionnaire Summoning Crystal", "img/gear/legionnaire-summoning-crystal.png", "Never used up. Fylinn, Sworn to Winds gives it for the four Proofs during Wayfarer's Reverie."],
+  return [["infused", "Infused armor set", "img/gear/mursaat-token.png", "All five pieces infused by a Seer against Spectral Agony, for a Spectral Essence each time."],
     ["anni", w ? `Anniversary ${w[1]} "${w[0]}"` : "Anniversary weapon", `img/gear/${w ? w[3] : "guardian-spear"}.png`, `Asks 9 ${w ? w[2] : "of the primary attribute"}. 5 Proofs of Legend at the Ancient Anniversary Weaponsmith in Embark Beach.`],
-    ["infused", "Infused armor set", "img/gear/mursaat-token.png", "All five pieces infused by a Seer against Spectral Agony, for a Spectral Essence each time."]]; };
+    ["stone", "Legionnaire Summoning Crystal", "img/gear/legionnaire-summoning-crystal.png", "Never used up. Fylinn, Sworn to Winds gives it for the four Proofs during Wayfarer's Reverie."]]; };
 const gearHad = c => { const had = c.checks || []; return gearOf(c).map(g => g[0]).filter(k => had.includes(k)); };
 // a character's readings typed in on its Edit tab, each kept with when: [amount, time]
 const USER_READINGS = ["xp", "played", "playedOutside"];

@@ -24,7 +24,7 @@
     ...Object.keys(USER_MODES).map(m => [m, badge(m), USER_MODES[m].split(":")[0], "mode"]),
     ["titles", "Titles", "Titles maxed: those Kind of a Big Deal counts", "num"],
     ["bags", "Storage", "Belt pouch, two bags, equipment pack\nGray: can still grow\nGreen line: a Charr Bag\nFramed: maxed", "ov-bagcol"],
-    ["gear", "Gear", "Legionnaire Summoning Crystal, anniversary weapon, infused armor set\nPre-Searing: collector headgear, Rune of Vigor, profession runes\nIn colour: had\nFramed: all three"],
+    ["gear", "Gear", "Infused armor set, anniversary weapon, Legionnaire Summoning Crystal\nPre-Searing: collector headgear, Rune of Vigor, profession runes\nIn colour: had\nFramed: all three"],
     ["checks", "Checklist", "Items done", "num"],
     ["xp", "Exp", "Experience, as last typed in", "num"],
     ["hours", "Hours", "Hours outside and played, as last typed in, and the share outside", "num"]];
