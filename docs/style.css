@@ -1685,7 +1685,7 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 /* a character's Gear tab: three things to tick, a row each, then its free lines; and the three in the characters' lists */
 .gear-list { display: flex; flex-direction: column; gap: 6px; max-width: 860px; }
 .gear-one { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; }
-.gear-one:hover { border-color: var(--accent); } .gear-one img { width: 40px; height: 40px; object-fit: contain; border-radius: 6px; filter: grayscale(1); opacity: .45; }
+.gear-one:hover { border-color: var(--accent); } .gear-one img { width: 40px; height: 40px; object-fit: contain; border-radius: 6px; filter: grayscale(1); opacity: .22; }
 .gear-one.got { border-color: color-mix(in srgb, var(--loc-exp) 55%, var(--line)); background: color-mix(in srgb, var(--loc-exp) 12%, var(--panel)); } .gear-one.got img { filter: none; opacity: 1; }
 .gear-how { margin-top: 2px; font-size: 13px; color: var(--muted); }
 .gear-tick { flex: none; width: 20px; height: 20px; padding: 0; display: grid; place-items: center; border: 1px solid var(--muted); border-radius: 4px; background: var(--bg); color: var(--loc-exp); font-weight: 700; font-size: 13px; cursor: pointer; }
@@ -1693,7 +1693,7 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .gear-note { display: block; max-width: 860px; margin-top: 16px; font-size: 14px; color: var(--muted); } .gear-note .dim { margin-left: 6px; font-size: 12px; }
 .gear-note textarea { display: block; width: 100%; margin-top: 6px; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; resize: vertical; }
 .ov-gearset { display: inline-flex; gap: 2px; vertical-align: middle; padding: 2px 3px; margin: -3px 0; border: 1px solid transparent; border-radius: 7px; }
-.ov-gear img { width: 20px; height: 20px; object-fit: contain; border-radius: 3px; } .ov-gear img.off { filter: grayscale(1); opacity: .28; }
+.ov-gear img { width: 20px; height: 20px; object-fit: contain; border-radius: 3px; } .ov-gear img.off { filter: grayscale(1); opacity: .1; }
 /* the Pets tab: a guide to tick: how it works, then a section a way of having them, in its own colour, a card a pet */
 .pet-intro { margin: 0 0 18px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 14px; }
 .pet-intro ol { margin: 6px 0 0; padding-left: 22px; } .pet-intro li { margin: 3px 0; }
