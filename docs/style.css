@@ -1683,16 +1683,17 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .hat-n { display: inline-block; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; } .hat-g .dim { font-variant-numeric: tabular-nums; }
 .hat-yes { color: var(--loc-exp); font-weight: 700; }
 /* a character's Gear tab: three things to tick, a row each, then its free lines; and the three in the characters' lists */
-.gear-list { display: flex; flex-direction: column; gap: 6px; max-width: 760px; }
+.gear-list { display: flex; flex-direction: column; gap: 6px; max-width: 860px; }
 .gear-one { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; }
-.gear-one:hover { border-color: var(--accent); } .gear-one img { width: 40px; height: 40px; border-radius: 6px; filter: grayscale(1); opacity: .45; }
+.gear-one:hover { border-color: var(--accent); } .gear-one img { width: 40px; height: 40px; object-fit: contain; border-radius: 6px; filter: grayscale(1); opacity: .45; }
 .gear-one.got { border-color: color-mix(in srgb, var(--loc-exp) 55%, var(--line)); background: color-mix(in srgb, var(--loc-exp) 12%, var(--panel)); } .gear-one.got img { filter: none; opacity: 1; }
 .gear-how { margin-top: 2px; font-size: 13px; color: var(--muted); }
 .gear-tick { flex: none; width: 20px; height: 20px; padding: 0; display: grid; place-items: center; border: 1px solid var(--muted); border-radius: 4px; background: var(--bg); color: var(--loc-exp); font-weight: 700; font-size: 13px; cursor: pointer; }
 .gear-one.got .gear-tick { border-color: var(--loc-exp); }
-.gear-note { display: block; max-width: 760px; margin-top: 16px; font-size: 14px; color: var(--muted); } .gear-note .dim { margin-left: 6px; font-size: 12px; }
+.gear-note { display: block; max-width: 860px; margin-top: 16px; font-size: 14px; color: var(--muted); } .gear-note .dim { margin-left: 6px; font-size: 12px; }
 .gear-note textarea { display: block; width: 100%; margin-top: 6px; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; resize: vertical; }
-.ov-gear img { width: 22px; height: 22px; margin-right: 2px; border-radius: 3px; vertical-align: middle; } .ov-gear img.off { filter: grayscale(1); opacity: .28; }
+.ov-gearset { display: inline-flex; gap: 2px; vertical-align: middle; padding: 2px 3px; margin: -3px 0; border: 1px solid transparent; border-radius: 7px; }
+.ov-gear img { width: 20px; height: 20px; object-fit: contain; border-radius: 3px; } .ov-gear img.off { filter: grayscale(1); opacity: .28; }
 /* the Pets tab: a guide to tick: how it works, then a section a way of having them, in its own colour, a card a pet */
 .pet-intro { margin: 0 0 18px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 14px; }
 .pet-intro ol { margin: 6px 0 0; padding-left: 22px; } .pet-intro li { margin: 3px 0; }
@@ -2122,8 +2123,8 @@ a.rep.now::after { content: "⚡"; }
 /* the All character stats table (its page, and an account's Character stats tab) */
 .ov-wrap { overflow-x: auto; }
 .ov { width: 100%; border-collapse: collapse; font-size: 14px; }
-.ov th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.ov td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+.ov th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ov td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
 .ov .num { text-align: right; font-variant-numeric: tabular-nums; }
 .ov .dim { color: var(--muted); }
 .ov .n { font-weight: 600; display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
@@ -2139,7 +2140,8 @@ a.rep.now::after { content: "⚡"; }
 .ov a.ov-go { color: inherit; text-decoration: none; cursor: pointer; }
 .ov th button:hover { color: var(--text); }
 .ov-bags { display: inline-flex; gap: 3px; vertical-align: middle; padding: 2px 3px; margin: -3px 0; border: 1px solid transparent; border-radius: 7px; }  /* (the frame takes no height from the row) */
-.ov-bags-max { border-color: color-mix(in srgb, var(--accent) 28%, transparent); background: color-mix(in srgb, var(--accent) 4%, transparent); }
+/* (all it can have, the storage and the gear alike: a faint frame, no colour) */
+.ov-bags-max, .ov-gearset-max { border-color: color-mix(in srgb, var(--text) 30%, transparent); }
 .ov-bag { display: block; width: 24px; height: 24px; }
 .ov-bag img { display: block; width: 24px; height: 24px; }
 .ov-bag:first-child { margin-right: -2px; }  /* (the pouch's picture has more air to its right) */
@@ -2188,7 +2190,7 @@ a.rep.now::after { content: "⚡"; }
 .ov tbody tr, .xp-bd tbody tr { height: 38px; }
 .xp-bd .u-btn { padding: 2px 8px; font-size: 13px; line-height: 16px; } .xp-bd .age-known { padding: 2px 0; line-height: 16px; } .xp-bd .age-box { padding: 1px 6px; font-size: 13px; line-height: 16px; height: 22px; box-sizing: border-box; }
 /* (and their account column, its number, as wide as each other, so the Character columns line up too) */
-.ov .tb-acct, .xp-bd .tb-acct { width: 40px; min-width: 40px; max-width: 40px; font-variant-numeric: tabular-nums; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
+.ov .tb-acct, .xp-bd .tb-acct { width: 32px; min-width: 32px; max-width: 32px; font-variant-numeric: tabular-nums; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
 /* (and the Character column after it, or first: as wide in both, so the two tables switch without a shift) */
 .ov tr > .tb-acct + *, .xp-bd tr > .tb-acct + *, .ov tr > :first-child:not(.tb-acct), .xp-bd tr > :first-child:not(.tb-acct) { width: 180px; min-width: 180px; max-width: 180px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
 /* (the line over them: as tall with nothing to say, all the accounts' tables, as with) */

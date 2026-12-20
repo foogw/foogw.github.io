@@ -108,11 +108,16 @@ const STORAGE_ITEM = { id: "storage", name: "Storage maxed", mark: false, known:
   how: c => { const [inv, eq] = storageSlots(c), [i, e] = storageMost(c);
     return storageMaxed(c) ? `${i} inventory slots and ${e} equipment slots, as set on the Storage tab`
       : `${inv} of ${i} inventory slots, ${eq} of ${e} equipment slots, as set on the <a href="characters?tab=storage">Storage tab</a>`; } };
+// (its gear: the three of its Gear tab, a pre-Searing character's being its own; a fact once all are ticked there)
+const GEAR_ITEM = { id: "gear", name: "Gear", mark: false, known: c => gearHad(c).length === gearOf(c).length,
+    how: c => { const had = gearHad(c), left = gearOf(c).filter(g => !had.includes(g[0])).map(g => g[1]);
+      return left.length ? `still to get: ${left.join(", ")}, as ticked on the <a href="characters?tab=gear">Gear tab</a>` : "all three, as ticked on the Gear tab"; } };
 const CHECKLIST = [
   // (the two attribute quests of the campaign it was made in; none named while that isn't set)
   { id: "attr", name: "200 attribute points", mark: true, how: c => { const m = madeIn(c), q = ATTR_QUESTS[m]; return q ? `both ${CAMPAIGNS[m]} attribute quests, ${LINK.quest(q[0])} and ${LINK.quest(q[1])}` : "both attribute quests of its campaign"; } },
   // (what the character itself has: its attribute points, then its storage; then where it can travel: the ports, the outposts)
   STORAGE_ITEM,
+  GEAR_ITEM,
   // (the three port towns, one a campaign: a character past them can sail anywhere)
   { id: "ports", name: "All port towns unlocked", mark: true, how: () => `${LINK.area(55)}, ${LINK.area(194)} and ${LINK.area(449, "Kamadan")}` },
   { id: "outposts", name: "All outposts", mark: true, how: () => "every outpost visited (every map travel unlocked)" },
@@ -141,9 +146,9 @@ const CHECKLIST = [
     how: c => { const left = USER_ALL_V3.heroes.filter(h => !(c.heroes || []).includes(h) && !(eotnLocked(c) && heroNeedsEotn(HEROES[h])));
       return left.length ? `still to recruit: ${left.slice(0, 3).map(h => LINK.hero(h)).join(", ")}${left.length > 3 ? ` and <a href="characters?tab=heroes">${left.length - 3} more</a>` : ""}` : "every hero, as ticked on the Heroes tab"; } },
 ];
-// a pre-Searing character's own list, marked by hand but for its storage: the collector headgear, the Rune of
-// Vigor and the minor runes of its primary profession, every attribute's (PRE_RUNES, by profession: 1 Warrior, 2 Ranger,
-// 3 Monk, 4 Necromancer, 5 Mesmer, 6 Elementalist), one item, how saying which
+// a pre-Searing character's own list, marked by hand but for its storage and its gear (its Gear tab's three: the
+// collector headgear, the Rune of Vigor and the minor runes of its primary profession, every attribute's: PRE_RUNES,
+// by profession: 1 Warrior, 2 Ranger, 3 Monk, 4 Necromancer, 5 Mesmer, 6 Elementalist)
 const PRE_RUNES = { 1: ["Strength", "Axe Mastery", "Hammer Mastery", "Swordsmanship", "Tactics", "Absorption"], 2: ["Expertise", "Beast Mastery", "Marksmanship", "Wilderness Survival"],
   3: ["Divine Favor", "Healing Prayers", "Smiting Prayers", "Protection Prayers"], 4: ["Soul Reaping", "Blood Magic", "Curses", "Death Magic"],
   5: ["Fast Casting", "Domination Magic", "Illusion Magic", "Inspiration Magic"], 6: ["Energy Storage", "Air Magic", "Earth Magic", "Fire Magic", "Water Magic"] };
@@ -153,8 +158,7 @@ const PRE_CHECKLIST = [
   STORAGE_ITEM,
   // (Devona: the mark is the hero's tick, as on the Heroes tab)
   { id: "devona", name: "Devona recruited", hero: 38 },
-  { id: "headgear", name: "Collector headgear" },
-  { id: "vigor", name: "Rune of Vigor" }, { id: "runes", name: "Profession runes", how: c => (PRE_RUNES[c.profession] || []).join(", ") },
+  GEAR_ITEM,
   // (the goal itself, level 20: the mark is the title's tick, as on the Titles tab)
   { id: "ldoa", name: "Legendary Defender of Ascalon", title: 21, how: () => `level 20 reached; the same tick as on the <a href="characters?tab=titles">Titles tab</a>` },
 ].map(i => ({ how: () => "", mark: true, ...i }));

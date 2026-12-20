@@ -159,22 +159,24 @@ function coinsPill(a) {
   return `<button type="button" class="ch-coins${n >= COINS.HOLD ? " full" : n ? "" : " none"}" data-coins="${a.id}"${n ? "" : " data-coins-none"} data-tip="${esc(tip)}" aria-label="${esc(tip)}">${COIN_OFF.repeat(COINS.HOLD - n)}${COIN.repeat(n)}${n ? '<span class="ch-coins-got">Got them</span>' : ""}</button>`;
 }
 // (the campaign a character was made in: madeIn, common.js)
-// the Gear tab: the three things a character has or hasn't (gearOf, common.js), a row each, ticked by a click on it,
-// and free lines about the rest of its gear, saved once left, their length counted
+// the Gear tab: the three things a character has or hasn't (gearOf, common.js; a pre-Searing one's: its own), a row
+// each, ticked by a click on it, and free lines about the rest of its gear, saved once left, their length counted
 function gearHTML(c) {
-  const has = new Set(c.gear || []);
+  const has = new Set(gearHad(c));
   return `<div class="gear-list">${gearOf(c).map(([k, name, img, how]) => `<div class="gear-one${has.has(k) ? " got" : ""}" data-gear="${k}">
       <button type="button" class="gear-tick" aria-pressed="${has.has(k)}" aria-label="${esc(name)}: had">${has.has(k) ? "✓" : ""}</button>
       <img src="${img}" alt=""><div><b>${esc(name)}</b><div class="gear-how">${esc(how)}</div></div></div>`).join("")}</div>
     <label class="gear-note">Other gear <span class="dim" id="gear-note-n">${(c.gearNote || "").length} / ${USER_GEAR_NOTE_MAX}</span>
       <textarea id="gear-note" maxlength="${USER_GEAR_NOTE_MAX}" rows="4" placeholder="q9 Chaos Axe, 40/40 Curses set, +15e staff…">${esc(c.gearNote || "")}</textarea></label>`;
 }
+// (a pre-Searing character's three are among its Checklist marks, "checks", the others' in its "gear")
 $("ch-gear").addEventListener("click", e => {
   const g = e.target.closest("[data-gear]"); if (!g) return;
-  const tick = e.target.closest(".gear-tick");
-  editChar(c => { const s = new Set(c.gear || []); if (s.has(g.dataset.gear)) s.delete(g.dataset.gear); else s.add(g.dataset.gear);
-    const list = USER_GEAR.filter(x => s.has(x)); if (list.length) c.gear = list; else delete c.gear; });
-  if (tick) $("ch-gear").querySelector(`[data-gear="${g.dataset.gear}"] .gear-tick`)?.focus();
+  const tick = e.target.closest(".gear-tick"), k = g.dataset.gear;
+  editChar(c => { const s = new Set(c.checks || []);
+    if (s.has(k)) s.delete(k); else s.add(k);
+    c.checks = USER_CHECKS.filter(x => s.has(x)); if (!c.checks.length) delete c.checks; });
+  if (tick) $("ch-gear").querySelector(`[data-gear="${k}"] .gear-tick`)?.focus();
 });
 $("ch-gear").addEventListener("change", e => { if (e.target.id === "gear-note") editChar(c => { const v = e.target.value.trim(); if (v) c.gearNote = v; else delete c.gearNote; }); });
 $("ch-gear").addEventListener("input", e => { if (e.target.id === "gear-note") $("gear-note-n").textContent = `${e.target.value.length} / ${USER_GEAR_NOTE_MAX}`; });

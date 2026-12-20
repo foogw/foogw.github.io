@@ -126,7 +126,7 @@ function exampleProgress(now = Date.now()) {
   // Legionnaire Summoning Crystal a few; the pre-Searing one, the blank one and the one just rolled: none
   { const GEAR = { 1: ["stone", "anni", "infused"], 2: ["anni", "infused"], 4: ["infused"], 5: ["infused"], 6: ["anni", "infused"], 8: ["anni", "infused"], 9: ["infused"], 10: ["anni", "infused"],
       12: ["infused"], 13: ["anni", "infused"], 14: ["anni", "infused"], 15: ["anni", "infused"], 16: ["stone", "anni", "infused"] };
-    for (const c of chars) if (GEAR[c.id]) c.gear = GEAR[c.id]; }
+    for (const c of chars) if (GEAR[c.id]) c.checks = [...(c.checks || []), ...GEAR[c.id]]; }
   // the accounts: the bell with coins never taken (all waiting), no bell, the bell with coins taken a day and a half ago;
   // and what an account keeps of its own: every festival hat, a few, a festival's all (its grab bag shows), none; everything
   // bought, some of it, only Eye of the North; goals all picked (some reached), a few, none; a note or not
