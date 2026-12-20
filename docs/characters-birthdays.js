@@ -73,8 +73,8 @@
   // account) and when a header is clicked, then kept as ages are added (a new character last); by the check column,
   // redone each minute
   let order = null, prev = [], sortBy = "acct", sortDir = 1;
-  const COLS = [["acct", "#", "Account"], ["name", "Character"], ["age", "Age", "How old it is: ~ when the range leaves a doubt"],
-    ["created", "Created", "When it was made (your time, or UTC: the line under the title flips it), as far as it is known: a span of years, then the year, the month, the day, and the time once known to the minute; brighter the better it is known"],
+  const COLS = [["acct", "#", "Account"], ["name", "Character"], ["created", "Made on", "When it was made (your time, or UTC: the line under the title flips it), as far as it is known: a span of years, then the year, the month, the day, and the time once known to the minute; brighter the better it is known"],
+    ["age", "Age", "How old it is: ~ when the range leaves a doubt"],
     ["range", "Window", "How long the time it can have been made in still is, in its largest unit and the next; readings of /age help for that long each time", "num"],
     ["check", "Opens in", "When readings of /age help: the window opening in so long, or open now with what's left and how far through (the best check at 50%). Sorted by urgency: the windows open and at least 2/7 through, the soonest to close first (then the longer one, then the nearest its 30% target); then the ones too early to ask; then the windows not open, by their next target", "chk"]];
   // (a link may name the column to open sorted by: "?sort=check", from the front page's present)
@@ -149,7 +149,7 @@
       const r = { id: c.id, i: o.chars.indexOf(c), c, name: c.name, acct: c.account, acctAt: o.accounts.findIndex(a => a.id === c.account), made: c.bornBetween, none, lo, hi, done: !none && hi - lo <= 6e4, mid: (lo + hi) / 2, was: {} };
       r.key = cells(r, now).key;
       r.html = `<tr data-id="${c.id}"><td class="tb-acct${c.account in oldest ? "" : " dim"}"${(c.account in oldest && ageColor(oldest[c.account])) || ""} title="${esc(acct(c))}">#${o.accounts.findIndex(a => a.id === c.account) + 1}</td><td><a class="n" href="characters" data-go="${c.id}"><img src="${profImg(c.profession || 0)}" alt="">${esc(c.name)}</a></td>
-        <td data-f="age"></td><td data-f="created"></td><td class="num" data-f="range"></td><td class="dim" data-f="check"></td><td class="add" data-f="add"></td></tr>`;
+        <td data-f="created"></td><td data-f="age"></td><td class="num" data-f="range"></td><td class="dim" data-f="check"></td><td class="add" data-f="add"></td></tr>`;
       return r;
     });
     if (!rows.length) { shown = []; $("bd").innerHTML = `<p class="dim pg-empty">${all ? "No characters yet" : "No characters on it yet"}.</p>`; return; }

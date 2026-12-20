@@ -1,7 +1,7 @@
 "use strict";
 /* The All character stats page (and an account's Character stats tab, on Characters' Accounts: its own only): every character, a row each, by account in the saved order (or by a column, its header
-   clicked: again, the other way): who it is, its birthday as far as it's known, the titles it has maxed,
-   its storage (four icons), its gear (three), its experience and hours as last typed in, its goals still to reach. More columns to come. */
+   clicked: again, the other way): who it is, when it was made as far as it's known, the titles it has maxed,
+   its storage (four icons), its gear (three), its Checklist, its experience and hours as last typed in. More columns to come. */
 {
   const fmtDay = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
   const fmtMonth = new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric" });
@@ -19,16 +19,15 @@
   // a cell as a plain link to a page of the character (picked on the way: data-go), with a tip
   const go = (c, href, tip, body) => `<a class="ov-go" href="${href}" data-go="${c.id}" title="${esc(tip)}">${body}</a>`;
   // (a mode's column: the mode's badge for a header, and the ones bound to it first)
-  const COLS = [["acct", "#", "Account"], ["name", "Character"], ["made", "Made in", "The campaign it was made in"],
+  const COLS = [["acct", "#", "Account"], ["name", "Character"], ["bday", "Made on", "The day it was made (UTC), as far as its age tells"],
+    ["made", "Made in", "The campaign it was made in"],
     ...Object.keys(USER_MODES).map(m => [m, badge(m), USER_MODES[m].split(":")[0], "mode"]),
-    ["bday", "Birthday", "The day it was made (UTC), as far as its age tells"],
     ["titles", "Titles", "Titles maxed: those Kind of a Big Deal counts", "num"],
-    ["checks", "Checklist", "Items done", "num"],
-    ["bags", "Storage", "Belt pouch, two bags, equipment pack\nGray: can still grow\nGreen line: a Charr Bag\nFramed: maxed"],
+    ["bags", "Storage", "Belt pouch, two bags, equipment pack\nGray: can still grow\nGreen line: a Charr Bag\nFramed: maxed", "ov-bagcol"],
     ["gear", "Gear", "Legionnaire Summoning Crystal, anniversary weapon, infused armor set\nPre-Searing: collector headgear, Rune of Vigor, profession runes\nIn colour: had\nFramed: all three"],
+    ["checks", "Checklist", "Items done", "num"],
     ["xp", "Exp", "Experience, as last typed in", "num"],
-    ["hours", "Hours out / played", "Hours outside and played, as last typed in, and the share outside", "num"],
-    ["goals", "Goals left", "The goals it is after and hasn't reached\nThe pages list what they still need\nPicked on its Goals tab", "num"]];
+    ["hours", "Hours", "Hours outside and played, as last typed in, and the share outside", "num"]];
   // its bags, four icons: the belt pouch, the two bags, the equipment pack. One not held: a faint place. A pouch or bag
   // short of its runes of holding: gray (a plain bag with none: dark gray); as large as it gets: in color. A Charr Bag
   // has a green line under it (Zehtuka's Pack looks the same, without). The pack: the one held, gray short of the Heavy.
@@ -84,20 +83,20 @@
     if (!shown.length) { $("ov").innerHTML = globalThis.addFormHTML?.(o, all ? User.char(o).account : only) ?? '<p class="dim pg-empty">No characters yet.</p>'; return; }  // (none: the form to add one, characters.js)
     const rows = shown.map(c => { const i = o.chars.indexOf(c);
       const [bd, bdKey] = bday(c), made = madeIn(c), maxed = titlesMaxed(c, o), kbd = titleRankOf(TITLES[10], c, o), done = checklistDone(c), total = checklistFor(c).length;
-      const edit = (tip, body) => go(c, "characters?tab=edit", tip, body), left = goalsLeft(c, o);
+      const edit = (tip, body) => go(c, "characters?tab=edit", tip, body);
       // (its gear: the three it has of its own three, a pre-Searing character's being others)
       const gear = gearHad(c);
       const html = `<tr><td class="tb-acct${c.account in oldest ? "" : " dim"}"${c.account in oldest ? bdColor(oldest[c.account], bdLo, bdHi) : ""} title="${esc(accountName(acctOf(c)))}">#${o.accounts.indexOf(acctOf(c)) + 1}</td>
         <td><a class="n" href="characters" data-go="${c.id}"><img src="${profImg(c.profession || 0)}" alt="">${esc(c.name)}</a></td>
-        <td>${made ? `<span style="color: var(${CAMP_COLOR[made]})" title="${esc(CAMPAIGNS[made])}">${esc(CAMP_SHORT[made] || CAMPAIGNS[made])}</span>` : edit("Not set: pick it on its Edit tab", '<span class="dim">?</span>')}</td>${Object.keys(USER_MODES).map(m => `<td class="mode">${lit(c, m)}</td>`).join("")}
         <td${bd === "?" ? ' class="dim"' : bdColor(bdKey, bdLo, bdHi)}>${bd === "?" ? edit("Not known closely enough yet: add what /age says on its Edit tab", "?") : go(c, "characters-birthdays", "Its Birthdays row: the age, the range, when to check /age", bd)}</td>
+        <td>${made ? `<span style="color: var(${CAMP_COLOR[made]})" title="${esc(CAMPAIGNS[made])}">${esc(CAMP_SHORT[made] || CAMPAIGNS[made])}</span>` : edit("Not set: pick it on its Edit tab", '<span class="dim">?</span>')}</td>${Object.keys(USER_MODES).map(m => `<td class="mode">${lit(c, m)}</td>`).join("")}
         <td class="num">${go(c, "characters?tab=titles", `Its Titles tab (Kind of a Big Deal rank ${kbd})`, `<span class="u-gwamm" data-rank="${kbd}" style="font-weight: 600">${maxed}</span>`)}</td>
-        <td class="num">${go(c, "characters?tab=goals", "Its Checklist, on its Goals tab", total ? `<span class="u-gwamm" data-rank="${Math.round(6 * done / total)}" style="font-weight: 600">${done}</span> <span class="dim">/ ${total}</span>` : '<span class="dim">–</span>')}</td>
-        <td><a class="ov-go" href="characters?tab=storage" data-go="${c.id}" data-tip="${esc(bagsTip(c))}">${bags(c)}</a></td>
+        <td class="ov-bagcol"><a class="ov-go" href="characters?tab=storage" data-go="${c.id}" data-tip="${esc(bagsTip(c))}">${bags(c)}</a></td>
         <td><a class="ov-go ov-gear" href="characters?tab=gear" data-go="${c.id}" data-tip="${esc(gearOf(c).map(([k, name]) => `${gear.includes(k) ? "✓" : "–"} ${name}`).join("\n") + (c.gearNote ? `\n\n${c.gearNote}` : ""))}"><span class="ov-gearset${gear.length === gearOf(c).length ? " ov-gearset-max" : ""}">${gearOf(c).map(([k, , img]) => `<img src="${img}" alt=""${gear.includes(k) ? "" : ' class="off"'}>`).join("")}</span></a></td>
-        <td class="num">${edit("Typed in on its Edit tab", reading(c, "xp"))}</td><td class="num">${edit("Typed in on its Edit tab", hours(c))}</td><td class="num">${go(c, "characters?tab=goals", left.length ? left.map(g => g.name).join("\n") : (c.goals || []).length ? "Every goal reached" : "No goals picked", left.length ? String(left.length) : '<span class="dim">–</span>')}</td></tr>`;
+        <td class="num">${go(c, "characters?tab=goals", "Its Checklist, on its Goals tab", total ? `<span class="u-gwamm" data-rank="${Math.round(6 * done / total)}" style="font-weight: 600">${done}</span> <span class="dim">/ ${total}</span>` : '<span class="dim">–</span>')}</td>
+        <td class="num">${edit("Typed in on its Edit tab", reading(c, "xp"))}</td><td class="num">${edit("Typed in on its Edit tab", hours(c))}</td></tr>`;
       return { id: c.id, i, html, key: { acct: o.accounts.indexOf(acctOf(c)), name: c.name.toLowerCase(), made: made || 9, ...Object.fromEntries(Object.keys(USER_MODES).map(m => [m, (c.modes || []).includes(m) ? 0 : 1])),
-        bday: bdKey, titles: maxed, checks: done, bags: storageSlots(c)[0] + storageSlots(c)[1], gear: gear.length, goals: left.length,
+        bday: bdKey, titles: maxed, checks: done, bags: storageSlots(c)[0] + storageSlots(c)[1], gear: gear.length,
         // (not typed in: last, either way)
         xp: c.xp ? c.xp[0] : NaN, hours: outsidePct(c) } };
     });

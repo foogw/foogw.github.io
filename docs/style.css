@@ -2122,6 +2122,8 @@ a.rep.now::after { content: "⚡"; }
 .nk-row:hover td, .nk-row:hover th { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 /* the All character stats table (its page, and an account's Character stats tab) */
 .ov-wrap { overflow-x: auto; }
+/* (a phone: the table scrolls sideways under the Character column, which stays; its number scrolls away) */
+@media (max-width: 600px) { .ov tr > .tb-acct + * { position: sticky; left: 0; z-index: 1; background: var(--bg); box-shadow: 6px 0 6px -6px rgba(0, 0, 0, .45); } }
 .ov { width: 100%; border-collapse: collapse; font-size: 14px; }
 .ov th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .ov td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
@@ -2133,6 +2135,7 @@ a.rep.now::after { content: "⚡"; }
 .ov th button { all: unset; cursor: pointer; }
 .ov th .ch-mode { vertical-align: -4px; }
 .ov .mode { padding-right: 0; width: 1%; }  /* (the three badge columns as narrow as their badges, one group) */
+.ov .ov-bagcol { width: 1%; padding-left: 14px; }  /* (Storage as narrow as its bags: Gear close beside it) */
 .ov td.mode .ch-mode { display: inline-block; }  /* (an empty place keeps the badge's width) */
 .ov th.mode { position: relative; } .ov th.mode .sort-ar { position: absolute; top: 0; left: 4px; font-size: 8px; }  /* (the arrow over the badge: no room kept for it, the badges close) */
 .ov td.mode + td:not(.mode), .ov th.mode + th:not(.mode) { padding-left: 14px; }  /* (the gap back, after the group) */
