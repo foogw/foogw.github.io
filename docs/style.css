@@ -1595,6 +1595,7 @@ tr[data-id] .u-move { margin-right: 14px; }  /* (a character row: the arrows, th
 .my-item:hover, .my-item:focus-visible { background: var(--panel-2); }
 .my-item.cur { background: color-mix(in srgb, var(--accent) 18%, transparent); font-weight: 600; }
 .my-item > img { width: 18px; height: 18px; flex: none; }
+.my-num { flex: none; min-width: 2.2ch; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .my-iname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .my-row { display: flex; align-items: center; border-radius: 6px; } .my-row .my-item { flex: 1; min-width: 0; width: auto; }
 .my-row.cur { background: color-mix(in srgb, var(--accent) 18%, transparent); }
@@ -2175,8 +2176,8 @@ a.rep.now::after { content: "⚡"; }
    Birthdays' buttons and box made small enough for a row as thin as the stats') */
 .ov tbody tr, .xp-bd tbody tr { height: 38px; }
 .xp-bd .u-btn { padding: 2px 8px; font-size: 13px; line-height: 16px; } .xp-bd .age-known { padding: 2px 0; line-height: 16px; } .xp-bd .age-box { padding: 1px 6px; font-size: 13px; line-height: 16px; height: 22px; box-sizing: border-box; }
-/* (and their Account column as wide as each other, a long name cut short, so the Character columns line up too) */
-.ov .tb-acct, .xp-bd .tb-acct { width: 96px; min-width: 96px; max-width: 96px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
+/* (and their account column, its number, as wide as each other, so the Character columns line up too) */
+.ov .tb-acct, .xp-bd .tb-acct { width: 40px; min-width: 40px; max-width: 40px; font-variant-numeric: tabular-nums; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
 /* (and the Character column after it, or first: as wide in both, so the two tables switch without a shift) */
 .ov tr > .tb-acct + *, .xp-bd tr > .tb-acct + *, .ov tr > :first-child:not(.tb-acct), .xp-bd tr > :first-child:not(.tb-acct) { width: 180px; min-width: 180px; max-width: 180px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
 /* (the line over them: as tall with nothing to say, all the accounts' tables, as with) */

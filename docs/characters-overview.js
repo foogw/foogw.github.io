@@ -19,7 +19,7 @@
   // a cell as a plain link to a page of the character (picked on the way: data-go), with a tip
   const go = (c, href, tip, body) => `<a class="ov-go" href="${href}" data-go="${c.id}" title="${esc(tip)}">${body}</a>`;
   // (a mode's column: the mode's badge for a header, and the ones bound to it first)
-  const COLS = [["acct", "Account"], ["name", "Character"], ["made", "Made in", "The campaign it was made in"],
+  const COLS = [["acct", "#", "Account"], ["name", "Character"], ["made", "Made in", "The campaign it was made in"],
     ...Object.keys(USER_MODES).map(m => [m, badge(m), USER_MODES[m].split(":")[0], "mode"]),
     ["bday", "Birthday", "The day it was made (UTC), as far as its age tells"],
     ["titles", "Titles", "Titles maxed: those Kind of a Big Deal counts", "num"],
@@ -72,7 +72,8 @@
   let sortBy = "acct", sortDir = 1, prev = [];
   function render() {
     if (User.broken()) { $("ov").innerHTML = `<p class="dim pg-empty">Your saved progress can't be read: see the <a href="backup">Backup</a> page to keep a copy of it and fix it.</p>`; return; }
-    // (in an account's tab, on Characters' Accounts: its characters only, the Account column left out)
+    // (in an account's tab, on Characters' Accounts: its characters only; the account's column stays, its number, #1, #2,
+    // as the bar says it, so both lists are laid out alike)
     const only = globalThis.acctOnly?.() ?? null, all = only == null;
     const o = User.data(), acctOf = c => o.accounts.find(a => a.id === c.account) || { id: c.account };
     const mids = o.chars.map(c => bday(c)[1]).filter(x => !Number.isNaN(x)), bdLo = Math.min(...mids), bdHi = Math.max(...mids);
@@ -83,7 +84,7 @@
     const rows = shown.map(c => { const i = o.chars.indexOf(c);
       const [bd, bdKey] = bday(c), made = madeIn(c), maxed = titlesMaxed(c, o), kbd = titleRankOf(TITLES[10], c, o), done = checklistDone(c), total = checklistFor(c).length;
       const edit = (tip, body) => go(c, "characters?tab=edit", tip, body), left = goalsLeft(c, o);
-      const html = `<tr>${all ? `<td class="tb-acct${c.account in oldest ? "" : " dim"}"${c.account in oldest ? bdColor(oldest[c.account], bdLo, bdHi) : ""} title="${esc(accountName(acctOf(c)))}">${esc(accountName(acctOf(c)))}</td>` : ""}
+      const html = `<tr><td class="tb-acct${c.account in oldest ? "" : " dim"}"${c.account in oldest ? bdColor(oldest[c.account], bdLo, bdHi) : ""} title="${esc(accountName(acctOf(c)))}">#${o.accounts.indexOf(acctOf(c)) + 1}</td>
         <td><a class="n" href="characters" data-go="${c.id}"><img src="${profImg(c.profession || 0)}" alt="">${esc(c.name)}</a></td>
         <td>${made ? `<span style="color: var(${CAMP_COLOR[made]})" title="${esc(CAMPAIGNS[made])}">${esc(CAMP_SHORT[made] || CAMPAIGNS[made])}</span>` : edit("Not set: pick it on its Edit tab", '<span class="dim">?</span>')}</td>${Object.keys(USER_MODES).map(m => `<td class="mode">${lit(c, m)}</td>`).join("")}
         <td${bd === "?" ? ' class="dim"' : bdColor(bdKey, bdLo, bdHi)}>${bd === "?" ? edit("Not known closely enough yet: add what /age says on its Edit tab", "?") : go(c, "characters-birthdays", "Its Birthdays row: the age, the range, when to check /age", bd)}</td>
@@ -103,7 +104,7 @@
     const none = x => Number.isNaN(x.key[sortBy]);
     rows.sort((a, b) => none(a) - none(b) || cmp(a.key[sortBy], b.key[sortBy]) * sortDir || was(a) - was(b));
     prev = rows.map(x => x.id);
-    const head = COLS.filter(([k]) => all || k !== "acct").map(([k, t, tip, cls]) => `<th class="${k === "acct" ? "tb-acct" : cls || ""}"${tip ? ` data-tip="${esc(k === "bags" ? `${tip}\n\n${bagsAll({ chars: shown })}` : tip)}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
+    const head = COLS.map(([k, t, tip, cls]) => `<th class="${k === "acct" ? "tb-acct" : cls || ""}"${tip ? ` data-tip="${esc(k === "bags" ? `${tip}\n\n${bagsAll({ chars: shown })}` : tip)}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
     $("ov").innerHTML = `<div class="ov-wrap"><table class="ov"><thead><tr>${head}</tr></thead><tbody>${rows.map(x => x.html).join("")}</tbody></table></div>`;
   }
   // a header clicked: sorted by it (again: the other way); the counts most first

@@ -741,20 +741,20 @@ setInterval(() => { if ($("ac-hats").hidden) return;
 function sideHTML(o, a, cur, charOn) {
   const over = acctId === OVER;
   const of = x => o.chars.filter(c => c.account === x.id);
-  // (beside an account's name: its coins waiting, as in the accounts' table: held once they're taken)
-  const acct = (id, name, on, more = "", after = "") => `<li class="my-row${on ? ` cur${charOn ? " my-back" : ""}` : ""}"><button type="button" class="my-item${on ? " cur" : ""}" data-side-acct="${id}"${on ? ' aria-current="true"' : ""}><span class="my-iname" data-cut="${name}">${name}</span>${more}</button>${after}</li>`;
+  // (before an account's name: its place among them, #1, #2, as the characters' lists say it; beside it: its coins waiting, as in the accounts' table: held once they're taken)
+  const acct = (id, name, on, more = "", after = "", n = 0) => `<li class="my-row${on ? ` cur${charOn ? " my-back" : ""}` : ""}"><button type="button" class="my-item${on ? " cur" : ""}" data-side-acct="${id}"${on ? ' aria-current="true"' : ""}>${n ? `<span class="my-num">#${n}</span>` : ""}<span class="my-iname" data-cut="${name}">${name}</span>${more}</button>${after}</li>`;
   const chr = c => { const on = charOn && c.id === cur.id;
     return `<li><button type="button" class="my-item${on ? " cur" : ""}" data-pick="${c.id}" data-side-char${on ? ' aria-current="true"' : ""}><img src="${profImg(c.profession || 0)}" alt=""><span class="my-iname" data-cut="${esc(c.name)}">${charLabel(c)}</span></button></li>`; };
   const plus = x => `<button type="button" class="ch-plus" data-new-on="${x.id}" title="New character on ${esc(accountName(x))}" aria-label="New character on ${esc(accountName(x))}">+</button>`;
   // (a phone: the two lists as drop-downs; the characters' first line: the account itself, or all of them)
   const opt = c => `<option value="${c.id}"${charOn && c.id === cur.id ? " selected" : ""}>${esc(c.name)}</option>`;
-  const selA = `<select class="my-sel" id="my-sel-acct" aria-label="Account"><option value="${OVER}"${over ? " selected" : ""}>Accounts</option><option value="${ALL}"${a || over ? "" : " selected"}>All</option>${o.accounts.map(x => `<option value="${x.id}"${x === a ? " selected" : ""}>${esc(accountName(x))}</option>`).join("")}</select>`;
+  const selA = `<select class="my-sel" id="my-sel-acct" aria-label="Account"><option value="${OVER}"${over ? " selected" : ""}>Accounts</option><option value="${ALL}"${a || over ? "" : " selected"}>All</option>${o.accounts.map((x, i) => `<option value="${x.id}"${x === a ? " selected" : ""}>#${i + 1} ${esc(accountName(x))}</option>`).join("")}</select>`;
   const selC = `<select class="my-sel" id="my-sel-char" aria-label="Character"><option value=""${charOn ? "" : " selected"}>No character</option>${a ? of(a).map(opt).join("") : o.accounts.map(x => `<optgroup label="${esc(accountName(x))}">${of(x).map(opt).join("")}</optgroup>`).join("")}</select>`;
   // (a new character: the list's last line; a phone: a + by the drop-down)
   const add = (attr, text) => `<li><button type="button" class="my-item my-add" ${attr}>+ ${text}</button></li>`;
   return `<button type="button" class="my-item my-all${over ? ` cur${charOn ? " my-back" : ""}` : ""}" data-side-acct="${OVER}"${over ? ' aria-current="true"' : ""}>Accounts</button>
     <div class="my-box"><div class="my-selrow">${selA}</div>
-      <ul class="my-list">${acct(ALL, "All", !a && !over, "", `<button type="button" class="ch-plus" data-new-on="" title="New character" aria-label="New character">+</button>`)}${o.accounts.map(x => acct(x.id, esc(accountName(x)), x === a, "", coinsPill(x))).join("")}</ul></div>
+      <ul class="my-list">${acct(ALL, "All", !a && !over, "", `<button type="button" class="ch-plus" data-new-on="" title="New character" aria-label="New character">+</button>`)}${o.accounts.map((x, i) => acct(x.id, esc(accountName(x)), x === a, "", coinsPill(x), i + 1)).join("")}</ul></div>
     <div class="my-box"><div class="my-selrow">${selC}${plus(a || o.accounts.find(x => x.id === cur.account) || o.accounts[0])}</div>
       ${a ? `<ul class="my-list">${of(a).map(chr).join("")}${add(`data-new-on="${a.id}"`, "New character")}</ul>` : o.accounts.map(x => `<div class="my-sub"><button type="button" class="my-subname" data-side-acct="${x.id}" data-cut="${esc(accountName(x))}">${esc(accountName(x))}</button>${plus(x)}</div><ul class="my-list">${of(x).map(chr).join("")}</ul>`).join("")}</div>`;
 }
