@@ -1,7 +1,7 @@
 "use strict";
 /* The All character stats page (and an account's Character stats tab, on Characters' Accounts: its own only): every character, a row each, by account in the saved order (or by a column, its header
    clicked: again, the other way): who it is, its birthday as far as it's known, the titles it has maxed,
-   its storage (four icons), its experience and hours as last typed in, its goals still to reach. More columns to come. */
+   its storage (four icons), its gear (three), its experience and hours as last typed in, its goals still to reach. More columns to come. */
 {
   const fmtDay = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
   const fmtMonth = new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric" });
@@ -25,6 +25,7 @@
     ["titles", "Titles", "Titles maxed: those Kind of a Big Deal counts", "num"],
     ["checks", "Checklist", "Items done", "num"],
     ["bags", "Storage", "Belt pouch, two bags, equipment pack\nGray: can still grow\nGreen line: a Charr Bag\nFramed: maxed"],
+    ["gear", "Gear", "Legionnaire Summoning Crystal, anniversary weapon, infused armor set\nIn colour: had"],
     ["xp", "Exp", "Experience, as last typed in", "num"],
     ["hours", "Hours out / played", "Hours outside and played, as last typed in, and the share outside", "num"],
     ["goals", "Goals left", "The goals it is after and hasn't reached\nThe pages list what they still need\nPicked on its Goals tab", "num"]];
@@ -91,9 +92,10 @@
         <td class="num">${go(c, "characters?tab=titles", `Its Titles tab (Kind of a Big Deal rank ${kbd})`, `<span class="u-gwamm" data-rank="${kbd}" style="font-weight: 600">${maxed}</span>`)}</td>
         <td class="num">${go(c, "characters?tab=goals", "Its Checklist, on its Goals tab", total ? `<span class="u-gwamm" data-rank="${Math.round(6 * done / total)}" style="font-weight: 600">${done}</span> <span class="dim">/ ${total}</span>` : '<span class="dim">–</span>')}</td>
         <td><a class="ov-go" href="characters?tab=storage" data-go="${c.id}" data-tip="${esc(bagsTip(c))}">${bags(c)}</a></td>
+        <td><a class="ov-go ov-gear" href="characters?tab=gear" data-go="${c.id}" data-tip="${esc(gearOf(c).map(([k, name]) => `${(c.gear || []).includes(k) ? "✓" : "–"} ${name}`).join("\n") + (c.gearNote ? `\n\n${c.gearNote}` : ""))}">${gearOf(c).map(([k, , img]) => `<img src="${img}" alt=""${(c.gear || []).includes(k) ? "" : ' class="off"'}>`).join("")}</a></td>
         <td class="num">${edit("Typed in on its Edit tab", reading(c, "xp"))}</td><td class="num">${edit("Typed in on its Edit tab", hours(c))}</td><td class="num">${go(c, "characters?tab=goals", left.length ? left.map(g => g.name).join("\n") : (c.goals || []).length ? "Every goal reached" : "No goals picked", left.length ? String(left.length) : '<span class="dim">–</span>')}</td></tr>`;
       return { id: c.id, i, html, key: { acct: o.accounts.indexOf(acctOf(c)), name: c.name.toLowerCase(), made: made || 9, ...Object.fromEntries(Object.keys(USER_MODES).map(m => [m, (c.modes || []).includes(m) ? 0 : 1])),
-        bday: bdKey, titles: maxed, checks: done, bags: storageSlots(c)[0] + storageSlots(c)[1], goals: left.length,
+        bday: bdKey, titles: maxed, checks: done, bags: storageSlots(c)[0] + storageSlots(c)[1], gear: (c.gear || []).length, goals: left.length,
         // (not typed in: last, either way)
         xp: c.xp ? c.xp[0] : NaN, hours: outsidePct(c) } };
     });
@@ -112,7 +114,7 @@
     const h = e.target.closest("#ov [data-sort]");
     if (!h) return;
     const k = h.dataset.sort;
-    sortDir = sortBy === k ? -sortDir : ["titles", "checks", "bags", "xp", "hours"].includes(k) ? -1 : 1;
+    sortDir = sortBy === k ? -sortDir : ["titles", "checks", "bags", "gear", "xp", "hours"].includes(k) ? -1 : 1;
     sortBy = k;
     render();
   });

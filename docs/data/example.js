@@ -51,17 +51,17 @@ function exampleProgress(now = Date.now()) {
       dungeonsNM: all.dungeons, dungeonsHM: all.dungeons.filter(d => d !== 704 && d !== 701), heroes: "all",
       titles: { 1: 6, 2: 6, 18: 6, 7: 2, 9: 3, 17: 10, 20: 8, 34: 2, 43: 2, 38: 10, 39: 10, 40: 10, 41: 10, 13: 1, 14: 1, 19: 1, 24: 1, 26: 1, 28: 1, 25: 1, 27: 1, 29: 1, 35: 1, 36: 1, 37: 1 },
       eotnMap: 836136, checks: ["attr", "ports", "prophecies", "factions", "nightfall", "eotn", "wik", "uw", "fow", "sf", "deep", "urgoz", "doa", "outposts", "skills"], storage: [[1, 4], [1, 2], [1, 3], [3, 3], 4],
-      builds: ["OgNDwcrOTRLO1giXEr5LZkXGjA", "OgdCoMzjkSgOn6lm6gu10mBA"], note: "The main: HM on Zaishen days, caps on the way",
+      builds: ["OgNDwcrOTRLO1giXEr5LZkXGjA", "OgdCoMzjkSgOn6lm6gu10mBA"], note: "The main: HM on Zaishen days, caps on the way", gearNote: "q9 Chaos Axe, inscribable\n40/40 Fire set, +15e staff",
       bornBetween: range(3 * 365 + 40, [900, 400, 31]), xp: [41200000, at], played: [6120, at], playedOutside: [2200, at] },
     // the one halfway: NM done, HM begun, most heroes; a range of days at its best check
     { id: 2, name: "Sable Thornwick", account: 1, profession: 4, gender: "m", campaign: 3, goals: ["attr", "storage", "travel", "heroes", "campaigns", "wik", "lcarto", "lguardian", "lsh", "lvanq", "sunspear", "lightbringer", "eotnrep", "consumables"], inMenu: true, elites: every(all.elites, 2), vanquished: first(all.vanquished, 50),
       missionsNM: [...nf, ...fa, ...first(pro, 16), ...first(eotn, 4)], missionsHM: [...nf, ...first(fa, 5)], dungeonsNM: first(all.dungeons, 9), dungeonsHM: [],
       heroes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27], titles: { 17: 10, 20: 7, 9: 2, 18: 4, 38: 6, 39: 5, 40: 7, 41: 6, 7: 1, 34: 1, 43: 1, 19: 1, 29: 1 },
-      checks: ["attr", "ports", "nightfall", "factions"], storage: [[1, 4], [1, 2], [1, 3], [3, 2], 2], builds: ["OAhjUwG6IPnB6CHpuUxk9UFoGA"], note: "Vanquishing Tyria",
+      checks: ["attr", "ports", "nightfall", "factions"], storage: [[1, 4], [1, 2], [1, 3], [3, 2], 2], builds: ["OAhjUwG6IPnB6CHpuUxk9UFoGA"], note: "Vanquishing Tyria", gearNote: "40/40 Curses, q9 tactics shield",
       bornBetween: worth, xp: [9800000, at], played: [1840, at], playedOutside: [1100, at] },
     // the pre-Searing one, a permanent, Melandru's Accord too; a short window about to open
     { id: 3, name: "Little Wick", goals: ["storage", "gear", "ldoa", "consumables"], account: 1, profession: 5, gender: "f", modes: ["presearing", "melandru"], elites: [], vanquished: [], missionsNM: [], missionsHM: [], dungeonsNM: [], dungeonsHM: [],
-      heroes: [38], titles: { 21: 1, 7: 1, 34: 2, 43: 1 }, checks: ["preoutposts", "headgear", "vigor", "runes"], storage: [[1, 4], [1, 1], [2, 2], [2, 2], 1], note: "LDoA done, farming the Charr",
+      heroes: [38], titles: { 21: 1, 7: 1, 34: 2, 43: 1 }, checks: ["preoutposts", "headgear", "vigor", "runes"], storage: [[1, 4], [1, 1], [2, 2], [2, 2], 1], note: "LDoA done, farming the Charr", gearNote: "Charr-farm bow, +5 energy",
       bornBetween: soon, played: [410, at], playedOutside: [410, at] },
     // the retired one; a short window closing within the hour
     { id: 4, name: "Old Grumble", account: 1, profession: 1, gender: "m", campaign: 2, goals: [], elites: first(all.elites, 40), vanquished: first(all.vanquished, 12),
@@ -90,7 +90,7 @@ function exampleProgress(now = Date.now()) {
       checks: ["attr", "ports", "prophecies", "nightfall", "eotn", "wik"], storage: [[1, 4], [1, 2], [1, 3], [1, 2], 3], note: "Two missions left" },
     { id: 15, name: "Wannabe Vanquisher", account: 4, profession: 4, gender: "m", campaign: 1, goals: "all", inMenu: true, elites: all.elites.filter((_, i) => i % 40 !== 0), vanquished: all.vanquished.slice(3), missionsNM: "all", missionsHM: "all",
       dungeonsNM: all.dungeons, dungeonsHM: all.dungeons, heroes: "all", titles: { 1: 6, 2: 6, 18: 6, 17: 10, 20: 8, 9: 3, 38: 10, 39: 10, 40: 10, 41: 10, 42: 5, 7: 2, 34: 2, 43: 2, 13: 1, 14: 1, 19: 1, 24: 1, 26: 1, 28: 1 },
-      checks: ["attr", "ports", "prophecies", "factions", "nightfall", "eotn", "wik", "uw", "fow"], storage: [[1, 4], [1, 2], [1, 3], [2, 3], 3], note: "Three vanquishes left" },
+      checks: ["attr", "ports", "prophecies", "factions", "nightfall", "eotn", "wik", "uw", "fow"], storage: [[1, 4], [1, 2], [1, 3], [2, 3], 3], note: "Three vanquishes left", gearNote: "Vampiric scythe for the Raptor farm" },
     { id: 16, name: "Wannabe Mortal", account: 4, profession: 8, gender: "f", campaign: 3, goals: "all", inMenu: true, elites: "all", vanquished: "all", missionsNM: "all", missionsHM: "all", dungeonsNM: all.dungeons, dungeonsHM: all.dungeons, heroes: "all",
       titles: Object.fromEntries(Object.keys(TITLES).filter(t => TITLES[t].scope === "character" && tmax(t) > 1).map(t => [t, tmax(t) - 1])),
       checks: ["attr", "ports", "prophecies", "factions", "nightfall", "eotn", "wik", "uw", "fow", "sf", "deep", "urgoz", "doa", "outposts", "skills"], storage: [[1, 4], [1, 2], [1, 3], [1, 3], 4], note: "Every title a rank from its top" },
@@ -122,6 +122,11 @@ function exampleProgress(now = Date.now()) {
     return c;
   };
   for (let id = 8; id <= 10; id++) chars.push(example(id));
+  // their gear (Characters' Gear tab): an infused armor set almost all of them have, the anniversary weapon most, the
+  // Legionnaire Summoning Crystal a few; the pre-Searing one, the blank one and the one just rolled: none
+  { const GEAR = { 1: ["stone", "anni", "infused"], 2: ["anni", "infused"], 4: ["infused"], 5: ["infused"], 6: ["anni", "infused"], 8: ["anni", "infused"], 9: ["infused"], 10: ["anni", "infused"],
+      12: ["infused"], 13: ["anni", "infused"], 14: ["anni", "infused"], 15: ["anni", "infused"], 16: ["stone", "anni", "infused"] };
+    for (const c of chars) if (GEAR[c.id]) c.gear = GEAR[c.id]; }
   // the accounts: the bell with coins never taken (all waiting), no bell, the bell with coins taken a day and a half ago;
   // and what an account keeps of its own: every festival hat, a few, a festival's all (its grab bag shows), none; everything
   // bought, some of it, only Eye of the North; goals all picked (some reached), a few, none; a note or not

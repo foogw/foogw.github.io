@@ -972,7 +972,8 @@ function recruitHTML(h) {
    the character is bound to (and our pre-Searing mark), of USER_MODES, gender: "m" or "f" (for how the site speaks of it,
    left out when not set), (hidden: from before 2026-12-18, when a character could be hidden from the lists: read, and dropped), inMenu: true when listed in the top bar's character menu, to pick from (left out otherwise), (example, and "mock" before it: from before 2026-12-19, when a made-up character could be tried: read, and dropped), heroes: [hero ids
    recruited] (or "all"), builds: [skill template codes saved, in the order shown], storage: its containers (see storageOk), campaign: the one it was made in (1 Prophecies, 2 Factions, 3
-   Nightfall), note: the player's one line about it, goals: [the ids of the goals it is after or has reached, of GOALS] (or "all": every one
+   Nightfall), note: the player's one line about it, gear: [what it has of USER_GEAR: the Legionnaire Summoning Crystal, its
+   profession's anniversary weapon, an infused armor set; left out when none], gearNote: the player's free lines about its gear, goals: [the ids of the goals it is after or has reached, of GOALS] (or "all": every one
    it can have; the pages list what its goals still need; from before goals, still read: aim "gwamm", as all of them,
    aim "retired" or retired: true, as none, neither, as the usual two), bornBetween: [the earliest, the latest]
    time it can have been made, narrowed by the ages /age gave (Characters' Edit), eotnMap: the percent of the Eye of the North map
@@ -1186,7 +1187,7 @@ const USER_ALL = {
   dungeons: [560,570,573,576,577,578,581,584,604,607,612,615,617,628,630,635,670,704,780,879],
 };
 const USER_KEYS = { 1: ["id", "name", "elites", "missions", "dungeons", "titles", "account", "vanquished"],
-  2: ["id", "name", "account", "profession", "elites", "vanquished", "missionsNM", "missionsHM", "dungeonsNM", "dungeonsHM", "titles", "modes", "gender", "hidden", "inMenu", "example", "mock", "heroes", "builds", "storage", "campaign", "note", "bornBetween", "retired", "eotnMap", "xp", "played", "playedOutside", "aim", "checks", "goals"] };
+  2: ["id", "name", "account", "profession", "elites", "vanquished", "missionsNM", "missionsHM", "dungeonsNM", "dungeonsHM", "titles", "modes", "gender", "hidden", "inMenu", "example", "mock", "heroes", "builds", "storage", "campaign", "note", "bornBetween", "retired", "eotnMap", "xp", "played", "playedOutside", "aim", "checks", "goals", "gear", "gearNote"] };
 // the Checklist tab's items a character marks done by hand (the others it works out from the ticks): their ids
 const USER_CHECKS = ["skills", "outposts", "wik", "uw", "fow", "sf", "deep", "urgoz", "doa", "attr", "ports", "prophecies", "factions", "nightfall", "eotn",
   // (a pre-Searing character's: mytitles.js PRE_CHECKLIST; its All outposts is its own item, preoutposts, so leaving pre-Searing
@@ -1194,6 +1195,19 @@ const USER_CHECKS = ["skills", "outposts", "wik", "uw", "fow", "sf", "deep", "ur
   "preoutposts", "headgear", "vigor", "runes"];
 // (marks from before, now read off the storage: still read in a save, and dropped)
 const USER_CHECKS_OLD = ["pouch", "charrbags", "eqpack"];
+// a character's gear, ticked on its Gear tab (ids, frozen): what each is, where it is had, its picture; and the free
+// lines beside them, at most this long
+const USER_GEAR = ["stone", "anni", "infused"], USER_GEAR_NOTE_MAX = 250;
+// (the anniversary weapons, by profession: its name, kind, the primary attribute it asks 9 of, its skin's picture)
+const ANNI_WEAPONS = { 1: ["Arbalest", "spear", "Strength", "guardian-spear"], 2: ["Prominence", "sword", "Expertise", "highlander-blade"], 3: ["Verdict", "hammer", "Divine Favor", "clouded-maul"],
+  4: ["Sufferer", "scythe", "Soul Reaping", "steelhead-scythe"], 5: ["Curtain", "shield", "Fast Casting", "embossed-aegis"], 6: ["Engrave", "axe", "Energy Storage", "runic-axe"],
+  7: ["Whisper", "shortbow", "Critical Strikes", "naga-shortbow"], 8: ["Oracle", "flatbow", "Spawning Power", "naga-longbow"], 9: ["Vengeance", "daggers", "Leadership", "arrowblade-daggers"],
+  10: ["Unveil", "staff", "Mysticism", "portal-staff"] };
+// (a character's three: [id, name, picture, how it is had]; the weapon its profession's, once that is set)
+const gearOf = c => { const w = ANNI_WEAPONS[c.profession];
+  return [["stone", "Legionnaire Summoning Crystal", "img/gear/legionnaire-summoning-crystal.png", "A summoning stone that is never used up. Fylinn, Sworn to Winds gives it during Wayfarer's Reverie for the four Proofs, to the character that brings them."],
+    ["anni", w ? `Anniversary ${w[1]} "${w[0]}"` : "Anniversary weapon", `img/gear/${w ? w[3] : "guardian-spear"}.png`, `${w ? `${/^[aeiou]/.test(w[1]) ? "An" : "A"} ${w[1]} that asks 9 ${w[2]}.` : "A weapon that asks 9 of the primary attribute."} The Ancient Anniversary Weaponsmith in Embark Beach sells it for 5 Proofs of Legend during the Anniversary Celebration, customized to the character that buys it.`],
+    ["infused", "Infused armor set", "img/gear/spectral-agony.jpg", "All five pieces infused by a Seer against Spectral Agony, for a Spectral Essence each time."]]; };
 // a character's readings typed in on its Edit tab, each kept with when: [amount, time]
 const USER_READINGS = ["xp", "played", "playedOutside"];
 // an amount said back: round ones short (12.5m, 340k, 1b: to a tenth of the unit), the others in full with commas (12,345)
@@ -1304,6 +1318,8 @@ function userFromKept(o) {
     { const st = storageKept(k.storage); if (st) c.storage = st; }
     if (k.campaign) c.campaign = k.campaign;
     if (k.note) c.note = k.note;
+    if (k.gear) c.gear = USER_GEAR.filter(x => k.gear.includes(x));
+    if (k.gearNote) c.gearNote = k.gearNote;
     if (k.bornBetween) c.bornBetween = [...k.bornBetween];
     // (its goals, those it can have; from before goals, 2026-12-14: a wannabe GWAMM's are all of them, a retired
     // character's none, another's the usual ones)
@@ -1344,6 +1360,8 @@ function userToKept(o) {
     { const st = storageKept(c.storage); if (st) k.storage = st; }
     if (c.campaign) k.campaign = c.campaign;
     if (c.note?.trim()) k.note = c.note.trim();
+    if (c.gear?.length) k.gear = USER_GEAR.filter(x => c.gear.includes(x));
+    if (c.gearNote?.trim()) k.gearNote = c.gearNote.trim();
     if (c.bornBetween) k.bornBetween = c.bornBetween;
     // (always kept, an empty list too: a character with none is not one from before goals. A goal it has reached is
     // its goal, picked or not: what it got is among what it was after; worked out where mytitles.js is loaded)
@@ -1486,6 +1504,8 @@ function userCheck(o) {
       if (c.mock !== undefined && c.mock !== true) return `${at}: "mock" should be true (or left out).`;
       if (c.heroes !== undefined && c.heroes !== "all" && !idList(c.heroes)) return `${at}: "heroes" should be "all" or a list of hero ids, each once.`;
       if (c.note !== undefined && !(typeof c.note === "string" && c.note.length <= USER_NOTE_MAX && !/\n/.test(c.note))) return `${at}: "note" should be one line, at most ${USER_NOTE_MAX} characters.`;
+      if (c.gear !== undefined && !(Array.isArray(c.gear) && c.gear.length && c.gear.every((g, j) => USER_GEAR.includes(g) && c.gear.indexOf(g) === j))) return `${at}: "gear" should list what it has, of ${USER_GEAR.join(", ")}, each once.`;
+      if (c.gearNote !== undefined && !(typeof c.gearNote === "string" && c.gearNote.trim() && c.gearNote.length <= USER_GEAR_NOTE_MAX)) return `${at}: "gearNote" should be text, at most ${USER_GEAR_NOTE_MAX} characters.`;
       if (c.retired !== undefined && c.retired !== true) return `${at}: "retired" should be true (or left out).`;
       if (c.aim !== undefined && !["gwamm", "retired"].includes(c.aim)) return `${at}: "aim" should be "gwamm" or "retired" (or left out).`;
       if (c.goals !== undefined && c.goals !== "all" && !(Array.isArray(c.goals) && c.goals.every(g => GOALS.some(x => x.id === g)) && new Set(c.goals).size === c.goals.length))

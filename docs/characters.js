@@ -12,8 +12,8 @@ const modes = vs => `${vs.filter(v => v & 1).length} NM, ${vs.filter(v => v & 2)
 const charCounts = c => `${plural(c.elites.length, "elite")} captured · missions ${modes(modeProgress(c, "missions"))} · dungeons ${modes(modeProgress(c, "dungeons"))}`;
 // the picked character's tabs, [key, label, its panel]: the one shown, the same for every character, kept in this
 // browser (first Goals)
-// (what it is after: Goals, with their Checklist beside them; what it has: Titles; what it brings: Heroes, Storage; then Builds and Edit)
-const TABS = [["goals", "Goals", "ch-goalwrap"], ["titles", "Titles", "title"], ["heroes", "Heroes", "ch-heroes"], ["storage", "Storage", "ch-storage"], ["builds", "Builds", "ch-builds"], ["edit", "Edit", "ch-edit"]], TAB = "chars.tab";
+// (what it is after: Goals, with their Checklist beside them; what it has: Titles; what it brings: Heroes, Storage, Gear; then Builds and Edit)
+const TABS = [["goals", "Goals", "ch-goalwrap"], ["titles", "Titles", "title"], ["heroes", "Heroes", "ch-heroes"], ["storage", "Storage", "ch-storage"], ["gear", "Gear", "ch-gear"], ["builds", "Builds", "ch-builds"], ["edit", "Edit", "ch-edit"]], TAB = "chars.tab";
 // (the Checklist had a tab of its own until 2026-12-14: asked for, or kept, it is the Goals tab)
 const tabNamed = t => (t === "check" ? "goals" : t);
 let tab = (() => { try { const t = tabNamed(localStorage.getItem(TAB)); return TABS.some(x => x[0] === t) ? t : "goals"; } catch { return "goals"; } })();
@@ -56,6 +56,7 @@ const drawTab = (tab, o, cur) => {
   else if (tab === "heroes") $("ch-heroes").innerHTML = heroesHTML(cur);
   else if (tab === "builds") $("ch-builds").innerHTML = buildsHTML(cur);
   else if (tab === "storage") drawStorage(cur);
+  else if (tab === "gear") $("ch-gear").innerHTML = gearHTML(cur);
   else if (tab === "goals") { $("ch-goals").innerHTML = goalsHTML(o, cur); $("ch-check").innerHTML = checklistHTML(cur); }
   else $("ch-edit").innerHTML = `${questionsHTML(cur)}<table class="u-chars ch-edit-row"><tbody>${charRow(o, cur, null)}</tbody></table>
     <label class="ch-edit-note">Note <input type="text" id="edit-note" maxlength="${USER_NOTE_MAX}" value="${esc(cur.note || "")}"
@@ -158,6 +159,25 @@ function coinsPill(a) {
   return `<button type="button" class="ch-coins${n >= COINS.HOLD ? " full" : n ? "" : " none"}" data-coins="${a.id}"${n ? "" : " data-coins-none"} data-tip="${esc(tip)}" aria-label="${esc(tip)}">${COIN_OFF.repeat(COINS.HOLD - n)}${COIN.repeat(n)}${n ? '<span class="ch-coins-got">Got them</span>' : ""}</button>`;
 }
 // (the campaign a character was made in: madeIn, common.js)
+// the Gear tab: the three things a character has or hasn't (gearOf, common.js), a row each, ticked by a click on it,
+// and free lines about the rest of its gear, saved once left, their length counted
+function gearHTML(c) {
+  const has = new Set(c.gear || []);
+  return `<div class="gear-list">${gearOf(c).map(([k, name, img, how]) => `<div class="gear-one${has.has(k) ? " got" : ""}" data-gear="${k}">
+      <button type="button" class="gear-tick" aria-pressed="${has.has(k)}" aria-label="${esc(name)}: had">${has.has(k) ? "✓" : ""}</button>
+      <img src="${img}" alt=""><div><b>${esc(name)}</b><div class="gear-how">${esc(how)}</div></div></div>`).join("")}</div>
+    <label class="gear-note">Other gear <span class="dim" id="gear-note-n">${(c.gearNote || "").length} / ${USER_GEAR_NOTE_MAX}</span>
+      <textarea id="gear-note" maxlength="${USER_GEAR_NOTE_MAX}" rows="4" placeholder="q9 Chaos Axe, 40/40 Curses set, +15e staff…">${esc(c.gearNote || "")}</textarea></label>`;
+}
+$("ch-gear").addEventListener("click", e => {
+  const g = e.target.closest("[data-gear]"); if (!g) return;
+  const tick = e.target.closest(".gear-tick");
+  editChar(c => { const s = new Set(c.gear || []); if (s.has(g.dataset.gear)) s.delete(g.dataset.gear); else s.add(g.dataset.gear);
+    const list = USER_GEAR.filter(x => s.has(x)); if (list.length) c.gear = list; else delete c.gear; });
+  if (tick) $("ch-gear").querySelector(`[data-gear="${g.dataset.gear}"] .gear-tick`)?.focus();
+});
+$("ch-gear").addEventListener("change", e => { if (e.target.id === "gear-note") editChar(c => { const v = e.target.value.trim(); if (v) c.gearNote = v; else delete c.gearNote; }); });
+$("ch-gear").addEventListener("input", e => { if (e.target.id === "gear-note") $("gear-note-n").textContent = `${e.target.value.length} / ${USER_GEAR_NOTE_MAX}`; });
 /* ---------- its age: when it was made, from what /age says ----------
    /age gives whole months (whole days for a young one), a month a twelfth of the game's 365-day year; a reading of N months at time t puts its making
    after t − (N+1) months and no later than t − N months. Only that range is kept ("bornBetween"), each reading narrowing it;
