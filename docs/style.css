@@ -1681,6 +1681,34 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 /* (the counts keep their width as they change) */
 .hat-n { display: inline-block; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; } .hat-g .dim { font-variant-numeric: tabular-nums; }
 .hat-yes { color: var(--loc-exp); font-weight: 700; }
+/* the Pets tab: a guide to tick: how it works, then a section a way of having them, in its own colour, a card a pet */
+.pet-intro { margin: 0 0 18px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 14px; }
+.pet-intro ol { margin: 6px 0 0; padding-left: 22px; } .pet-intro li { margin: 3px 0; }
+.pet-sec { --pet-c: var(--gw1); margin: 0 0 22px; }
+.pet-sec[data-pet-kind=cantha] { --pet-c: var(--gw2); } .pet-sec[data-pet-kind=elona] { --pet-c: var(--gw3); }
+.pet-sec[data-pet-kind=prestige] { --pet-c: var(--gw6); } .pet-sec[data-pet-kind=special] { --pet-c: var(--gw4); }
+.pet-h { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; font-size: 16px; color: var(--pet-c); }
+.pet-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pet-c); }
+.pet-count { margin-left: 2px; padding: 1px 8px; border-radius: 10px; background: color-mix(in srgb, var(--pet-c) 18%, transparent); font-size: 12px; font-variant-numeric: tabular-nums; }
+.pet-count.done { background: color-mix(in srgb, var(--loc-exp) 22%, transparent); color: var(--loc-exp); }
+.pet-said { margin: 0 0 8px; font-size: 14px; }
+.pet-wrap { overflow-x: auto; }
+.pet-table { width: 100%; border-collapse: collapse; border-left: 3px solid var(--pet-c); font-size: 14px; }
+.pet-table th, .pet-table td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.pet-table thead th { padding-top: 0; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.pet-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pet-table tbody tr { cursor: pointer; } .pet-table tbody tr:hover { background: var(--panel-2); }
+.pet-table tbody tr.got { background: color-mix(in srgb, var(--loc-exp) 12%, transparent); }
+.pet-table tr.got .pet-where, .pet-table tr.got .pet-how, .pet-table tr.got .num { opacity: .55; }
+.pet-got { width: 1%; } .pet-name { width: 19ch; min-width: 19ch; padding-right: 22px; white-space: nowrap; font-weight: 600; }
+.pet-where, .pet-how { font-size: 13px; line-height: 1.5; } .pet-how { min-width: 26ch; } .pet-sec[data-pet-kind=prestige] .pet-where { width: 1%; white-space: nowrap; }
+.pet-tick { width: 20px; height: 20px; padding: 0; display: grid; place-items: center; border: 1px solid var(--muted); border-radius: 4px; background: var(--bg); color: var(--loc-exp); font-weight: 700; font-size: 13px; cursor: pointer; }
+.pet-table tr.got .pet-tick { border-color: var(--loc-exp); }
+/* (a phone: a pet's name and price on a line, where and how under them) */
+@media (max-width: 600px) { .pet-table thead { display: none; } .pet-table tbody tr { display: grid; grid-template-columns: 40px 1fr auto; padding: 5px 0; border-bottom: 1px solid var(--line); }
+  .pet-table td { padding: 1px 8px; border: 0; } .pet-table .pet-got, .pet-table .pet-name { width: auto; min-width: 0; } .pet-table td.num { grid-row: 1; grid-column: 3; } .pet-table td.num::before { content: "Helena "; color: var(--muted); font-size: 12px; }
+  .pet-table .pet-where, .pet-table .pet-how { grid-column: 2 / -1; width: auto; min-width: 0; white-space: normal; } }
+.pet-n { display: inline-block; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
 /* the Accounts view: the accounts' table (a row an account, the picked one marked), New account under it, the picked
    one's name, its tabs */
 .ac-view[hidden] { display: none; } .ac-view { margin-top: 0; } .ao-wrap { overflow-x: auto; }
@@ -1689,7 +1717,7 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ao-table tbody tr { cursor: pointer; } .ao-table tbody tr:hover { background: var(--panel-2); }
 .ao-table tbody tr.cur { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .ao-table tbody tr { height: 43px; }
-.ao-table .ao-c, .ao-table thead th:nth-child(n+7) { text-align: center; }
+.ao-table .ao-c, .ao-table thead th:nth-child(n+8) { text-align: center; }
 .ao-inf img { width: 24px; height: 24px; vertical-align: middle; margin-right: 2px; } .ao-inf img.off { filter: grayscale(1); opacity: .16; }
 /* the table's last row, all the accounts: New account at its end */
 .ao-table .ao-sum th, .ao-table .ao-sum td { border-top: 2px solid var(--line); border-bottom: 0; } .ao-table tr.ao-sum { cursor: default; } .ao-table tbody tr.ao-sum:hover { background: none; }

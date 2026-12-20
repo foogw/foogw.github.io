@@ -961,6 +961,7 @@ function recruitHTML(h) {
 /* ---------- the visitor's progress, per character, kept in this browser only (the Backup page backs it up) ----------
    Kept as {v: 3, accounts: [{id, name, titles: its account titles, reforgedCoinClock: (with the bell) 0 or the day (from 8:00 UTC) the
    Purveyor's coins were last taken, hats: [the festival hats it has, ids of data/hats.js; "all" for every one, left out when none],
+   pets: [the Zaishen Menagerie pets it has unlocked, ids of data/pets.js; left out when none],
    hatsDone: {a festival with hats (USER_HAT_EVENTS): the year the account last had what it gives; another year: not yet},
    has: [what the account has bought, of USER_ACCT_HAS; always kept, empty too: one with none, from before
    it was kept, is read as having Eye of the North], panes, materials, mercs: the
@@ -1373,18 +1374,19 @@ function userNormalize(o) {
   return o;
 }
 const accountName = a => a.name || `Account ${a.id}`;
-// the festival hats there are (data/hats.js: ids 1 to this); what an account can have bought, ticked (has) and
+// the festival hats there are (data/hats.js: ids 1 to this), and the pets (data/pets.js, likewise); what an account can have bought, ticked (has) and
 // counted (at most); an account's keys
-const USER_HATS = 37, USER_ACCT_HAS = ["eotn", "bmp", "kits", "rations", "anniversary"], USER_ACCT_COUNTS = { panes: 9, materials: 9, mercs: 8 };
+const USER_HATS = 37, USER_PETS = 37, USER_ACCT_HAS = ["eotn", "bmp", "kits", "rations", "anniversary"], USER_ACCT_COUNTS = { panes: 9, materials: 9, mercs: 8 };
 const USER_HAT_EVENTS = ["dragon", "halloween", "wintersday", "canthan"];  // (the festivals with hats: data/hats.js, their keys)
-const USER_ACCT_KEYS = ["id", "name", "titles", "reforgedCoinClock", "hats", "hatsDone", "hatQuests", "has", "panes", "materials", "mercs", "note", "goals"];
+const USER_ACCT_KEYS = ["id", "name", "titles", "reforgedCoinClock", "hats", "hatsDone", "hatQuests", "pets", "has", "panes", "materials", "mercs", "note", "goals"];
 // an account's goals, to pick from (its Goals tab, characters.js): each worked out from what is kept: its account
-// titles (titles: all of them maxed; any: one of them), its festival hats, its chest's panes
+// titles (titles: all of them maxed; any: one of them), its festival hats, its pets, its chest's panes
 const ACCT_GOALS = [
   { id: "salvage", group: "Titles", name: "Max salvage", titles: [45, 46] },
   { id: "lockpicks", group: "Titles", name: "Max lockpick retention", titles: [15, 45] },
   { id: "faction", group: "Titles", name: "Kurzick or Luxon maxed", any: [5, 6] },
   { id: "hats", group: "Account", name: "All festival hats" },
+  { id: "pets", group: "Account", name: "All Menagerie pets" },
   { id: "panes", group: "Account", name: "Storage maxed" },
 ];
 /* An account's Reforged Coins, kept by the Purveyor for an account with the bell (its "reforgedCoinClock": 0 never
@@ -1444,6 +1446,8 @@ function userCheck(o) {
       if (badTitles(a.titles)) return `${at}: "titles" should map title ids to the rank reached (a whole number from 1).`;
       if (a.hats !== undefined && a.hats !== "all" && !(Array.isArray(a.hats) && a.hats.length && a.hats.every((h, j) => Number.isInteger(h) && h > 0 && h <= USER_HATS && a.hats.indexOf(h) === j)))
         return `${at}: "hats" should be "all" or list festival hat ids (1 to ${USER_HATS}), each once.`;
+      if (a.pets !== undefined && !(Array.isArray(a.pets) && a.pets.length && a.pets.every((p, j) => Number.isInteger(p) && p > 0 && p <= USER_PETS && a.pets.indexOf(p) === j)))
+        return `${at}: "pets" should list pet ids (1 to ${USER_PETS}), each once.`;
       if (a.hatsDone !== undefined && !(isObj(a.hatsDone) && Object.keys(a.hatsDone).length && Object.entries(a.hatsDone).every(([k, y]) => USER_HAT_EVENTS.includes(k) && Number.isInteger(y) && y >= 2005 && y <= 9999)))
         return `${at}: "hatsDone" should map a festival (${USER_HAT_EVENTS.join(", ")}) to the year its hats were last had.`;
       if (a.hatQuests !== undefined && !Array.isArray(a.hatQuests) && !isObj(a.hatQuests)) return `${at}: "hatQuests" (from before, no longer kept) should be a list.`;

@@ -456,8 +456,8 @@ const charRow = (o, c, cur) => { const sib = o.chars.filter(x => x.account === c
 /* ---------- the accounts: picked in the left bar (one, or all of them), shown beside it with its tabs ---------- */
 // the account picked (kept in this browser; none yet, or gone: the picked character's), and its tab: its characters
 // (the All character stats table, its own only), their birthdays (the All birthdays table, likewise), its account titles, its goals, its
-// festival hats, what it has bought, Edit
-const ACCT = "chars.acct", ATABS = [["accts", "Accounts", "ac-over"], ["chars", "Characters", "ac-chars"], ["bdays", "Birthdays", "ac-bdays"], ["goals", "Goals", "ac-goals"], ["titles", "Titles", "ac-titles"], ["hats", "Hats", "ac-hats"], ["upgrades", "Upgrades", "ac-upgrades"], ["edit", "Edit", "ac-edit"]], ATAB = "chars.atab";
+// festival hats, its pets, what it has bought, Edit
+const ACCT = "chars.acct", ATABS = [["accts", "Accounts", "ac-over"], ["chars", "Characters", "ac-chars"], ["bdays", "Birthdays", "ac-bdays"], ["goals", "Goals", "ac-goals"], ["titles", "Titles", "ac-titles"], ["hats", "Hats", "ac-hats"], ["pets", "Pets", "ac-pets"], ["upgrades", "Upgrades", "ac-upgrades"], ["edit", "Edit", "ac-edit"]], ATAB = "chars.atab";
 let acctId = (() => { try { return +localStorage.getItem(ACCT) || 0; } catch { return 0; } })();
 let atab = (() => { try { const t = localStorage.getItem(ATAB); return ATABS.some(x => x[0] === t) ? t : "chars"; } catch { return "chars"; } })();
 // (every account picked, the bar's first line: ALL for its id; and what shows beside the bar, kept too: the account
@@ -502,7 +502,7 @@ const hatBagSaid = ev => `${ev.bag.name}: every ${ev.name} hat had, a token buys
 const acctOldest = cs => cs.filter(c => c.bornBetween).map(c => { const [lo, hi] = c.bornBetween.map(Date.parse); return { c, lo, hi, mid: (lo + hi) / 2 }; }).sort((x, y) => x.mid - y.mid)[0];
 const acctAge = cs => { const old = acctOldest(cs); return old ? `<span title="${esc(old.c.name)}, its oldest character">${ageSaid(old.lo, old.hi, Date.now())}</span>` : ""; };
 // the accounts, a row each (all of them picked: its first tab; a row clicked picks that account): its characters counted, its
-// age, its own maxed titles, its goals left, its festival hats, its coins (with the bell), what it has bought (a column each)
+// age, its own maxed titles, its goals left, its festival hats, its pets, its coins (with the bell), what it has bought (a column each)
 // (what an account has, a column each: its key, the column's title, its name)
 const ACCT_COLS = [["eotn", "EotN", "Eye of the North"]];
 // (and its infinite things, one column, a picture each: in colour once it has it, else faint: [key, picture, name])
@@ -512,7 +512,7 @@ function acctOverHTML(o) {
   const ts = Object.values(TITLES).filter(t => t.scope === "account" && !t.pvp);
   // the last row, all of them: what adds up (the accounts, their characters), the rest left blank
   const sum = () => `<tr class="ao-sum"><th>${o.accounts.length} account${o.accounts.length === 1 ? "" : "s"}</th>
-      <td class="num">${o.chars.length}</td><td colspan="${6 + ACCT_COLS.length}"></td></tr>`;
+      <td class="num">${o.chars.length}</td><td colspan="${7 + ACCT_COLS.length}"></td></tr>`;
   const yes = (has, name) => (has ? `<span class="hat-yes" title="${esc(name)}">✓</span>` : "");
   const row = a => { const has = new Set(a.has || []), cs = o.chars.filter(c => c.account === a.id);
     const left = acctGoalsLeft(a, o);
@@ -522,11 +522,12 @@ function acctOverHTML(o) {
       <td class="num">${ts.filter(t => (a.titles?.[t.id] || 0) >= titleMax(t)).length} <span class="dim">/ ${ts.length}</span></td>
       <td class="num" data-ao-tab="goals" title="${left.length ? esc(left.map(g => g.name).join("\n")) : (a.goals || []).length ? "Every goal reached" : "No goals picked"}">${left.length || '<span class="dim">–</span>'}</td>
       <td class="num" data-ao-tab="hats" title="Its Hats tab">${(a.hats || []).length} <span class="dim">/ ${HATS.hats.length}</span></td>
+      <td class="num" data-ao-tab="pets" title="Its Pets tab">${(a.pets || []).length} <span class="dim">/ ${PETS.pets.length}</span></td>
       <td>${coinsPill(a)}</td>
       ${ACCT_COLS.map(([k, , name]) => `<td class="ao-c">${yes(has.has(k), name)}</td>`).join("")}
       <td class="ao-inf">${ACCT_INF.map(([k, img, name]) => { const on = k === "bell" ? a.reforgedCoinClock !== undefined : has.has(k);
         return `<img src="img/items/${img}.png" alt="${esc(name)}${on ? "" : " (not had)"}" title="${esc(name)}${on ? "" : ": not had"}"${on ? "" : ' class="off"'}>`; }).join("")}</td></tr>`; };
-  return `<div class="ao-wrap"><table class="ao-table"><thead><tr><th>Account</th><th>Characters</th><th title="Its oldest character's">Age</th><th title="Account titles maxed, the PvP ones aside">Maxed titles</th><th title="The goals it is after and hasn't reached: picked on its Goals tab">Goals left</th><th>Festival hats</th><th>Reforged Coins</th>${ACCT_COLS.map(([, short, name]) => `<th title="${esc(name)}">${esc(short)}</th>`).join("")}<th title="The Purveyor's Bell, the infinite kits, the infinite Stalker's Ration and Bird's Eye Compass: in colour once the account has it">Infinites</th></tr></thead>
+  return `<div class="ao-wrap"><table class="ao-table"><thead><tr><th>Account</th><th>Characters</th><th title="Its oldest character's">Age</th><th title="Account titles maxed, the PvP ones aside">Maxed titles</th><th title="The goals it is after and hasn't reached: picked on its Goals tab">Goals left</th><th title="Festival hats">Hats</th><th title="Pets unlocked in the Zaishen Menagerie">Pets</th><th>Reforged Coins</th>${ACCT_COLS.map(([, short, name]) => `<th title="${esc(name)}">${esc(short)}</th>`).join("")}<th title="The Purveyor's Bell, the infinite kits, the infinite Stalker's Ration and Bird's Eye Compass: in colour once the account has it">Infinites</th></tr></thead>
     <tbody>${o.accounts.map(row).join("")}${sum()}</tbody></table></div>
     <p class="ao-add"><button type="button" class="u-btn" data-new-account>+ New account</button></p>`;
 }
@@ -566,6 +567,39 @@ function hatsHTML(a) {
     <div class="hat-wrap"><div class="hat-grid" style="--hat-years: ${years.length + 1}"><div></div>${years.map(y => `<div class="hat-y dim">${y}</div>`).join("")}<div></div>${HATS.groups.map((g, i) => { const hs = HATS.hats.filter(h => h.group === i);
       return `<div class="hat-g" tabindex="0" data-tip="${esc(g.how)}">${esc(g.name).replace(/^[^:]+/, n => `<a href="events">${n}</a>`)} <span class="dim">${hs.filter(h => got.has(h.id)).length} / ${hs.length}</span></div>${years.map(y => `<div class="hat-row">${hs.filter(h => h.year === y).map(btn).join("")}</div>`).join("")}${bagTile(g, i)}`; }).join("")}</div></div>${quests}`;
 }
+// the Pets tab, a guide to tick: how the Zaishen Menagerie unlocks pets, then its pets (data/pets.js) by the way they are
+// had, a section each, in its own colour: the common ones by land, the prestige ones that are charmed, and those with
+// no wild animal. A section says how, how many the account has, and what Helena asks for the rest, then its pets in a
+// table, a row each: ticked or not (a click on it), where it is charmed, and, a prestige one, what it takes and its price
+const PET_SECS = [
+  ["tyria", "Common pets of Tyria", p => !p.prestige && p.land === "Tyria", "Charm one in any of its areas, then talk to Emryd the Tamer."],
+  ["cantha", "Common pets of Cantha", p => !p.prestige && p.land === "Cantha", "Charm one in any of its areas, then talk to Emryd the Tamer."],
+  ["elona", "Common pets of Elona", p => !p.prestige && p.land === "Elona", "Charm one in any of its areas, then talk to Emryd the Tamer."],
+  ["prestige", "Prestige pets you can charm", p => p.prestige && p.areas.length, "Each needs something done first. Then the same: charm it, and talk to Emryd the Tamer."],
+  ["special", "Prestige pets with no wild animal", p => p.prestige && !p.areas.length, "Unlocked by an item or at an event, or bought from Helena."]];
+const petPrice = f => `${f.toLocaleString("en-US")} Balthazar faction`;
+function petsHTML(a) {
+  const got = new Set(a.pets || []);
+  // (an area of pre-Searing Ascalon said so: its name is also a later area's)
+  const area = id => LINK.area(id, `${AREAS[id].name}${REGIONS[AREAS[id].region]?.continent === 1 ? " (pre-Searing)" : ""}`);
+  // (a row a pet; the columns its section has: where, for those charmed; what it takes and Helena's price, the prestige ones)
+  const row = (p, wild, pr) => `<tr class="${got.has(p.id) ? "got" : ""}" data-pet="${p.id}">
+    <td class="pet-got"><button type="button" class="pet-tick" aria-pressed="${got.has(p.id)}" aria-label="${esc(p.name)}: unlocked">${got.has(p.id) ? "✓" : ""}</button></td>
+    <td class="pet-name">${esc(p.name)}</td>${wild ? `<td class="pet-where">${p.areas.map(area).join(", ")}</td>` : ""}
+    ${pr ? `<td class="pet-how">${esc(p.how)}</td><td class="num">${p.faction.toLocaleString("en-US")}</td>` : ""}</tr>`;
+  const sec = ([k, name, of, how]) => { const ps = PETS.pets.filter(of), wild = ps.some(p => p.areas.length), pr = ps[0].prestige, miss = ps.filter(p => !got.has(p.id)), sum = f => miss.reduce((n, p) => n + f(p), 0);
+    return `<section class="pet-sec" data-pet-kind="${k}"><h3 class="pet-h"><span class="pet-dot"></span>${name} <span class="pet-count${miss.length ? "" : " done"}">${ps.length - miss.length} / ${ps.length}</span></h3>
+      <p class="pet-said">${how} ${!miss.length ? "" : `<span class="dim">Helena, for ${miss.length === 1 ? "the one missing" : `the ${miss.length} missing`}: ${petPrice(sum(p => p.faction))}.</span>`}</p>
+      <div class="pet-wrap"><table class="pet-table"><thead><tr><th></th><th>Pet</th>${wild ? "<th>Where to charm it</th>" : ""}${pr ? '<th>What it takes</th><th class="num" title="Helena\'s price, in Balthazar faction">Helena</th>' : ""}</tr></thead>
+        <tbody>${ps.map(p => row(p, wild, pr)).join("")}</tbody></table></div></section>`; };
+  return `<div class="ch-tab-head"><span><b class="pet-n">${got.size}</b> <span class="dim">/ ${PETS.pets.length} pets unlocked in the Zaishen Menagerie, shared by the account's characters. Click one it has.</span></span></div>
+    <div class="pet-intro"><b>How it works</b><ol>
+      <li><b>Get in:</b> the Zaishen Menagerie outpost on the Battle Isles; Gate Guard Hirvela opens the Grounds.</li>
+      <li><b>Free:</b> charm an animal anywhere, yourself or a hero, bring it to the Grounds and talk to <b>Emryd the Tamer</b>. It is unlocked for the account.</li>
+      <li><b>Paid:</b> <b>Helena</b> unlocks any animal for Balthazar faction.</li>
+      <li><b>What you have:</b> walk the Grounds. Only unlocked animals roam there.</li></ol></div>
+    ${PET_SECS.map(sec).join("")}`;
+}
 // the Titles tab: the account's titles, as on a character's Titles tab: the rank, and its stepper (down, as there,
 // only in Correction mode, for the page's life)
 let acctFixing = false;
@@ -588,6 +622,7 @@ function acctTitlesHTML(a) {
 function acctGoalFar(g, a, o) {
   const rank = id => a.titles?.[id] || 0, maxed = id => rank(id) >= titleMax(TITLES[id]);
   if (g.id === "hats") return [(a.hats || []).length, HATS.hats.length, "hats", "hats"];
+  if (g.id === "pets") return [(a.pets || []).length, PETS.pets.length, "pets", "pets"];
   if (g.id === "panes") return [(a.panes || 0) + (a.has || []).includes("anniversary"), USER_ACCT_COUNTS.panes + 1, "panes", "upgrades"];
   // (titles: each one maxed; and one of a pair, the further one counted)
   const ts = g.titles || [], best = g.any && [...g.any].sort((x, y) => rank(y) - rank(x))[0], anyDone = g.any?.some(maxed);
@@ -602,9 +637,11 @@ function acctChecks(a, o) {
   const side = [5, 6].sort((x, y) => rank(y) - rank(x))[0];
   return [title(45, ["salvage", "lockpicks"]), title(46, ["salvage"]), title(15, ["lockpicks"]),
     { goals: ["faction"], name: "Kurzick or Luxon maxed", done: rank(side) >= titleMax(TITLES[side]), how: `${nameOf(TITLES[side])}: rank ${rank(side)} of ${titleMax(TITLES[side])}`, tab: "titles" },
-    // (one item each for the hats and the chest's panes: what is missing said beside it)
+    // (one item each for the hats, the pets and the chest's panes: what is missing said beside it)
     (() => { const miss = HATS.events.map(ev => [ev, ev.rank.filter(id => !got.has(id)).length]).filter(x => x[1]);
       return { goals: ["hats"], name: "All festival hats", done: !miss.length, how: miss.length ? `missing ${miss.map(([ev, n]) => (ev.rank.length > 1 ? `${n} ${ev.name}` : HATS.hats.find(h => h.id === ev.rank[0]).name)).join(", ")}` : `all ${HATS.hats.length}`, tab: "hats" }; })(),
+    (() => { const pets = new Set(a.pets || []), miss = [["common", false], ["prestige", true]].map(([w, pr]) => [w, PETS.pets.filter(p => p.prestige === pr && !pets.has(p.id)).length]).filter(x => x[1]);
+      return { goals: ["pets"], name: "All Menagerie pets", done: !miss.length, how: miss.length ? `missing ${miss.map(([w, n]) => `${n} ${w}`).join(", ")}` : `all ${PETS.pets.length}`, tab: "pets" }; })(),
     (() => { const n = a.panes || 0, anny = has.has("anniversary"), miss = [n < USER_ACCT_COUNTS.panes && `${USER_ACCT_COUNTS.panes - n} to buy`, !anny && "the anniversary pane"].filter(Boolean);
       return { goals: ["panes"], name: "Every storage pane", done: !miss.length, how: miss.length ? `missing ${miss.join(", ")}` : "all of them", tab: "upgrades" }; })()];
 }
@@ -675,6 +712,15 @@ $("ac-upgrades").addEventListener("click", e => {
   const c = e.target.closest("[data-ac-count]");
   if (c) editAcct(a => { const k = c.dataset.acCount, n = Math.max(0, Math.min(USER_ACCT_COUNTS[k], (a[k] || 0) + +c.dataset.acStep)); if (n) a[k] = n; else delete a[k]; });
 });
+$("ac-pets").addEventListener("click", e => {
+  const b = !e.target.closest("a") && e.target.closest("[data-pet]");
+  if (!b) return;
+  const tick = e.target.closest(".pet-tick");
+  editAcct(a => { const id = +b.dataset.pet, ps = new Set(a.pets || []); if (ps.has(id)) ps.delete(id); else ps.add(id);
+    if (ps.size) a.pets = [...ps].sort((x, y) => x - y); else delete a.pets; });
+  // (drawn again: the tick clicked keeps the focus, for the keyboard)
+  if (tick) $("ac-pets").querySelector(`[data-pet="${b.dataset.pet}"] .pet-tick`)?.focus();
+});
 $("ac-hats").addEventListener("click", e => {
   const b = e.target.closest("[data-hat]");
   if (b) editAcct(a => { const id = +b.dataset.hat, hs = new Set(a.hats || []); if (hs.has(id)) hs.delete(id); else hs.add(id);
@@ -744,6 +790,7 @@ function drawAccounts(o, cur) {
     else if (k === "titles") $("ac-titles").innerHTML = acctTitlesHTML(a);
     else if (k === "goals") $("ac-goals").innerHTML = acctGoalsHTML(a, o);
     else if (k === "hats") $("ac-hats").innerHTML = hatsHTML(a);
+    else if (k === "pets") $("ac-pets").innerHTML = petsHTML(a);
     else if (k === "upgrades") $("ac-upgrades").innerHTML = upgradesHTML(a);
     else els.accts.innerHTML = accountsHTML(o, a);
   };
@@ -811,6 +858,7 @@ function aboutHTML() {
         <ul>
           <li>account titles, upgrades, Reforged Coins</li>
           <li>festival hats, with how to get the missing ones when a festival comes</li>
+          <li>the pets unlocked in the Zaishen Menagerie, with where to charm the missing ones</li>
         </ul></li>
       <li><b>Know when to ask /age</b>: each character's <a href="characters?all&amp;tab=bdays">birthday</a>, narrowed with every reading</li>
       <li><b>See it side by side</b>: <a href="characters?all&amp;tab=chars">every character</a> and every account in one table</li>
