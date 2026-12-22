@@ -147,16 +147,55 @@
   const upCrossFmt = [0, 1].map(u => [0, 1].map(date => new Intl.DateTimeFormat(undefined, { weekday: "long", ...(date ? { day: "numeric", month: "short" } : {}), hour: "numeric", minute: "2-digit", ...(u ? { timeZone: "UTC", hourCycle: "h23" } : {}) })));
   const upIn = ms => { const m = Math.round(ms / 6e4), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
     return m < 1 ? "now" : "in " + (d ? `${d}d${h ? ` ${h}h` : ""}` : h ? `${h}h${m % 60 ? ` ${m % 60}m` : ""}` : `${m}m`); };
+  // (where on the chart a screen x is: how far along, and the time there; null off the lanes)
+  const upTime = x => { const box = $("bdtl").querySelector(".bdtl-lines")?.getBoundingClientRect(), f = box && x != null && box.width ? (x - box.left) / box.width : -1;
+    if (f < 0 || f > 1) return null;
+    const [now, span] = upAt, step = span > 7 * DAY ? HOUR : span > DAY ? 6e5 : 6e4;
+    return [f, Math.round((now + f * span) / step) * step, span]; };
   function upCross() {
-    const grid = $("bdtl").querySelector(".bdtl-grid"), box = grid?.querySelector(".bdtl-lines").getBoundingClientRect();
-    let cur = grid?.querySelector(".bdtl-cur");
-    const f = box && upX != null && box.width ? (upX - box.left) / box.width : -1;
-    if (f < 0 || f > 1) { cur?.remove(); return; }
-    if (!cur) { cur = document.createElement("i"); cur.className = "bdtl-cur"; cur.innerHTML = "<b></b>"; grid.querySelector(".bdtl-lines").append(cur); }
-    const [now, span] = upAt, step = span > 7 * DAY ? HOUR : span > DAY ? 6e5 : 6e4, t = Math.round((now + f * span) / step) * step;
+    const lines = $("bdtl").querySelector(".bdtl-lines"), at = upTime(upX);
+    let cur = lines?.querySelector(".bdtl-cur");
+    if (!at) { cur?.remove(); return; }
+    if (!cur) { cur = document.createElement("i"); cur.className = "bdtl-cur"; cur.innerHTML = "<b></b>"; lines.append(cur); }
+    const [f, t, span] = at;
     cur.style.left = `${(100 * f).toFixed(2)}%`; cur.classList.toggle("bdtl-cur-left", f > .7);
     cur.firstChild.textContent = `${upCrossFmt[+utc][+(span > DAY)].format(t)}${utc ? " UTC" : ""} · ${upIn(t - Date.now())}`;
   }
+  /* A click on the lanes: a dialog for a check at that time (the time can be changed there): the characters worth
+     asking /age then (a window open and far enough through, as the list's "ask"; the ones open the whole time too), and
+     a link to Google Calendar's new-event page filled in with them (a quarter of an hour, the characters in its title) */
+  const upWorth = t => shown.filter(r => !r.none && !r.done).map(r => { const a = ageAt(r.made, t), W = a.hi - a.lo;
+    if (!a.inside) return null;
+    if (a.end === Infinity) return { r, end: Infinity, said: "open the whole time" };
+    const part = (t - (a.end - W)) / W;
+    return part < ASK ? null : { r, end: a.end, said: `${Math.round(100 * part)}% through, open until ${fmtWhen.format(a.end)}` }; })
+    .filter(Boolean).sort((a, b) => a.end - b.end);
+  function upInvite(t) {
+    if (document.querySelector("dialog.bdtl-inv")) return;
+    const back = document.activeElement, d = document.createElement("dialog");
+    d.className = "ask bdtl-inv"; d.setAttribute("aria-labelledby", "ask-t");
+    const box = v => (utc ? new Date(v) : new Date(v - new Date(v).getTimezoneOffset() * 6e4)).toISOString().slice(0, 16);
+    const stamp = v => new Date(v).toISOString().replace(/[-:]|\.\d{3}/g, "");
+    d.innerHTML = `<b id="ask-t">An /age check</b>
+      <label class="bdtl-inv-at">at <input type="datetime-local" class="ask-input" value="${box(t)}">${utc ? " UTC" : ""}</label>
+      <div class="bdtl-inv-list"></div>
+      <div class="ask-btns"><button type="button" class="u-btn" data-close>Close</button><a class="u-btn bdtl-inv-go" target="_blank" rel="noopener">Add to Google Calendar</a></div>`;
+    const fill = () => { const v = d.querySelector("input").value, at = v ? (utc ? Date.parse(v + "Z") : new Date(v).getTime()) : NaN, list = at ? upWorth(at) : [];
+      d.querySelector(".bdtl-inv-list").innerHTML = list.length ? `<p class="dim">Worth asking then:</p>${list.map(({ r, said }) =>
+        `<div class="bdtl-inv-row"><span ${r.num}>#${r.acctAt + 1}</span><img src="${profImg(r.c.profession || 0)}" alt=""><span>${esc(r.name)}</span><span class="dim">${said}</span></div>`).join("")}`
+        : `<p class="dim">No character is worth asking then.</p>`;
+      const go = d.querySelector(".bdtl-inv-go"); go.hidden = !list.length;
+      if (list.length) go.href = "https://calendar.google.com/calendar/render?action=TEMPLATE&" + new URLSearchParams({ text: `/age: ${list.map(x => x.r.name).join(", ")}`,
+        dates: `${stamp(at)}/${stamp(at + 9e5)}`, details: list.map(x => `${x.r.name}: ${x.said}`).join("\n") }); };
+    d.querySelector("input").addEventListener("input", fill); fill();
+    document.body.append(d);
+    d.addEventListener("click", e => { const r = d.getBoundingClientRect();
+      if (e.target.closest(".bdtl-inv-go")) { setTimeout(() => d.close()); return; }  // (the event is on its way to the calendar: done here)
+      if (e.target.closest("[data-close]") || (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom))) d.close(); });
+    d.addEventListener("close", () => { d.remove(); back?.focus?.(); });
+    d.showModal();
+  }
+  $("bdtl").addEventListener("click", e => { const at = e.target.closest(".bdtl-track") && upTime(e.clientX); if (at) upInvite(at[1]); });
   $("bdtl").addEventListener("mousemove", e => { upX = e.clientX; upCross(); });
   $("bdtl").addEventListener("mouseleave", () => { upX = null; upCross(); });
   const upMark = id => { for (const r of shown) if (r.el) r.el.classList.toggle("bdtl-hit", r.id === id); };
