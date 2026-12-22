@@ -2181,6 +2181,32 @@ a.rep.now::after { content: "⚡"; }
 /* (the text of the other zone, unseen, in the same place: the cell is as wide as the wider of the two) */
 .bd-both { display: inline-grid; } .bd-both > * { grid-area: 1 / 1; } .bd-ghost { visibility: hidden; }
 .bd-tz { font-size: 14px; } .bd-tz a { cursor: pointer; }  /* (which time the page is in, and the link to flip it: as on Yearly Events) */
+/* Birthdays' Coming up: a lane a character, its windows from now on (characters-birthdays.js) */
+.bd-tz #bdtl-flip, .bd-tz #bdtl-sort, .bd-tz #bdtl-note { margin-left: 14px; white-space: nowrap; }
+.bdtl-bell { display: inline-block; vertical-align: -5px; line-height: 0; } .bdtl-bell img { width: 20px; height: 20px; filter: grayscale(1); opacity: .45; }
+.bdtl-bell:hover img { opacity: .8; } .bdtl-bell-on img, .bdtl-bell-on:hover img { filter: none; opacity: 1; }
+.bdtl { margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: 13px; }
+.bdtl[hidden] { display: none; }
+.bdtl-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 18px; margin-bottom: 6px; color: var(--muted); }
+.bdtl-head a { cursor: pointer; } .bdtl-head b { color: var(--text); }
+.bdtl-key { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 12px; }
+.bdtl-key i { position: static; display: inline-block; width: 22px; height: 10px; margin-left: 8px; clip-path: polygon(0 47%, 25% 38%, 38% 23%, 50% 0, 62% 23%, 75% 38%, 100% 47%, 100% 53%, 75% 62%, 62% 77%, 50% 100%, 38% 77%, 25% 62%, 0 53%); }
+.bdtl-grid { position: relative; }
+.bdtl-row { display: grid; grid-template-columns: 196px minmax(0, 1fr); align-items: center; height: 22px; }
+.bdtl-row[data-id]:hover { background: color-mix(in srgb, var(--text) 6%, transparent); } .bdtl-row.bdtl-hit { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.bdtl-name { display: flex; align-items: center; gap: 6px; min-width: 0; padding-right: 8px; white-space: nowrap; }
+.bdtl-name img { width: 16px; height: 16px; flex: none; } .bdtl-name span { overflow: hidden; text-overflow: ellipsis; }
+.bdtl-name .tb-acct { flex: none; width: 22px; font-variant-numeric: tabular-nums; } .bdtl-name .tb-acct.dim { color: var(--muted); }
+.bdtl-axis { color: var(--muted); font-size: 11px; height: 18px; } .bdtl-axis .bdtl-name { justify-content: flex-end; color: var(--accent); }
+.bdtl-track { position: relative; height: 100%; }
+.bdtl-axis .bdtl-track span { position: absolute; top: 2px; padding-left: 4px; white-space: nowrap; } .bdtl-axis .bdtl-track b { font-weight: normal; }
+.bdtl-lines { position: absolute; inset: 0 0 0 196px; pointer-events: none; border-left: 1px solid var(--accent); }
+.bdtl-lines i { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--line); }
+.bdtl-lines i.bdtl-mid { border-left-color: color-mix(in srgb, var(--text) 35%, transparent); }
+.bdtl-win { position: absolute; top: 3px; height: 16px; min-width: 3px; background: var(--accent); }
+.bdtl-none, .bdtl-always { margin: 6px 0 0; font-size: 12px; }
+.xp-bd tr.bdtl-hit > td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+@media (max-width: 600px) { .bdtl-row { grid-template-columns: 120px minmax(0, 1fr); } .bdtl-lines { left: 120px; } .bdtl-key, .bdtl-axis .bdtl-track span:nth-child(even), .bdtl-axis .bdtl-track b { display: none; } .bdtl-axis .bdtl-track span::after { content: attr(data-short); } }
 /* when it was made: the better known, the brighter */
 .xp-bd .bd-made-0 { opacity: 0.25; } .xp-bd .bd-made-1 { opacity: 0.4; } .xp-bd .bd-made-2 { opacity: 0.58; }
 .xp-bd .bd-made-3 { opacity: 0.78; }
