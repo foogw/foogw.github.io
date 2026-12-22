@@ -140,7 +140,6 @@
       ${always.length ? `<p class="dim bdtl-always">Open the whole time (a wide range): ${always.map(x => esc(x.r.name)).join(", ")}</p>` : ""}`;
     upAt = [now, span]; upCross();
   }
-  // (a lane under the pointer: its row in the list marked)
   // the time under the cursor: a line down the lanes, its time said on the axis (to the minute on the short scales, as near as a
   // pixel tells on the long ones); the chart is drawn again each minute, so the line is put back where the cursor still is
   let upAt = null, upX = null;
@@ -171,7 +170,7 @@
     return part < ASK ? null : { r, end: a.end, said: `${Math.round(100 * part)}% through, open until ${fmtWhen.format(a.end)}` }; })
     .filter(Boolean).sort((a, b) => a.end - b.end);
   function upInvite(t) {
-    if (document.querySelector("dialog.bdtl-inv")) return;
+    if (document.querySelector("dialog.bdtl-inv[open]")) return;
     const back = document.activeElement, d = document.createElement("dialog");
     d.className = "ask bdtl-inv"; d.setAttribute("aria-labelledby", "ask-t");
     const box = v => (utc ? new Date(v) : new Date(v - new Date(v).getTimezoneOffset() * 6e4)).toISOString().slice(0, 16);
@@ -194,8 +193,9 @@
     d.showModal();
   }
   $("bdtl").addEventListener("click", e => { const at = e.target.closest(".bdtl-track") && upTime(e.clientX); if (at) upInvite(at[1]); });
-  $("bdtl").addEventListener("mousemove", e => { upX = e.clientX; upCross(); });
+  $("bdtl").addEventListener("mousemove", e => { upX = e.target.closest(".bdtl-grid") ? e.clientX : null; upCross(); });  // (over the lanes, not the line above them)
   $("bdtl").addEventListener("mouseleave", () => { upX = null; upCross(); });
+  // (a lane under the pointer: its row in the list marked)
   const upMark = id => { for (const r of shown) if (r.el) r.el.classList.toggle("bdtl-hit", r.id === id); };
   $("bdtl").addEventListener("mouseover", e => { const lane = e.target.closest(".bdtl-row[data-id]"); upMark(lane ? +lane.dataset.id : null); });
   $("bdtl").addEventListener("mouseleave", () => upMark(null));
