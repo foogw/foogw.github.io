@@ -895,6 +895,37 @@ function rotationListHTML(rows, now = Date.now()) {
   }).join("");
 }
 
+/* ---------- save to calendar: an icon, and a dialog of choices that ends in Google Calendar's new-event page ---------- */
+// calIcon: the icon (attrs: what the page's click handler finds it by). calLink: the address of Google's new-event page
+// filled in: title, start and end (ms), details, the site's page it came from (every event names the site), and a
+// repeat rule (recur: an RRULE's body). A repeating event is made in UTC (ctz): a calendar repeats on its zone's
+// clock, and the game's is UTC, so one made in a zone with summer time would be an hour off for half the year
+const calIcon = attrs => `<a class="cal-add" role="button" tabindex="0" aria-label="Save to calendar" data-tip="Save to calendar" ${attrs}><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 6.5h16V20H4zM4 10.5h16M8 3.5v4M16 3.5v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
+const calStamp = t => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, "");
+const calLink = ({ title, start, end, details = "", page = "", recur }) => "https://calendar.google.com/calendar/render?action=TEMPLATE&" + new URLSearchParams({ text: title, dates: `${calStamp(start)}/${calStamp(end)}`,
+  details: [details, recur && "Game times are UTC: this event's time zone should be UTC (GMT+0), so it stays right when clocks change.", `https://foogw.github.io/${page}`].filter(Boolean).join("\n\n"),
+  ...(recur ? { recur: `RRULE:${recur}`, ctz: "Etc/UTC" } : {}) });
+// the dialog: choices [{ said (HTML), event (calLink's) }], the one picked first, and a footnote (HTML)
+function calDialog(title, choices, picked = 0, foot = "") {
+  if (document.querySelector("dialog.cal-dlg[open]")) return;
+  const back = document.activeElement, d = document.createElement("dialog");
+  d.className = "ask cal-dlg"; d.setAttribute("aria-labelledby", "ask-t");
+  d.innerHTML = `<b id="ask-t">${esc(title)}</b><div class="cal-dlg-list">${choices.map((c, i) => (c.event
+      ? `<label class="cal-dlg-row"><input type="radio" name="cal" value="${i}"${i === picked ? " checked" : ""}><span>${c.said}</span></label>` : "")).join("")}</div>
+    ${foot ? `<p class="dim cal-dlg-note">${foot}</p>` : ""}
+    <div class="ask-btns"><button type="button" class="u-btn" data-close>Close</button><a class="u-btn cal-dlg-go" target="_blank" rel="noopener">Add to Google Calendar</a></div>`;
+  const fill = () => { const c = choices[d.querySelector("input:checked")?.value], go = d.querySelector(".cal-dlg-go");
+    go.hidden = !c; if (c) go.href = calLink(c.event); };
+  d.addEventListener("change", fill); fill();
+  document.body.append(d);
+  d.addEventListener("click", e => { const r = d.getBoundingClientRect();
+    if (e.target.closest(".cal-dlg-go")) { setTimeout(() => d.close()); return; }  // (on its way to the calendar: done here)
+    if (e.target.closest("[data-close]") || (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom))) d.close(); });
+  d.addEventListener("close", () => { d.remove(); back?.focus?.(); });
+  d.showModal();
+}
+document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches?.(".cal-add")) { e.preventDefault(); e.target.click(); } });
+
 /* ---------- yearly events: the running or next window, [start, end, collectors leave] ---------- */
 function eventWindow(e, now = new Date()) {
   const at = (y, [m, d, t]) => new Date(Date.UTC(y, m - 1, d, ...t.split(":").map(Number)));

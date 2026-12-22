@@ -2212,6 +2212,14 @@ a.rep.now::after { content: "⚡"; }
 .bdtl-lines i.bdtl-cur { border-left-color: var(--text); z-index: 2; }
 .bdtl-cur b { position: absolute; top: 0; left: 0; height: 18px; padding: 0 6px; display: flex; align-items: center; font-size: 11px; font-weight: normal; font-style: normal; white-space: nowrap; color: var(--bg); background: var(--text); border-radius: 0 4px 4px 0; }
 .bdtl-cur-left b { left: auto; right: 1px; border-radius: 4px 0 0 4px; }
+.cal-add { display: inline-block; vertical-align: -2px; line-height: 0; margin-left: 4px; color: var(--muted); cursor: pointer; } .cal-add:hover, .cal-add:focus-visible { color: var(--accent); }
+.events h2 .cal-add { vertical-align: 0; margin-left: 6px; } .events h2 .cal-add svg { width: 16px; height: 16px; }
+@media (hover: hover) { .r-table tbody .cal-add { opacity: 0; } .r-table tbody tr:hover .cal-add, .r-table tbody .cal-add:focus-visible { opacity: 1; } }
+/* (as wide as its longest choice, which keeps to one line; the footnote wraps to that width and doesn't widen it) */
+.ask.cal-dlg { max-width: calc(100vw - 32px); box-sizing: border-box; } .cal-dlg-row span { white-space: nowrap; } .cal-dlg-row > span { overflow: hidden; text-overflow: ellipsis; }
+.cal-dlg-note { width: 0; min-width: 100%; }
+.cal-dlg-list { margin-top: 12px; font-size: 13px; } .cal-dlg-row { display: flex; align-items: baseline; gap: 8px; padding: 4px 0; cursor: pointer; }
+.cal-dlg-row input { margin: 0; flex: none; position: relative; top: 2px; } .cal-dlg-note { font-size: 12px; } .cal-dlg-note[hidden], .cal-dlg-go[hidden] { display: none; } .cal-dlg-go { text-decoration: none; }
 .bdtl-track { cursor: pointer; }
 .ask.bdtl-inv { max-width: min(520px, calc(100vw - 32px)); }
 .bdtl-inv-at { display: flex; align-items: center; gap: 8px; margin-top: 10px; } .bdtl-inv-at .ask-input { width: auto; margin: 0; }

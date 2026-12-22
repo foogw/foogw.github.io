@@ -175,7 +175,6 @@
     const back = document.activeElement, d = document.createElement("dialog");
     d.className = "ask bdtl-inv"; d.setAttribute("aria-labelledby", "ask-t");
     const box = v => (utc ? new Date(v) : new Date(v - new Date(v).getTimezoneOffset() * 6e4)).toISOString().slice(0, 16);
-    const stamp = v => new Date(v).toISOString().replace(/[-:]|\.\d{3}/g, "");
     d.innerHTML = `<b id="ask-t">An /age check</b>
       <label class="bdtl-inv-at">at <input type="datetime-local" class="ask-input" value="${box(t)}">${utc ? " UTC" : ""}</label>
       <div class="bdtl-inv-list"></div>
@@ -185,8 +184,7 @@
         `<div class="bdtl-inv-row"><span ${r.num}>#${r.acctAt + 1}</span><img src="${profImg(r.c.profession || 0)}" alt=""><span>${esc(r.name)}</span><span class="dim">${said}</span></div>`).join("")}`
         : `<p class="dim">No character is worth asking then.</p>`;
       const go = d.querySelector(".bdtl-inv-go"); go.hidden = !list.length;
-      if (list.length) go.href = "https://calendar.google.com/calendar/render?action=TEMPLATE&" + new URLSearchParams({ text: `/age: ${list.map(x => x.r.name).join(", ")}`,
-        dates: `${stamp(at)}/${stamp(at + 9e5)}`, details: list.map(x => `${x.r.name}: ${x.said}`).join("\n") }); };
+      if (list.length) go.href = calLink({ title: `/age: ${list.map(x => x.r.name).join(", ")}`, start: at, end: at + 9e5, details: list.map(x => `${x.r.name}: ${x.said}`).join("\n"), page: "characters" }); };
     d.querySelector("input").addEventListener("input", fill); fill();
     document.body.append(d);
     d.addEventListener("click", e => { const r = d.getBoundingClientRect();

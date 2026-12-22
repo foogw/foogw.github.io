@@ -73,7 +73,7 @@ function render() {
     .map(({ e, w: [a, b, s] }) => {
       const state = a <= now ? `<span class="now">On now</span>, ends ${eventAwayHTML(b, now)}` : `<span class="soon">Starts ${eventAwayHTML(a, now)}</span>`;
       const miss = (e.miss || []).map(([t, lock]) => text(t, true) + (lock ? ` <span class="lock">once-a-year chance</span>` : ""));
-      return `<section><h2>${esc(e.name)}</h2>`
+      return `<section><h2>${esc(e.name)} ${calIcon(`data-cal-ev="${e.id}"`)}</h2>`
         + `<p class="when">${state} · <b>${fmt(a)} – ${fmt(b)}</b>${s ? ` · collectors stay until ${fmt(s)}` : ""}</p>`
         + (short ? `<p class="blurb">${text(e.blurb, true)}</p>`
           : (e.ours ? `<p class="ours">${text(e.ours)}</p>` : "")
@@ -81,6 +81,19 @@ function render() {
         + `</section>`;
     }).join("");
 }
+// the calendar icon by an event's name: every year (its dates are the same each year; picked
+// first) or the next one; the event's own length, with what not to miss in its details
+document.getElementById("list").addEventListener("click", ev => {
+  const ic = ev.target.closest("[data-cal-ev]"); if (!ic) return;
+  const e = EVENTS[ic.dataset.calEv], now = new Date(), cur = eventWindow(e, now), on = cur[0] <= now, next = on ? eventWindow(e, new Date(+cur[1] + 1000)) : cur;
+  const plain = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent; };
+  const of = ([a, b, s], recur) => ({ title: `Guild Wars: ${e.name}`, start: +a, end: +b, page: "events", recur,
+    details: [...(e.miss || []).map(([t]) => `- ${plain(text(t, true))}`), s ? `Collectors stay until ${fmt(s)}.` : ""].filter(Boolean).join("\n") });
+  const day = d => d.toLocaleString([], { year: "numeric", month: "short", day: "numeric", ...(utc ? { timeZone: "UTC" } : {}) });
+  const span = ([a, b]) => `<span class="dim">· ${day(a)} – ${day(b)}</span>`;
+  calDialog(e.name, [{ said: `Every year${on ? ", from this one" : ""}`, event: of(cur, "FREQ=YEARLY") },
+    { said: `The next one ${span(next)}`, event: of(next) }]);
+});
 render();
 setInterval(render, 60000);
 addEventListener("eventreached", render);

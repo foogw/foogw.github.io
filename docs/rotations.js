@@ -74,11 +74,41 @@ function table(el, rotations, count, label, ahead = Infinity, head = r => left(R
     const at = i === 0 ? Date.now() : t;
     const ks = rotations.map(r => Rotation.period(r, at)), entries = rotations.map((r, j) => Rotation.entry(r, ks[j]));
     if (ts.length && !entries.some(e => matches(e, ts))) continue;
-    rows += `<tr class="${i === 0 ? "cur" : ""}"><th>${label(t, i)}</th>${rotations.map((r, j) => cell(r, entries[j], ts, own(r) && (i === 0 || Rotation.startsAt(r, ks[j])), at)).join("")}</tr>`;
+    rows += `<tr class="${i === 0 ? "cur" : ""}"><th>${label(t, i)} ${calIcon(`data-cal-row="${i === 0 ? 0 : t}"`)}</th>${rotations.map((r, j) => cell(r, entries[j], ts, own(r) && (i === 0 || Rotation.startsAt(r, ks[j])), at)).join("")}</tr>`;
   }
   el.innerHTML = `<thead><tr><th></th>${rotations.map(r => `<th${own(r) ? ' class="r-own"' : ""}>${r.key === "nicholas-traveler" ? `<a href="nicholas">${esc(SHORT[r.key])}</a>` : esc(SHORT[r.key])} <span class="r-left">(${head(r)})</span></th>`).join("")}</tr></thead>`
     + `<tbody>${rows || `<tr><td colspan="${rotations.length + 1}" class="dim">${ahead === Infinity ? "No match in a full cycle." : "No match in the next three months."}</td></tr>`}</tbody>`;
 }
+
+/* The calendar icon by a row's day (or week): the day's reset as an event with everything that starts then, or one of
+   its entries each time it comes up: every so many days (weeks), where it comes up evenly through its cycle (an entry
+   that is in its cycle at uneven gaps can't repeat: the dialog's footnote names it) */
+function calRow(daily, t0) {
+  const rotations = daily ? DAILY : WEEKLY, anchor = rotations[0], at = t0 || Date.now(), start = Rotation.startsAt(anchor, Rotation.period(anchor, at));
+  // (a mission by the name it is known by, as the table has it: G.O.L.E.M.)
+  const named = e => (e.mission && MISSIONS[e.mission] ? missionKnown(MISSIONS[e.mission]) : entryName(e));
+  const ks = rotations.map(r => Rotation.period(r, at)), ts = terms($find), page = "rotations";
+  const when = t0 ? (daily ? fmtDay.format(start) : `Week of ${fmtDay.format(start)}`) : daily ? "Today" : "This week";
+  // (how often an entry comes up: the shortest step the cycle's places of it repeat by, if one place in each)
+  const every = (r, k) => { const n = r.entries.length, id = e => JSON.stringify([e.mission, e.area, e.creature, e.quest, e.bonus, e.item, e.name]), me = id(Rotation.entry(r, k));
+    const at = r.entries.map((e, i) => (id(e) === me ? i : -1)).filter(i => i >= 0);
+    for (let g = 1; g <= n; g++) if (n % g === 0 && at.length * g === n && at.every(i => at.includes((i + g) % n))) return g * r.period; };
+  const all = { title: `Guild Wars ${daily ? "dailies" : "weeklies"}`, start, end: start + 9e5, page,
+    details: rotations.map((r, j) => { const from = Rotation.startsAt(r, ks[j]);
+      return `${r.title || SHORT[r.key]}: ${named(Rotation.entry(r, ks[j]))}${(r.start - anchor.start) % r.period ? ` (from ${fmtWeek.format(from)}${utc ? " UTC" : ""})` : ""}`; }).join("\n") };
+  const one = rotations.map((r, j) => { const e = Rotation.entry(r, ks[j]), secs = every(r, ks[j]), from = Rotation.startsAt(r, ks[j]), name = `${esc(named(e))} <span class="dim">${esc(SHORT[r.key])}</span>`;
+    if (!secs) return { uneven: esc(SHORT[r.key]) };
+    const weeks = r.period === 604800, n = secs / (weeks ? 604800 : 86400);
+    return { hit: ts.length && matches(e, ts), said: `Every time: ${name} <span class="dim">· every ${n} ${weeks ? "weeks" : "days"}</span>`,
+      event: { title: `Guild Wars: ${named(e)} (${r.title || SHORT[r.key]})`, start: from, end: from + 9e5, page, recur: `FREQ=${weeks ? "WEEKLY" : "DAILY"};INTERVAL=${n}` } }; });
+  // (a search's row: the entry it found is the one picked)
+  const even = one.filter(c => c.event), uneven = one.filter(c => c.uneven).map(c => c.uneven);
+  // (the running row has no "everything": its reset is past)
+  const last = t0 ? [{ said: `${daily ? "This day" : "This week"}, everything`, event: all }] : [];
+  calDialog(when, [...even, ...last], Math.max(0, even.findIndex(c => c.hit)),
+    uneven.length ? `${uneven.join(" and ")} entries come up at uneven gaps, so they can't repeat.` : "");
+}
+for (const k of ["daily", "weekly"]) $(k).addEventListener("click", e => { const ic = e.target.closest("[data-cal-row]"); if (ic) calRow(k === "daily", +ic.dataset.calRow); });
 
 function render() {
   table($("daily"), DAILY, shown("daily"), (t, i) => (i === 0 ? "Now" : fmtDay.format(t)), DAILY_AHEAD,
