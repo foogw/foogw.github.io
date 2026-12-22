@@ -730,9 +730,12 @@ function upgradesHTML(a) {
     return `<tr><td class="my-name">${esc(name)}</td><td class="my-rank">${max ? (n ? `${n} of ${max}` : '<span class="dim">—</span>') : on ? '<b class="my-max">Has it</b>' : '<span class="dim">—</span>'}</td><td class="my-how dim">${esc(what)}</td>
       <td class="my-in">${max ? `<span class="my-step"><button type="button" data-ac-count="${k}" data-ac-step="-1" aria-label="One fewer"${n ? "" : ' class="my-gone" disabled'}>▼</button><span class="my-num">${n}</span><button type="button" data-ac-count="${k}" data-ac-step="1" aria-label="One more"${n < max ? "" : ' class="my-gone" disabled'}>▲</button></span>`
         : `<label class="my-tick"><input type="checkbox" ${k === "bell" ? "data-ac-bell" : `data-ac-has="${k}"`}${on ? " checked" : ""}> Has it</label>`}</td></tr>`; };
-  return `<section class="t-panel my" style="--c:var(--accent)"><h3 class="my-h">Bought for the account, shared by its characters</h3>
-    <table class="my-titles"><tbody>${ACCT_UPS.map(row).join("")}</tbody></table>
+  // (in three groups: the game's expansions, the chest's room (its sum under it), and the items)
+  const group = (name, keys) => `<h3 class="my-h">${name}</h3><table class="my-titles"><tbody>${ACCT_UPS.filter(u => keys.includes(u[0])).map(row).join("")}</tbody></table>`;
+  return `<section class="t-panel my ac-ups" style="--c:var(--accent)">${group("Expansions", ["eotn", "bmp"])}
+    ${group("Storage", ["panes", "anniversary", "materials"])}
     <p class="dim ac-chest">Its Xunlai chest: <b>${panes}</b> panes (${panes * 25} slots), ${(250 * (1 + (a.materials || 0))).toLocaleString("en")} of each material.</p>
+    ${group("Items", ["bell", "kits", "rations"])}
     ${mercsHTML(a)}</section>`;
 }
 // a change to the picked account, saved and drawn again

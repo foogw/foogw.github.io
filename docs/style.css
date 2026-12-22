@@ -1748,6 +1748,7 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ac-head-over { margin-bottom: 14px; }
 #ch-ex .ch-hint { margin: 0 0 12px; } .ac-head h2 { margin: 0; font-size: 24px; }
 .ac-chest { margin: 12px 0 0; font-size: 13px; }
+.ac-ups > .my-h:first-child { margin-top: 0; }
 .ac-merc-slots { margin: 0 0 6px; font-size: 14px; } .ac-merc-say { margin: 0 0 8px; font-size: 13px; } .ac-merc-slots .my-step { margin: 0 4px; } .ac-mercs { display: grid; gap: 6px; }
 .ac-merc { display: flex; align-items: center; gap: 8px; } .ac-merc-n { width: 14px; text-align: right; font-variant-numeric: tabular-nums; }
 .ac-merc input { font: inherit; font-size: 14px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; } .ac-merc input { width: min(260px, 100%); min-width: 0; } .ac-merc input:disabled { background: transparent; border-style: dashed; }
