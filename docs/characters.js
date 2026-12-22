@@ -372,11 +372,15 @@ function heroesHTML(c) {
   const btn = h => (may.has(h.id) ? `<button type="button" class="ch-hero${got.has(h.id) ? " got" : ""}" data-hero="${h.id}" aria-pressed="${got.has(h.id)}">${esc(h.name)}</button>`
     : `<span class="ch-hero ch-hero-off" tabindex="0" data-tip="${heroNeedsEotn(h) && eotnLocked(c) ? EOTN_NEED : "Not for a pre-Searing character"}">${esc(h.name)}</span>`);
   const profs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0];
-  return `<div class="ch-tab-head"><span><b>${n}</b> <span class="dim">/ ${open.length} ${open.length === 1 ? "hero" : "heroes"} recruited${isPreSearing(c) ? " (pre-Searing)" : ""}</span></span>
+  // (its account's mercenary heroes, after its profession's heroes: not for a pre-Searing character, nor one under Melandru's Accord)
+  const mercs = isPreSearing(c) || (c.modes || []).includes("melandru") ? [] : acctMercs(User.data().accounts.find(a => a.id === c.account));
+  // (a click: to its account's Upgrades tab, where it is set)
+  const merc = m => `<a class="ch-hero ch-hero-merc" href="characters?acct=${c.account}&tab=upgrades" data-tip="Mercenary hero ${m.n}: click to edit">${esc(m.name || `Mercenary ${m.n}`)}</a>`;
+  return `<div class="ch-tab-head"><span><b>${n}</b> <span class="dim">/ ${open.length} ${open.length === 1 ? "hero" : "heroes"} recruited${isPreSearing(c) ? " (pre-Searing)" : ""}${mercs.length ? ` · ${mercs.length} ${mercs.length === 1 ? "mercenary" : "mercenaries"}` : ""}</span></span>
       <span><button type="button" class="u-btn" data-heroes="all"${n === open.length ? " disabled" : ""}>Tick all</button>
       <button type="button" class="u-btn" data-heroes="none"${n ? "" : " disabled"}>Untick all</button></span></div>
     <div class="ch-hgrid"><div class="ch-hprofs">${profs.map(p => { const hs = all.filter(h => (h.profession || 0) === p).sort((a, b) => pillRank(a) - pillRank(b) || cmpStr(a.name, b.name));
-      return hs.length ? `<div class="ch-hprof" style="--pc:${profVar(p)}"><img src="${profImg(p)}" alt="${p ? PROFS[p] : "Any profession"}" title="${p ? PROFS[p] : "Any profession"}"><div>${hs.map(btn).join("")}</div></div>` : ""; }).join("")}</div>${toRecruit(open, got)}</div>`;
+      return hs.length ? `<div class="ch-hprof" style="--pc:${profVar(p)}"><img src="${profImg(p)}" alt="${p ? PROFS[p] : "Any profession"}" title="${p ? PROFS[p] : "Any profession"}"><div>${hs.map(btn).join("")}${mercs.filter(m => m.profession === p).map(merc).join("")}</div></div>` : ""; }).join("")}</div>${toRecruit(open, got)}</div>`;
 }
 // the heroes still to recruit, each linked to its page, in the pills' order: by profession (Razah last), then as
 // PILL_ORDER (in two columns when more than 8)
@@ -701,9 +705,25 @@ $("ac-goals").addEventListener("click", e => {
 // [key, name, what it is; a count: the most there is]
 const ACCT_UPS = [["eotn", "Eye of the North", "The expansion: its areas, heroes, dungeons and titles"], ["bmp", "Bonus Mission Pack", "The four missions of Durmand's book, and their weapons"],
   ["panes", "Storage panes", "Bought, 25 slots each, on top of the four every account has", 9], ["anniversary", "Anniversary storage pane", "The chest's extra pane, from the voucher"],
-  ["materials", "Material storage expansions", "250 more of each material, each", 9], ["mercs", "Mercenary hero slots", "", 8],
+  ["materials", "Material storage expansions", "250 more of each material, each", 9],
   ["bell", "Purveyor's Bell", "Summons the Purveyor; its Reforged Coins are counted"],
   ["kits", "Infinite Identification and Salvage Kits", "Kits that never run out"], ["rations", "Infinite Stalker's Ration and Bird's Eye Compass", "For vanquishing and cartography"]];
+// the account's mercenary heroes: a line for each slot bought (a slot keeps its number: an empty one stays a gap), its
+// profession and name; they show on the Heroes tab of its characters
+function mercsHTML(a) {
+  const line = n => { const [p, name] = a.mercHeroes?.[n] || ["", ""], prof = profOfKept(p);
+    // (its profession: the characters' picker, the icon opening a box of them)
+    return `<div class="ac-merc"><span class="dim ac-merc-n">${n}</span><span class="u-prof"><button type="button" class="u-prof-btn" data-merc-open="${n}" aria-haspopup="true" title="${prof ? PROFS[prof] : "Profession"}">
+        <img src="${profImg(prof)}" alt="${prof ? PROFS[prof] : "No profession"}"></button>
+        <span class="u-prof-menu" hidden>${[...Array(11).keys()].slice(1).concat(0).map(x => `<button type="button" data-merc-prof="${n}" data-p="${x ? PROF_ABBR[x].toLowerCase() : ""}" title="${x ? PROFS[x] : "None"}"${prof === x ? ' aria-current="true"' : ""}><img src="${profImg(x)}" alt="${x ? PROFS[x] : "None"}"></button>`).join("")}</span></span>
+      <input type="text" maxlength="40" data-merc-name="${n}" value="${esc(prof ? name : "")}" placeholder="${prof ? "Name" : "← Pick its profession first"}" autocomplete="off" aria-label="Name of mercenary ${n}"${prof ? "" : " disabled"}></div>`; };
+  // (the slots bought, stepped here: not below a slot that is filled)
+  const n = a.mercs || 0, max = USER_ACCT_COUNTS.mercs, step = (d, label, off, tip = "") => `<button type="button" data-ac-count="mercs" data-ac-step="${d}" aria-label="${label}"${off ? ` ${tip ? "" : 'class="my-gone" '}disabled` : ""}${tip ? ` data-tip="${tip}"` : ""}>${d < 0 ? "▼" : "▲"}</button>`;
+  return `<h3 class="my-h">Mercenary heroes</h3>
+    <p class="ac-merc-slots">Slots bought <span class="dim">(of ${max})</span> <span class="my-step">${step(-1, "One fewer", !n || a.mercHeroes?.[n], n && a.mercHeroes?.[n] ? "Its last slot has a mercenary: clear it first" : "")}<span class="my-num">${n}</span>${step(1, "One more", n >= max)}</span></p>
+    ${n ? `<p class="dim ac-merc-say">Each slot's hero shows on the Heroes tab of the account's characters.</p>` : ""}
+    <div class="ac-mercs">${Array.from({ length: n }, (_, i) => line(i + 1)).join("")}</div>`;
+}
 function upgradesHTML(a) {
   const has = new Set(a.has || []), panes = 4 + (a.panes || 0) + has.has("anniversary");
   const row = ([k, name, what, max]) => { const n = max ? a[k] || 0 : 0, on = max ? n > 0 : k === "bell" ? a.reforgedCoinClock !== undefined : has.has(k);
@@ -712,7 +732,8 @@ function upgradesHTML(a) {
         : `<label class="my-tick"><input type="checkbox" ${k === "bell" ? "data-ac-bell" : `data-ac-has="${k}"`}${on ? " checked" : ""}> Has it</label>`}</td></tr>`; };
   return `<section class="t-panel my" style="--c:var(--accent)"><h3 class="my-h">Bought for the account, shared by its characters</h3>
     <table class="my-titles"><tbody>${ACCT_UPS.map(row).join("")}</tbody></table>
-    <p class="dim ac-chest">Its Xunlai chest: <b>${panes}</b> panes (${panes * 25} slots), ${(250 * (1 + (a.materials || 0))).toLocaleString("en")} of each material.</p></section>`;
+    <p class="dim ac-chest">Its Xunlai chest: <b>${panes}</b> panes (${panes * 25} slots), ${(250 * (1 + (a.materials || 0))).toLocaleString("en")} of each material.</p>
+    ${mercsHTML(a)}</section>`;
 }
 // a change to the picked account, saved and drawn again
 const editAcct = f => { if (User.broken() || readOnlyBlocks()) return render(); const o = User.data(); f(acctPicked(o, User.char(o))); User.save(o); render(); };
@@ -731,10 +752,31 @@ $("ac-upgrades").addEventListener("change", e => {
   if (h) editAcct(a => { const s = new Set(a.has || []); if (h.checked) s.add(h.dataset.acHas); else s.delete(h.dataset.acHas);
     a.has = USER_ACCT_HAS.filter(k => s.has(k)); });  // (kept even when empty: none at all is read as Eye of the North)
   else if (e.target.closest("[data-ac-bell]")) editAcct(a => { if (a.reforgedCoinClock === undefined) a.reforgedCoinClock = 0; else delete a.reforgedCoinClock; });
+  // (a mercenary's name: kept at once, the panel drawn again a moment later, when the focus has moved on (a Tab to the
+  // next box), and the focus put back where it went)
+  const m = e.target.closest("[data-merc-name]");
+  if (m) { mercSet(m.dataset.mercName, 1, m.value.trim());
+    setTimeout(() => { const d = document.activeElement?.dataset || {}, at = d.mercOpen ? `[data-merc-open="${d.mercOpen}"]` : d.mercName ? `[data-merc-name="${d.mercName}"]` : "";
+      render(); if (at) $("ac-upgrades").querySelector(at)?.focus(); }); }
 });
+// a mercenary's profession (i 0) or name (1) set, in its slot: one without a profession is no longer kept
+function mercSet(n, i, v) {
+  if (User.broken() || readOnlyBlocks()) return;
+  const o = User.data(), a = acctPicked(o, User.char(o)), all = { ...(a.mercHeroes || {}) }, cur = [...(all[n] || ["", ""])];
+  cur[i] = v;
+  if (cur[0]) all[n] = cur; else delete all[n];  // (no profession: the slot is empty, its name gone too)
+  if (Object.keys(all).length) a.mercHeroes = all; else delete a.mercHeroes;
+  User.save(o);
+}
 $("ac-upgrades").addEventListener("click", e => {
+  // (a mercenary's profession picker: open it, or pick one)
+  const open = e.target.closest("[data-merc-open]");
+  if (open) { const m = open.nextElementSibling, was = m.hidden; closeProfs(); m.hidden = !was; return; }
+  const pick = e.target.closest("[data-merc-prof]");
+  if (pick) { mercSet(pick.dataset.mercProf, 0, pick.dataset.p); render(); $("ac-upgrades").querySelector(`[data-merc-open="${pick.dataset.mercProf}"]`)?.focus(); return; }
   const c = e.target.closest("[data-ac-count]");
-  if (c) editAcct(a => { const k = c.dataset.acCount, n = Math.max(0, Math.min(USER_ACCT_COUNTS[k], (a[k] || 0) + +c.dataset.acStep)); if (n) a[k] = n; else delete a[k]; });
+  if (c) editAcct(a => { const k = c.dataset.acCount; if (k === "mercs" && +c.dataset.acStep < 0 && a.mercHeroes?.[a.mercs]) return;  // (its last slot is filled)
+    const n = Math.max(0, Math.min(USER_ACCT_COUNTS[k], (a[k] || 0) + +c.dataset.acStep)); if (n) a[k] = n; else delete a[k]; });
 });
 $("ac-pets").addEventListener("click", e => {
   const b = !e.target.closest("a") && e.target.closest("[data-pet]");

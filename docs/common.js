@@ -1007,7 +1007,9 @@ function recruitHTML(h) {
    hatsDone: {a festival with hats (USER_HAT_EVENTS): the year the account last had what it gives; another year: not yet},
    has: [what the account has bought, of USER_ACCT_HAS; always kept, empty too: one with none, from before
    it was kept, is read as having Eye of the North], panes, materials, mercs: the
-   storage panes, material storage expansions and mercenary hero slots bought (each a whole number, left out at 0), note: the
+   storage panes, material storage expansions and mercenary hero slots bought (each a whole number, left out at 0), mercHeroes: {the slot (1 to mercs) of a
+   mercenary hero the account has made: [its profession (by its short name, as a character's), its name ("" when not set)]; an empty slot is not there, and
+   the whole left out when none}, note: the
    player's one line about it, goals: [the ids of the goals it is after or has reached, of ACCT_GOALS; left out when none], chars: [its characters, in the order shown: {id,
    name, profession: its primary, by its short name ("w", "r", "mo", "n", "me", "e", "a", "rt", "p", "d"; from before: 1 Warrior ... 10 Dervish), elites: [skill ids captured], vanquished: [area ids],
    missionsNM, missionsHM, dungeonsNM, dungeonsHM: [ids done in that mode], titles: {title id: rank}, modes: the optional game modes
@@ -1443,7 +1445,9 @@ const accountName = a => a.name || `Account ${a.id}`;
 // counted (at most); an account's keys
 const USER_HATS = 37, USER_PETS = 37, USER_ACCT_HAS = ["eotn", "bmp", "kits", "rations", "anniversary"], USER_ACCT_COUNTS = { panes: 9, materials: 9, mercs: 8 };
 const USER_HAT_EVENTS = ["dragon", "halloween", "wintersday", "canthan"];  // (the festivals with hats: data/hats.js, their keys)
-const USER_ACCT_KEYS = ["id", "name", "titles", "reforgedCoinClock", "hats", "hatsDone", "hatQuests", "pets", "has", "panes", "materials", "mercs", "note", "goals"];
+const USER_ACCT_KEYS = ["id", "name", "titles", "reforgedCoinClock", "hats", "hatsDone", "hatQuests", "pets", "has", "panes", "materials", "mercs", "mercHeroes", "note", "goals"];
+// an account's mercenary heroes, by their slot: [{ n: the slot, profession, name }]
+const acctMercs = a => Object.entries(a?.mercHeroes || {}).map(([n, [p, name]]) => ({ n: +n, profession: profOfKept(p), name })).sort((x, y) => x.n - y.n);
 // an account's goals, to pick from (its Goals tab, characters.js): each worked out from what is kept: its account
 // titles (titles: all of them maxed; any: one of them), its festival hats, its pets, its chest's panes
 const ACCT_GOALS = [
@@ -1520,6 +1524,9 @@ function userCheck(o) {
         return `${at}: "has" should list what it has, of ${USER_ACCT_HAS.join(", ")}, each once.`;
       for (const [key, max] of Object.entries(USER_ACCT_COUNTS)) if (a[key] !== undefined && !(Number.isInteger(a[key]) && a[key] > 0 && a[key] <= max))
         return `${at}: "${key}" should be a whole number from 1 to ${max}.`;
+      if (a.mercHeroes !== undefined && !(isObj(a.mercHeroes) && Object.keys(a.mercHeroes).length && Object.entries(a.mercHeroes).every(([n, m]) => /^[1-8]$/.test(n) && +n <= (a.mercs || 0)
+        && Array.isArray(m) && m.length === 2 && typeof m[0] === "string" && profOfKept(m[0]) && typeof m[1] === "string" && m[1].length <= 40 && !/\n/.test(m[1]))))
+        return `${at}: "mercHeroes" should map a mercenary slot the account has bought (1 to "mercs") to [its profession, its name].`;
       if (a.goals !== undefined && !(Array.isArray(a.goals) && a.goals.length && a.goals.every((g, j) => ACCT_GOALS.some(x => x.id === g) && a.goals.indexOf(g) === j)))
         return `${at}: "goals" should list the account's goals, of ${ACCT_GOALS.map(g => g.id).join(", ")}, each once.`;
       if (a.note !== undefined && !(typeof a.note === "string" && a.note && a.note.length <= USER_NOTE_MAX && !/\n/.test(a.note))) return `${at}: "note" should be one line, at most ${USER_NOTE_MAX} characters.`;
