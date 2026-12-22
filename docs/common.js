@@ -760,7 +760,7 @@ document.addEventListener("pointerout", e => { if (ageHold && e.target === ageHo
 document.addEventListener("keydown", e => {
   const btn = e.target.closest?.("[data-age-set], [data-age-ago]");
   if (btn && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (!e.repeat) ageHoldStart(btn); }
-  else if (e.target.matches?.("[data-age]") && e.key === "Enter") document.querySelector(`[data-age-add="${e.target.dataset.age}"]`)?.click();
+  else if (e.target.matches?.("[data-age]") && e.key === "Enter") (e.target.nextElementSibling?.matches("[data-age-add]") ? e.target.nextElementSibling : document.querySelector(`[data-age-add="${e.target.dataset.age}"]`))?.click();
 });
 document.addEventListener("keyup", e => { if (ageHold && (e.key === "Enter" || e.key === " ")) ageHoldEnd(); });
 addEventListener("blur", ageHoldEnd);
@@ -768,7 +768,8 @@ addEventListener("blur", ageHoldEnd);
 document.addEventListener("click", e => {
   const add = e.target.closest?.("[data-age-add]"), un = e.target.closest?.("[data-age-undo]");
   if (add) {
-    const box = document.querySelector(`[data-age="${add.dataset.ageAdd}"]`), m = box?.value.trim().toLowerCase().match(/^(\d+)\s*(d|days?|m|mo|months?)?$/);
+    // (its own box, the one before it: a page can hold two for a character, Characters' Edit tab and its Birthdays)
+    const box = add.previousElementSibling?.matches("[data-age]") ? add.previousElementSibling : document.querySelector(`[data-age="${add.dataset.ageAdd}"]`), m = box?.value.trim().toLowerCase().match(/^(\d+)\s*(d|days?|m|mo|months?)?$/);
     if (!m) return box?.focus();
     ageSet(+add.dataset.ageAdd, +m[1], m[2]?.startsWith("d") ? "d" : "m", box);
   } else if (un && !User.broken()) {
