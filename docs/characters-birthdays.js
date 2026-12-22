@@ -138,8 +138,27 @@
         return `<i class="bdtl-win" style="left: ${at(a).toFixed(2)}%; width: ${(at(b) - at(a)).toFixed(2)}%; clip-path: polygon(${shape})"></i>`; }).join("")}</div></div>`).join("")}
       ${lanes.length || always.length ? "" : `<p class="dim bdtl-none">No window opens in the next ${UP_SCALES.find(([s]) => s === span)[1]}.</p>`}</div>
       ${always.length ? `<p class="dim bdtl-always">Open the whole time (a wide range): ${always.map(x => esc(x.r.name)).join(", ")}</p>` : ""}`;
+    upAt = [now, span]; upCross();
   }
   // (a lane under the pointer: its row in the list marked)
+  // the time under the cursor: a line down the lanes, its time said on the axis (to the minute on the short scales, as near as a
+  // pixel tells on the long ones); the chart is drawn again each minute, so the line is put back where the cursor still is
+  let upAt = null, upX = null;
+  const upCrossFmt = [0, 1].map(u => [0, 1].map(date => new Intl.DateTimeFormat(undefined, { weekday: "long", ...(date ? { day: "numeric", month: "short" } : {}), hour: "numeric", minute: "2-digit", ...(u ? { timeZone: "UTC", hourCycle: "h23" } : {}) })));
+  const upIn = ms => { const m = Math.round(ms / 6e4), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
+    return m < 1 ? "now" : "in " + (d ? `${d}d${h ? ` ${h}h` : ""}` : h ? `${h}h${m % 60 ? ` ${m % 60}m` : ""}` : `${m}m`); };
+  function upCross() {
+    const grid = $("bdtl").querySelector(".bdtl-grid"), box = grid?.querySelector(".bdtl-lines").getBoundingClientRect();
+    let cur = grid?.querySelector(".bdtl-cur");
+    const f = box && upX != null && box.width ? (upX - box.left) / box.width : -1;
+    if (f < 0 || f > 1) { cur?.remove(); return; }
+    if (!cur) { cur = document.createElement("i"); cur.className = "bdtl-cur"; cur.innerHTML = "<b></b>"; grid.querySelector(".bdtl-lines").append(cur); }
+    const [now, span] = upAt, step = span > 7 * DAY ? HOUR : span > DAY ? 6e5 : 6e4, t = Math.round((now + f * span) / step) * step;
+    cur.style.left = `${(100 * f).toFixed(2)}%`; cur.classList.toggle("bdtl-cur-left", f > .7);
+    cur.firstChild.textContent = `${upCrossFmt[+utc][+(span > DAY)].format(t)}${utc ? " UTC" : ""} · ${upIn(t - Date.now())}`;
+  }
+  $("bdtl").addEventListener("mousemove", e => { upX = e.clientX; upCross(); });
+  $("bdtl").addEventListener("mouseleave", () => { upX = null; upCross(); });
   const upMark = id => { for (const r of shown) if (r.el) r.el.classList.toggle("bdtl-hit", r.id === id); };
   $("bdtl").addEventListener("mouseover", e => { const lane = e.target.closest(".bdtl-row[data-id]"); upMark(lane ? +lane.dataset.id : null); });
   $("bdtl").addEventListener("mouseleave", () => upMark(null));

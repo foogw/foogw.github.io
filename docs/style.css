@@ -2209,6 +2209,10 @@ a.rep.now::after { content: "⚡"; }
 .bdtl-lines { position: absolute; inset: 0 0 0 196px; pointer-events: none; border-left: 1px solid var(--accent); }
 .bdtl-lines i { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--line); }
 .bdtl-lines i.bdtl-mid { border-left-color: color-mix(in srgb, var(--text) 35%, transparent); }
+.bdtl-lines i.bdtl-cur { border-left-color: var(--text); z-index: 2; }
+.bdtl-cur b { position: absolute; top: 0; left: 0; height: 18px; padding: 0 6px; display: flex; align-items: center; font-size: 11px; font-weight: normal; font-style: normal; white-space: nowrap; color: var(--bg); background: var(--text); border-radius: 0 4px 4px 0; }
+.bdtl-cur-left b { left: auto; right: 1px; border-radius: 4px 0 0 4px; }
+@media (hover: none) { .bdtl-cur { display: none; } }
 .bdtl-win { position: absolute; top: 3px; height: 16px; min-width: 3px; background: var(--accent); }
 .bdtl-none, .bdtl-always { margin: 6px 0 0; font-size: 12px; }
 .xp-bd tr.bdtl-hit > td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
