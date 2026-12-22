@@ -223,6 +223,11 @@ nav.pages .gmenu a[aria-current=page] { color: var(--accent); }
 .gpick .gmenu a { display: flex; }
 .gsep { border-top: 1px solid var(--line); margin: 4px 6px; }
 .gsep.thin { margin: 3px 12px; opacity: .7; } /* between one account's characters and the next's */
+/* Characters' menu: its lists, then a line an account, by its number */
+.hdr-accts { display: contents; } .gsep[hidden] { display: none; }
+.hdr-anum { margin-right: 6px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hdr-acount { margin-left: 6px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sheet .hdr-sub { display: flex; } .sheet .gsep { margin: 0; }
 /* a menu in columns of headed sections (Guides, Game): every page of the group; the headings small and ruled, the links plain */
 .gmenu.cols { flex-direction: row; gap: 0 10px; padding: 8px 6px 6px; max-width: calc(100vw - 16px); }
 .gcol { display: flex; flex-direction: column; gap: 1px; min-width: 150px; }
@@ -1087,6 +1092,7 @@ a.hchip { text-decoration: none; }
   nav.pages .grp { display: none; }
   nav.pages .grp.gpick:not([hidden]) { display: block; }  /* (the picked character stays in the bar; the picks are on the sheet) */
   nav.pages .grp.gpick .gchev, nav.pages .grp.gpick .gmenu { display: none; }
+  nav.pages .grp.hdr-chgrp { display: block; } nav.pages .grp.hdr-chgrp .gchev, nav.pages .grp.hdr-chgrp .gmenu { display: none; }  /* (Characters too, a plain link; its menu is on the sheet) */
   .sheet .gpick .gchar { padding-left: 0; }
   nav.pages a { font-size: 12px; white-space: nowrap; }
   header.top > .hdr-link { display: none; }

@@ -22,13 +22,13 @@ let tab = (() => { try { const t = tabNamed(localStorage.getItem(TAB)); return T
 // (the accounts and their characters are one view, "accounts": a character shows in it, picked in the left bar; the Characters
 // view it had until 2026-12-18, "chars" in an old address, is that)
 const PAGE_VIEWS = ["about", "accounts"];
-let view = (q => q.get("view") === "about" || (!q.has("view") && !q.has("acct") && !User.broken() && User.none()))(new URLSearchParams(location.search)) ? "about" : "accounts";
+let view = (q => q.get("view") === "about" || (!q.has("view") && !q.has("acct") && !q.has("over") && !User.broken() && User.none()))(new URLSearchParams(location.search)) ? "about" : "accounts";
 // a tab asked for in the address (characters?tab=edit, from Today's birthdays): picked, kept, and taken off the address
 // (the view, if any, stays in it)
 // (a character's tab, unless the address is about an account: view=accounts, acct, all; the character then shows:
 // charAsked, as "char" in the address asks by itself)
 let charAsked = false, tabAsked = false;
-{ const q = new URLSearchParams(location.search), t = tabNamed(q.get("tab")), ofAcct = q.get("view") === "accounts" || q.has("acct") || q.has("all");
+{ const q = new URLSearchParams(location.search), t = tabNamed(q.get("tab")), ofAcct = q.get("view") === "accounts" || q.has("acct") || q.has("all") || q.has("over");
   if (q.has("char")) { charAsked = true; q.delete("char"); history.replaceState(null, "", location.pathname + (q.toString() ? `?${q}` : "")); }
   if (!ofAcct && TABS.some(x => x[0] === t)) { charAsked = tabAsked = true; tab = t; try { localStorage.setItem(TAB, t); } catch { /* storage blocked */ } q.delete("tab"); history.replaceState(null, "", location.pathname + (q.toString() ? `?${q}` : "")); } }
 // the tabs, and the one shown drawn (only it: the others are drawn when picked)
@@ -501,6 +501,8 @@ const acctPick = id => { if (acctId === OVER && id !== OVER) setAtab("chars"); a
 { const q = new URLSearchParams(location.search), t = q.get("tab"), id = +q.get("acct"), bare = () => history.replaceState(null, "", location.pathname + (q.toString() ? `?${q}` : ""));
   if (charAsked) setAcctMode("char", tabAsked);
   if (view === "accounts" && q.has("all")) { acctPick(ALL); setAcctMode("acct"); q.delete("all"); bare(); }
+  // (over: the accounts' table alone, the bar's Accounts)
+  if (view === "accounts" && q.has("over")) { acctPick(OVER); setAcctMode("acct"); q.delete("over"); bare(); }
   if (view === "accounts" && id) { acctId = id; setAcctMode("acct"); q.delete("acct"); bare(); }
   if (view === "accounts" && ATABS.some(x => x[0] === t)) { setAcctMode("acct"); atab = t; try { localStorage.setItem(ATAB, t); } catch { /* storage blocked */ } q.delete("tab"); history.replaceState(null, "", `${location.pathname}?${q}`); } }
 // (the All character stats and All birthdays tables, drawn here in the account's tabs: its characters only)
@@ -970,6 +972,8 @@ function render() {
   // (a character picked in the bar: it shows beside it; else its account, or all of them)
   const solo = view === "accounts" && !broken && drawAccounts(o, cur);
   $("ch-view").hidden = broken || !solo;
+  // (the top bar's Characters menu: the entry for what shows marked: the accounts' table, a list of all, an account; none for a character)
+  globalThis.headerWhere?.(broken || view !== "accounts" || solo ? null : acctId === OVER ? "over" : acctId === ALL ? (["chars", "bdays"].includes(atab) ? `all-${atab}` : null) : `acct-${acctId}`);
   // (the title's link: to About, and from it back)
   $("pt-about").innerHTML = view === "about" ? '<a href="characters?view=accounts">← Back to your data</a>' : '<a href="characters?view=about">About</a>';
   if (view === "about") $("ch-about").innerHTML = aboutHTML();
@@ -1137,3 +1141,6 @@ addEventListener("scroll", sideFit, { passive: true }); addEventListener("resize
 // changed in another tab (all of it taken off there, Backup's reset: About again, as for nothing saved)
 addEventListener("userchange", render);
 render();
+// (characters?new, the top bar's "+ Add character": the new character's dialog, at once)
+{ const q = new URLSearchParams(location.search);
+  if (q.has("new")) { q.delete("new"); history.replaceState(null, "", location.pathname + (q.toString() ? `?${q}` : "")); if (!User.broken()) addDialog(); } }
