@@ -47,14 +47,14 @@ function exampleProgress(now = Date.now()) {
   const pro = [28, 38, 10, 11, 12, 14, 15, 16, 19, 21, 22, 23, 24, 25, 29, 30, 32, 73, 116, 117, 118, 120, 122, 123, 124], eotn = [653, 654, 655, 658, 661, 664, 665, 666, 669, 670, 673];
   const chars = [
     // the finished one: everything, GWAMM near; one reading only, a month-wide range a boundary is always in
-    { id: 1, name: "Ember Vale", account: 1, profession: 6, gender: "f", campaign: 1, goals: "all", inMenu: true, elites: "all", vanquished: "all", missionsNM: "all", missionsHM: all.missions.filter(m => ![653, 654, 655].includes(m)),
+    { id: 1, name: "Ember Vale", account: 1, mercs: true, profession: 6, gender: "f", campaign: 1, goals: "all", inMenu: true, elites: "all", vanquished: "all", missionsNM: "all", missionsHM: all.missions.filter(m => ![653, 654, 655].includes(m)),
       dungeonsNM: all.dungeons, dungeonsHM: all.dungeons.filter(d => d !== 704 && d !== 701), heroes: "all",
       titles: { 1: 6, 2: 6, 18: 6, 7: 2, 9: 3, 17: 10, 20: 8, 34: 2, 43: 2, 38: 10, 39: 10, 40: 10, 41: 10, 13: 1, 14: 1, 19: 1, 24: 1, 26: 1, 28: 1, 25: 1, 27: 1, 29: 1, 35: 1, 36: 1, 37: 1 },
       eotnMap: 836136, checks: ["attr", "ports", "prophecies", "factions", "nightfall", "eotn", "wik", "uw", "fow", "sf", "deep", "urgoz", "doa", "outposts", "skills"], storage: [[1, 4], [1, 2], [1, 3], [3, 3], 4],
       builds: ["OgNDwcrOTRLO1giXEr5LZkXGjA", "OgdCoMzjkSgOn6lm6gu10mBA"], note: "The main: HM on Zaishen days, caps on the way", gearNote: "q9 Chaos Axe, inscribable\n40/40 Fire set, +15e staff",
       bornBetween: range(3 * 365 + 40, [900, 400, 31]), xp: [41200000, at], played: [6120, at], playedOutside: [2200, at] },
     // the one halfway: NM done, HM begun, most heroes; a range of days at its best check
-    { id: 2, name: "Sable Thornwick", account: 1, profession: 4, gender: "m", campaign: 3, goals: ["attr", "storage", "travel", "heroes", "campaigns", "wik", "lcarto", "lguardian", "lsh", "lvanq", "sunspear", "lightbringer", "eotnrep", "consumables"], inMenu: true, elites: every(all.elites, 2), vanquished: first(all.vanquished, 50),
+    { id: 2, name: "Sable Thornwick", account: 1, mercs: true, profession: 4, gender: "m", campaign: 3, goals: ["attr", "storage", "travel", "heroes", "campaigns", "wik", "lcarto", "lguardian", "lsh", "lvanq", "sunspear", "lightbringer", "eotnrep", "consumables"], inMenu: true, elites: every(all.elites, 2), vanquished: first(all.vanquished, 50),
       missionsNM: [...nf, ...fa, ...first(pro, 16), ...first(eotn, 4)], missionsHM: [...nf, ...first(fa, 5)], dungeonsNM: first(all.dungeons, 9), dungeonsHM: [],
       heroes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27], titles: { 17: 10, 20: 7, 9: 2, 18: 4, 38: 6, 39: 5, 40: 7, 41: 6, 7: 1, 34: 1, 43: 1, 19: 1, 29: 1 },
       checks: ["attr", "ports", "nightfall", "factions"], storage: [[1, 4], [1, 2], [1, 3], [3, 2], 2], builds: ["OAhjUwG6IPnB6CHpuUxk9UFoGA"], note: "Vanquishing Tyria", gearNote: "40/40 Curses, q9 tactics shield",
@@ -68,12 +68,12 @@ function exampleProgress(now = Date.now()) {
       missionsNM: fa, missionsHM: [], dungeonsNM: [], dungeonsHM: [], heroes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], titles: { 14: 1, 2: 3, 9: 1 }, checks: ["factions"], storage: [[1, 4], [1, 1], [1, 2], [0, 3], 0],
       bornBetween: closing, xp: [2100000, at], played: [600, at], playedOutside: [50, at] },
     // the Dhuum's Covenant one, just begun, a wannabe too; young, one day-reading: a day-wide range
-    { id: 5, name: "Dhuum Walker", account: 1, profession: 8, campaign: 2, modes: ["dhuum"], goals: ["attr", "campaigns", "survivor"], inMenu: true, elites: first(all.elites, 6), vanquished: [], missionsNM: first(fa, 3), missionsHM: [], dungeonsNM: [], dungeonsHM: [],
+    { id: 5, name: "Dhuum Walker", account: 1, mercs: true, profession: 8, campaign: 2, modes: ["dhuum"], goals: ["attr", "campaigns", "survivor"], inMenu: true, elites: first(all.elites, 6), vanquished: [], missionsNM: first(fa, 3), missionsHM: [], dungeonsNM: [], dungeonsHM: [],
       heroes: [], titles: { 9: 3 }, storage: [[1, 4], [1, 1], [0, 0], [0, 0], 0], note: "No deaths yet", bornBetween: range(12.3, [3.4]), played: [38, at] },
     // the second account: a wannabe with Tyria done and little else (a window of hours just opened), and a character
     // just made, nothing filled in (the list ends here; the third account's alts are made up below)
     // (the wannabes in the menu differ in what they've done, so the Zaishen notices change with the one picked)
-    { id: 6, name: "Brother Quill", account: 2, profession: 3, gender: "m", campaign: 1, goals: ["attr", "travel", "campaigns", "lcarto", "lguardian"], inMenu: true, elites: first(all.elites, 90), vanquished: first(all.vanquished, 30), missionsNM: [...pro, ...first(eotn, 8)], missionsHM: first(pro, 6),
+    { id: 6, name: "Brother Quill", account: 2, mercs: true, profession: 3, gender: "m", campaign: 1, goals: ["attr", "travel", "campaigns", "lcarto", "lguardian"], inMenu: true, elites: first(all.elites, 90), vanquished: first(all.vanquished, 30), missionsNM: [...pro, ...first(eotn, 8)], missionsHM: first(pro, 6),
       dungeonsNM: first(all.dungeons, 14), dungeonsHM: first(all.dungeons, 3), heroes: [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 36, 37], titles: { 1: 5, 13: 1, 35: 1, 38: 8, 39: 7, 40: 8, 41: 9, 42: 3, 20: 2, 17: 3 },
       checks: ["prophecies", "eotn", "attr", "ports"], storage: [[1, 4], [1, 2], [2, 3], [2, 2], 3], builds: ["OwUT0Y4+GRj2oM6uvpayEEAA"], bornBetween: rising, xp: [15300000, at], played: [2300, at], playedOutside: [900, at] },
     { id: 7, name: "Char7", account: 2, elites: [], vanquished: [], missionsNM: [], missionsHM: [], dungeonsNM: [], dungeonsHM: [] },
@@ -127,14 +127,17 @@ function exampleProgress(now = Date.now()) {
   { const GEAR = { 1: ["stone", "anni", "infused"], 2: ["anni", "infused"], 4: ["infused"], 5: ["infused"], 6: ["anni", "infused"], 8: ["anni", "infused"], 9: ["infused"], 10: ["anni", "infused"],
       12: ["infused"], 13: ["anni", "infused"], 14: ["anni", "infused"], 15: ["anni", "infused"], 16: ["stone", "anni", "infused"] };
     for (const c of chars) if (GEAR[c.id]) c.checks = [...(c.checks || []), ...GEAR[c.id]]; }
+  // (mercenary heroes: the first account's eight slots with five filled (a gap at 4, two slots still free), the second's
+  // three with two (one unnamed); unlocked on most of their characters: not on Old Grumble, nor on Char7)
   // the accounts: the bell with coins never taken (all waiting), no bell, the bell with coins taken a day and a half ago;
   // and what an account keeps of its own: every festival hat, a few, a festival's all (its grab bag shows), none; everything
   // bought, some of it, only Eye of the North; goals all picked (some reached), a few, none; a note or not
   const hats = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
   const accounts = [
     { id: 1, name: "Vanguard", reforgedCoinClock: 0, titles: { 0: 7, 3: 2, 4: 1, 5: 12, 6: 12, 15: 6, 16: 7, 44: 12, 45: 6, 46: 7, 22: 1, 23: 2, 47: 1 },
-      hats: hats(1, 37), has: ["eotn", "bmp", "kits", "rations", "anniversary"], panes: 9, materials: 9, mercs: 8, goals: ["salvage", "lockpicks", "faction", "hats", "panes"], note: "The main: everything bought, every hat" },
-    { id: 2, name: "Second Box", titles: { 5: 6, 45: 3, 46: 4, 44: 5 }, hats: [1, 8, 9, 15, 16, 21, 22], hatsDone: { halloween: new Date(now).getUTCFullYear() }, has: ["eotn", "kits"], panes: 3, mercs: 3, goals: ["hats", "panes"], note: "Heroes and storage" },
+      hats: hats(1, 37), has: ["eotn", "bmp", "kits", "rations", "anniversary"], panes: 9, materials: 9, mercs: 8,
+      mercHeroes: { 1: ["me", "Esurge Emil"], 2: ["me", "Panic Pia"], 3: ["me", "Illusion Ida"], 5: ["n", "Minion Milo"], 6: ["rt", "Soul Twister Su"] }, goals: ["salvage", "lockpicks", "faction", "hats", "panes"], note: "The main: everything bought, every hat" },
+    { id: 2, name: "Second Box", titles: { 5: 6, 45: 3, 46: 4, 44: 5 }, hats: [1, 8, 9, 15, 16, 21, 22], hatsDone: { halloween: new Date(now).getUTCFullYear() }, has: ["eotn", "kits"], panes: 3, mercs: 3, mercHeroes: { 1: ["me", "Spare Mesmer"], 3: ["n", ""] }, goals: ["hats", "panes"], note: "Heroes and storage" },
     { id: 3, name: "Alts", reforgedCoinClock: coinDate(now - 36 * H), hats: [9, 16, 22], has: ["eotn", "bmp"], materials: 2, goals: ["salvage"] },
     { id: 4, name: "Wannabes", titles: { 5: 12, 6: 12, 44: 12, 45: 6, 46: 7 }, hats: [...hats(9, 21), 22, 30], has: ["eotn"] },
   ];
