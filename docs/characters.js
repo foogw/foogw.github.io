@@ -1056,6 +1056,8 @@ function render() {
   // (a character picked in the bar: it shows beside it; else its account, or all of them)
   const shown = view === "accounts" && !broken, to = shown && settle(o, cur), solo = shown && to.charOn;
   if (shown) drawAccounts(o, cur, to);
+  // (the tab's title: the place: the character, the account, the table)
+  document.title = [view === "about" ? "About" : !shown ? "" : solo ? cur.name : to.a ? accountName(to.a) : to.over ? "Accounts" : to.at === "bdays" ? "Birthdays" : "", "GW Characters"].filter(Boolean).join(" · ");
   $("ch-view").hidden = broken || !solo;
   // (the top bar's Characters menu: the entry for what shows marked: the accounts' table, a list of all, an account; for a character, its account)
   globalThis.headerWhere?.(broken || view !== "accounts" ? null : acctId === OVER ? "over" : acctId === ALL ? (["chars", "bdays"].includes(atab) ? `all-${atab}` : null) : `acct-${acctId}`);
