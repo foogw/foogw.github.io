@@ -1664,8 +1664,9 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ch-hero { padding: 4px 10px; font: inherit; font-size: 14px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
 .ch-hero:hover:not(.ch-hero-off, .ch-hero-merc) { border-color: var(--accent); }
 .ch-hero-off { opacity: .18; cursor: help; background: transparent; }
-/* (a mercenary: as a ticked hero, in orange; not to tick) */
-.ch-hero-merc { color: var(--text); border-color: color-mix(in srgb, var(--quick) 55%, var(--line)); background: color-mix(in srgb, var(--quick) 14%, var(--panel)); text-decoration: none; } .ch-hero-merc:hover { border-color: var(--quick); }
+/* (a mercenary: dashed, as a hero not recruited; unlocked on the character: as a ticked hero, in orange) */
+.ch-hero-merc { border-style: dashed; } .ch-hero-merc:hover { border-color: var(--quick); }
+.ch-hero.ch-hero-merc.got { color: var(--text); border-style: solid; border-color: color-mix(in srgb, var(--quick) 55%, var(--line)); background: color-mix(in srgb, var(--quick) 14%, var(--panel)); } .ch-hero.ch-hero-merc.got:hover { border-color: var(--quick); }
 .ch-hero.got { color: var(--text); border-color: color-mix(in srgb, var(--loc-exp) 55%, var(--line)); background: color-mix(in srgb, var(--loc-exp) 14%, var(--panel)); }
 /* the Hats tab: a line a festival's group, its hats a picture each; the account's ones lit */
 .hat-wrap { overflow-x: auto; }

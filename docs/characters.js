@@ -367,9 +367,11 @@ function heroesHTML(c) {
   const profs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0];
   // (its account's mercenary heroes, after its profession's heroes: not for a pre-Searing character, nor one under Melandru's Accord)
   const mercs = isPreSearing(c) || (c.modes || []).includes("melandru") ? [] : acctMercs(User.data().accounts.find(a => a.id === c.account));
-  // (a click: to its account's Upgrades tab, where it is set)
-  const merc = m => `<a class="ch-hero ch-hero-merc" href="characters?acct=${User.data().accounts.findIndex(a => a.id === c.account) + 1}&tab=upgrades" data-tip="Mercenary hero ${m.n}: click to edit">${esc(m.name || `Mercenary ${m.n}`)}</a>`;
-  return `<div class="ch-tab-head"><span><b>${n}</b> <span class="dim">/ ${open.length} ${open.length === 1 ? "hero" : "heroes"} recruited${isPreSearing(c) ? " (pre-Searing)" : ""}${mercs.length ? ` · ${mercs.length} ${mercs.length === 1 ? "mercenary" : "mercenaries"}` : ""}</span></span>
+  // (unlocked on this character or not, all of them at once: a click on any turns them on or off; off, they look
+  // as heroes not recruited; where they are set, its account's Upgrades tab: the head's "edit")
+  const merc = m => `<button type="button" class="ch-hero ch-hero-merc${c.mercs ? " got" : ""}" data-mercs aria-pressed="${!!c.mercs}" data-tip="Mercenary hero ${m.n}.\n${c.mercs ? "Unlocked on this character: click to unmark them all" : "Mercenary heroes are not unlocked on this character: click to mark them unlocked"}">${esc(m.name || `Mercenary ${m.n}`)}</button>`;
+  const mercSaid = mercs.length ? ` · ${mercs.length} ${mercs.length === 1 ? "mercenary" : "mercenaries"}${c.mercs ? "" : " not unlocked"} (<a href="characters?acct=${User.data().accounts.findIndex(a => a.id === c.account) + 1}&tab=upgrades">edit</a>)` : "";
+  return `<div class="ch-tab-head"><span><b>${n}</b> <span class="dim">/ ${open.length} ${open.length === 1 ? "hero" : "heroes"} recruited${isPreSearing(c) ? " (pre-Searing)" : ""}${mercSaid}</span></span>
       <span><button type="button" class="u-btn" data-heroes="all"${n === open.length ? " disabled" : ""}>Tick all</button>
       <button type="button" class="u-btn" data-heroes="none"${n ? "" : " disabled"}>Untick all</button></span></div>
     <div class="ch-hgrid"><div class="ch-hprofs">${profs.map(p => { const hs = all.filter(h => (h.profession || 0) === p).sort((a, b) => pillRank(a) - pillRank(b) || cmpStr(a.name, b.name));
@@ -400,6 +402,7 @@ $("ch-heroes").addEventListener("click", e => {
   if (all) return editChar(c => { const ids = canRecruit(c).map(h => h.id), hs = new Set(c.heroes || []);
     for (const id of ids) if (all.dataset.heroes === "all") hs.add(id); else hs.delete(id);
     if (hs.size) c.heroes = [...hs]; else delete c.heroes; });
+  if (e.target.closest("[data-mercs]")) return editChar(c => { if (c.mercs) delete c.mercs; else c.mercs = true; });
   const b = e.target.closest("[data-hero]");
   if (!b) return;
   editChar(c => { const id = +b.dataset.hero, hs = new Set(c.heroes || []); if (hs.has(id)) hs.delete(id); else hs.add(id);
