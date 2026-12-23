@@ -195,7 +195,7 @@ function renderHat() {
   el.hidden = !due.length;
   if (!due.length) return;
   const [ev, , , to] = on, left = to - now, hat = HATS.hats.find(h => h.id === ev.hat);
-  el.href = `characters?tab=hats&acct=${due[0].id}`;
+  el.href = `characters?tab=hats&acct=${User.data().accounts.findIndex(a => a.id === due[0].id) + 1}`;
   el.classList.toggle("cf-ending", left < 864e5);
   if (el.dataset.hat !== String(ev.hat)) { el.dataset.hat = ev.hat; el.innerHTML = `<img src="${hat.icon}" alt="">`; }  // (kept, so the fade is not restarted)
   const tip = `${ev.name} is on, for ${left < 2 * 864e5 ? eventClock(left) : eventAway(left).replace(/^in /, "")} more: ${due.length} account${due.length > 1 ? "s" : ""} still to get ${due.length > 1 ? "their" : "its"} hat${ev.tokens > 1 ? "s" : ""} of this year`;

@@ -125,7 +125,7 @@
   const markWhere = () => { for (const a of header.querySelectorAll(".hdr-sub")) { if (where && a.dataset.where === where) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); } };
   const showAccts = () => {
     const { accts, chars } = readChars(), esc = t => String(t).replace(/[&<>"]/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[x]), many = accts.length > 1;
-    for (const g of header.querySelectorAll(".hdr-accts")) g.innerHTML = !many ? "" : accts.map((a, i) => `<a class="hdr-sub" href="characters?acct=${+a.id}&tab=chars" data-where="acct-${+a.id}"><span class="hdr-anum">#${i + 1}</span>${esc(a.name || `Account ${a.id}`)}<span class="hdr-acount">· ${chars.filter(c => c.account === a.id).length}</span></a>`).join("");
+    for (const g of header.querySelectorAll(".hdr-accts")) g.innerHTML = !many ? "" : accts.map((a, i) => `<a class="hdr-sub" href="characters?acct=${i + 1}" data-where="acct-${+a.id}"><span class="hdr-anum">#${i + 1}</span>${esc(a.name || `Account ${a.id}`)}<span class="hdr-acount">· ${chars.filter(c => c.account === a.id).length}</span></a>`).join("");
     for (const g of header.querySelectorAll(".hdr-accts-sep")) g.hidden = !many;
     markWhere();
   };
