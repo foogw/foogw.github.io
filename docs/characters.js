@@ -7,6 +7,9 @@
    and a form to add one, where a newcomer lands, and Accounts: each named, with the bell, in order, deleted once
    empty, new ones. */
 const els = { accts: $("u-accts") };
+// a part of the page drawn only when it has changed: drawn again as it was, its pictures would blink (the bar's
+// icons, at every tick of a hero)
+const put = (el, html) => { if (el.putWas !== html) { el.innerHTML = html; el.putWas = html; } };
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const modes = vs => `${vs.filter(v => v & 1).length} NM, ${vs.filter(v => v & 2).length} HM`;
 const charCounts = c => `${plural(c.elites.length, "elite")} captured · missions ${modes(modeProgress(c, "missions"))} · dungeons ${modes(modeProgress(c, "dungeons"))}`;
@@ -26,7 +29,7 @@ const PAGE_VIEWS = ["about", "accounts"];
 let view = "accounts";
 // the tabs, and the one shown drawn (only it: the others are drawn when picked)
 const drawTabs = (o = User.data(), cur = User.char(o)) => {
-  $("ch-tabs").innerHTML = TABS.map(([k, label]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${label}</button>`).join("");
+  put($("ch-tabs"), TABS.map(([k, label]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${label}</button>`).join(""));
   for (const [k, , id] of TABS) $(id).hidden = k !== tab;
   drawTab(tab, o, cur);
 };
@@ -442,7 +445,9 @@ $("ch-builds").addEventListener("click", async e => {
 const hdNote = (of, note, ph) => `<input type="text" class="hd-note" data-hd-note="${of}" maxlength="${USER_NOTE_MAX}" value="${esc(note || "")}" placeholder="${ph}" autocomplete="off" aria-label="Note">`;
 document.addEventListener("change", e => { const of = e.target.dataset?.hdNote; if (!of) return;
   const v = e.target.value.trim(), set = x => { if (v) x.note = v; else delete x.note; };
-  if (of === "char") editChar(set); else editAcct(set); });
+  if (of === "char") editChar(set); else editAcct(set);
+  // (not kept as typed (read-only), so not drawn again: the box back to what is kept)
+  if (e.target.isConnected) e.target.value = e.target.defaultValue; });
 document.addEventListener("keydown", e => { if (!e.target.dataset?.hdNote) return;
   if (e.key === "Enter") e.target.blur();
   if (e.key === "Escape") { e.target.value = e.target.defaultValue; e.target.blur(); } });
@@ -886,7 +891,7 @@ function drawAccounts(o, cur, { charOn, a, over, tabs, at }) {
   const cs = o.chars.filter(c => !a || c.account === a.id), age = acctAge(cs);
   // (the characters' box scrolls on its own when it is long: where it was, kept over the redraw)
   const sideAt = $("my-side").querySelector(".my-box:last-child")?.scrollTop || 0;
-  $("my-side").innerHTML = sideHTML(o, a, cur, charOn);
+  put($("my-side"), sideHTML(o, a, cur, charOn));
   if (sideAt) { const box = $("my-side").querySelector(".my-box:last-child"); if (box) box.scrollTop = sideAt; }
   sideFit();
   // (a name cut short by the bar's width: whole in a tooltip, at once)
@@ -895,7 +900,7 @@ function drawAccounts(o, cur, { charOn, a, over, tabs, at }) {
   $("ch-accounts").hidden = charOn;
   for (const [k, , id] of ATABS) $(id).hidden = charOn || k !== at;
   if (charOn) { $("ac-panels").style.minHeight = ""; return; }
-  $("ac-card").innerHTML = `<div class="ac-head${over ? " ac-head-over" : ""}"><h2>${a ? esc(accountName(a)) : over ? "Accounts" : "All accounts"}</h2><span class="dim">${[over && `${o.accounts.length} account${o.accounts.length === 1 ? "" : "s"}`, `${cs.length} character${cs.length === 1 ? "" : "s"}`, !over && age && `${age} old`].filter(Boolean).join(" · ")}</span>${a ? hdNote("acct", a.note, "A line about it…") : ""}</div>`;
+  put($("ac-card"), `<div class="ac-head${over ? " ac-head-over" : ""}"><h2>${a ? esc(accountName(a)) : over ? "Accounts" : "All accounts"}</h2><span class="dim">${[over && `${o.accounts.length} account${o.accounts.length === 1 ? "" : "s"}`, `${cs.length} character${cs.length === 1 ? "" : "s"}`, !over && age && `${age} old`].filter(Boolean).join(" · ")}</span>${a ? hdNote("acct", a.note, "A line about it…") : ""}</div>`);
   $("ac-tabs").hidden = over;
   $("ac-tabs").innerHTML = tabs.map(([k, label]) => `<button type="button" role="tab" data-atab="${k}" aria-selected="${k === at}">${label}</button>`).join("");
   const draw = k => {
@@ -1069,8 +1074,8 @@ function render() {
   $("pt-about").innerHTML = view === "about" ? '<a href="characters?view=accounts">← Back to your data</a>' : '<a href="characters?view=about">About</a>';
   if (view === "about") $("ch-about").innerHTML = aboutHTML();
   else if (solo) {
-    $("ch-card").innerHTML = cardHTML(o, cur);
-    $("ch-ex").innerHTML = cardHintHTML(o, cur);
+    put($("ch-card"), cardHTML(o, cur));
+    put($("ch-ex"), cardHintHTML(o, cur));
     drawTabs(o, cur);
     fitTabs(o, cur);
   }
