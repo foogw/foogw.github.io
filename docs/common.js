@@ -397,8 +397,10 @@ const noteLi = n => `<li>${n}</li>`;
     let rows = []; try { rows = JSON.parse(el.dataset.todo); } catch { /* none */ }
     const note = el.dataset.note || "";
     let list = null; try { list = JSON.parse(el.dataset.list); } catch { /* none */ }
+    // (what a row needs: hard mode set apart from normal mode, in red)
+    const modes = x => esc(x).split(", ").map(t => (t === "HM" ? '<i class="todo-hm">HM</i>' : t)).join(", ");
     // (the rows by account, each set under its account's name, when the rows carry one)
-    const chars = rows => { let last = null; return rows.map(([n, p, x, a, m]) => `${a && a !== last ? `<div class="acct">${esc(last = a)}</div>` : ""}<div>${p == null ? "" : `<img src="${profImg(p)}" alt="">`}<span class="ch-name">${esc(n)}${modeIcons(m || [])}</span>${x ? `<span class="dim">${esc(x)}</span>` : ""}</div>`).join(""); };
+    const chars = rows => { let last = null; return rows.map(([n, p, x, a, m]) => `${a && a !== last ? `<div class="acct">${esc(last = a)}</div>` : ""}<div>${p == null ? "" : `<img src="${profImg(p)}" alt="">`}<span class="ch-name">${esc(n)}${modeIcons(m || [])}</span>${x ? `<span class="dim">${modes(x)}</span>` : ""}</div>`).join(""); };
     card.classList.toggle("plain", el.dataset.plain != null);
     card.classList.toggle("qcard", el.classList.contains("qstar"));
     card.classList.toggle("noneed", !rows.length && !note);
