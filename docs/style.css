@@ -1664,6 +1664,11 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .ch-hero { padding: 4px 10px; font: inherit; font-size: 14px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
 .ch-hero:hover:not(.ch-hero-off, .ch-hero-merc) { border-color: var(--accent); }
 .ch-hero-off { opacity: .18; cursor: help; background: transparent; }
+/* (Razah, recruited: his pill holds two buttons, his profession's icon (the picker) and his name (the tick)) */
+.ch-razah { display: inline-flex; align-items: center; gap: 5px; padding: 0 10px 0 5px; cursor: default; }
+.ch-razah-prof, .ch-razah-name { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.ch-razah-prof { display: flex; border-radius: 999px; } .ch-razah-prof img { width: 18px; height: 18px; display: block; } .ch-razah-prof:hover { box-shadow: 0 0 0 1px var(--accent); }
+.ch-razah-name { padding: 4px 0; }
 /* (a mercenary: dashed, as a hero not recruited; unlocked on the character: as a ticked hero, in orange) */
 .ch-hero-merc { border-style: dashed; } .ch-hero-merc:hover { border-color: var(--quick); }
 .ch-hero.ch-hero-merc.got { color: var(--text); border-style: solid; border-color: color-mix(in srgb, var(--quick) 55%, var(--line)); background: color-mix(in srgb, var(--quick) 14%, var(--panel)); } .ch-hero.ch-hero-merc.got:hover { border-color: var(--quick); }

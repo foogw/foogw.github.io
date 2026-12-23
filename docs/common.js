@@ -1013,7 +1013,7 @@ function recruitHTML(h) {
    name, profession: its primary, by its short name ("w", "r", "mo", "n", "me", "e", "a", "rt", "p", "d"; from before: 1 Warrior ... 10 Dervish), elites: [skill ids captured], vanquished: [area ids],
    missionsNM, missionsHM, dungeonsNM, dungeonsHM: [ids done in that mode], titles: {title id: rank}, modes: the optional game modes
    the character is bound to (and our pre-Searing mark), of USER_MODES, gender: "m" or "f" (for how the site speaks of it,
-   left out when not set), (hidden: from before 2026-12-18, when a character could be hidden from the lists: read, and dropped), inMenu: true when listed in the top bar's character menu, to pick from (left out otherwise), mercs: true when it has unlocked its account's mercenary heroes (left out otherwise), (example, and "mock" before it: from before 2026-12-19, when a made-up character could be tried: read, and dropped), heroes: [hero ids
+   left out when not set), (hidden: from before 2026-12-18, when a character could be hidden from the lists: read, and dropped), inMenu: true when listed in the top bar's character menu, to pick from (left out otherwise), mercs: true when it has unlocked its account's mercenary heroes (left out otherwise), razah: the profession its Razah has been given, by its short name (left out while not set: he is of none), (example, and "mock" before it: from before 2026-12-19, when a made-up character could be tried: read, and dropped), heroes: [hero ids
    recruited] (or "all"), builds: [skill template codes saved, in the order shown], storage: its containers (see storageOk), campaign: the one it was made in (1 Prophecies, 2 Factions, 3
    Nightfall), note: the player's one line about it, gearNote: the player's free lines about its gear, goals: [the ids of the goals it is after or has reached, of GOALS] (or "all": every one
    it can have; the pages list what its goals still need; from before goals, still read: aim "gwamm", as all of them,
@@ -1229,7 +1229,7 @@ const USER_ALL = {
   dungeons: [560,570,573,576,577,578,581,584,604,607,612,615,617,628,630,635,670,704,780,879],
 };
 const USER_KEYS = { 1: ["id", "name", "elites", "missions", "dungeons", "titles", "account", "vanquished"],
-  2: ["id", "name", "account", "profession", "elites", "vanquished", "missionsNM", "missionsHM", "dungeonsNM", "dungeonsHM", "titles", "modes", "gender", "hidden", "inMenu", "example", "mock", "heroes", "mercs", "builds", "storage", "campaign", "note", "bornBetween", "retired", "eotnMap", "xp", "played", "playedOutside", "aim", "checks", "goals", "gearNote"] };
+  2: ["id", "name", "account", "profession", "elites", "vanquished", "missionsNM", "missionsHM", "dungeonsNM", "dungeonsHM", "titles", "modes", "gender", "hidden", "inMenu", "example", "mock", "heroes", "mercs", "razah", "builds", "storage", "campaign", "note", "bornBetween", "retired", "eotnMap", "xp", "played", "playedOutside", "aim", "checks", "goals", "gearNote"] };
 // the Checklist tab's items a character marks done by hand (the others it works out from the ticks): their ids
 const USER_CHECKS = ["skills", "outposts", "wik", "uw", "fow", "sf", "deep", "urgoz", "doa", "attr", "ports", "prophecies", "factions", "nightfall", "eotn",
   // (a pre-Searing character's: mytitles.js PRE_CHECKLIST; its All outposts is its own item, preoutposts, so leaving pre-Searing
@@ -1353,6 +1353,7 @@ function userFromKept(o) {
     if (k.gender) c.gender = k.gender;
     if (k.inMenu) c.inMenu = true;
     if (k.mercs) c.mercs = true;
+    if (k.razah) c.razah = profOfKept(k.razah);
     if (o.v === 1) Object.assign(c, { elites: k.elites.filter(id => USER_ALL_V3.elites.includes(id)), vanquished: k.vanquished || [], missions: k.missions, dungeons: k.dungeons });
     else {
       const list = key => (k[key] === "all" ? [...allOf(key, v)] : k[key] || []);
@@ -1395,6 +1396,7 @@ function userToKept(o) {
     if (c.gender) k.gender = c.gender;
     if (c.inMenu) k.inMenu = true;
     if (c.mercs) k.mercs = true;
+    if (c.razah && (c.heroes || []).includes(15)) k.razah = PROF_ABBR[c.razah].toLowerCase();
     const lists = { elites: c.elites.filter(id => USER_ALL_V3.elites.includes(id)), vanquished: c.vanquished || [] };
     // (a mission or dungeon with no ticks, as Urgoz's Warren, Destruction's Depths or the Piken Square ones, isn't kept)
     for (const part of ["missions", "dungeons"]) for (const [m, b] of [["NM", 1], ["HM", 2]])
@@ -1556,6 +1558,7 @@ function userCheck(o) {
       if (c.hidden !== undefined && c.hidden !== true) return `${at}: "hidden" should be true (or left out).`;
       if (c.inMenu !== undefined && c.inMenu !== true) return `${at}: "inMenu" should be true (or left out).`;
       if (c.mercs !== undefined && c.mercs !== true) return `${at}: "mercs" should be true (or left out).`;
+      if (c.razah !== undefined && !(typeof c.razah === "string" && profOfKept(c.razah))) return `${at}: "razah" should be one of ${PROF_ABBR.slice(1).map(a => `"${a.toLowerCase()}"`).join(", ")} (or left out).`;
       if (c.example !== undefined && c.example !== true) return `${at}: "example" should be true (or left out).`;
       if (c.mock !== undefined && c.mock !== true) return `${at}: "mock" should be true (or left out).`;
       if (c.heroes !== undefined && c.heroes !== "all" && !idList(c.heroes)) return `${at}: "heroes" should be "all" or a list of hero ids, each once.`;
@@ -1669,7 +1672,7 @@ const User = {
   captured(id) { return User.char().elites.includes(+id); },
   vanquished(id) { return (User.char().vanquished || []).includes(+id); },
   recruited(id) { return (User.char().heroes || []).includes(+id); },
-  setRecruited(id, on) { User.change(c => { const hs = new Set(c.heroes || []); if (on) hs.add(+id); else hs.delete(+id); if (hs.size) c.heroes = [...hs].sort((a, b) => a - b); else delete c.heroes; }); },
+  setRecruited(id, on) { User.change(c => { const hs = new Set(c.heroes || []); if (on) hs.add(+id); else hs.delete(+id); if (hs.size) c.heroes = [...hs].sort((a, b) => a - b); else delete c.heroes; if (!hs.has(15)) delete c.razah; }); },
   // the shown character's account
   account(o = User.data()) { return o.accounts.find(a => a.id === User.char(o).account); },
   // the rank reached in a title, kept on the character or on its account (by the title's scope); 0: not reached

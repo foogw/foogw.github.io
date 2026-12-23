@@ -318,7 +318,7 @@ $("ch-check").addEventListener("click", e => {
     const item = checklistFor(c).find(i => i.id === id), hero = item?.hero;
     // (a title's: the title's rank, as on the Titles tab)
     if (item?.title) { const t = TITLES[item.title]; c.titles = c.titles || {}; if (c.titles[t.id] >= titleMax(t)) delete c.titles[t.id]; else c.titles[t.id] = titleMax(t); if (!Object.keys(c.titles).length) delete c.titles; return; }
-    if (hero) { const hs = new Set(c.heroes || []); if (hs.has(hero)) hs.delete(hero); else hs.add(hero); if (hs.size) c.heroes = [...hs]; else delete c.heroes; return; }
+    if (hero) { const hs = new Set(c.heroes || []); if (hs.has(hero)) hs.delete(hero); else hs.add(hero); if (hs.size) c.heroes = [...hs]; else delete c.heroes; if (!hs.has(15)) delete c.razah; return; }
     const s = new Set(c.checks || []); if (s.has(id)) s.delete(id); else s.add(id); c.checks = USER_CHECKS.filter(x => s.has(x)); if (!c.checks.length) delete c.checks; });
 });
 
@@ -365,7 +365,12 @@ function heroesHTML(c) {
   const got = new Set(c.heroes || []), all = Object.values(HEROES), open = canRecruit(c), may = new Set(open.map(h => h.id));
   const n = open.filter(h => got.has(h.id)).length;
   // (one it can't recruit: a pill barely there, saying why on hover)
-  const btn = h => (may.has(h.id) ? `<button type="button" class="ch-hero${got.has(h.id) ? " got" : ""}" data-hero="${h.id}" aria-pressed="${got.has(h.id)}">${esc(h.name)}</button>`
+  // (Razah: of no profession until the character gives him one, by the icon in his pill, before his name, once he is recruited (the
+  // characters' picker); he then stands in that profession's line, after its heroes; unticked, he loses it)
+  const RAZAH = 15, profOf = h => (h.id === RAZAH ? (got.has(RAZAH) && may.has(RAZAH) && c.razah) || 0 : h.profession || 0);
+  const razahPill = h => `<span class="ch-hero got ch-razah u-prof"><button type="button" class="ch-razah-prof" data-razah-open aria-haspopup="true" data-tip="Razah's profession on this character: ${c.razah ? PROFS[c.razah] : "not set"}. Click to set it"><img src="${profImg(c.razah || 0)}" alt="${c.razah ? PROFS[c.razah] : "No profession"}"></button><button type="button" class="ch-razah-name" data-hero="${h.id}" aria-pressed="true">${esc(h.name)}</button>
+    <span class="u-prof-menu" hidden>${[...Array(11).keys()].slice(1).concat(0).map(x => `<button type="button" data-razah="${x}" title="${x ? PROFS[x] : "None"}"${(c.razah || 0) === x ? ' aria-current="true"' : ""}><img src="${profImg(x)}" alt="${x ? PROFS[x] : "None"}"></button>`).join("")}</span></span>`;
+  const btn = h => (may.has(h.id) ? h.id === RAZAH && got.has(h.id) ? razahPill(h) : `<button type="button" class="ch-hero${got.has(h.id) ? " got" : ""}" data-hero="${h.id}" aria-pressed="${got.has(h.id)}">${esc(h.name)}</button>`
     : `<span class="ch-hero ch-hero-off" tabindex="0" data-tip="${heroNeedsEotn(h) && eotnLocked(c) ? EOTN_NEED : "Not for a pre-Searing character"}">${esc(h.name)}</span>`);
   const profs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0];
   // (its account's mercenary heroes, after its profession's heroes: not for a pre-Searing character, nor one under Melandru's Accord)
@@ -377,7 +382,7 @@ function heroesHTML(c) {
   return `<div class="ch-tab-head"><span><b>${n}</b> <span class="dim">/ ${open.length} ${open.length === 1 ? "hero" : "heroes"} recruited${isPreSearing(c) ? " (pre-Searing)" : ""}${mercSaid}</span></span>
       <span><button type="button" class="u-btn" data-heroes="all"${n === open.length ? " disabled" : ""}>Tick all</button>
       <button type="button" class="u-btn" data-heroes="none"${n ? "" : " disabled"}>Untick all</button></span></div>
-    <div class="ch-hgrid"><div class="ch-hprofs">${profs.map(p => { const hs = all.filter(h => (h.profession || 0) === p).sort((a, b) => pillRank(a) - pillRank(b) || cmpStr(a.name, b.name));
+    <div class="ch-hgrid"><div class="ch-hprofs">${profs.map(p => { const hs = all.filter(h => profOf(h) === p).sort((a, b) => (a.id === RAZAH) - (b.id === RAZAH) || pillRank(a) - pillRank(b) || cmpStr(a.name, b.name));
       return hs.length ? `<div class="ch-hprof" style="--pc:${profVar(p)}"><img src="${profImg(p)}" alt="${p ? PROFS[p] : "Any profession"}" title="${p ? PROFS[p] : "Any profession"}"><div>${hs.map(btn).join("")}${mercs.filter(m => m.profession === p).map(merc).join("")}</div></div>` : ""; }).join("")}</div>${toRecruit(open, got)}</div>`;
 }
 // the heroes still to recruit, each linked to its page, in the pills' order: by profession (Razah last), then as
@@ -404,12 +409,21 @@ $("ch-heroes").addEventListener("click", e => {
   // (only the heroes it can recruit ticked or unticked; any other saved stays)
   if (all) return editChar(c => { const ids = canRecruit(c).map(h => h.id), hs = new Set(c.heroes || []);
     for (const id of ids) if (all.dataset.heroes === "all") hs.add(id); else hs.delete(id);
-    if (hs.size) c.heroes = [...hs]; else delete c.heroes; });
+    if (hs.size) c.heroes = [...hs]; else delete c.heroes;
+    if (!hs.has(15)) delete c.razah; });
+  // (Razah's profession picker: open it, or pick one)
+  const ro = e.target.closest("[data-razah-open]");
+  if (ro) { const m = ro.parentElement.querySelector(".u-prof-menu"), was = m.hidden; closeProfs(); m.hidden = !was;
+    // (kept inside the window: his pill may be the last of a full line)
+    m.style.left = ""; const over = m.getBoundingClientRect().right - document.documentElement.clientWidth + 8; if (!m.hidden && over > 0) m.style.left = `${-over}px`; return; }
+  const rz = e.target.closest("[data-razah]");
+  if (rz) { editChar(c => { if (+rz.dataset.razah) c.razah = +rz.dataset.razah; else delete c.razah; }); $("ch-heroes").querySelector("[data-razah-open]")?.focus(); return; }
   if (e.target.closest("[data-mercs]")) return editChar(c => { if (c.mercs) delete c.mercs; else c.mercs = true; });
   const b = e.target.closest("[data-hero]");
   if (!b) return;
   editChar(c => { const id = +b.dataset.hero, hs = new Set(c.heroes || []); if (hs.has(id)) hs.delete(id); else hs.add(id);
-    if (hs.size) c.heroes = [...hs]; else delete c.heroes; });
+    if (hs.size) c.heroes = [...hs]; else delete c.heroes;
+    if (!hs.has(15)) delete c.razah; });
 });
 // (no Add button: a code put in whole is added at once (pasted, dropped, filled in by the keyboard: the field grows
 // by several letters in one go); one typed letter by letter on Enter, as a code can read as one a letter short; a
