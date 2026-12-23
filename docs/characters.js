@@ -10,8 +10,8 @@ const els = { accts: $("u-accts") };
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const modes = vs => `${vs.filter(v => v & 1).length} NM, ${vs.filter(v => v & 2).length} HM`;
 const charCounts = c => `${plural(c.elites.length, "elite")} captured · missions ${modes(modeProgress(c, "missions"))} · dungeons ${modes(modeProgress(c, "dungeons"))}`;
-// the picked character's tabs, [key, label, its panel]: the one shown, the same for every character, kept in this
-// browser (first Goals)
+// the picked character's tabs, [key, label, its panel]: the one shown, the same from character to
+// character (first Goals; in the address)
 // (what it is after: Goals, with their Checklist beside them; what it has: Titles; what it brings: Heroes, Storage, Gear; then Builds and Edit)
 const TABS = [["goals", "Goals", "ch-goalwrap"], ["titles", "Titles", "title"], ["heroes", "Heroes", "ch-heroes"], ["storage", "Storage", "ch-storage"], ["gear", "Gear", "ch-gear"], ["builds", "Builds", "ch-builds"], ["edit", "Edit", "ch-edit"]];
 // (the Checklist had a tab of its own until 2026-12-14: asked for, or kept, it is the Goals tab)
@@ -479,7 +479,7 @@ const charRow = (o, c, cur) => { const sib = o.chars.filter(x => x.account === c
 const ATABS = [["accts", "Accounts", "ac-over"], ["chars", "Characters", "ac-chars"], ["bdays", "Birthdays", "ac-bdays"], ["goals", "Goals", "ac-goals"], ["titles", "Titles", "ac-titles"], ["hats", "Hats", "ac-hats"], ["pets", "Pets", "ac-pets"], ["upgrades", "Upgrades", "ac-upgrades"], ["edit", "Edit", "ac-edit"]];
 let acctId = 0;
 let atab = "chars";
-// (every account picked, the bar's first line: ALL for its id; and what shows beside the bar, kept too: the account
+// (every account picked, the bar's first line: ALL for its id; and what shows beside the bar: the account
 // (or all of them), or the picked character)
 // (OVER: the bar's top line, Accounts: the accounts' table alone; no one account picked then either)
 const ALL = -1, OVER = -2, acctAll = () => acctId === ALL || acctId === OVER;

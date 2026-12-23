@@ -476,7 +476,6 @@ const nameIcons = c => modeIcons(nameModes(c));
 // (one piece, so a flex row keeps the space between the name and the icons)
 const charLabel = c => `<span class="ch-name">${esc(c.name)}${nameIcons(c)}</span>`;
 const charPill = (c, x = "") => `<a class="c-pill" href="characters?char=${encodeURIComponent(c.name)}" data-go="${c.id}"><img src="${profImg(c.profession || 0)}" alt="">${charLabel(c)}${x ? `<span class="dim">${esc(x)}</span>` : ""}</a>`;
-// (and Characters shows the character, not its account: characters.js's AMODE)
 document.addEventListener("click", e => { const a = e.target.closest?.("[data-go]"); if (a && typeof User !== "undefined") User.pick(+a.dataset.go); });
 // what a character's goals still need of a thing, said short ("" when nothing: done, or no goal of its is after it):
 // a mission or dungeon not done in NM or HM (said which), an area not vanquished, an elite not captured, a Checklist
