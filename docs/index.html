@@ -63,7 +63,7 @@
 
   <div class="sections" id="sections">
     <div id="ev-now"></div>
-    <h2 id="td-h2">Today <a class="cf-note" id="hat-due" hidden></a><a class="cf-note" id="coins-full" href="characters" hidden></a><a class="cf-note" id="bd-ask" href="characters?all&amp;tab=bdays&amp;sort=check" hidden></a><a class="h-more" href="rotations">Full rotations →</a></h2>
+    <h2 id="td-h2">Today <a class="cf-note" id="hat-due" hidden></a><a class="cf-note" id="coins-full" href="characters" hidden></a><a class="cf-note" id="bd-ask" href="characters?tab=bdays&amp;sort=check" hidden></a><a class="h-more" href="rotations">Full rotations →</a></h2>
     <div class="today" id="today"></div>
     <div id="ev-next"></div>
     <div class="rnd-maps" id="rnd-maps"></div>
@@ -270,8 +270,8 @@ const PAGES = [
   ["Yearly events", "events", "Every festival that comes back each year, the running or next one first", "event events festival yearly wintersday halloween canthan new year dragon festival"],
   ...(data("GW_GUIDES")?.guides || []).filter(g => !g.wip).map(g => [g.name, `guides?${g.id}`, g.summary, `guide ${g.tags.join(" ")}`]),
   ["Characters", "characters", "Your accounts and characters: their progress, titles, heroes, festival hats, pets and what they have", "account accounts character characters my progress edit overview hats festival pets menagerie"],
-  ["All characters", "characters?all&tab=chars", "All your characters at a glance", "character characters overview stats"],
-  ["All birthdays", "characters?all&tab=bdays", "When your characters were made, and how old they are", "birthday birthdays age character characters"],
+  ["All characters", "characters", "All your characters at a glance", "character characters overview stats"],
+  ["All birthdays", "characters?tab=bdays", "When your characters were made, and how old they are", "birthday birthdays age character characters"],
   ["Backup", "backup", "Keep a copy of your progress, or move it to another browser", "backup restore export import progress"],
   ["About", "about", "What this site is and how it works", "about site"],
   ["Contact", "contact", "How to reach the site's author", "contact discord"],

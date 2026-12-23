@@ -263,7 +263,8 @@
     ["range", "Window", "How long the time it can have been made in still is, in its largest unit and the next; readings of /age help for that long each time", "num"],
     ["check", "Opens in", "When readings of /age help: the window opening in so long, or open now with what's left and how far through (the best check at 50%). Sorted by urgency: the windows open and at least 2/7 through, the soonest to close first (then the longer one, then the nearest its 30% target); then the ones too early to ask; then the windows not open, by their next target", "chk"]];
   // (a link may name the column to open sorted by: "?sort=check", from the front page's present)
-  { const k = new URLSearchParams(location.search).get("sort"); if (COLS.some(([c]) => c === k)) sortBy = k; }
+  // (ASKED: the address as it was asked for, characters.js)
+  { const k = ASKED.get("sort"); if (COLS.some(([c]) => c === k)) sortBy = k; }
   // the rows shown, by character id: what the second-by-second refresh works from
   let shown = [];
   // an age's colour, as on the Overview: a gradient over the characters shown, oldest to newest (one character: none)
@@ -364,8 +365,6 @@
     order = null;
     render();
   });
-  // a character's name: Characters, with it picked
-  document.addEventListener("click", e => { const a = e.target.closest("[data-go]"); if (a) User.pick(+a.dataset.go); });
   // the title's line: which time the page is in, and its link to flip it
   const zoneSaid = () => { $("bd-tz").innerHTML = (utc ? `Times are in UTC (<a id="bd-tzflip">change to your time</a>).` : `Times are in your time (<a id="bd-tzflip">change to UTC</a>).`)
     + ` <a id="bdtl-flip">${upOn ? "Hide coming up" : "Show coming up"}</a>`

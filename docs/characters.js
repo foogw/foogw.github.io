@@ -13,10 +13,10 @@ const charCounts = c => `${plural(c.elites.length, "elite")} captured · mission
 // the picked character's tabs, [key, label, its panel]: the one shown, the same for every character, kept in this
 // browser (first Goals)
 // (what it is after: Goals, with their Checklist beside them; what it has: Titles; what it brings: Heroes, Storage, Gear; then Builds and Edit)
-const TABS = [["goals", "Goals", "ch-goalwrap"], ["titles", "Titles", "title"], ["heroes", "Heroes", "ch-heroes"], ["storage", "Storage", "ch-storage"], ["gear", "Gear", "ch-gear"], ["builds", "Builds", "ch-builds"], ["edit", "Edit", "ch-edit"]], TAB = "chars.tab";
+const TABS = [["goals", "Goals", "ch-goalwrap"], ["titles", "Titles", "title"], ["heroes", "Heroes", "ch-heroes"], ["storage", "Storage", "ch-storage"], ["gear", "Gear", "ch-gear"], ["builds", "Builds", "ch-builds"], ["edit", "Edit", "ch-edit"]];
 // (the Checklist had a tab of its own until 2026-12-14: asked for, or kept, it is the Goals tab)
 const tabNamed = t => (t === "check" ? "goals" : t);
-let tab = (() => { try { const t = tabNamed(localStorage.getItem(TAB)); return TABS.some(x => x[0] === t) ? t : "goals"; } catch { return "goals"; } })();
+let tab = "goals";
 // the page's view: About (what characters are for, a form to add one; characters?view=about), else the accounts
 // and their characters (no characters yet, and nothing else asked for: About)
 // (the accounts and their characters are one view, "accounts": a character shows in it, picked in the left bar; the Characters
@@ -476,23 +476,22 @@ const charRow = (o, c, cur) => { const sib = o.chars.filter(x => x.account === c
 // the account picked (kept in this browser; none yet, or gone: the picked character's), and its tab: its characters
 // (the All character stats table, its own only), their birthdays (the All birthdays table, likewise), its account titles, its goals, its
 // festival hats, its pets, what it has bought, Edit
-const ACCT = "chars.acct", ATABS = [["accts", "Accounts", "ac-over"], ["chars", "Characters", "ac-chars"], ["bdays", "Birthdays", "ac-bdays"], ["goals", "Goals", "ac-goals"], ["titles", "Titles", "ac-titles"], ["hats", "Hats", "ac-hats"], ["pets", "Pets", "ac-pets"], ["upgrades", "Upgrades", "ac-upgrades"], ["edit", "Edit", "ac-edit"]], ATAB = "chars.atab";
-let acctId = (() => { try { return +localStorage.getItem(ACCT) || 0; } catch { return 0; } })();
-let atab = (() => { try { const t = localStorage.getItem(ATAB); return ATABS.some(x => x[0] === t) ? t : "chars"; } catch { return "chars"; } })();
+const ATABS = [["accts", "Accounts", "ac-over"], ["chars", "Characters", "ac-chars"], ["bdays", "Birthdays", "ac-bdays"], ["goals", "Goals", "ac-goals"], ["titles", "Titles", "ac-titles"], ["hats", "Hats", "ac-hats"], ["pets", "Pets", "ac-pets"], ["upgrades", "Upgrades", "ac-upgrades"], ["edit", "Edit", "ac-edit"]];
+let acctId = 0;
+let atab = "chars";
 // (every account picked, the bar's first line: ALL for its id; and what shows beside the bar, kept too: the account
 // (or all of them), or the picked character)
 // (OVER: the bar's top line, Accounts: the accounts' table alone; no one account picked then either)
-const ALL = -1, OVER = -2, AMODE = "chars.amode", acctAll = () => acctId === ALL || acctId === OVER;
-let acctMode = (() => { try { return localStorage.getItem(AMODE) === "char" ? "char" : "acct"; } catch { return "acct"; } })();
+const ALL = -1, OVER = -2, acctAll = () => acctId === ALL || acctId === OVER;
+let acctMode = "acct";
 // (a tab lasts among its own kind: from account to account, All among them, and from character to character. Come to
 // from elsewhere, an account opens on Characters and a character on Goals; keep: a tab was asked for)
-const setTab = t => { tab = t; try { localStorage.setItem(TAB, t); } catch { /* storage blocked */ } };
-const setAtab = t => { atab = t; try { localStorage.setItem(ATAB, t); } catch { /* storage blocked */ } };
+const setTab = t => { tab = t; }, setAtab = t => { atab = t; };
 const setAcctMode = (m, keep = false) => { if (m !== acctMode && !keep) { if (m === "char") setTab("goals"); else setAtab("chars"); }
-  acctMode = m; try { localStorage.setItem(AMODE, m); } catch { /* storage blocked */ } };
+  acctMode = m; };
 const acctPicked = (o, cur) => o.accounts.find(a => a.id === acctId) || o.accounts.find(a => a.id === cur.account) || o.accounts[0];
 // (from Accounts, the table alone, to an account or All: its Characters tab)
-const acctPick = id => { if (acctId === OVER && id !== OVER) setAtab("chars"); acctId = id; try { localStorage.setItem(ACCT, id); } catch { /* storage blocked */ } };
+const acctPick = id => { if (acctId === OVER && id !== OVER) setAtab("chars"); acctId = id; };
 /* What shows is in the address, so a reload, Back and a link land on it:
      characters                    every account's characters (All); ?tab=bdays its Birthdays
      characters?accounts           the accounts' table (the bar's Accounts)
@@ -508,6 +507,10 @@ const acctPick = id => { if (acctId === OVER && id !== OVER) setAtab("chars"); a
    history when the place changes (an account, a character, About), the same entry for a tab.
    From before, still read: all, over (accounts), view=accounts, a bare char (the picked character), and a
    character's tab alone (characters?tab=edit: the picked character's). new: the new character's dialog, at the end. */
+// (ASKED: the address as it was asked for, before it is written again: the Birthdays list reads its sort from it;
+// what was kept in this browser before 2026-12-23, when the address took over, is taken off it)
+const ASKED = new URLSearchParams(location.search);
+try { for (const k of ["chars.tab", "chars.acct", "chars.atab", "chars.amode"]) localStorage.removeItem(k); } catch { /* storage blocked */ }
 let askedNew = false, addressRead = false;
 function readAddress() {
   const q = new URLSearchParams(location.search), o = User.broken() ? null : User.data(), t = tabNamed(q.get("tab"));
@@ -858,22 +861,26 @@ function sideHTML(o, a, cur, charOn) {
     <div class="my-box"><div class="my-selrow">${selC}${plus(a || o.accounts.find(x => x.id === cur.account) || o.accounts[0])}</div>
       ${a ? `<ul class="my-list">${of(a).map(chr).join("")}${add(`data-new-on="${a.id}"`, "New character")}</ul>` : o.accounts.map(x => `<div class="my-sub"><button type="button" class="my-subname" data-side-acct="${x.id}" data-cut="${esc(accountName(x))}">${esc(accountName(x))}</button>${plus(x)}</div><ul class="my-list">${of(x).map(chr).join("")}</ul>`).join("")}</div>`;
 }
-// (said back: is the picked character what shows beside the bar, for the page to draw it there)
-function drawAccounts(o, cur) {
-  const charOn = acctMode === "char" && !User.none(o);  // (no characters: the account shows)
+/* What shows, settled from what was picked, before anything is drawn (the bar, the address and the top bar's menu all
+   read it after): charOn: the picked character (no characters: the account shows); a: the account picked, or none (all
+   of them); over: the accounts' table; tabs: the account's tabs (the table alone has none; All: the two tables of every
+   character; an account's are its own), and at: the one shown */
+function settle(o, cur) {
+  const charOn = acctMode === "char" && !User.none(o);
   // (a character shown, come to from all of them (or the accounts' table, which lists them all too): All stays picked,
   // every character listed; else its account is the one picked, whatever was)
   if (charOn) acctId = acctAll() ? ALL : cur.account;
-  const all = acctAll();
-  // (the account picked, or none: all of them)
-  const a = all ? null : acctPicked(o, cur);
+  const a = acctAll() ? null : acctPicked(o, cur);
   if (a) acctId = a.id;  // (the one shown stays the one picked, whatever changes: its place, the picked character)
-  const cs = o.chars.filter(c => !a || c.account === a.id), age = acctAge(cs);
-  // (Accounts: the accounts' table alone, no tabs; All: the two tables of every character; an account's tabs are its own)
   const over = acctId === OVER;
   const tabs = ATABS.filter(x => (over ? x[0] === "accts" : a ? x[0] !== "accts" : ["chars", "bdays"].includes(x[0]))), at = tabs.some(x => x[0] === atab) ? atab : tabs[0][0];
   // (All, a tab picked that it lacks: its Characters, which is then the tab kept)
   if (!over && !charOn && at !== atab) setAtab(at);
+  return { charOn, a, over, tabs, at };
+}
+// the bar and the account beside it, as settled (a character showing: the bar alone)
+function drawAccounts(o, cur, { charOn, a, over, tabs, at }) {
+  const cs = o.chars.filter(c => !a || c.account === a.id), age = acctAge(cs);
   // (the characters' box scrolls on its own when it is long: where it was, kept over the redraw)
   const sideAt = $("my-side").querySelector(".my-box:last-child")?.scrollTop || 0;
   $("my-side").innerHTML = sideHTML(o, a, cur, charOn);
@@ -884,7 +891,7 @@ function drawAccounts(o, cur) {
   $("ch-accounts").classList.toggle("ac-is-all", !a);
   $("ch-accounts").hidden = charOn;
   for (const [k, , id] of ATABS) $(id).hidden = charOn || k !== at;
-  if (charOn) { $("ac-panels").style.minHeight = ""; return true; }
+  if (charOn) { $("ac-panels").style.minHeight = ""; return; }
   $("ac-card").innerHTML = `<div class="ac-head${over ? " ac-head-over" : ""}"><h2>${a ? esc(accountName(a)) : over ? "Accounts" : "All accounts"}</h2><span class="dim">${[over && `${o.accounts.length} account${o.accounts.length === 1 ? "" : "s"}`, `${cs.length} character${cs.length === 1 ? "" : "s"}`, !over && age && `${age} old`].filter(Boolean).join(" · ")}</span>${a ? hdNote("acct", a.note, "A line about it…") : ""}</div>`;
   $("ac-tabs").hidden = over;
   $("ac-tabs").innerHTML = tabs.map(([k, label]) => `<button type="button" role="tab" data-atab="${k}" aria-selected="${k === at}">${label}</button>`).join("");
@@ -901,18 +908,17 @@ function drawAccounts(o, cur) {
   };
   draw(at);
   fitPanels($("ac-panels"), tabs, at, draw);
-  return false;
 }
 $("ch-accounts").addEventListener("click", e => {
   const t = e.target.closest("[data-atab]"), p = !e.target.closest("[data-coins]") && e.target.closest("[data-ac-pick]");
   // (a row's cell that is a tab's matter, its hats: the account picked, on that tab)
   const to = e.target.closest("[data-ao-tab]");
-  if (p) { acctPick(+p.dataset.acPick); setAcctMode("acct"); if (to) { atab = to.dataset.aoTab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } } render(); }
-  else if (t || to) { if (!t) acctPick(ALL); atab = (t || to).dataset.atab || to.dataset.aoTab; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ } render(); }
+  if (p) { acctPick(+p.dataset.acPick); setAcctMode("acct"); if (to) setAtab(to.dataset.aoTab); render(); }
+  else if (t || to) { if (!t) acctPick(ALL); setAtab((t || to).dataset.atab || to.dataset.aoTab); render(); }
 });
 // the page's title: every character, All's Characters tab
 $("pt-home").addEventListener("click", e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault();
-  acctPick(ALL); setAcctMode("acct"); atab = "chars"; try { localStorage.setItem(ATAB, atab); } catch { /* storage blocked */ }
+  acctPick(ALL); setAcctMode("acct"); setAtab("chars");
   if (view === "accounts") render(); else setView("accounts"); });
 // the bar: an account picked (or all of them): it shows; a character: it does (picked by the page's own click, below,
 // which draws again); a phone's drop-downs likewise
@@ -965,8 +971,8 @@ function aboutHTML() {
           <li>festival hats, with how to get the missing ones when a festival comes</li>
           <li>the pets unlocked in the Zaishen Menagerie, with where to charm the missing ones</li>
         </ul></li>
-      <li><b>Know when to ask /age</b>: each character's <a href="characters?all&amp;tab=bdays">birthday</a>, narrowed with every reading</li>
-      <li><b>See it side by side</b>: <a href="characters?all&amp;tab=chars">every character</a> and every account in one table</li>
+      <li><b>Know when to ask /age</b>: each character's <a href="characters?tab=bdays">birthday</a>, narrowed with every reading</li>
+      <li><b>See it side by side</b>: <a href="characters">every character</a> and every account in one table</li>
       <li><b>Switch characters</b> from any page, in the top bar</li>
     </ul>
     <p>Kept in this browser only (<a href="backup">Backup</a> moves it).</p>
@@ -1048,7 +1054,8 @@ function render() {
   $("ch-about").hidden = view !== "about";
   $("my-page").hidden = broken || view !== "accounts";
   // (a character picked in the bar: it shows beside it; else its account, or all of them)
-  const solo = view === "accounts" && !broken && drawAccounts(o, cur);
+  const shown = view === "accounts" && !broken, to = shown && settle(o, cur), solo = shown && to.charOn;
+  if (shown) drawAccounts(o, cur, to);
   $("ch-view").hidden = broken || !solo;
   // (the top bar's Characters menu: the entry for what shows marked: the accounts' table, a list of all, an account; for a character, its account)
   globalThis.headerWhere?.(broken || view !== "accounts" ? null : acctId === OVER ? "over" : acctId === ALL ? (["chars", "bdays"].includes(atab) ? `all-${atab}` : null) : `acct-${acctId}`);
@@ -1065,18 +1072,22 @@ function render() {
 }
 // a view picked by code (a character added): shown, and the address says so
 const setView = v => { view = v; globalThis.headerView?.(v); render(); scrollTo(0, 0); };
+// a character's name in the lists here: shown at once, beside the list it was in (All's, or its account's), with no
+// reload. Taken on the way down, before the site's own click for such a link (common.js: it picks the character, and
+// the list is drawn again under the click)
+document.addEventListener("click", e => {
+  const go = !(e.metaKey || e.ctrlKey || e.shiftKey || e.button) && e.target.closest("#ch-accounts a.n[data-go]");
+  if (go) { e.preventDefault(); e.stopPropagation(); User.pick(+go.dataset.go); setAcctMode("char"); render(); scrollTo(0, 0); }
+}, true);
 // picking a character (its name at the left, or the menu), a tab, an account folded
 document.addEventListener("click", e => {
   const tb = e.target.closest("[data-tab]");
-  if (tb) { tab = tb.dataset.tab; try { localStorage.setItem(TAB, tab); } catch { /* storage blocked */ } drawTabs(); writeAddress(User.data());
+  if (tb) { setTab(tb.dataset.tab); drawTabs(); writeAddress(User.data());
     // (the card's hint: the Edit tab open, and the name box focused and selected, already there or not)
     if (tb.dataset.focusName != null) { const i = $("ch-edit").querySelector("tr[data-id] input[type=text]"); i?.focus(); i?.select(); }
     return; }
   const p = e.target.closest("[data-pick]");
   if (p) { User.pick(+p.dataset.pick); return render(); }
-  // (a character's name in the lists here: shown at once, beside the list it was in: All's, or its account's)
-  const go = !(e.metaKey || e.ctrlKey || e.shiftKey || e.button) && e.target.closest("a.n[data-go]");  // (off the page by now: picking it, common.js's own click, drew the list again)
-  if (go) { e.preventDefault(); User.pick(+go.dataset.go); setAcctMode("char"); render(); scrollTo(0, 0); return; }
   // (a +: a new character, its basics asked in a dialog, on that account or, by All, the shown one's)
   const np = e.target.closest("[data-new-on]");
   if (np) { addDialog(np.dataset.newOn ? +np.dataset.newOn : undefined);

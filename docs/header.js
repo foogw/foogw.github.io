@@ -30,7 +30,7 @@
   const v = new URLSearchParams(location.search).get("view");
   let view = v === "about" ? v : null;
   // (the bar's Characters link: every account's characters, the page's All)
-  const CH_ALL = "characters?all&tab=chars";
+  const CH_ALL = "characters";
   // (a guide's link is current on its guide only, and "All guides" on the index alone)
   const isCurrent = href => page === "characters" && href.startsWith("characters") && !href.includes("-") ? (view ? href.endsWith(`=${view}`) : href === "characters" || href === CH_ALL)
     : page === "guides" && href.startsWith("guides") ? href === `guides${location.search}`
@@ -50,7 +50,7 @@
   // character, their birthdays, then a line an account once there are two (filled from the progress kept, below): its
   // own characters, with how many; last, a new character's dialog (characters?new). The entry for what the page shows is marked
   // (headerWhere, told by characters.js)
-  const CH_MENU = [["characters?over", "Accounts", "over"], [CH_ALL, "Character list", "all-chars"], ["characters?all&tab=bdays", "Birthdays", "all-bdays"]];
+  const CH_MENU = [["characters?accounts", "Accounts", "over"], [CH_ALL, "Character list", "all-chars"], ["characters?tab=bdays", "Birthdays", "all-bdays"]];
   const chSub = () => `${CH_MENU.map(([h, n, w]) => `<a class="hdr-sub" href="${h}" data-where="${w}">${n}</a>`).join("")}<div class="gsep hdr-accts-sep" hidden></div><div class="hdr-accts"></div>
       <div class="gsep"></div><a class="hdr-sub" href="characters?new" data-add>+ Add character</a>`;
   const charGroup = () => `<div class="grp hdr-chgrp${isCurrent(CH_ALL) ? " cur" : ""}"><a class="gt" href="${CH_ALL}"${isCurrent(CH_ALL) ? ' aria-current="page"' : ""} aria-haspopup="true">Characters<span class="gchev" aria-hidden="true"></span></a>
