@@ -387,6 +387,32 @@ const todoLink = (html, kind, id) => { const rows = need(kind, id); return rows.
 // rows' profession icons, sorting by profession (in the game's order; none last), then "Character" over the names
 const charHeadHTML = (t, sortBy, sortDir) => { const ar = k => `<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span>`;
   return `<th class="tb-char"><button type="button" class="tb-char-prof" data-sort="prof" data-tip="Sort by profession" aria-label="Sort by profession"><img src="${profImg(0)}" alt="">${ar("prof")}</button><button type="button" data-sort="name">${t}${ar("name")}</button></th>`; };
+/* Congratulations: a card when a change to a character (a tick, or a title of its own marked by hand) maxes a title
+   that comes from its ticks (TITLE_CARDS: the Skill Hunter, Protector, Guardian and Vanquisher ones and their three
+   Legendary ones; not Master of the North, its points only near the game's) or lifts its Kind of a Big Deal rank. One
+   card, for the character: what was maxed, the new rank if any, and how many of the 30 titles to God Walking Amongst
+   Mere Mortals it now has. Nothing where the titles can't be worked out (mytitles.js or one of the game's lists it
+   needs not loaded). Ticked off and on again, it comes again. Gone after a while, or on a click. */
+const TITLE_CARDS = [24, 26, 28, 13, 14, 19, 35, 36, 37, 25, 27, 29, 32, 31, 33];
+// what the card compares, before and after: the titles of TITLE_CARDS maxed, the Kind of a Big Deal rank, the titles maxed
+const titleMarks = (c, o) => (typeof titleMaxed === "function" && data("GW_TITLES") && SKILLDATA && GROUND && data("GW_MISSIONS")
+  ? { maxed: TITLE_CARDS.filter(id => titleMaxed(id, c, o)), rank: titleRankOf(TITLES[10], c, o), n: titlesMaxed(c, o) } : null);
+let titleCardEl = null, titleCardOff = 0;
+function titleCard(was, c, o) {
+  const now = was && titleMarks(c, o); if (!now) return;
+  const got = now.maxed.filter(id => !was.maxed.includes(id)), up = now.rank > was.rank;
+  if (!got.length && !up) return;
+  const all = titleMax(TITLES[10]) * 5, names = TITLES[10].rank_names || [];
+  titleCardEl ??= Object.assign(document.createElement("button"), { type: "button", className: "ttl-card", onclick: () => { titleCardEl.hidden = true; } });
+  titleCardEl.setAttribute("aria-live", "polite");
+  if (!titleCardEl.isConnected) document.body.append(titleCardEl);
+  titleCardEl.innerHTML = `<span class="ttl-card-who">${esc(c.name)}</span>`
+    + (got.length ? `<b>${got.map(id => esc(TITLES[id].name)).join(" · ")}</b><span class="ttl-card-said">${got.length === 1 ? "Title" : "Titles"} maxed</span>` : "")
+    + (up ? `<b class="ttl-card-rank">${esc(names[now.rank - 1] || TITLES[10].name)}</b><span class="ttl-card-said">Kind of a Big Deal, rank ${now.rank}</span>` : "")
+    + `<span class="ttl-card-count">${now.n >= all ? `${all} of ${all} titles: ${esc(names[names.length - 1] || "")}` : `${now.n} of ${all} to ${esc(names[names.length - 1] || "the last rank")}`}</span>`;
+  titleCardEl.hidden = false;
+  clearTimeout(titleCardOff); titleCardOff = setTimeout(() => { titleCardEl.hidden = true; }, 9000);
+}
 // a page's note as a list item
 const noteLi = n => `<li>${n}</li>`;
 // [data-todo] (or [data-note], [data-list], [data-reward]): a card below the pointer, "Still needed by", a row per
@@ -1687,16 +1713,22 @@ const User = {
   setTitle(id, scope, rank) {
     const o = User.data(), c = User.char(o), holder = scope === "account" ? User.account(o) : c;
     if (scope !== "account" && User.none(o)) return false;
+    // (a character's title marked by hand: no card of its own, but Kind of a Big Deal's when it lifts its rank; an
+    // account's: none)
+    const was = scope === "account" ? null : titleMarks(c, o);
     holder.titles = holder.titles || {};
     if (rank) holder.titles[id] = rank; else delete holder.titles[id];
     if (!Object.keys(holder.titles).length) delete holder.titles;
-    return User.save(o);
+    const ok = User.save(o);
+    if (ok) titleCard(was, c, o);
+    return ok;
   },
   // the percent of the Eye of the North map explored (undefined: not worked out, and left out)
   setEotnMap(map) { User.change(c => { if (map === undefined) delete c.eotnMap; else c.eotnMap = map; }); },
   done(part, id) { return User.char()[part][id] || 0; },
   // change the shown character's progress
-  change(f) { const o = User.data(); if (User.none(o)) return; f(User.char(o)); User.save(o); },
+  // (a title maxed by it: the congratulations card, titleCard)
+  change(f) { const o = User.data(); if (User.none(o)) return; const was = titleMarks(User.char(o), o); f(User.char(o)); if (User.save(o)) titleCard(was, User.char(o), o); },
   setCaptured(id, on) { User.change(c => { c.elites = c.elites.filter(x => x !== +id); if (on) c.elites.push(+id); c.elites.sort((a, b) => a - b); }); },
   setDone(part, id, v) { User.change(c => { if (v) c[part][id] = v; else delete c[part][id]; }); },
   // many at once, saved once
