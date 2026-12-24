@@ -95,7 +95,7 @@
         <td><a class="ov-go ov-gear" href="characters?tab=gear" data-go="${c.id}" data-tip="${esc(gearOf(c).map(([k, name]) => `${gear.includes(k) ? "✓" : "–"} ${name}`).join("\n") + (c.gearNote ? `\n\n${c.gearNote}` : ""))}"><span class="ov-gearset${gear.length === gearOf(c).length ? " ov-gearset-max" : ""}">${gearOf(c).map(([k, , img]) => `<img src="${img}" alt=""${gear.includes(k) ? "" : ' class="off"'}>`).join("")}</span></a></td>
         <td class="num">${go(c, "characters?tab=goals", "Its Checklist, on its Goals tab", total ? `<span class="u-gwamm" data-rank="${Math.round(6 * done / total)}" style="font-weight: 600">${done}</span> <span class="dim">/ ${total}</span>` : '<span class="dim">–</span>')}</td>
         <td class="num">${edit("Typed in on its Edit tab", reading(c, "xp"))}</td><td class="num">${edit("Typed in on its Edit tab", hours(c))}</td></tr>`;
-      return { id: c.id, i, html, key: { acct: o.accounts.indexOf(acctOf(c)), name: c.name.toLowerCase(), made: made || 9, ...Object.fromEntries(Object.keys(USER_MODES).map(m => [m, (c.modes || []).includes(m) ? 0 : 1])),
+      return { id: c.id, i, html, key: { acct: o.accounts.indexOf(acctOf(c)), name: c.name.toLowerCase(), prof: c.profession || 99, made: made || 9, ...Object.fromEntries(Object.keys(USER_MODES).map(m => [m, (c.modes || []).includes(m) ? 0 : 1])),
         bday: bdKey, titles: maxed, checks: done, bags: storageSlots(c)[0] + storageSlots(c)[1], gear: gear.length,
         // (not typed in: last, either way)
         xp: c.xp ? c.xp[0] : NaN, hours: outsidePct(c) } };
@@ -107,7 +107,7 @@
     const none = x => Number.isNaN(x.key[sortBy]);
     rows.sort((a, b) => none(a) - none(b) || cmp(a.key[sortBy], b.key[sortBy]) * sortDir || was(a) - was(b));
     prev = rows.map(x => x.id);
-    const head = COLS.map(([k, t, tip, cls]) => `<th class="${k === "acct" ? "tb-acct" : cls || ""}"${tip ? ` data-tip="${esc(k === "bags" ? `${tip}\n\n${bagsAll({ chars: shown })}` : tip)}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
+    const head = COLS.map(([k, t, tip, cls]) => k === "name" ? charHeadHTML(t, sortBy, sortDir) : `<th class="${k === "acct" ? "tb-acct" : cls || ""}"${tip ? ` data-tip="${esc(k === "bags" ? `${tip}\n\n${bagsAll({ chars: shown })}` : tip)}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
     $("ov").innerHTML = `<div class="ov-wrap"><table class="ov"><thead><tr>${head}</tr></thead><tbody>${rows.map(x => x.html).join("")}</tbody></table></div>`;
   }
   // a header clicked: sorted by it (again: the other way); the counts most first

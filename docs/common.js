@@ -383,6 +383,10 @@ const todoRows = rows => esc(JSON.stringify(rows.map(([c, x]) => (c.acctRow ? [c
 // card naming them on hover
 const todoClass = () => "todo";
 const todoLink = (html, kind, id) => { const rows = need(kind, id); return rows.length ? html.replace(/^<a /, `<a class="${todoClass(rows)}" data-todo="${todoRows(rows)}" `) : html; };
+// the Character column's head, in the lists of characters (Characters, Birthdays): the no-profession icon over the
+// rows' profession icons, sorting by profession (in the game's order; none last), then "Character" over the names
+const charHeadHTML = (t, sortBy, sortDir) => { const ar = k => `<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span>`;
+  return `<th class="tb-char"><button type="button" class="tb-char-prof" data-sort="prof" data-tip="Sort by profession" aria-label="Sort by profession"><img src="${profImg(0)}" alt="">${ar("prof")}</button><button type="button" data-sort="name">${t}${ar("name")}</button></th>`; };
 // a page's note as a list item
 const noteLi = n => `<li>${n}</li>`;
 // [data-todo] (or [data-note], [data-list], [data-reward]): a card below the pointer, "Still needed by", a row per

@@ -264,7 +264,7 @@
     ["check", "Opens in", "When readings of /age help: the window opening in so long, or open now with what's left and how far through (the best check at 50%). Sorted by urgency: the windows open and at least 2/7 through, the soonest to close first (then the longer one, then the nearest its 30% target); then the ones too early to ask; then the windows not open, by their next target", "chk"]];
   // (a link may name the column to open sorted by: "?sort=check", from the front page's present)
   // (ASKED: the address as it was asked for, characters.js)
-  { const k = ASKED.get("sort"); if (COLS.some(([c]) => c === k)) sortBy = k; }
+  { const k = ASKED.get("sort"); if (COLS.some(([c]) => c === k) || k === "prof") sortBy = k; }
   // the rows shown, by character id: what the second-by-second refresh works from
   let shown = [];
   // an age's colour, as on the Overview: a gradient over the characters shown, oldest to newest (one character: none)
@@ -273,7 +273,7 @@
   // what a row's live cells say now: its age, when it was made, the range, the check, and the readings /age can give
   function cells(r, now) {
     // (no range yet: only the box to type its first reading in)
-    if (r.none) return { age: "", created: "", range: "", check: "", add: ageAddHTML(r.c, now, false), key: { acct: r.acctAt, name: r.name.toLowerCase() } };
+    if (r.none) return { age: "", created: "", range: "", check: "", add: ageAddHTML(r.c, now, false), key: { acct: r.acctAt, name: r.name.toLowerCase(), prof: r.c.profession || 99 } };
     const { lo, hi, done } = r, a = ageAt(r.made, now), mid = (lo + hi) / 2;
     // (the best check is when a boundary is at the middle, the next time if the one inside has passed it)
     const best = a.next >= now ? a.next : mid + ageNextX(now - mid), [tier, within, why] = opportunity(a, now);
@@ -281,7 +281,7 @@
     return { age: `<span${ageColor(mid)}>${ageSaid(lo, hi, now)}</span>`, created: madeSaid(lo, hi),
       range: done ? "" : length(hi - lo),
       check: done ? "" : checkSaid(a, now, best, why),
-      add, key: { acct: r.acctAt, name: r.name.toLowerCase(), age: now - mid, created: lo, range: hi - lo, check: tier * 1e15 + within } };
+      add, key: { acct: r.acctAt, name: r.name.toLowerCase(), prof: r.c.profession || 99, age: now - mid, created: lo, range: hi - lo, check: tier * 1e15 + within } };
   }
   const FIELDS = ["age", "created", "range", "check", "add"];
   // the live cells refreshed in place: only those whose text changed (a box being typed in, or a button being held, stays)
@@ -308,7 +308,7 @@
       const last = sortBy === "check", was = x => { const i = (fresh ? order : prev).indexOf(x.id); return i < 0 ? 1e9 : i; };
       // (by account: the kept order outright; by a column: ties as they were; the ones with no range, which have
       // nothing in most columns, apart from the rest, so the order among the rest holds)
-      const bare = sortBy !== "name";
+      const bare = sortBy !== "name" && sortBy !== "prof";
       const rank = x => upRank.get(x.id) ?? 1e9;  // (like the chart: its order; the ones not in it after, as they were)
       shown.sort((a, b) => sortBy === "acct" ? a.i - b.i : sortBy === "up" ? rank(a) - rank(b) || was(a) - was(b) || a.i - b.i
         : (bare && a.none !== b.none ? a.none - b.none : 0) || (last && a.done !== b.done ? a.done - b.done : 0) || (a.key[sortBy] < b.key[sortBy] ? -1 : a.key[sortBy] > b.key[sortBy] ? 1 : 0) || was(a) - was(b) || a.i - b.i);
@@ -316,7 +316,7 @@
       order = shown.map(x => x.id);
     } else { const at = x => { const i = order.indexOf(x.id); return i < 0 ? order.length : i; }; shown.sort((a, b) => at(a) - at(b)); }
     // (by a column they have nothing in, the ones with no range yet stay last, either way round)
-    if (sortBy !== "acct" && sortBy !== "name") { shown = [...shown.filter(x => !x.none), ...shown.filter(x => x.none)]; order = shown.map(x => x.id); }
+    if (sortBy !== "acct" && sortBy !== "name" && sortBy !== "prof") { shown = [...shown.filter(x => !x.none), ...shown.filter(x => x.none)]; order = shown.map(x => x.id); }
     const body = $("bd").querySelector("tbody");
     if (body) for (const r of shown) if (r.el && r.el.parentElement === body) body.append(r.el);
   }
@@ -345,7 +345,7 @@
     });
     if (!rows.length) { shown = []; drawUp(); $("bd").innerHTML = `<p class="dim pg-empty">${all ? "No characters yet" : "No characters on it yet"}.</p>`; return; }
     shown = rows;
-    const head = COLS.map(([k, t, tip, cls]) => `<th class="sort${k === "acct" ? " tb-acct" : cls ? ` ${cls}` : ""}"${tip ? ` title="${tip}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
+    const head = COLS.map(([k, t, tip, cls]) => k === "name" ? charHeadHTML(t, sortBy, sortDir) : `<th class="sort${k === "acct" ? " tb-acct" : cls ? ` ${cls}` : ""}"${tip ? ` title="${tip}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
     $("bd").innerHTML = `<table class="xp-bd"><thead><tr>${head}<th class="bd-says"><span tabindex="0" data-tip="${esc(SAYS_TIP)}">What /age says</span></th></tr></thead><tbody>${rows.map(x => x.html).join("")}</tbody></table>`;
     for (const r of rows) r.el = $("bd").querySelector(`tr[data-id="${r.id}"]`);
     drawUp();  // (before the rows' order: the list may be sorted like it)
