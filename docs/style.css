@@ -2207,7 +2207,7 @@ a.rep.now::after { content: "⚡"; }
 .xp-bd .bd-says { width: 244px; }
 .xp-bd .bd-says span { display: inline-block; min-width: 230px; }
 /* (in the table, the two readings side by side with no "or", and Undo an arrow, its word in the tooltip: so they fit the column) */
-.xp-bd .age-or { display: none; } .xp-bd .u-btn.age-undo { font-size: 0; margin-left: 4px; padding: 2px 5px; } .xp-bd .u-btn.age-undo::before { content: "\21B6"; font-size: 14px; }
+.xp-bd .age-or { display: none; } .xp-bd .u-btn.age-undo { font-size: 0; margin-left: 4px; padding: 2px 5px; height: 22px; box-sizing: border-box; } .xp-bd .u-btn.age-undo::before { content: "\21B6"; font-size: 14px; display: block; height: 16px; line-height: 16px; }  /* (as tall as the buttons beside it: the row keeps its height) */
 .xp-bd td[data-f="check"] { font-variant-numeric: tabular-nums; }
 /* (room for a day and time in UTC, the longest it says, so flipping the times leaves the columns where they were) */
 .xp-bd td[data-f="created"] { min-width: 130px; font-variant-numeric: tabular-nums; }
