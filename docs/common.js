@@ -705,6 +705,16 @@ function ageToAsk(c, now = Date.now()) {
   const a = ageAt(c.bornBetween, now);
   return a.inside && (a.end === Infinity || now >= a.end - (1 - AGE_ASK) * (a.hi - a.lo)) ? a : null;
 }
+// how pressing asking /age is for a character now (the front page's present, a colour each): 3 a window open and in
+// its second half (past the best check); 2 a window open and in its first half; 1 none open, but one opening within
+// AGE_SOON; 0 nothing. (A boundary always inside: the half by the side of the middle the nearest boundary is on)
+const AGE_SOON = 36e5;
+function ageUrgency(c, now = Date.now()) {
+  if (!c.bornBetween || Date.parse(c.bornBetween[1]) - Date.parse(c.bornBetween[0]) <= 6e4) return 0;
+  const a = ageAt(c.bornBetween, now);
+  if (a.inside) return (a.end === Infinity ? a.rising : a.end - now > (a.hi - a.lo) / 2) ? 2 : 3;
+  return a.start - now <= AGE_SOON ? 1 : 0;
+}
 // a character's range at a moment: its readings now; inside: a boundary within it, so a reading narrows it now, by side at least
 // (the range less the largest piece); next: when a boundary is at its middle (the best check; past, when one inside
 // has gone by it); start: when a reading starts to help (now, while inside); end: till when the one inside helps

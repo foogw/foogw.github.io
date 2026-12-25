@@ -37,8 +37,8 @@
   .ev + .ev { margin-top: 8px; }
   /* (an account's coins all waiting: three coins by Today's heading, no room taken) */
   .cf-note { display: inline-flex; align-self: center; gap: 1px; margin-left: 4px; } .cf-note[hidden] { display: none; } .cf-note:not([hidden]) ~ .cf-note { margin-left: -8px; } .cf-note img { width: 16px; height: 16px; display: block; }
-  .cf-late img, .cf-ending img { animation: cf-fade 3s ease-in-out infinite; } @keyframes cf-fade { 50% { opacity: .25; } }
-  @media (prefers-reduced-motion: reduce) { .cf-late img, .cf-ending img { animation: none; } }
+  .cf-ending img { animation: cf-fade 3s ease-in-out infinite; } @keyframes cf-fade { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .cf-ending img { animation: none; } }
   .ev-card b a { color: var(--text); }
   .ev-card .ev-when { color: var(--muted); font-size: 13px; margin-left: 2px; }
   .ev-card p { margin: 2px 0 0; font-size: 14px; }
@@ -224,17 +224,19 @@ function renderCoins() {
 renderCoins();
 setInterval(renderCoins, 1000);
 addEventListener("userchange", renderCoins);
-// the characters to ask /age now (a window open and far enough in, as the Birthdays table has it): a present by Today's
-// heading, a link to that table sorted by its windows, how many on hover; with a window past its best check
-// (the table's down arrow: the more pressing), the present slowly fades in and out
+// the characters to ask /age (as the Birthdays table has it): a present by Today's heading, a link to that table sorted
+// by its windows, how many on hover. Its colour is the most pressing character's (ageUrgency): red, a window open and in
+// its second half; blue, one in its first half; green, none open but one opening within the hour
+const ASK_ICONS = ["", "winter-gift", "birthday-present", "festival-prize"];
 function renderAsk() {
-  const now = Date.now(), cs = User.broken() || !User.stored() ? [] : User.data().chars.map(c => [c, ageToAsk(c, now)]).filter(x => x[1]);
-  const el = $("bd-ask");
-  el.hidden = !cs.length;
-  el.classList.toggle("cf-late", cs.some(x => !x[1].rising));
-  if (!el.firstChild) el.innerHTML = '<img src="img/items/birthday-present.png" alt="">';  // (kept, so the fade is not restarted)
-  const late = cs.filter(x => !x[1].rising).length, said = (n, how) => (n ? `${n} ${how}` : "");
-  const tip = `Ask /age in the game now, to narrow a birthday: ${[said(late, "past the best check"), said(cs.length - late, "coming to it")].filter(Boolean).join(", ")}`;
+  const now = Date.now(), n = [0, 0, 0, 0];
+  if (!User.broken() && User.stored()) for (const c of User.data().chars) n[ageUrgency(c, now)]++;
+  const el = $("bd-ask"), top = n[3] ? 3 : n[2] ? 2 : n[1] ? 1 : 0;
+  el.hidden = !top;
+  if (!top) return;
+  if (el.dataset.top !== String(top)) { el.dataset.top = top; el.innerHTML = `<img src="img/items/${ASK_ICONS[top]}.png" alt="">`; }
+  const said = (k, how) => (n[k] ? `${n[k]} ${how}` : "");
+  const tip = `${top > 1 ? "Ask /age in the game now, to narrow a birthday" : "A birthday to narrow soon, by asking /age in the game"}: ${[said(3, "in the second half of the window"), said(2, "in the first half"), said(1, "opening within the hour")].filter(Boolean).join(", ")}`;
   el.dataset.tip = tip; el.setAttribute("aria-label", tip);
 }
 renderAsk();
