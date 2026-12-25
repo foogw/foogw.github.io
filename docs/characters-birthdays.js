@@ -211,10 +211,10 @@
   const upMark = id => { for (const r of shown) if (r.el) r.el.classList.toggle("bdtl-hit", r.id === id); };
   $("bdtl").addEventListener("mouseover", e => { const lane = e.target.closest(".bdtl-row[data-id]"); upMark(lane ? +lane.dataset.id : null); });
   $("bdtl").addEventListener("mouseleave", () => upMark(null));
-  // (and the other way: a row of the list under the pointer marks its lane)
+  // (and the other way: a row of the list under the pointer marks its lane, and itself as the lane would)
   const upLane = id => { for (const l of $("bdtl").querySelectorAll(".bdtl-row[data-id]")) l.classList.toggle("bdtl-hit", +l.dataset.id === id); };
-  $("bd").addEventListener("mouseover", e => { const tr = e.target.closest("tbody tr[data-id]"); upLane(tr ? +tr.dataset.id : null); });
-  $("bd").addEventListener("mouseleave", () => upLane(null));
+  $("bd").addEventListener("mouseover", e => { const tr = e.target.closest("tbody tr[data-id]"), id = tr ? +tr.dataset.id : null; upLane(id); upMark(upOn ? id : null); });
+  $("bd").addEventListener("mouseleave", () => { upLane(null); upMark(null); });
   $("bdtl").addEventListener("click", e => { const a = e.target.closest("[data-scale]"); if (a) { upScale = +a.dataset.scale; drawUp(); if (sortBy === "up") reorder(true); } });
   /* Notices (the title line's bell, the Purveyor's Bell's picture beside the chart's links, grey while off; not kept:
      off on every visit till turned on, and off again when the chart is hidden): a sound as a window reaches a moment
