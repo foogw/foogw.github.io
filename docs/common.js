@@ -696,15 +696,6 @@ function ageNarrow(made, n, u, t = Date.now()) {
   return v && [Math.floor(v.lo / 1000) * 1000, Math.ceil(v.hi / 1000) * 1000];
 }
 const ageIso = t => new Date(t).toISOString().slice(0, 19) + "Z";
-// how far through an open window asking /age starts (2/7, about 29%); and a character's range when it is one to ask now
-// (the window open and that far in, or a boundary always inside), else null: the Birthdays table's "ask" and the front
-// page's present
-const AGE_ASK = 2 / 7;
-function ageToAsk(c, now = Date.now()) {
-  if (!c.bornBetween || Date.parse(c.bornBetween[1]) - Date.parse(c.bornBetween[0]) <= 6e4) return null;
-  const a = ageAt(c.bornBetween, now);
-  return a.inside && (a.end === Infinity || now >= a.end - (1 - AGE_ASK) * (a.hi - a.lo)) ? a : null;
-}
 // how pressing asking /age is for a character now (the front page's present, a colour each): 3 a window open and in
 // its second half (past the best check); 2 a window open and in its first half; 1 none open, but one opening within
 // AGE_SOON; 0 nothing. (A boundary always inside: the half by the side of the middle the nearest boundary is on)

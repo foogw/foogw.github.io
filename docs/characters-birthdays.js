@@ -56,19 +56,16 @@
       : ` for ${stretch(a.end - now)} (${Math.round(100 * (1 - (a.end - now) / (a.hi - a.lo)))}%<sup class="arr">${a.rising ? "⭡" : "⭣"}</sup>)`}</span>`
     : `<span title="Best check ${fmtWhen.format(best)}; readings help from ${fmtWhen.format(a.start)}">${stretch(a.start - now)}</span>`)
     + (why ? ` <span class="bd-tag bd-tag-${why.split(" ")[0]}">${why}</span>` : "");
-  // the order of the check column, by urgency (the sort notes): a window is "active" from 2/7 of the way (about 29%) through it to
-  // its end, and those come first, the soonest to close first; two closing within a few hours of each other, the one
-  // longer than a day first (its birthday to lock in before the birth minute), then the one nearest the target, 30% of
-  // the way. A window about to open (within SOON) is placed among them the same way, by its close: a short one opening
-  // in a moment comes before the ones open for hours yet. Then the ones too early to ask, by when they become active;
-  // then the windows not open, the next to open first (later, below); the known-to-the-minute last. The tag names the
-  // active ones (ask) and the early ones (early)
-  const HOUR = 36e5, ASK = AGE_ASK, SOON = 15 * 6e4;  // (how far through a window asking starts: common.js)
+  // the order of the check column (the chart's lanes are in it too): the windows open now, and the ones about to open
+  // (within SOON), the soonest to close first: a short one opening in a moment comes before the ones open for hours
+  // yet. Then the ones open the whole time (a boundary always inside: never pressing); then the windows not open, the
+  // next to open first (later, below); the known-to-the-minute last. The tag names an open window's half: the first,
+  // coming to the best check (halfway), or the second, past it (the front page's present: blue and red)
+  const HOUR = 36e5, SOON = 15 * 6e4;
   function opportunity(a, now) {
-    const W = a.hi - a.lo, start = a.inside ? a.end - W : a.start, end = start + W, target = start + 0.3 * W, left = end - now;
-    if (a.inside && a.end === Infinity) return [0, 0, "ask"];  // (a boundary always inside: ask any time, first of all)
-    if (a.inside ? now >= start + ASK * W : start - now <= SOON) return [0, Math.floor(left / (3 * HOUR)) * 1e9 + (W > DAY ? 0 : 1e8) + Math.min(1e8 - 1, Math.abs(now - target)), a.inside ? "ask" : ""];
-    if (a.inside) return [1, start + ASK * W - now, "early"];
+    const W = a.hi - a.lo, start = a.inside ? a.end - W : a.start, end = start + W;
+    if (a.inside && a.end === Infinity) return [1, 0, a.rising ? "first half" : "second half"];
+    if (a.inside || start - now <= SOON) return [0, end - now, !a.inside ? "" : end - now > W / 2 ? "first half" : "second half"];
     return [2, start - now, ""];
   }
   // the windows not open yet, in order ({ id, start, len } each; id -> place): the next to open first; ones opening
@@ -89,7 +86,7 @@
      lane; nothing else happens there. */
   // (the longest: a month as /age counts them, a twelfth of a year, in which every window comes round once)
   const UP_SCALES = [[36e5, "1 hour"], [DAY, "24 hours"], [7 * DAY, "7 days"], [MONTH, "31 days"]];
-  let upOn = false, upScale = null, upMin = 0, upRank = new Map();  // (upRank: each character's place in the chart's order, for the list sorted like it)
+  let upOn = false, upScale = null, upMin = 0;
   try { upOn = localStorage.getItem("bd-coming") === "1"; } catch { /* (no storage: closed) */ }
   // a character's windows from now till t1, [start, end] each (the one open now first); null: a boundary always inside
   function upWindows(r, now, t1) {
@@ -122,7 +119,6 @@
     const el = $("bdtl");
     el.hidden = !upOn || !shown.length;  // (no list: no chart)
     if (el.hidden) return;
-    upRank = new Map();
     const now = Date.now(), all = shown.filter(r => !r.none && !r.done).map(r => ({ r, w: upWindows(r, now, now + UP_SCALES.at(-1)[0]) }));
     upMin = Math.floor(now / 6e4);
     if (!all.length) { el.innerHTML = `<p class="dim bdtl-none">Nothing coming up: no character has a window to wait for.</p>`; return; }
@@ -134,8 +130,6 @@
     const soon = x => x.w[0][0] - now <= SOON, place = later(timed.filter(x => !soon(x)).map(x => ({ id: x.r.id, start: x.w[0][0], len: x.w[0][1] - x.w[0][0] })));
     timed.sort((a, b) => soon(b) - soon(a) || (soon(a) ? a.w[0][1] - b.w[0][1] || a.w[0][0] - b.w[0][0] : place.get(a.r.id) - place.get(b.r.id)));
     const lanes = timed.map(x => ({ r: x.r, w: x.w.filter(([s]) => s < t1) })).filter(x => x.w.length);
-    // (the list sorted like it: the ones open or about to open, then the ones open the whole time, then the ones to open, past the chart's end too; the rest as they were)
-    for (const x of [...timed.filter(soon), ...always, ...timed.filter(x => !soon(x))]) upRank.set(x.r.id, upRank.size);
     const name = r => `<span class="bdtl-name"><span ${r.num}>#${r.acctAt + 1}</span><img src="${profImg(r.c.profession || 0)}" alt=""><span>${esc(r.name)}</span></span>`;
     const ticks = upTicks(now, t1, span);
     const scales = UP_SCALES.map(([s, said]) => (s === span ? `<b>${said}</b>` : `<a data-scale="${s}">${said}</a>`)).join(" · ");
@@ -172,14 +166,14 @@
     cur.style.left = `${(100 * f).toFixed(2)}%`; cur.classList.toggle("bdtl-cur-left", f > .7);
     cur.firstChild.textContent = `${upCrossFmt[+utc][+(span > DAY)].format(t)}${utc ? " UTC" : ""} · ${upIn(t - Date.now())}`;
   }
-  /* A click on the lanes: a dialog for a check at that time (the time can be changed there): the characters worth
-     asking /age then (a window open and far enough through, as the list's "ask"; the ones open the whole time too), and
+  /* A click on the lanes: a dialog for a check at that time (the time can be changed there): the characters with
+     a window open then (the ones open the whole time too), and
      a link to Google Calendar's new-event page filled in with them (a quarter of an hour, the characters in its title) */
   const upWorth = t => shown.filter(r => !r.none && !r.done).map(r => { const a = ageAt(r.made, t), W = a.hi - a.lo;
     if (!a.inside) return null;
     if (a.end === Infinity) return { r, end: Infinity, said: "open the whole time" };
     const part = (t - (a.end - W)) / W;
-    return part < ASK ? null : { r, end: a.end, said: `${Math.round(100 * part)}% through, open until ${fmtWhen.format(a.end)}` }; })
+    return { r, end: a.end, said: `${Math.round(100 * part)}% through, open until ${fmtWhen.format(a.end)}` }; })
     .filter(Boolean).sort((a, b) => a.end - b.end);
   function upInvite(t) {
     if (document.querySelector("dialog.bdtl-inv[open]")) return;
@@ -191,9 +185,9 @@
       <div class="bdtl-inv-list"></div>
       <div class="ask-btns"><button type="button" class="u-btn" data-close>Close</button><a class="u-btn bdtl-inv-go" target="_blank" rel="noopener">Add to Google Calendar</a></div>`;
     const fill = () => { const v = d.querySelector("input").value, at = v ? (utc ? Date.parse(v + "Z") : new Date(v).getTime()) : NaN, list = at ? upWorth(at) : [];
-      d.querySelector(".bdtl-inv-list").innerHTML = list.length ? `<p class="dim">Worth asking then:</p>${list.map(({ r, said }) =>
+      d.querySelector(".bdtl-inv-list").innerHTML = list.length ? `<p class="dim">A window open then:</p>${list.map(({ r, said }) =>
         `<div class="bdtl-inv-row"><span ${r.num}>#${r.acctAt + 1}</span><img src="${profImg(r.c.profession || 0)}" alt=""><span>${esc(r.name)}</span><span class="dim">${said}</span></div>`).join("")}`
-        : `<p class="dim">No character is worth asking then.</p>`;
+        : `<p class="dim">No character has a window open then.</p>`;
       const go = d.querySelector(".bdtl-inv-go"); go.hidden = !list.length;
       if (list.length) go.href = calLink({ title: `/age: ${list.map(x => x.r.name).join(", ")}`, start: at, end: at + 9e5, details: list.map(x => `${x.r.name}: ${x.said}`).join("\n"), page: "characters" }); };
     d.querySelector("input").addEventListener("input", fill); fill();
@@ -215,15 +209,14 @@
   const upLane = id => { for (const l of $("bdtl").querySelectorAll(".bdtl-row[data-id]")) l.classList.toggle("bdtl-hit", +l.dataset.id === id); };
   $("bd").addEventListener("mouseover", e => { const tr = e.target.closest("tbody tr[data-id]"), id = tr ? +tr.dataset.id : null; upLane(id); upMark(upOn ? id : null); });
   $("bd").addEventListener("mouseleave", () => { upLane(null); upMark(null); });
-  $("bdtl").addEventListener("click", e => { const a = e.target.closest("[data-scale]"); if (a) { upScale = +a.dataset.scale; drawUp(); if (sortBy === "up") reorder(true); } });
+  $("bdtl").addEventListener("click", e => { const a = e.target.closest("[data-scale]"); if (a) { upScale = +a.dataset.scale; drawUp(); } });
   /* Notices (the title line's bell, the Purveyor's Bell's picture beside the chart's links, grey while off; not kept:
      off on every visit till turned on, and off again when the chart is hidden): a sound as a window reaches a moment
-     worth knowing, for every character whatever the list shows: one as it opens, two when it is worth asking (2/7
-     through), three at the best check (halfway); the tab's title names the character till the tab is looked at. The
+     worth knowing, for every character whatever the list shows: one as it opens, two at the best check (halfway); the tab's title names the character till the tab is looked at. The
      moments are worked out again each minute, and from then on whenever the progress changes (a reading added: by the
      range it left). A browser plays no sound till the page has been clicked: turning them on is that click. A tab in
      the background runs late, by up to a minute. They sound on this page only, whichever of its tabs is shown. */
-  const NOTE_SAID = ["", "window open", "worth asking", "best check"];
+  const NOTE_SAID = ["", "window open", "best check"];
   let noteOn = false, noteCtx = null, noteLast = Date.now(), noteMin = 0, noteEvents = [], noteWas = null, noteMine = "", noteTimer = 0;
   const noteAudio = () => {
     try { const A = globalThis.AudioContext || globalThis.webkitAudioContext; if (!noteCtx && A) noteCtx = new A(); } catch { /* (no sound here) */ }
@@ -247,7 +240,7 @@
     for (const c of User.data().chars) {
       if (!c.bornBetween) continue;
       const [lo, hi] = c.bornBetween.map(Date.parse); if (hi - lo <= 6e4) continue;
-      for (const [s, e] of upWindows({ made: c.bornBetween, lo, hi }, now, now + 2 * HOUR) || []) noteEvents.push([s, 1, c.name], [s + ASK * (e - s), 2, c.name], [s + (e - s) / 2, 3, c.name]);
+      for (const [s, e] of upWindows({ made: c.bornBetween, lo, hi }, now, now + 2 * HOUR) || []) noteEvents.push([s, 1, c.name], [s + (e - s) / 2, 2, c.name]);
     }
   }
   // the ones reached since the last look (a late look: none older than five minutes): the most sounds among them, once
@@ -273,7 +266,7 @@
   const COLS = [["acct", "#", "Account"], ["name", "Character"], ["created", "Made on", "When it was made (your time, or UTC: the line under the title flips it), as far as it is known: a span of years, then the year, the month, the day, and the time once known to the minute; brighter the better it is known"],
     ["age", "Age", "How old it is: ~ when the range leaves a doubt"],
     ["range", "Window", "How long the time it can have been made in still is, in its largest unit and the next; readings of /age help for that long each time", "num"],
-    ["check", "Opens in", "When readings of /age help: the window opening in so long, or open now with what's left and how far through (the best check at 50%). Sorted by urgency: the windows open and at least 2/7 through, the soonest to close first (then the longer one, then the nearest its 30% target); a window about to open among them, by its close; then the ones too early to ask; then the windows not open, the next to open first (ones opening within 15 minutes of each other: the shorter first)", "chk"]];
+    ["check", "Opens in", "When readings of /age help: the window opening in so long, or open now with what's left and how far through (the best check at 50%). Sorted by the windows open now or about to open, the soonest to close first; then the ones open the whole time; then the windows not open, the next to open first (ones opening within 15 minutes of each other: the shorter first)", "chk"]];
   // (a link may name the column to open sorted by: "?sort=check", from the front page's present)
   // (ASKED: the address as it was asked for, characters.js)
   { const k = ASKED.get("sort"); if (COLS.some(([c]) => c === k) || k === "prof") sortBy = k; }
@@ -311,7 +304,7 @@
     }
     // (sorted by the check column, which moves with time: the rows put in order again each minute, moved, not redrawn)
     if (sortBy === "check" && now - lastSort >= 6e4 && !ageHolding()) { lastSort = now; reorder(true); }
-    if (upOn && Math.floor(now / 6e4) !== upMin) { drawUp(); if (sortBy === "up" && !ageHolding()) reorder(true); }  // (the lanes move with time: drawn again each minute, and the list sorted like them put in order again)
+    if (upOn && Math.floor(now / 6e4) !== upMin) drawUp();  // (the lanes move with time: drawn again each minute)
   }
   // the rows in order: as kept (by account), or by the column clicked (ties as they were); the check column by
   // opportunity, its stand-outs first; clicked again, the whole table the other way round; the table's rows moved to match
@@ -324,8 +317,7 @@
       // (the check column's windows not open: in the order they open, which only the rows together give)
       const place = last ? later(shown.filter(x => !x.none && !x.done && x.key.tier === 2).map(x => ({ id: x.id, start: x.key.opens, len: x.key.range }))) : null;
       const val = x => (place && place.has(x.id) ? 2e15 + place.get(x.id) : x.key[sortBy]);
-      const rank = x => upRank.get(x.id) ?? 1e9;  // (like the chart: its order; the ones not in it after, as they were)
-      shown.sort((a, b) => sortBy === "acct" ? a.i - b.i : sortBy === "up" ? rank(a) - rank(b) || was(a) - was(b) || a.i - b.i
+      shown.sort((a, b) => sortBy === "acct" ? a.i - b.i
         : (bare && a.none !== b.none ? a.none - b.none : 0) || (last && a.done !== b.done ? a.done - b.done : 0) || (val(a) < val(b) ? -1 : val(a) > val(b) ? 1 : 0) || was(a) - was(b) || a.i - b.i);
       if (sortDir < 0) shown.reverse();  // (the other way: the whole table turned round, ties and all)
       order = shown.map(x => x.id);
@@ -383,17 +375,15 @@
   // the title's line: which time the page is in, and its link to flip it
   const zoneSaid = () => { $("bd-tz").innerHTML = (utc ? `Times are in UTC (<a id="bd-tzflip">change to your time</a>).` : `Times are in your time (<a id="bd-tzflip">change to UTC</a>).`)
     + ` <a id="bdtl-flip">${upOn ? "Hide coming up" : "Show coming up"}</a>`
-    // (with the chart: the notices' bell, then the list sorted like it)
-    + (upOn ? ` <a id="bdtl-note" class="bdtl-bell${noteOn ? " bdtl-bell-on" : ""}" role="button" aria-pressed="${noteOn}" aria-label="Notices" tabindex="0" data-tip="${noteOn ? "Notices are on: click to turn them off" : "Notices are off: click to turn them on"}.\nA sound as a window opens, two when it is worth asking (2/7 through), three at the best check (halfway); the tab's title names the character."><img src="img/items/purveyors-bell.png" alt=""></a> <a id="bdtl-sort" data-tip="The list in the chart's order: open now first, the soonest to close; then the next to open">Sort list by timeline</a>` : ""); };
+    // (with the chart: the notices' bell)
+    + (upOn ? ` <a id="bdtl-note" class="bdtl-bell${noteOn ? " bdtl-bell-on" : ""}" role="button" aria-pressed="${noteOn}" aria-label="Notices" tabindex="0" data-tip="${noteOn ? "Notices are on: click to turn them off" : "Notices are off: click to turn them on"}.\nA sound as a window opens, two at the best check (halfway); the tab's title names the character."><img src="img/items/purveyors-bell.png" alt=""></a>` : ""); };
   $("bd-tz").addEventListener("click", e => {
     if (e.target.closest("#bdtl-flip")) { upOn = !upOn; try { localStorage.setItem("bd-coming", upOn ? "1" : "0"); } catch { /* (not remembered) */ }
       if (!upOn && noteOn) { noteOn = false; noteBuild(); noteClear(); }  // (the chart hidden: its notices off with it)
       zoneSaid(); drawUp(); return; }
-    // (the list in the chart's order: as a column's header clicked; a header clicked after sorts by its column again)
     // (notices on: the click lets the sound play, and one sounds to show it does)
     if (e.target.closest("#bdtl-note")) { noteOn = !noteOn;
       noteLast = Date.now(); noteBuild(noteLast); if (noteOn) noteBeep(1); else noteClear(); zoneSaid(); return; }
-    if (e.target.closest("#bdtl-sort")) { sortBy = "up"; sortDir = 1; prev = order || []; order = null; render(); return; }
     if (!e.target.closest("#bd-tzflip")) return;
     utc = !utc; try { localStorage.setItem("events-utc", utc ? "1" : "0"); } catch { /* (not remembered) */ }
     setZone(); zoneSaid(); render(); });

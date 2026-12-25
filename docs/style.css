@@ -2200,8 +2200,8 @@ a.rep.now::after { content: "⚡"; }
 .xp-bd .soon { color: var(--sac); }
 .xp-bd .arr { font-weight: 200; font-size: 10px; }
 .xp-bd .why { font-size: 12px; color: var(--muted); }
-.xp-bd .bd-tag-ask { color: var(--todo); font-weight: 600; }
-.xp-bd .bd-tag-early { color: var(--muted); }
+.xp-bd .bd-tag-first { color: var(--gw3); font-weight: 600; }  /* (an open window's half: as the front page's present, blue and red) */
+.xp-bd .bd-tag-second { color: var(--sac); font-weight: 600; }
 .xp-bd .chk { width: 280px; }
 /* (room for two readings and Undo, so setting one leaves the columns where they were; the span holds it on a narrow window too) */
 .xp-bd .bd-says { width: 244px; }
@@ -2215,7 +2215,7 @@ a.rep.now::after { content: "⚡"; }
 .bd-both { display: inline-grid; } .bd-both > * { grid-area: 1 / 1; } .bd-ghost { visibility: hidden; }
 .bd-tz { font-size: 14px; } .bd-tz a { cursor: pointer; }  /* (which time the page is in, and the link to flip it: as on Yearly Events) */
 /* Birthdays' Coming up: a lane a character, its windows from now on (characters-birthdays.js) */
-.bd-tz #bdtl-flip, .bd-tz #bdtl-sort, .bd-tz #bdtl-note { margin-left: 14px; white-space: nowrap; }
+.bd-tz #bdtl-flip, .bd-tz #bdtl-note { margin-left: 14px; white-space: nowrap; }
 .bdtl-bell { display: inline-block; vertical-align: -5px; line-height: 0; } .bdtl-bell img { width: 20px; height: 20px; filter: grayscale(1); opacity: .45; }
 .bdtl-bell:hover img { opacity: .8; } .bdtl-bell-on img, .bdtl-bell-on:hover img { filter: none; opacity: 1; }
 .bdtl { margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: 13px; }
