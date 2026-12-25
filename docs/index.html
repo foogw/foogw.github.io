@@ -226,7 +226,8 @@ setInterval(renderCoins, 1000);
 addEventListener("userchange", renderCoins);
 // the characters to ask /age (as the Birthdays table has it): a present by Today's heading, a link to that table sorted
 // by its windows, how many on hover. Its colour is the most pressing character's (ageUrgency): red, a window open and in
-// its second half; blue, one in its first half; green, none open but one opening within the hour
+// its last third; blue, one in its middle third, the time to ask; green, a short window coming to its middle third
+// within the hour
 const ASK_ICONS = ["", "winter-gift", "birthday-present", "festival-prize"];
 function renderAsk() {
   const now = Date.now(), n = [0, 0, 0, 0];
@@ -236,7 +237,7 @@ function renderAsk() {
   if (!top) return;
   if (el.dataset.top !== String(top)) { el.dataset.top = top; el.innerHTML = `<img src="img/items/${ASK_ICONS[top]}.png" alt="">`; }
   const said = (k, how) => (n[k] ? `${n[k]} ${how}` : "");
-  const tip = `${top > 1 ? "Ask /age in the game now, to narrow a birthday" : "A birthday to narrow soon, by asking /age in the game"}: ${[said(3, "in the second half of the window"), said(2, "in the first half"), said(1, "opening within the hour")].filter(Boolean).join(", ")}`;
+  const tip = `${top > 1 ? "Ask /age in the game now, to narrow a birthday" : "A birthday to narrow soon, by asking /age in the game"}: ${[said(3, "in the last third of the window"), said(2, "in the middle third (the time to ask)"), said(1, "with a short window coming up within the hour")].filter(Boolean).join(", ")}`;
   el.dataset.tip = tip; el.setAttribute("aria-label", tip);
 }
 renderAsk();

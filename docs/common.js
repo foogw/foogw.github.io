@@ -696,15 +696,19 @@ function ageNarrow(made, n, u, t = Date.now()) {
   return v && [Math.floor(v.lo / 1000) * 1000, Math.ceil(v.hi / 1000) * 1000];
 }
 const ageIso = t => new Date(t).toISOString().slice(0, 19) + "Z";
+// which third of its window an open one is in (a: ageAt's): 0 the first (too early: a reading most likely cuts little),
+// 1 the middle (the time to ask: a reading cuts off a third at least), 2 the last (past it: to ask before it closes).
+// (A boundary always inside, which no reading leaves: the middle)
+const ageThird = (a, now) => (a.end === Infinity ? 1 : Math.min(2, Math.floor(3 * (1 - (a.end - now) / (a.hi - a.lo)))));
 // how pressing asking /age is for a character now (the front page's present, a colour each): 3 a window open and in
-// its second half (past the best check); 2 a window open and in its first half; 1 none open, but one opening within
-// AGE_SOON; 0 nothing. (A boundary always inside: the half by the side of the middle the nearest boundary is on)
+// its last third; 2 one in its middle third; 1 a short window's middle third coming within AGE_SOON (one that lasts
+// less than that: it could come and go unseen; a longer one needs no warning); 0 nothing
 const AGE_SOON = 36e5;
 function ageUrgency(c, now = Date.now()) {
   if (!c.bornBetween || Date.parse(c.bornBetween[1]) - Date.parse(c.bornBetween[0]) <= 6e4) return 0;
-  const a = ageAt(c.bornBetween, now);
-  if (a.inside) return (a.end === Infinity ? a.rising : a.end - now > (a.hi - a.lo) / 2) ? 2 : 3;
-  return a.start - now <= AGE_SOON ? 1 : 0;
+  const a = ageAt(c.bornBetween, now), W = a.hi - a.lo, third = a.inside ? ageThird(a, now) : 0;
+  if (third) return third + 1;
+  return W / 3 < AGE_SOON && (a.inside ? a.end - W : a.start) + W / 3 - now <= AGE_SOON ? 1 : 0;
 }
 // a character's range at a moment: its readings now; inside: a boundary within it, so a reading narrows it now, by side at least
 // (the range less the largest piece); next: when a boundary is at its middle (the best check; past, when one inside

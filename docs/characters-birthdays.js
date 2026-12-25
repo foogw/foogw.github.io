@@ -59,13 +59,14 @@
   // the order of the check column (the chart's lanes are in it too): the windows open now, and the ones about to open
   // (within SOON), the soonest to close first: a short one opening in a moment comes before the ones open for hours
   // yet. Then the ones open the whole time (a boundary always inside: never pressing); then the windows not open, the
-  // next to open first (later, below); the known-to-the-minute last. The tag names an open window's half: the first,
-  // coming to the best check (halfway), or the second, past it (the front page's present: blue and red)
+  // next to open first (later, below); the known-to-the-minute last. The tag names an open window's third (ageThird,
+  // common.js), past the first: the middle, the time to ask, or the last (the front page's present: blue and red)
   const HOUR = 36e5, SOON = 15 * 6e4;
   function opportunity(a, now) {
     const W = a.hi - a.lo, start = a.inside ? a.end - W : a.start, end = start + W;
-    if (a.inside && a.end === Infinity) return [1, 0, a.rising ? "first half" : "second half"];
-    if (a.inside || start - now <= SOON) return [0, end - now, !a.inside ? "" : end - now > W / 2 ? "first half" : "second half"];
+    const why = a.inside ? ["", "ask", "late"][ageThird(a, now)] : "";
+    if (a.inside && a.end === Infinity) return [1, 0, why];
+    if (a.inside || start - now <= SOON) return [0, end - now, why];
     return [2, start - now, ""];
   }
   // the windows not open yet, in order ({ id, start, len } each; id -> place): the next to open first; ones opening
