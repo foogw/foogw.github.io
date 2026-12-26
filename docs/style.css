@@ -1872,6 +1872,7 @@ img.ch-mel + img.ch-mel { margin-left: -3px; }  /* (a second icon as far from th
 .my-titles { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
 .my-titles td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .my-titles .my-name { width: 34%; font-weight: 500; }
+.my-titles .my-goal, .my-titles .my-goal a { color: var(--todo); }  /* (a title one of the character's goals still needs: the still-needed colour) */
 button.link.my-group { font-size: 12px; font-weight: 400; color: var(--muted); text-transform: none; letter-spacing: 0; white-space: nowrap; }
 .my-fix { float: right; font-size: 12px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); cursor: pointer; white-space: nowrap; }
 .my-fix:has(:checked) { color: var(--sac); }

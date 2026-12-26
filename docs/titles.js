@@ -94,8 +94,14 @@ function mineHTML() {
   // (a Melandru's Accord character: its own titles only, the account's not being for it)
   const list = myOrder().map(id => TITLES[id]).filter(t => t && (!pre || t.scope === "account" || PRE_TITLES.has(t.id)) && !(mel && t.scope === "account"));
   const fix = `<label class="my-fix" title="Titles only go up in the game. Ticked, a slip can be fixed: ▼ and unticking, on every title of this tab, until the page is left"><input type="checkbox" id="my-fix"${fixing ? " checked" : ""}> Correction mode</label>`;
+  // (the goals it has yet to reach: their titles not maxed are named in the still-needed colour, the goals on hover;
+  // Kind of a Big Deal too, while those titles would raise its rank)
+  const left = typeof goalsLeft === "function" ? goalsLeft(c, o) : [], after = left.length ? titlesAfterGoals(c, o) : 0;
   const row = t => {
     const r = titleRankOf(t, c, o), max = titleMax(t), d = DERIVED_TITLES.get(t.id)?.(c, o), big = t.id === 10;
+    const goals = r < max ? left.filter(g => (g.titles || []).includes(t.id)).map(g => g.name) : [], up = big && left.length ? Math.min(max, Math.floor(after / 5)) : 0;
+    const wanted = goals.length ? `For your goal${goals.length > 1 ? "s" : ""}: ${goals.join(", ")}`
+      : up > r ? `Your goals would take it to rank ${up}${t.rank_names?.[up - 1] ? `, ${t.rank_names[up - 1]}` : ""}: ${titlesMaxed(c, o)} titles maxed now, ${after - titlesMaxed(c, o)} more from your goals` : "";
     // Legendary Defender of Ascalon, for a character made in Factions or Nightfall: not to be had (N/A, no tick)
     const na = t.id === 21 && typeof madeIn === "function" && madeIn(c) > 1;
     // (the rank's name, where the game gives ranks names, on hover)
@@ -123,7 +129,8 @@ function mineHTML() {
     const page = t.id === 6 ? 5 : t.id, href = VIEWS.title.hasPage(page) ? HREF.title(page) : "";
     // (Tyrian Skill Hunter's row, first of the sets either way: at its right, the toggle of how the sets are grouped)
     const group = t.id === 24 && !pre ? `<button type="button" class="link my-group" title="${byTitle() ? "Group the sets by campaign: Tyria's, Cantha's, Elona's, the Legendary" : "Group the sets by title: the Skill Hunters, the Protectors, ..."}">(toggle grouping)</button>` : "";
-    const name = href ? `<a href="${esc(href)}">${esc(nameOf(t))}</a>` : esc(nameOf(t));
+    const said = href ? `<a href="${esc(href)}">${esc(nameOf(t))}</a>` : esc(nameOf(t));
+    const name = wanted && !off ? `<span class="my-goal"${href ? "" : ' tabindex="0"'} data-tip="${esc(wanted)}">${said}</span>` : said;
     return `<tr${off ? ' class="my-off"' : ""}><td class="my-name">${name}</td><td class="my-rank">${status}</td><td class="my-how dim"${t.id === 42 ? ' id="motn-how"' : ""}>${how}</td><td class="my-in">${input || group}</td></tr>`;
   };
   const table = ts => `<table class="my-titles"><tbody>${ts.map(row).join("")}</tbody></table>`;
