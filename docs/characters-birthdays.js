@@ -87,7 +87,12 @@
      lane; nothing else happens there. */
   // (the longest: a month as /age counts them, a twelfth of a year, in which every window comes round once)
   const UP_SCALES = [[36e5, "1 hour"], [DAY, "24 hours"], [7 * DAY, "7 days"], [MONTH, "31 days"]];
+  // (upScale: the span shown, picked once from what comes up and then kept: it changes on a click on another, or a
+  // reload, not as readings come in or time passes. upKeep: the characters whose age was read while their lane showed:
+  // the lane stays, though its window may have closed or moved out of the span, until a span is clicked or a reload)
   let upOn = false, upScale = null, upMin = 0;
+  const upKeep = new Set();
+  let upDrawn = new Map();  // (the lanes last drawn, each with the range it was drawn from: one drawn again from another range is kept)
   try { upOn = localStorage.getItem("bd-coming") === "1"; } catch { /* (no storage: closed) */ }
   // a character's windows from now till t1, [start, end] each (the one open now first); null: a boundary always inside
   function upWindows(r, now, t1) {
@@ -121,16 +126,23 @@
     el.hidden = !upOn || !shown.length;  // (no list: no chart)
     if (el.hidden) return;
     const now = Date.now(), all = shown.filter(r => !r.none && !r.done).map(r => ({ r, w: upWindows(r, now, now + UP_SCALES.at(-1)[0]) }));
+    for (const r of shown) if (upDrawn.has(r.id) && upDrawn.get(r.id) !== String(r.made)) upKeep.add(r.id);
+    const kept = shown.filter(r => upKeep.has(r.id) && (r.none || r.done));  // (known to the minute now: a lane with nothing on it)
     upMin = Math.floor(now / 6e4);
-    if (!all.length) { el.innerHTML = `<p class="dim bdtl-none">Nothing coming up: no character has a window to wait for.</p>`; return; }
+    if (!all.length && !kept.length) { el.innerHTML = `<p class="dim bdtl-none">Nothing coming up: no character has a window to wait for.</p>`; return; }
     const timed = all.filter(x => x.w && x.w.length), always = all.filter(x => !x.w);
     const ends = timed.map(x => x.w[0][1]).sort((a, b) => a - b).slice(0, 3);
-    const auto = (UP_SCALES.find(([s]) => now + s >= ends.at(-1)) || UP_SCALES.at(-1))[0], span = upScale ?? auto, t1 = now + span;
+    if (upScale == null && ends.length) upScale = (UP_SCALES.find(([s]) => now + s >= ends.at(-1)) || UP_SCALES.at(-1))[0];
+    const span = upScale ?? UP_SCALES.at(-1)[0], t1 = now + span;
     const at = t => 100 * (Math.min(t1, Math.max(now, t)) - now) / span;
     // (the ones open now or about to open first, the soonest to close first; then the next to open (later): the same at every scale)
     const soon = x => x.w[0][0] - now <= SOON, place = later(timed.filter(x => !soon(x)).map(x => ({ id: x.r.id, start: x.w[0][0], len: x.w[0][1] - x.w[0][0] })));
     timed.sort((a, b) => soon(b) - soon(a) || (soon(a) ? a.w[0][1] - b.w[0][1] || a.w[0][0] - b.w[0][0] : place.get(a.r.id) - place.get(b.r.id)));
-    const lanes = timed.map(x => ({ r: x.r, w: x.w.filter(([s]) => s < t1) })).filter(x => x.w.length);
+    const lanes = timed.map(x => ({ r: x.r, w: x.w.filter(([s]) => s < t1) })).filter(x => x.w.length || upKeep.has(x.r.id)).concat(kept.map(r => ({ r, w: [] })));
+    // (a kept lane stays where it was among the lanes, not where its new range would sort it)
+    const was = [...upDrawn.keys()], pinned = lanes.filter(x => upKeep.has(x.r.id) && was.includes(x.r.id)).sort((a, b) => was.indexOf(a.r.id) - was.indexOf(b.r.id));
+    for (const x of pinned) { lanes.splice(lanes.indexOf(x), 1); }
+    for (const x of pinned) lanes.splice(Math.min(was.indexOf(x.r.id), lanes.length), 0, x);
     const name = r => `<span class="bdtl-name"><span ${r.num}>#${r.acctAt + 1}</span><img src="${profImg(r.c.profession || 0)}" alt=""><span>${esc(r.name)}</span></span>`;
     const ticks = upTicks(now, t1, span);
     const scales = UP_SCALES.map(([s, said]) => (s === span ? `<b>${said}</b>` : `<a data-scale="${s}">${said}</a>`)).join(" · ");
@@ -145,6 +157,7 @@
         return `<i class="bdtl-win" style="left: ${at(a).toFixed(2)}%; width: ${(at(b) - at(a)).toFixed(2)}%; clip-path: polygon(${shape})"></i>`; }).join("")}</div></div>`).join("")}
       ${lanes.length || always.length ? "" : `<p class="dim bdtl-none">No window opens in the next ${UP_SCALES.find(([s]) => s === span)[1]}.</p>`}</div>
       ${always.length ? `<p class="dim bdtl-always">Open the whole time (a wide range): ${always.map(x => esc(x.r.name)).join(", ")}</p>` : ""}`;
+    upDrawn = new Map(lanes.map(x => [x.r.id, String(x.r.made)]));
     upAt = [now, span]; upCross();
   }
   // the time under the cursor: a line down the lanes, its time said on the axis (to the minute on the short scales, as near as a
@@ -210,7 +223,7 @@
   const upLane = id => { for (const l of $("bdtl").querySelectorAll(".bdtl-row[data-id]")) l.classList.toggle("bdtl-hit", +l.dataset.id === id); };
   $("bd").addEventListener("mouseover", e => { const tr = e.target.closest("tbody tr[data-id]"), id = tr ? +tr.dataset.id : null; upLane(id); upMark(upOn ? id : null); });
   $("bd").addEventListener("mouseleave", () => { upLane(null); upMark(null); });
-  $("bdtl").addEventListener("click", e => { const a = e.target.closest("[data-scale]"); if (a) { upScale = +a.dataset.scale; drawUp(); } });
+  $("bdtl").addEventListener("click", e => { const a = e.target.closest("[data-scale]"); if (a) { upScale = +a.dataset.scale; upKeep.clear(); upDrawn.clear(); drawUp(); } });
   /* Notices (the title line's bell, the Purveyor's Bell's picture beside the chart's links, grey while off; not kept:
      off on every visit till turned on, and off again when the chart is hidden): a sound as a window reaches a moment
      worth knowing, for every character whatever the list shows: one as it opens, two at the best check (halfway); the tab's title names the character till the tab is looked at. The
