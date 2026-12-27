@@ -152,7 +152,7 @@ function singleHTML(b) {
 }
 
 function indexHTML() {
-  return `<h2 class="bd-section">Team builds</h2><div class="bd-index">${TEAMS.map(t => {
+  return `<h2 class="bd-section">Team builds</h2><div class="bd-index bd-teams">${TEAMS.map(t => {
     return `<a class="bd-entry" href="${buildHref(t.id)}">
       <h3>${esc(t.name)}</h3><p>${esc(t.summary)}</p>
       <div class="bd-ebars">${t.builds.map(id => BUILD.get(id)).filter(Boolean).map(b => `<div class="bd-ebar" title="${esc(b.name)}"><span class="bd-eprofs">${profIcons(b)}</span>${miniBar(b)}</div>`).join("")}</div>
