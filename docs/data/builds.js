@@ -931,7 +931,7 @@ const GW_BUILDS = {
       "id": "cho",
       "name": "3 Hero Rescue at Minister Cho's Estate",
       "summary": "Three heroes for the Winds of Change quest with a party of 4: a hex Mesmer, a Blood is Power healer and Soul Twisting.",
-      "tags": ["Winds of Change", "Hard mode", "3 heroes"],
+      "tags": ["Winds of Change", "3 heroes"],
       "area": 245,
       "mode": "Normal or hard mode",
       "builds": ["chovor", "chobip", "chost"],
