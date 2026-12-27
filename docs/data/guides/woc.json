@@ -36,7 +36,8 @@
             "Jade Brotherhood: kill the Warriors first, as their area damage can wipe a party.",
             "Sensali: kill the Mesmers first, as their area interrupts shut down every caster."
           ]
-        }
+        },
+        {"p": "A {page:builds?cho|3 hero team} is recommended for {quest:100647}."}
       ]
     },
     {

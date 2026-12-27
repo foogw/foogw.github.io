@@ -859,6 +859,33 @@ const GW_BUILDS = {
       "runes": {"2": "3+1", "0": "1"},
       "insignia": "Prodigy's",
       "summary": "Energy denial and damage with Energy Surge, Mistrust and Spiritual Pain, plus Shatter Hex, Guilt and Flesh of My Flesh."
+    },
+    {
+      "id": "chovor",
+      "name": "Visions of Regret",
+      "mode": "Fight",
+      "code": "OQhkAoC8AGKjbTDwBMd40MAR4iB",
+      "runes": {"2": "3+1", "0": "3", "3": "2"},
+      "summary": "Visions of Regret, Empathy and Backfire on the casters, Spiritual Pain on their spirits, Power Drain and Drain Enchantment.",
+      "gear": {"insignias": "Prodigy's", "weapons": ["Adept Domination Magic staff of the Necromancer, \"Aptitude not Attitude\""]}
+    },
+    {
+      "id": "chobip",
+      "name": "BiP Healer",
+      "mode": "Guard",
+      "code": "OAhjQoGYIP3hq61TaO5EeDzxJ",
+      "runes": {"4": "2+1", "6": "2"},
+      "summary": "Blood is Power energy and Restoration healing, with Weapon of Shadow against attackers.",
+      "gear": {"insignias": "Tormentor's", "weapons": ["40/20/20 Restoration Magic set"]}
+    },
+    {
+      "id": "chost",
+      "name": "ST Prot",
+      "mode": "Avoid",
+      "code": "OAOjAykc4MYTnp17xFOhmtkLG",
+      "runes": {"32": "3+1", "36": "1"},
+      "summary": "Soul Twisting protective spirits (Shelter, Union, Displacement) with Armor of Unfeeling, Remove Hex and Flesh of My Flesh.",
+      "gear": {"insignias": "Blessed", "weapons": ["Communing or Spawning Power staff of the Necromancer"]}
     }
   ],
   "teams_": "Team builds: their builds in party order (a build may appear more than once); area and mission: map ids; guide: the guide that explains it.",
@@ -898,6 +925,25 @@ const GW_BUILDS = {
       "summary": "You and three heroes: your bar holds only Heroic Refrain, a signet Mesmer deals the damage and two Monks keep you alive.",
       "tags": ["AFK", "3 heroes"],
       "builds": ["gomplayer", "gomkeystone", "gombonder1", "gombonder2"]
+    },
+    {
+      "id": "cho",
+      "name": "3 Hero Rescue at Minister Cho's Estate",
+      "summary": "Three heroes for the Winds of Change quest with a party of 4: a hex Mesmer, a Blood is Power healer and Soul Twisting.",
+      "tags": ["Winds of Change", "Hard mode", "3 heroes"],
+      "area": 245,
+      "mode": "Normal or hard mode",
+      "builds": ["chovor", "chobip", "chost"],
+      "usage": [
+        "Bring your own damage. Open each fight with Ebon Vanguard Assassin Support, so it takes the first hits.",
+        "A group with a level 28 Afflicted Ritualist: lure it away from where it stands, so its spirits are left behind. They go about 30 seconds after it dies.",
+        "Kill the Afflicted Mesmer first, then the Elementalist, then the Monk."
+      ],
+      "guide": "woc",
+      "source": {
+        "name": "PvXwiki: Team - 3 Hero Rescue at Minister Cho's Estate",
+        "url": "https://gwpvx.fandom.com/wiki/Build:Team_-_3_Hero_Rescue_at_Minister_Cho%27s_Estate"
+      }
     }
   ],
   "singles_": "Single hero builds listed on their own.",
