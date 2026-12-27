@@ -106,6 +106,7 @@ function teamHTML(t) {
     <div class="bd-head">
       <h2>${esc(t.name)}</h2>
       <p>${esc(t.summary)}${t.guide && !t.usage ? ` <a href="guides?${esc(t.guide)}">The full guide →</a>` : ""}</p>
+      ${t.usage ? `<ol class="bd-usage">${t.usage.map(u => `<li>${esc(u)}</li>`).join("")}</ol>${t.guide ? `<p><a href="guides?${esc(t.guide)}">The full guide →</a></p>` : ""}` : ""}
       <div class="bd-facts">
         ${t.area ? `<span><span class="dim">Where</span> ${areaLink(t)}</span>` : ""}
         ${t.mode ? `<span><span class="dim">Mode</span> ${esc(t.mode)}</span>` : ""}
@@ -113,12 +114,10 @@ function teamHTML(t) {
       </div>
       ${t.yields ? `<p class="bd-yield"><span class="dim">Yields</span> ${esc(t.yields)}</p>` : ""}
       <div class="bd-tags">${(t.tags || []).map(x => `<span class="tag">${esc(x)}</span>`).join("")}</div>
+      ${t.source ? `<p class="dim bd-src">${esc(t.source.note || "From")} <a href="${esc(t.source.url)}" target="_blank" rel="noopener">${esc(t.source.name)}</a>, CC BY-NC-SA 2.5; shortened and reworded.</p>` : ""}
     </div>
     ${overviewHTML(builds, groups)}
-    <div class="bd-grid">${groups.map(buildHTML).join("")}</div>
-    ${t.usage ? `<section class="lbox bd-usage"><h4>How to run it</h4><ol>${t.usage.map(u => `<li>${esc(u)}</li>`).join("")}</ol>
-      ${t.guide ? `<p><a href="guides?${esc(t.guide)}">The full guide →</a></p>` : ""}</section>` : ""}
-    ${t.source ? `<p class="dim bd-src">${esc(t.source.note || "From")} <a href="${esc(t.source.url)}" target="_blank" rel="noopener">${esc(t.source.name)}</a>, CC BY-NC-SA 2.5; shortened and reworded.</p>` : ""}`;
+    <div class="bd-grid">${groups.map(buildHTML).join("")}</div>`;
 }
 
 // a bar as a row of small icons, empty slots as "?"
