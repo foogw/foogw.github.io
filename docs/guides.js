@@ -304,6 +304,76 @@ function questIndexHTML(g, x) {
       `<tr class="gd-skip"><td>${LINK.quest(q.id)}</td><td class="gd-why">${esc(why(q))}</td><td>${giver(q)}</td><td>${rewards(q)}</td></tr>`).join("")}</tbody></table></div>` : ""}`;
 }
 
+/* ---------- a chain of quests in two modes (chain) ----------
+   The quests in order, by giver; each ticked in normal and in hard mode. A chain is done in order, so the ticks are two
+   counts, the quests done in each mode, kept in this browser only: ticking one ticks all before it, unticking one
+   unticks all after it, and hard mode never passes normal mode (a hard mode quest needs its normal mode one). */
+// (protect: someone, or something, has to last, standing or on the move: the ones hard mode bites on)
+const CHAIN_KINDS = { kill: "Kill", protect: "Keep alive", talk: "No fighting" };
+const CHAIN_TINTS = ["#e0a43a", "#4fb3d9", "#d96a5a", "#9b7be0", "#5fc08a", "#e07ab8", "#b0b84a"];
+const CHAIN_NEEDS = "Needs the normal mode quest first";
+const chainKey = id => `gw-chain-${id}`;
+function chainDone(id) {
+  try { const d = JSON.parse(localStorage.getItem(chainKey(id)) || "{}"); return { nm: +d.nm || 0, hm: Math.min(+d.hm || 0, +d.nm || 0) }; } catch { return { nm: 0, hm: 0 }; }
+}
+const chainSaid = (c, d, all) => `Normal mode ${d.nm} of ${all}${d.nm >= all && HEROES[c.heroes?.[0]] ? `, ${esc(HEROES[c.heroes[0]].name)} joined` : ""} · Hard mode ${d.hm} of ${all}${d.hm >= all && HEROES[c.heroes?.[1]] ? `, ${esc(HEROES[c.heroes[1]].name)} joined` : ""}`;
+function chainHTML(c, g) {
+  const d = chainDone(g.id), all = c.groups.reduce((t, x) => t + x.quests.length, 0);
+  // (a place the giver takes you to is an area of its own, named after the place it copies: said by that name)
+  const zone = q => LINK.area(q.zone, q.from ? null : (AREAS[q.zone]?.name || "").replace(/ \(.*\)$/, ""));
+  const party = q => q.party || Math.min(...[q.zone, ...(q.from || [])].map(id => AREAS[id]?.party).filter(Boolean));
+  // (a colour per giver, in the order they first give a quest: the same giver's stretches are told at a glance)
+  const givers = [...new Set(c.groups.map(x => x.giver))], tint = x => CHAIN_TINTS[givers.indexOf(x.giver) % CHAIN_TINTS.length];
+  // (a stretch: quests in a row worth running together, in normal mode and then in hard mode: one party size, plain
+  // kills; a keep-alive stands alone; another giver starts a new one only once the stretch is three long, so a long
+  // run breaks by giver and short ones join. A thicker line starts each)
+  let n = 0, last = null, run = 0;
+  const row = (q, x) => { n++;
+    const now = { giver: x.giver, party: party(q), kind: q.kind }, cut = last && ((now.giver !== last.giver && run >= 3) || now.party !== last.party || now.kind !== "kill" || last.kind !== "kill"); last = now; run = cut ? 1 : run + 1;
+    return `<tr data-chain-row="${n}" class="${cut ? "gd-chain-cut" : ""}${n <= d.nm ? " gd-chain-on" : ""}">
+      <td class="gd-chain-tick"><input type="checkbox" data-chain-nm="${n}" aria-label="Done in normal mode"${n <= d.nm ? " checked" : ""}></td>
+      <td class="gd-chain-tick"><span${n > d.nm ? ` data-tip="${CHAIN_NEEDS}"` : ""}><input type="checkbox" data-chain-hm="${n}" aria-label="Done in hard mode"${n <= d.hm ? " checked" : ""}${n > d.nm ? " disabled" : ""}></span></td>
+      <td class="num">${n}</td>
+      <td class="gd-chain-q"><span data-tip="${esc(q.t)}">${LINK.quest(q.q)}</span></td>
+      <td class="gd-chain-at gd-chain-giv" style="--gc:${tint(x)}"><b>${esc(NPCS[x.giver]?.name || "")}</b><span class="gd-chain-note">in ${LINK.area(x.at)}${x.via ? `,<br>from ${LINK.area(x.via)}` : ""}</span></td>
+      <td class="gd-chain-at">${q.from ? q.from.map(id => LINK.area(id)).join('<span class="dim"> or</span><br>') : '<span class="dim">taken there</span>'}</td>
+      <td class="gd-chain-at">${zone(q)}</td>
+      <td class="gd-chain-party gd-chain-p${party(q)}">${party(q)}</td>
+      <td><span class="gd-chain-kind${q.kind === "protect" ? " gd-chain-hard" : ""}">${esc(CHAIN_KINDS[q.kind] || "")}</span></td></tr>`; };
+  const group = x => x.quests.map(q => row(q, x)).join("");
+  return `<div class="gd-chain" data-chain="${esc(JSON.stringify({ heroes: c.heroes, all }))}">
+    <div class="gd-route-head"><span class="dim" data-chain-count>${chainSaid(c, d, all)}</span><button type="button" class="link" data-chain-clear${d.nm ? "" : " hidden"}>Uncheck all</button></div>
+    <div class="gd-table"><table><thead><tr><th data-tip="Done in normal mode">NM</th><th data-tip="Done in hard mode">HM</th><th></th><th>Quest</th><th>Given by</th><th>Start</th><th>Zone</th><th>Party</th><th>Kind</th></tr></thead>
+    <tbody>${c.groups.map(group).join("")}</tbody></table></div></div>`;
+}
+// the two counts shown: the boxes, the rows grayed, the line above
+function chainShow(el, d) {
+  const c = JSON.parse(el.dataset.chain);
+  for (const b of el.querySelectorAll("[data-chain-nm]")) b.checked = +b.dataset.chainNm <= d.nm;
+  for (const b of el.querySelectorAll("[data-chain-hm]")) { b.checked = +b.dataset.chainHm <= d.hm; b.disabled = +b.dataset.chainHm > d.nm; b.disabled ? b.parentNode.setAttribute("data-tip", CHAIN_NEEDS) : b.parentNode.removeAttribute("data-tip"); }
+  for (const r of el.querySelectorAll("[data-chain-row]")) r.classList.toggle("gd-chain-on", +r.dataset.chainRow <= d.nm);
+  el.querySelector("[data-chain-count]").innerHTML = chainSaid(c, d, c.all);
+  el.querySelector("[data-chain-clear]").hidden = !d.nm;
+}
+function chainSave(el, d) {
+  try { localStorage.setItem(chainKey(guideId()), JSON.stringify(d)); } catch {}
+  chainShow(el, d);
+}
+document.addEventListener("change", e => {
+  const box = e.target.closest("[data-chain-nm], [data-chain-hm]");
+  if (!box) return;
+  if (readOnlyBlocks()) { box.checked = !box.checked; return; }
+  const d = chainDone(guideId()), hm = "chainHm" in box.dataset, n = +(hm ? box.dataset.chainHm : box.dataset.chainNm), to = box.checked ? n : n - 1;
+  if (hm) d.hm = Math.min(to, d.nm); else { d.nm = to; d.hm = Math.min(d.hm, to); }
+  chainSave(box.closest(".gd-chain"), d);
+});
+document.addEventListener("click", async e => {
+  const clear = e.target.closest("[data-chain-clear]");
+  if (!clear || readOnlyBlocks()) return;
+  if (!await ask({ title: "Uncheck every quest ticked in this guide?", ok: "Uncheck all", danger: true, focus: "cancel" })) return;
+  chainSave(clear.closest(".gd-chain"), { nm: 0, hm: 0 });
+});
+
 /* ---------- one guide ---------- */
 function blockHTML(x, g) {
   if (x.h) return `<h3>${esc(x.h)}</h3>`;
@@ -366,6 +436,7 @@ function blockHTML(x, g) {
     return `<p class="gd-total">In all: <b>${sum("xp")} XP</b> from ${qs.length} quests${x.routeTotal.plus ? `, plus ${text(x.routeTotal.plus)}` : ""}${loads > 1 ? `, in <b>${loads} zone loads</b>` : ""}.</p>`;
   }
   if (x.questIndex) return questIndexHTML(g, x.questIndex);
+  if (x.chain) return chainHTML(x.chain, g);
   if (x.qa) return `<dl class="gd-qa">${x.qa.map(([q, a]) => `<dt>${text(q)}</dt><dd>${text(a)}</dd>`).join("")}</dl>`;
   return "";
 }

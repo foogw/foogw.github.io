@@ -17,7 +17,7 @@
     ["Guides", "guides", { cols: [
       [["AFK farms", [["guides?gom", "GoM AFK XP Farm"], ["guides?zos", "Zos Shivros AFK Luxon Farm"]]], ["Vanquishing", [["guides?caravans", "Vanquish Caravans"]]], ["Items", [["guides?storage", "Storage"]]]],
       [["Solo farms", [["guides?drakes", "Purp Insc Chaos Axe Farm"], ["guides?spidercave", "Solo W/R FoW Spider Cave Farm"], ["guides?vaettir", "Easy 55hp Mo/A Vaettir Farm"], ["guides?augury", "Augury Rock: Beating Your Doppelganger"], ["guides?treasure", "Nightfall Treasure"]]]],
-      [["Quests", [["guides?pre", "Pre-Searing Quests"], ["guides?eotnskills", "Eye of the North Skills"], ["guides?fow", "Fissure of Woe Quests"], ["guides?uw", "Underworld Quests"], ...(reverieSoon() ? [["guides?reverie", "Wayfarer's Reverie", "gev"]] : [])]]] ] }],
+      [["Quests", [["guides?pre", "Pre-Searing Quests"], ["guides?eotnskills", "Eye of the North Skills"], ["guides?fow", "Fissure of Woe Quests"], ["guides?uw", "Underworld Quests"], ["guides?woc", "Winds of Change"], ...(reverieSoon() ? [["guides?reverie", "Wayfarer's Reverie", "gev"]] : [])]]] ] }],
     ["Game", "world", { cols: [
       [["Places", [["maps", "Maps"], ["areas", "Areas"], ["missions", "Missions"], ["dungeons", "Dungeons"]]], ["Progress", [["storylines", "Storylines"], ["quests", "Quests"], ["titles", "Titles"]]]],
       [["Skills and gear", [["skills", "Skills"], ["armor", "Armor"]]], ["Friends and foes", [["heroes", "Heroes"], ["bosses", "Bosses"]]], ["Mechanics", [["ranges", "Ranges"]]]] ] }],

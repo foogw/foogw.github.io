@@ -1,0 +1,150 @@
+{
+  "stats": [["Quests", "35"], ["Modes", "Normal, Hard"], ["Heroes", "Miku, Zei Ri"]],
+  "sections": [
+    {
+      "blocks": [
+        {
+          "p": "Cantha's Beyond storyline: 35 quests in one chain, each with a hard mode version. Normal mode ends with {hero:36} joining you, hard mode with {hero:37}."
+        },
+        {
+          "p": "Most are plain kills along the markers; the ones to plan for are where someone has to stay alive. Lei Jeng in {area:194} gives six side quests along the way. They're optional, but doing Redemption for the Lost brings extra allies to the last fight."
+        }
+      ]
+    },
+    {
+      "title": "Normal and hard mode",
+      "blocks": [
+        {
+          "p": "Each chain runs in order, and to take a quest in hard mode you need to have done it in normal mode first. Hard mode has the same objectives, only harder."
+        },
+        {
+          "p": "Quests that make sense to do as a group sit between two thicker lines in the list: run the whole group in normal mode, then again in hard mode. A group has one party size and is all plain kills. A keep-alive quest is a group of its own, as that is where hard mode bites."
+        }
+      ]
+    },
+    {
+      "title": "Team",
+      "blocks": [
+        {
+          "ul": [
+            "Foes strip enchantments all the time: keep them off everyone but a Dervish.",
+            "Their Necromancers steal minions: a minion master is a risk. {quest:100775} is the exception: minions work there.",
+            "Groups stand close and ball up well: area damage, and pull them apart before they overlap.",
+            "Allies fight beside you in many quests: party-wide protection such as {skill:982} and {skill:911} covers them too.",
+            "Spirits and minions are everywhere: {skill:1336} and {skill:914} hit them hard.",
+            "Afflicted: kill the Necromancers and Monks first, the Rangers and Ritualists last, since their deaths destroy your summons.",
+            "Jade Brotherhood: kill the Warriors first, as their area damage can wipe a party.",
+            "Sensali: kill the Mesmers first, as their area interrupts shut down every caster."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Quests",
+      "blocks": [
+        {
+          "chain": {
+            "heroes": [36, 37],
+            "groups": [
+              {
+                "giver": 707, "at": 194,
+                "quests": [
+                  {"q": 100510, "hm": 100511, "zone": 240, "from": [194], "kind": "kill", "t": "Three groups of Afflicted along the markers."},
+                  {"q": 100520, "hm": 100521, "zone": 232, "from": [274], "kind": "kill", "t": "Three groups. Jade Brotherhood show up before the third and fight the Afflicted too."},
+                  {"q": 100522, "hm": 100523, "zone": 197, "from": [283, 220], "kind": "kill", "t": "Walk to the marker, then the Afflicted come to you in waves. From Sunjiang District there is no boss on the way."},
+                  {"q": 100532, "hm": 100533, "zone": 241, "from": [291], "kind": "kill", "t": "Five groups along the markers. The Am Fah fight the Afflicted: let them."},
+                  {"q": 100530, "hm": 100531, "zone": 256, "from": [284], "kind": "kill", "t": "Groups along the markers. A gate blocks the last one unless the Sunjiang District mission is done."},
+                  {"q": 100516, "hm": 100517, "zone": 211, "from": [219, 283], "kind": "kill", "t": "One group around an oversized Warrior boss. Kill its healers first and keep conditions off the boss."},
+                  {"q": 100647, "hm": 100648, "zone": 245, "from": [251], "kind": "protect", "t": "Three peasants to save: clear the foes around each, and stay near the last one. Groups stand close together: pull carefully."}
+                ]
+              },
+              {
+                "giver": 745, "at": 250,
+                "quests": [
+                  {"q": 100512, "hm": 100513, "zone": 237, "from": [213], "kind": "protect", "t": "Tsuriai must live through a minute or two of Afflicted coming from three sides. If she dies, zone again."},
+                  {"q": 100524, "hm": 100525, "zone": 246, "from": [250], "kind": "kill", "t": "Guard Lae Fao in Seitung Harbor lets you in. Five aspects of Zunraa, each at a shrine with a group around it. The groups pull apart from the aspects."}
+                ]
+              },
+              {
+                "giver": 707, "at": 194,
+                "quests": [
+                  {"q": 100518, "hm": 100519, "zone": 202, "from": [289], "kind": "kill", "t": "Three groups, each appearing once the one before is dead."},
+                  {"q": 100527, "hm": 100528, "zone": 203, "from": [297], "kind": "kill", "t": "Waves that overlap where they meet. Stay back and pull: five groups are enough."},
+                  {"q": 100514, "hm": 100515, "zone": 205, "from": [287], "kind": "kill", "t": "A ring of eight groups, a boss in each. Go round it one group at a time."}
+                ]
+              },
+              {
+                "giver": 187, "at": 31, "via": 51,
+                "quests": [
+                  {"q": 100578, "hm": 100579, "zone": 31, "from": [51], "kind": "kill", "t": "Kill the courier and pick up his case. It doesn't matter if he reaches the boat: follow slowly, a group at a time."},
+                  {"q": 100764, "hm": 100765, "zone": 862, "kind": "kill", "t": "Talk to the five people, then Am Fah rush the middle from both sides. Spread out first."},
+                  {"q": 100487, "hm": 100488, "zone": 265, "from": [51], "kind": "kill", "t": "Jeijou, at the end of a long fight through Am Fah. Only he has to die."},
+                  {"q": 100719, "hm": 100720, "zone": 239, "from": [303], "kind": "kill", "t": "Ganshu the Scribe: kill him and pick up the text. His group is friendly until the talk ends."},
+                  {"q": 100781, "hm": 100782, "zone": 860, "kind": "kill", "t": "Reisen the Phoenix, down one path. Bosses off the path add foes to his group: leave them. Wait for the talk to end before leaving."}
+                ]
+              },
+              {
+                "giver": 502, "at": 194,
+                "quests": [
+                  {"q": 100462, "hm": 100463, "zone": 861, "kind": "protect", "t": "Keep Miku alive through the first fight, follow her out without fighting, then kill Xan Hei."}
+                ]
+              },
+              {
+                "giver": 220, "at": 194,
+                "quests": [
+                  {"q": 100464, "hm": 100465, "zone": 200, "from": [389], "kind": "protect", "t": "Three captives in the yeti cave, and none may die. Yeti come in threes, nearly all from the east entrance."},
+                  {"q": 100537, "hm": 100538, "zone": 865, "kind": "kill", "t": "Clear the harbor. Demolitionists blow themselves up on the first one near: send one in to waste the bomb."},
+                  {"q": 100766, "hm": 100767, "zone": 209, "from": [230], "kind": "protect", "t": "The Kurzick diplomats, attacked from three sides. They heal themselves well: keep the foes busy and your healers in range."},
+                  {"q": 100552, "hm": 100553, "zone": 144, "from": [279], "kind": "protect", "t": "The Luxon diplomats, the same from three sides. Hold behind them, under the bridge to the ship."},
+                  {"q": 100772, "hm": 100773, "zone": 867, "kind": "kill", "t": "Head west to the docks. Let the Ministry finish their own fights first, then kill Reisen the Phoenix and Apep, Unending Night."}
+                ]
+              },
+              {
+                "giver": 338, "at": 197, "via": 217,
+                "quests": [
+                  {"q": 100734, "hm": 100735, "zone": 866, "kind": "kill", "t": "Take Miku room by room to the middle. Foes from the entrance get back up: don't fight them, hit each room's switch to shut them out."}
+                ]
+              },
+              {
+                "giver": 220, "at": 194,
+                "quests": [
+                  {"q": 100775, "hm": 100776, "zone": 236, "from": [251], "kind": "protect", "t": "Soar Honorclaw must live, with a party of 4. The Ministry stand in one clump during the talk; two more groups come after. Minions work here. Soar gives the reward."}
+                ]
+              },
+              {
+                "giver": 478, "at": 236, "via": 251,
+                "quests": [
+                  {"q": 100563, "hm": 100564, "zone": 31, "from": [51], "kind": "protect", "t": "Free the Tengu prisoners and walk them to the Shenzun Tunnels portal: one must make it. Clear the way to the portal before freeing them."},
+                  {"q": 100569, "hm": 100570, "zone": 196, "from": [250], "kind": "kill", "t": "Find Ryun, kill the Sensali, then the Ministry, then run the sergeant down. Ryun gets back up if he falls."},
+                  {"q": 100473, "hm": 100474, "zone": 864, "kind": "kill", "t": "Ryun, in Jaya Bluffs outside Seitung Harbor, takes you. Hold the village against the Sensali, then the Ministry: all from the east gate."}
+                ]
+              },
+              {
+                "giver": 338, "at": 197, "via": 217,
+                "quests": [
+                  {"q": 100558, "hm": 100557, "zone": 870, "kind": "kill", "t": "Ministry appear all over the map and walk to you. Pick a spot to hold, such as the cemetery stairs, and kill them all."}
+                ]
+              },
+              {
+                "giver": 220, "at": 194,
+                "quests": [
+                  {"q": 100497, "hm": 100498, "zone": 869, "party": 1, "kind": "talk", "t": "Alone and in disguise, no fighting: question the thugs, then hear the speech out. Run once your character says \"What, no, I'm not an imposter\", and stay in the zone until the quest log updates. Three wrong answers, or talking to your own kind, fails it."},
+                  {"q": 100636, "hm": 100637, "zone": 872, "kind": "protect", "t": "The palace gate must hold. Place the guards, fight off the two breaches, then kill Reisen the Phoenix and Apep, Unending Night."},
+                  {"q": 100750, "hm": 100749, "zone": 240, "from": [194], "kind": "protect", "t": "Peasant groups under attack: no more than three may be lost, and one survivor saves a group. Let Eri go and she fights for you at the end."},
+                  {"q": 100619, "hm": 100620, "zone": 873, "kind": "protect", "t": "Xin Ji must live. Talk to him and keep moving along the markers: the Ministry never catch a party that doesn't stop."},
+                  {"q": 100638, "hm": 100639, "zone": 871, "kind": "protect", "t": "Mhenlo must live. Tengu come through the main gate, then the north one: hold where he stands."}
+                ]
+              },
+              {
+                "giver": 338, "at": 197, "via": 217,
+                "quests": [
+                  {"q": 100717, "hm": 100718, "zone": 874, "kind": "kill", "t": "Reiko. Hit the real one to bring the Grand Illusion bar down. No hex teams: she answers hexes with Hex Eater Vortex. Conditions work, and so do skills against summons, as her copies are summons."}
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
