@@ -34,7 +34,7 @@ VIEWS.dungeon = (() => {
   const fmtBountyDay = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
   function bounty(id) {
     const b = bountyAt(id);
-    return b ? `Zaishen Bounty on ${bossLink(entryName(b.entry))}: <b>${inDays(b.days)}</b>${b.days ? ` (${fmtBountyDay.format(Date.now() + b.days * 864e5)})` : ""}, then every ${b.every} days.` : "";
+    return b ? `Zaishen Bounty on ${bossLink(entryName(b.entry))}: <b>${inDays(b.days)}</b>${b.days ? ` (${fmtBountyDay.format(zaishenStart(b.days))})` : ""}, then every ${b.every} days.` : "";
   }
 
 

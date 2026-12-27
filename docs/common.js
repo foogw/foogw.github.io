@@ -914,8 +914,15 @@ function bountyAt(id, now = Date.now()) {
 }
 // "cr" after a length walked, the short for compass ranges, saying on hover what one is; a link to the Ranges page
 const CR = '<a class="walk-cr" href="ranges" data-tip="Compass ranges: one is the radius of your compass, 5,000 game units. Click for all the ranges">cr</a>';
+// when the Zaishen day d days after the running one starts (the day turns at 16:00 UTC, not at midnight)
+const zaishenStart = (d, now = Date.now()) => { const r = typeof ROTATIONS !== "undefined" && ROTATIONS["zaishen-bounty"];
+  return r ? Rotation.startsAt(r, Rotation.period(r, now) + d) : now + d * 864e5; };
+// a Zaishen day d days after the running one (0: "today"), said by the day it starts on in your own time: one starting
+// later today "in 5h 20m", then "tomorrow", "in 3 days"
 // (three weeks off and more: in weeks, "about" where it isn't a whole number of them)
-const inDays = d => (d === 0 ? "today" : d === 1 ? "tomorrow" : d < 21 ? `in ${d} days` : `in ${d % 7 ? "about " : ""}${Math.round(d / 7)} weeks`);
+const inDays = (d, now = Date.now()) => { if (d === 0) return "today";
+  const at = zaishenStart(d, now), day = t => { const x = new Date(t); return Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 864e5; }, n = day(at) - day(now);
+  return n <= 0 ? `in ${timeLeft(at - now)}` : n === 1 ? "tomorrow" : n < 21 ? `in ${n} days` : `in ${n % 7 ? "about " : ""}${Math.round(n / 7)} weeks`; };
 function timeLeft(ms) {  // (minutes rounded up: never "0m" while time is left)
   const m = Math.max(0, Math.ceil(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
   return d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm}m`;
