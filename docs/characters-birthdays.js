@@ -348,7 +348,7 @@
       // (its account's number, in the account's colour: the list's first cell, and before its name in Coming up)
       r.num = `class="tb-acct${c.account in oldest ? "" : " dim"}"${(c.account in oldest && ageColor(oldest[c.account])) || ""}`;
       r.html = `<tr data-id="${c.id}"><td ${r.num} title="${esc(acct(c))}">#${r.acctAt + 1}</td><td><a class="n" href="characters?char=${encodeURIComponent(c.name)}" data-go="${c.id}"><img src="${profImg(c.profession || 0)}" alt="">${esc(c.name)}</a></td>
-        <td data-f="created"></td><td data-f="age"></td><td class="num" data-f="range"></td><td class="dim" data-f="check"></td><td class="add" data-f="add"></td></tr>`;
+        <td data-f="created"></td><td data-f="age"></td><td class="num" data-f="range"></td><td class="dim" data-f="check"></td><td><div class="add" data-f="add"></div></td></tr>`;
       return r;
     });
     if (!rows.length) { shown = []; drawUp(); $("bd").innerHTML = `<p class="dim pg-empty">${all ? "No characters yet" : "No characters on it yet"}.</p>`; return; }
