@@ -924,7 +924,8 @@ const GW_BUILDS = {
       "name": "GoM AFK experience farm",
       "summary": "You and three heroes: your bar holds only Heroic Refrain, a signet Mesmer deals the damage and two Monks keep you alive.",
       "tags": ["AFK", "3 heroes"],
-      "builds": ["gomplayer", "gomkeystone", "gombonder1", "gombonder2"]
+      "builds": ["gomplayer", "gomkeystone", "gombonder1", "gombonder2"],
+      "guide": "gom"
     },
     {
       "id": "cho",

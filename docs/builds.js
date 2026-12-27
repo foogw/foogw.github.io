@@ -105,7 +105,7 @@ function teamHTML(t) {
   return `<p class="back"><a href="?">← All builds</a></p>
     <div class="bd-head">
       <h2>${esc(t.name)}</h2>
-      <p>${esc(t.summary)}</p>
+      <p>${esc(t.summary)}${t.guide && !t.usage ? ` <a href="guides?${esc(t.guide)}">The full guide →</a>` : ""}</p>
       <div class="bd-facts">
         ${t.area ? `<span><span class="dim">Where</span> ${areaLink(t)}</span>` : ""}
         ${t.mode ? `<span><span class="dim">Mode</span> ${esc(t.mode)}</span>` : ""}
