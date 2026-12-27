@@ -330,7 +330,7 @@ function chainHTML(c, g) {
   let n = 0, last = null, run = 0;
   const row = (q, x) => { n++;
     const now = { giver: x.giver, party: party(q), kind: q.kind }, cut = last && ((now.giver !== last.giver && run >= 3) || now.party !== last.party || now.kind !== "kill" || last.kind !== "kill"); last = now; run = cut ? 1 : run + 1;
-    return `<tr data-chain-row="${n}" class="${cut ? "gd-chain-cut" : ""}${n <= d.nm ? " gd-chain-on" : ""}">
+    return `<tr data-chain-row="${n}" class="${cut ? "gd-chain-cut" : ""}${n <= d.hm ? " gd-chain-on" : ""}">
       <td class="gd-chain-tick"><input type="checkbox" data-chain-nm="${n}" aria-label="Done in normal mode"${n <= d.nm ? " checked" : ""}></td>
       <td class="gd-chain-tick"><span${n > d.nm ? ` data-tip="${CHAIN_NEEDS}"` : ""}><input type="checkbox" data-chain-hm="${n}" aria-label="Done in hard mode"${n <= d.hm ? " checked" : ""}${n > d.nm ? " disabled" : ""}></span></td>
       <td class="num">${n}</td>
@@ -346,12 +346,12 @@ function chainHTML(c, g) {
     <div class="gd-table"><table><thead><tr><th data-tip="Done in normal mode">NM</th><th data-tip="Done in hard mode">HM</th><th></th><th>Quest</th><th>Given by</th><th>Start</th><th>Zone</th><th>Party</th><th>Kind</th></tr></thead>
     <tbody>${c.groups.map(group).join("")}</tbody></table></div></div>`;
 }
-// the two counts shown: the boxes, the rows grayed, the line above
+// the two counts shown: the boxes, the rows grayed (done in both modes), the line above
 function chainShow(el, d) {
   const c = JSON.parse(el.dataset.chain);
   for (const b of el.querySelectorAll("[data-chain-nm]")) b.checked = +b.dataset.chainNm <= d.nm;
   for (const b of el.querySelectorAll("[data-chain-hm]")) { b.checked = +b.dataset.chainHm <= d.hm; b.disabled = +b.dataset.chainHm > d.nm; b.disabled ? b.parentNode.setAttribute("data-tip", CHAIN_NEEDS) : b.parentNode.removeAttribute("data-tip"); }
-  for (const r of el.querySelectorAll("[data-chain-row]")) r.classList.toggle("gd-chain-on", +r.dataset.chainRow <= d.nm);
+  for (const r of el.querySelectorAll("[data-chain-row]")) r.classList.toggle("gd-chain-on", +r.dataset.chainRow <= d.hm);
   el.querySelector("[data-chain-count]").innerHTML = chainSaid(c, d, c.all);
   el.querySelector("[data-chain-clear]").hidden = !d.nm;
 }
