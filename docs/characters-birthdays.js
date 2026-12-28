@@ -156,7 +156,7 @@
         const half = t => 3 + 47 * (Math.min(t - s, e - t) / (mid - s)) ** 2, x = t => (b > a ? 100 * (t - a) / (b - a) : 0).toFixed(2);
         // (its sides a little hollow: drawn through points along it, the halfway point among them)
         const pts = [...new Set([...Array.from({ length: 25 }, (_, i) => a + (b - a) * i / 24), ...(mid > a && mid < b ? [mid] : [])])].sort((p, q) => p - q), shape = [...pts.map(t => `${x(t)}% ${(50 - half(t)).toFixed(1)}%`), ...pts.reverse().map(t => `${x(t)}% ${(50 + half(t)).toFixed(1)}%`)].join(", ");
-        return `<i class="bdtl-win" style="left: ${at(a).toFixed(2)}%; width: ${(at(b) - at(a)).toFixed(2)}%; clip-path: polygon(${shape})"></i>`; }).join("")}</div></div>`).join("")}
+        return `<i class="bdtl-win" data-s="${s}" data-e="${e}" style="left: ${at(a).toFixed(2)}%; width: ${(at(b) - at(a)).toFixed(2)}%; clip-path: polygon(${shape})"></i>`; }).join("")}</div></div>`).join("")}
       ${lanes.length || always.length ? "" : `<p class="dim bdtl-none">No window opens in the next ${UP_SCALES.find(([s]) => s === span)[1]}.</p>`}</div>
       ${always.length ? `<p class="dim bdtl-always">Open the whole time (a wide range): ${always.map(x => esc(x.r.name)).join(", ")}</p>` : ""}`;
     upDrawn = new Map(lanes.map(x => [x.r.id, String(x.r.made)]));
@@ -176,11 +176,18 @@
   function upCross() {
     const lines = $("bdtl").querySelector(".bdtl-lines"), at = upTime(upX);
     let cur = lines?.querySelector(".bdtl-cur");
+    for (const x of $("bdtl").querySelectorAll(".bdtl-pct")) x.remove();
     if (!at) { cur?.remove(); return; }
     if (!cur) { cur = document.createElement("i"); cur.className = "bdtl-cur"; cur.innerHTML = "<b></b>"; lines.append(cur); }
     const [f, t, span] = at;
     cur.style.left = `${(100 * f).toFixed(2)}%`; cur.classList.toggle("bdtl-cur-left", f > .7);
     cur.firstChild.textContent = `${upCrossFmt[+utc][+(span > DAY)].format(t)}${utc ? " UTC" : ""} · ${upIn(t - Date.now())}`;
+    // (on each window the line crosses: how far through it that is; 50% is halfway, the best check)
+    const there = upAt[0] + f * span;
+    for (const w of $("bdtl").querySelectorAll(".bdtl-win[data-s]")) { const a = +w.dataset.s, b = +w.dataset.e;
+      if (there < a || there > b || b <= a) continue;
+      const pct = document.createElement("em"); pct.className = `bdtl-pct${f > .7 ? " bdtl-pct-left" : ""}`; pct.style.left = `${(100 * f).toFixed(2)}%`;
+      pct.textContent = `${Math.round(100 * (there - a) / (b - a))}%`; w.parentNode.append(pct); }
   }
   /* A click on the lanes: a dialog for a check at that time (the time can be changed there): the characters with
      a window open then (the ones open the whole time too), and
