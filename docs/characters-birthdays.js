@@ -90,7 +90,9 @@
   // (upScale: the span shown, picked once from what comes up and then kept: it changes on a click on another, or a
   // reload, not as readings come in or time passes. upKeep: the characters whose age was read while their lane showed:
   // the lane stays, though its window may have closed or moved out of the span, until a span is clicked or a reload)
-  let upOn = false, upScale = null, upMin = 0;
+  // (upAll: every lane, the far ones too: off again on a reload. Without it only the windows open now or opening
+  // within a day have a lane; the table under the chart lists everyone either way)
+  let upOn = false, upScale = null, upMin = 0, upAll = false;
   const upKeep = new Set();
   let upDrawn = new Map();  // (the lanes last drawn, each with the range it was drawn from: one drawn again from another range is kept)
   try { upOn = localStorage.getItem("bd-coming") === "1"; } catch { /* (no storage: closed) */ }
@@ -140,15 +142,19 @@
     // (the ones open now or about to open first, the soonest to close first; then the next to open (later): the same at every scale)
     const soon = x => x.w[0][0] - now <= SOON, place = later(timed.filter(x => !soon(x)).map(x => ({ id: x.r.id, start: x.w[0][0], len: x.w[0][1] - x.w[0][0] })));
     timed.sort((a, b) => soon(b) - soon(a) || (soon(a) ? a.w[0][1] - b.w[0][1] || a.w[0][0] - b.w[0][0] : place.get(a.r.id) - place.get(b.r.id)));
-    const lanes = timed.map(x => ({ r: x.r, w: x.w.filter(([s]) => s < t1) })).filter(x => x.w.length || upKeep.has(x.r.id)).concat(kept.map(r => ({ r, w: [] })));
+    const lanes = timed.map(x => ({ r: x.r, w: x.w.filter(([s]) => s < t1), far: x.w[0][0] - now > DAY })).filter(x => x.w.length || upKeep.has(x.r.id)).concat(kept.map(r => ({ r, w: [] })));
     // (a kept lane stays where it was among the lanes, not where its new range would sort it)
     const was = [...upDrawn.keys()], pinned = lanes.filter(x => upKeep.has(x.r.id) && was.includes(x.r.id)).sort((a, b) => was.indexOf(a.r.id) - was.indexOf(b.r.id));
     for (const x of pinned) { lanes.splice(lanes.indexOf(x), 1); }
     for (const x of pinned) lanes.splice(Math.min(was.indexOf(x.r.id), lanes.length), 0, x);
+    // (the far ones, their lanes left out unless all are asked for: one kept for a reading just made stays)
+    const far = lanes.filter(x => x.far && !upKeep.has(x.r.id));
+    if (!upAll) for (const x of far) lanes.splice(lanes.indexOf(x), 1);
+    const more = far.length ? ` · <a data-all>${upAll ? "show soon" : `show all (${far.length} more)`}</a>` : "";
     const name = r => `<span class="bdtl-name"><span ${r.num}>#${r.acctAt + 1}</span><img src="${profImg(r.c.profession || 0)}" alt=""><span>${esc(r.name)}</span></span>`;
     const ticks = upTicks(now, t1, span);
     const scales = UP_SCALES.map(([s, said]) => (s === span ? `<b>${said}</b>` : `<a data-scale="${s}">${said}</a>`)).join(" · ");
-    el.innerHTML = `<div class="bdtl-head"><span>Coming up, the next ${scales}</span><span class="bdtl-key"><i class="bdtl-win"></i>window open; the thicker, the more a check is worth</span></div>
+    el.innerHTML = `<div class="bdtl-head"><span>Coming up, the next ${scales}${more}</span><span class="bdtl-key"><i class="bdtl-win"></i>window open; the thicker, the more a check is worth</span></div>
       <div class="bdtl-grid"><div class="bdtl-lines">${ticks.map(([t, , strong]) => `<i${strong ? ' class="bdtl-mid"' : ""} style="left: ${at(t).toFixed(2)}%"></i>`).join("")}</div>
       <div class="bdtl-row bdtl-axis"><span class="bdtl-name">now</span><div class="bdtl-track">${ticks.filter(([t, said]) => said && at(t) < 96).map(([t, said, , short]) => `<span style="left: ${at(t).toFixed(2)}%" data-short="${short}"><b>${said}</b></span>`).join("")}</div></div>
       ${lanes.map(({ r, w }) => `<div class="bdtl-row" data-id="${r.id}">${name(r)}<div class="bdtl-track">${w.map(([s, e]) => { const a = Math.max(s, now), b = Math.min(e, t1), mid = (s + e) / 2;
@@ -157,7 +163,7 @@
         // (its sides a little hollow: drawn through points along it, the halfway point among them)
         const pts = [...new Set([...Array.from({ length: 25 }, (_, i) => a + (b - a) * i / 24), ...(mid > a && mid < b ? [mid] : [])])].sort((p, q) => p - q), shape = [...pts.map(t => `${x(t)}% ${(50 - half(t)).toFixed(1)}%`), ...pts.reverse().map(t => `${x(t)}% ${(50 + half(t)).toFixed(1)}%`)].join(", ");
         return `<i class="bdtl-win" data-s="${s}" data-e="${e}" style="left: ${at(a).toFixed(2)}%; width: ${(at(b) - at(a)).toFixed(2)}%; clip-path: polygon(${shape})"></i>`; }).join("")}</div></div>`).join("")}
-      ${lanes.length || always.length ? "" : `<p class="dim bdtl-none">No window opens in the next ${UP_SCALES.find(([s]) => s === span)[1]}.</p>`}</div>
+      ${lanes.length || always.length ? "" : `<p class="dim bdtl-none">${far.length && !upAll ? "No window is open, or opens within a day." : `No window opens in the next ${UP_SCALES.find(([s]) => s === span)[1]}.`}</p>`}</div>
       ${always.length ? `<p class="dim bdtl-always">Open the whole time (a wide range): ${always.map(x => esc(x.r.name)).join(", ")}</p>` : ""}`;
     upDrawn = new Map(lanes.map(x => [x.r.id, String(x.r.made)]));
     upAt = [now, span]; upCross();
@@ -232,7 +238,8 @@
   const upLane = id => { for (const l of $("bdtl").querySelectorAll(".bdtl-row[data-id]")) l.classList.toggle("bdtl-hit", +l.dataset.id === id); };
   $("bd").addEventListener("mouseover", e => { const tr = e.target.closest("tbody tr[data-id]"), id = tr ? +tr.dataset.id : null; upLane(id); upMark(upOn ? id : null); });
   $("bd").addEventListener("mouseleave", () => { upLane(null); upMark(null); });
-  $("bdtl").addEventListener("click", e => { const a = e.target.closest("[data-scale]"); if (a) { upScale = +a.dataset.scale; upKeep.clear(); upDrawn.clear(); drawUp(); } });
+  $("bdtl").addEventListener("click", e => { const a = e.target.closest("[data-scale]"); if (a) { upScale = +a.dataset.scale; upKeep.clear(); upDrawn.clear(); drawUp(); }
+    if (e.target.closest("[data-all]")) { upAll = !upAll; drawUp(); } });
   /* Notices (the title line's bell, the Purveyor's Bell's picture beside the chart's links, grey while off; not kept:
      off on every visit till turned on, and off again when the chart is hidden): a sound as a window reaches a moment
      worth knowing, for every character whatever the list shows: one as it opens, two at the best check (halfway); the tab's title names the character till the tab is looked at. The
