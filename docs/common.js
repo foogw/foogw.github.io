@@ -1335,21 +1335,23 @@ const isPreSearing = c => (c.modes || []).includes("presearing");
 /* A character's goals: what it is after, picked on Characters' Goals tab; the pages list what the goals still need,
    and the Checklist holds their items. Each: id, group, name, titles: the titles it stands for (all of them maxed: the
    goal reached), checks: its Checklist items (mytitles.js CHECKLIST; preChecks: a pre-Searing character's, of
-   PRE_CHECKLIST), pre: true for one a pre-Searing character can have too, "only" for one only it can. An item can be
+   PRE_CHECKLIST), pre: true for one a pre-Searing character can have too, "only" for one only it can, preGroup: its
+   group there, where another (Advanced after the Searing, a basic before it). An item can be
    several goals': it shows for any of them (the follow-up stories' lines are hero ticks, so All heroes' too; the three
    campaigns' are Legendary Guardian's too, which can't be reached without them). A goal is the whole
    group: no single title where there is a Legendary one over it. No account titles: an account has no goals. */
 const GOALS = [
   { id: "attr", group: "Basics", name: "200 attribute points", checks: ["attr"] },
+  { id: "ports", group: "Basics", name: "Port towns", checks: ["ports"] },
   { id: "storage", group: "Basics", name: "Storage maxed", checks: ["storage"], pre: true },
-  { id: "travel", group: "Basics", name: "Travel", checks: ["ports", "outposts"], preChecks: ["preoutposts"], pre: true },
-  { id: "heroes", group: "Basics", name: "All heroes", checks: ["heroes", "wik", "hotn", "woc", "wochm"], preChecks: ["devona"], pre: true, eotn: true },  // (Eye of the North's heroes among them; not in pre-Searing)
-  { id: "gear", group: "Basics", name: "Gear", checks: ["gear"], preChecks: ["gear"], pre: true },
-  { id: "skills", group: "Basics", name: "All skills", checks: ["skills"], eotn: true },  // (Eye of the North's skills among them)
   { id: "campaigns", group: "Stories", name: "Campaigns completed", checks: ["prophecies", "factions", "nightfall", "eotn"] },
   { id: "wik", group: "Stories", name: "War in Kryta and Hearts of the North", checks: ["wik", "hotn"] },
   { id: "woc", group: "Stories", name: "Winds of Change", checks: ["woc", "wochm"] },
   { id: "elite", group: "Stories", name: "Elite areas completed", checks: ["uw", "fow", "sf", "deep", "urgoz", "doa"] },
+  { id: "gear", group: "Advanced", preGroup: "Basics", name: "Gear", checks: ["gear"], preChecks: ["gear"], pre: true },
+  { id: "outposts", group: "Advanced", preGroup: "Basics", name: "All outposts", checks: ["outposts"], preChecks: ["preoutposts"], pre: true },
+  { id: "skills", group: "Advanced", name: "All skills", checks: ["skills"], eotn: true },  // (Eye of the North's skills among them)
+  { id: "heroes", group: "Advanced", preGroup: "Basics", name: "All heroes", checks: ["heroes", "wik", "hotn", "woc", "wochm"], preChecks: ["devona"], pre: true, eotn: true },  // (Eye of the North's heroes among them; not in pre-Searing)
   { id: "ldoa", group: "Titles", name: "Legendary Defender of Ascalon", titles: [21], preChecks: ["ldoa"], pre: "only" },
   { id: "lcarto", group: "Titles", name: "Legendary Cartographer", titles: [1, 2, 18, 30] },
   { id: "lguardian", group: "Titles", name: "Legendary Guardian", titles: [13, 14, 19, 35, 36, 37, 31], checks: ["prophecies", "factions", "nightfall"] },
@@ -1362,7 +1364,10 @@ const GOALS = [
   { id: "consumables", group: "Titles", name: "Consumable titles", titles: [7, 34, 43], pre: true },
   { id: "survivor", group: "Titles", name: "Legendary Survivor", titles: [9], pre: true },
 ];
-// the goals a character can have: a pre-Searing one's, or the others'
+// the goals a character can have: a pre-Searing one's, or the others'; and the group one of them is in
+const goalGroup = (g, c) => (isPreSearing(c) && g.preGroup) || g.group;
+// (Travel, until 2026-12-29, was the port towns and the outposts in one: a kept "travel" stands for both)
+const GOAL_WAS = { ports: "travel", outposts: "travel" };
 const goalsFor = c => GOALS.filter(g => (isPreSearing(c) ? g.pre : g.pre !== "only"));
 // the ones a character starts with (a new one, or one from before goals that wasn't a wannabe GWAMM nor retired)
 const GOAL_DEFAULT = ["attr", "campaigns"], goalDefault = c => (isPreSearing(c) ? ["ldoa"] : [...GOAL_DEFAULT]);
@@ -1419,7 +1424,7 @@ function userFromKept(o) {
     // (its goals, those it can have; from before goals, 2026-12-14: a wannabe GWAMM's are all of them, a retired
     // character's none, another's the usual ones)
     { const can = goalsFor(c).map(g => g.id);
-      c.goals = k.goals === "all" || (k.goals === undefined && k.aim === "gwamm") ? can : Array.isArray(k.goals) ? can.filter(id => k.goals.includes(id))
+      c.goals = k.goals === "all" || (k.goals === undefined && k.aim === "gwamm") ? can : Array.isArray(k.goals) ? can.filter(id => k.goals.includes(id) || k.goals.includes(GOAL_WAS[id]))
         : k.aim === "retired" || k.retired ? [] : goalDefault(c); }
     if (k.eotnMap !== undefined) c.eotnMap = k.eotnMap;
     for (const r of USER_READINGS) if (k[r]) c[r] = [...k[r]];
@@ -1610,7 +1615,7 @@ function userCheck(o) {
       if (c.gearNote !== undefined && !(typeof c.gearNote === "string" && c.gearNote.trim() && c.gearNote.length <= USER_GEAR_NOTE_MAX)) return `${at}: "gearNote" should be text, at most ${USER_GEAR_NOTE_MAX} characters.`;
       if (c.retired !== undefined && c.retired !== true) return `${at}: "retired" should be true (or left out).`;
       if (c.aim !== undefined && !["gwamm", "retired"].includes(c.aim)) return `${at}: "aim" should be "gwamm" or "retired" (or left out).`;
-      if (c.goals !== undefined && c.goals !== "all" && !(Array.isArray(c.goals) && c.goals.every(g => GOALS.some(x => x.id === g)) && new Set(c.goals).size === c.goals.length))
+      if (c.goals !== undefined && c.goals !== "all" && !(Array.isArray(c.goals) && c.goals.every(g => GOALS.some(x => x.id === g) || Object.values(GOAL_WAS).includes(g)) && new Set(c.goals).size === c.goals.length))
         return `${at}: "goals" should be "all" or a list of goal ids, each once (${GOALS.map(g => g.id).join(", ")}).`;
       const r = c.bornBetween;
       if (r !== undefined && !(Array.isArray(r) && r.length === 2 && r.every(t => typeof t === "string" && !isNaN(Date.parse(t))) && Date.parse(r[0]) <= Date.parse(r[1])))

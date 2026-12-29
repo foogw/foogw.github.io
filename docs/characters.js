@@ -343,7 +343,7 @@ function goalsHTML(o, c) {
   // (one out of the character's reach, its account without Eye of the North: dimmed, not to be picked)
   const row = g => goalLocked(g, c) ? `<li class="gl-off" tabindex="0" data-tip="${EOTN_NEED}"><button type="button" class="utick ck" disabled aria-pressed="false" aria-label="Not to be had">✓</button><span class="ck-name">${esc(g.name)}</span><span class="dim ck-how">needs Eye of the North</span></li>`
     : `<li class="ck-mark${has.has(g.id) ? " on" : ""}" data-goal="${g.id}"><button type="button" class="utick ck" aria-pressed="${has.has(g.id)}" title="A goal of its, or not">✓</button><span class="ck-name">${esc(g.name)}</span><span class="dim ck-how">${far(g)}</span></li>`;
-  const groups = [...new Set(open.map(g => g.group))].map(name => `<h3 class="gl-group">${esc(name)}${name === "Titles" ? goalNoteHTML(o, c) : ""}</h3><ul class="ck-list">${open.filter(g => g.group === name).map(row).join("")}</ul>`).join("");
+  const groups = [...new Set(open.map(g => goalGroup(g, c)))].map(name => `<h3 class="gl-group">${esc(name)}${name === "Titles" ? goalNoteHTML(o, c) : ""}</h3><ul class="ck-list">${open.filter(g => goalGroup(g, c) === name).map(row).join("")}</ul>`).join("");
   return `<h3 class="gl-group gl-head">Goals</h3>
     ${open.length ? groups
       : '<p class="dim">Every goal it can have is reached.</p>'}`;
