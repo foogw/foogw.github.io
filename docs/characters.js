@@ -324,9 +324,8 @@ $("ch-check").addEventListener("click", e => {
 
 /* ---------- goals tab ----------
    What the character is after (common.js GOALS): the goals it can have and hasn't reached, by group, each ticked or
-   not, with how far along it is; one reached is gone from the list. Over them, the titles it has maxed and how many
-   it will have once the ticked goals are reached. The goals are kept on the character; the pages list what they
-   still need, and the Checklist holds their items. */
+   not, with how far along it is; one reached is gone from the list. The goals are kept on the character; the pages
+   list what they still need, and the Checklist holds their items. */
 // what its goals do to its count of maxed titles, and the Kind of a Big Deal rank that reaches, said in the Titles
 // group's heading: the title goals are all in that group (nothing where they add none)
 function goalNoteHTML(o, c) {
@@ -335,7 +334,7 @@ function goalNoteHTML(o, c) {
   return after > now ? `<span class="gl-raise" tabindex="0" data-tip="Titles maxed now, and once its goals are reached">${now} → <b>${after}</b>${kind(after) !== kind(now) ? `, ${esc(kind(after))}` : ""}</span>` : "";
 }
 function goalsHTML(o, c) {
-  const has = new Set(c.goals || []), open = goalsFor(c).filter(g => !goalDone(g, c, o)), can = open.filter(g => !goalLocked(g, c));
+  const has = new Set(c.goals || []), open = goalsFor(c).filter(g => !goalDone(g, c, o));
   // how far along a goal is: its titles maxed (one title: its rank), its Checklist items done
   const far = g => { const ts = g.titles || [], ids = goalItems(g, c), list = isPreSearing(c) ? PRE_CHECKLIST : CHECKLIST;
     const t = ts.length > 1 ? `${ts.filter(x => titleMaxed(x, c, o)).length} of ${ts.length} titles` : ts.length ? `rank ${titleRankOf(TITLES[ts[0]], c, o)} of ${titleMax(TITLES[ts[0]])}` : "";
@@ -346,14 +345,13 @@ function goalsHTML(o, c) {
     : `<li class="ck-mark${has.has(g.id) ? " on" : ""}" data-goal="${g.id}"><button type="button" class="utick ck" aria-pressed="${has.has(g.id)}" title="A goal of its, or not">✓</button><span class="ck-name">${esc(g.name)}</span><span class="dim ck-how">${far(g)}</span></li>`;
   const groups = [...new Set(open.map(g => g.group))].map(name => `<h3 class="gl-group">${esc(name)}${name === "Titles" ? goalNoteHTML(o, c) : ""}</h3><ul class="ck-list">${open.filter(g => g.group === name).map(row).join("")}</ul>`).join("");
   return `<h3 class="gl-group gl-head">Goals</h3>
-    ${open.length ? `<p class="gl-all dim">${can.filter(g => has.has(g.id)).length} of ${can.length} picked · <button type="button" class="link" data-goals="all">All</button> · <button type="button" class="link" data-goals="none">None</button></p>${groups}`
+    ${open.length ? groups
       : '<p class="dim">Every goal it can have is reached.</p>'}`;
 }
 // a goal: on or off, kept on the character in the goals' own order; All and None: every one it can have, or none
 $("ch-goals").addEventListener("click", e => {
   if (e.target.closest("[data-tab]") || getSelection().toString()) return;
-  const all = e.target.closest("[data-goals]"), b = e.target.closest("[data-goal]");
-  if (all) return editChar(c => { c.goals = all.dataset.goals === "all" ? goalsFor(c).filter(g => !goalLocked(g, c)).map(g => g.id) : []; });
+  const b = e.target.closest("[data-goal]");
   if (b) editChar(c => { const s = new Set(c.goals || []); if (s.has(b.dataset.goal)) s.delete(b.dataset.goal); else s.add(b.dataset.goal); c.goals = GOALS.map(g => g.id).filter(id => s.has(id)); });
 });
 
