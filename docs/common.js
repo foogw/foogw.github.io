@@ -1336,9 +1336,8 @@ const isPreSearing = c => (c.modes || []).includes("presearing");
    and the Checklist holds their items. Each: id, group, name, titles: the titles it stands for (all of them maxed: the
    goal reached), checks: its Checklist items (mytitles.js CHECKLIST; preChecks: a pre-Searing character's, of
    PRE_CHECKLIST), pre: true for one a pre-Searing character can have too, "only" for one only it can, preGroup: its
-   group there, where another (Advanced after the Searing, a basic before it). An item can be
-   several goals': it shows for any of them (the follow-up stories' lines are hero ticks, so All heroes' too; the three
-   campaigns' are Legendary Guardian's too, which can't be reached without them). A goal is the whole
+   group there, where another (Advanced after the Searing, a basic before it). An item can be several goals': it
+   shows for any of them (the follow-up stories' lines are hero ticks, so All heroes' too). A goal is the whole
    group: no single title where there is a Legendary one over it. No account titles: an account has no goals. */
 const GOALS = [
   { id: "attr", group: "Basics", name: "200 attribute points", checks: ["attr"] },
@@ -1354,7 +1353,7 @@ const GOALS = [
   { id: "heroes", group: "Advanced", preGroup: "Basics", name: "All heroes", checks: ["heroes", "wik", "hotn", "woc", "wochm"], preChecks: ["devona"], pre: true, eotn: true },  // (Eye of the North's heroes among them; not in pre-Searing)
   { id: "ldoa", group: "Titles", name: "Legendary Defender of Ascalon", titles: [21], preChecks: ["ldoa"], pre: "only" },
   { id: "lcarto", group: "Titles", name: "Legendary Cartographer", titles: [1, 2, 18, 30] },
-  { id: "lguardian", group: "Titles", name: "Legendary Guardian", titles: [13, 14, 19, 35, 36, 37, 31], checks: ["prophecies", "factions", "nightfall"] },
+  { id: "lguardian", group: "Titles", name: "Legendary Guardian", titles: [13, 14, 19, 35, 36, 37, 31] },
   { id: "lsh", group: "Titles", name: "Legendary Skill Hunter", titles: [24, 26, 28, 32] },
   { id: "lvanq", group: "Titles", name: "Legendary Vanquisher", titles: [25, 27, 29, 33] },
   { id: "sunspear", group: "Titles", name: "Sunspear", titles: [17] },
