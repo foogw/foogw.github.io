@@ -293,7 +293,10 @@ $("ch-edit").addEventListener("keydown", e => { if (e.target.dataset?.reading &&
 function checklistHTML(c) {
   // (with the ones out of its reach, its account without Eye of the North: locked, in their places, not counted)
   const list = isPreSearing(c) ? PRE_CHECKLIST : CHECKLIST, off = new Set(checklistLocked(c)), count = checklistFor(c).length;
-  const items = [...checklistFor(c), ...off].sort((a, b) => list.indexOf(a) - list.indexOf(b)), done = checklistDone(c);
+  // (in the goals' order, an item with the first goal that has it, as that goal lists them, the locked ones in their
+  // places: nothing to keep in step)
+  const order = [...new Set(goalsFor(c).flatMap(g => (isPreSearing(c) ? g.preChecks : g.checks) || []))], at = i => (order.indexOf(i.id) + 1 || order.length + 1 + list.indexOf(i));
+  const items = [...checklistFor(c), ...off].sort((a, b) => at(a) - at(b)), done = checklistDone(c);
   // one line each: its tick (a fact from the ticks, a mark to make, or locked until the ticks allow), its name, and where
   // the answer comes from
   if (!items.length) return `<h3 class="gl-group gl-head">Checklist</h3><p class="dim">Nothing to tick: the items here are those of its goals.</p>`;
