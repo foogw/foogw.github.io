@@ -56,11 +56,11 @@ const stepHow = (t, r) => {
 const GUIDE_ROW = { 9: ["gom", "GoM AFK guide"], 6: ["zos", "Luxon AFK guide"] };
 
 // what the account's Treasure Hunter, Lucky and Wisdom ranks give, for a level 20 character, in the wiki's terms, said in
-// their rows: the lockpick retention bonus, added to a chest's base rate (10%, half the level, + 3% a Treasure Hunter rank
+// their rows (the account's Titles tab, characters.js): the lockpick retention bonus, added to a chest's base rate (10%, half the level, + 3% a Treasure Hunter rank
 // + 2% a Lucky rank), and the chance of retaining the item when salvaging an upgrade (50% + 3% a Treasure Hunter and
 // Wisdom rank, at most 92%)
-function luckHow(id, c, o) {
-  const r = x => titleKept(TITLES[x], c, o), th = r(45), lucky = r(15), wis = r(46);
+function luckHow(id, a) {
+  const r = x => a.titles?.[x] || 0, th = r(45), lucky = r(15), wis = r(46);
   const pick = `lockpicks kept +${Math.min(100, 10 + 3 * th + 2 * lucky)}%`, keep = `upgrades kept ${Math.min(92, 50 + 3 * (th + wis))}% when salvaging`;
   return id === 45 ? `${pick}, ${keep}` : id === 15 ? pick : id === 46 ? keep : "";
 }
@@ -91,8 +91,8 @@ let fixing = false;
 const FIX_TIP = "Titles only go up in the game. To lower a rank or untick a title, tick Correction mode, by the Character titles heading";
 function mineHTML() {
   const o = User.data(), c = User.char(o), pre = (c.modes || []).includes("presearing"), mel = isMelandru(c);
-  // (a Melandru's Accord character: its own titles only, the account's not being for it)
-  const list = myOrder().map(id => TITLES[id]).filter(t => t && (!pre || t.scope === "account" || PRE_TITLES.has(t.id)) && !(mel && t.scope === "account"));
+  // (its own titles only: the account's are on the account's Titles tab, a line here saying how many are maxed)
+  const list = myOrder().map(id => TITLES[id]).filter(t => t && t.scope !== "account" && (!pre || PRE_TITLES.has(t.id)));
   const fix = `<label class="my-fix" title="Titles only go up in the game. Ticked, a slip can be fixed: ▼ and unticking, on every title of this tab, until the page is left"><input type="checkbox" id="my-fix"${fixing ? " checked" : ""}> Correction mode</label>`;
   // (the goals it has yet to reach: their titles not maxed are named in the still-needed colour, the goals on hover;
   // Kind of a Big Deal too, while those titles would raise its rank)
@@ -115,7 +115,7 @@ function mineHTML() {
     const count = d && `${d[0]} / ${Math.max(d[0], d[1])} ${d[2]}`;
     // (the count a link to the list of what's left while that holds something, even past the title's max: a campaign's
     // Skill Hunter needs fewer elites than there are; the guide said while the title isn't maxed)
-    const how = off ? "needs Eye of the North" : d ? (LEFT_LIST[t.id] && (d[3] ?? d[1] - d[0]) > 0 ? `<a href="${LEFT_LIST[t.id]}">${count}</a>` : count) : big ? `${titlesMaxed(c, o)} titles maxed${melMaxedNote(c, o) ? ` <span class="my-ast" tabindex="0" data-tip="${esc(melMaxedNote(c, o))}">*</span>` : ""}` : t.id === 42 ? motnHow(c) : STEPS_SAID.has(t.id) ? stepHow(t, r) : GUIDE_ROW[t.id] && !pre && r < max ? `<a href="guides?${GUIDE_ROW[t.id][0]}">${GUIDE_ROW[t.id][1]}</a>` : luckHow(t.id, c, o);
+    const how = off ? "needs Eye of the North" : d ? (LEFT_LIST[t.id] && (d[3] ?? d[1] - d[0]) > 0 ? `<a href="${LEFT_LIST[t.id]}">${count}</a>` : count) : big ? `${titlesMaxed(c, o)} titles maxed${melMaxedNote(c, o) ? ` <span class="my-ast" tabindex="0" data-tip="${esc(melMaxedNote(c, o))}">*</span>` : ""}` : t.id === 42 ? motnHow(c) : STEPS_SAID.has(t.id) ? stepHow(t, r) : GUIDE_ROW[t.id] && !pre && r < max ? `<a href="guides?${GUIDE_ROW[t.id][0]}">${GUIDE_ROW[t.id][1]}</a>` : "";
     const input = off ? "" : t.id === 42 ? `<input type="number" class="calc-in my-pts" id="motn-points" min="0" placeholder="Points" aria-label="Master of the North points the game shows" value="${motnTicked(c) + Math.max(0, c.eotnMap ?? 0)}">`
       : d || big || na ? ""
       // (Legendary Defender of Ascalon: ticked, or unticked, on a pre-Searing character only)
@@ -146,7 +146,7 @@ function mineHTML() {
   // the progress boxes (characters.js) first: not for a pre-Searing character
   return `${typeof statsHTML === "function" && !pre ? statsHTML(c) : ""}<section class="t-panel my" style="--c:var(--accent)">
     <h3 class="my-h">Character titles${fix}</h3>${myGroups(accountName(acct)).map(block).join("")}
-    ${mel ? `<h3 class="my-h">Account titles: ${esc(accountName(acct))}</h3><p class="dim my-mel">Not for a Melandru's Accord character: it can't show them or have their effects, and Kind of a Big Deal doesn't count them. Its account's other characters keep them.</p>` : ""}
+    ${mel ? `<h3 class="my-h">Account titles</h3><p class="dim my-mel">Not for a Melandru's Accord character: it can't show or use them, and they don't count for Kind of a Big Deal.</p>` : `<p class="my-acct"><b>Account titles:</b> ${accountTitlesMaxed(c, o)} of ${Object.values(TITLES).filter(x => x.id !== 10 && x.scope === "account").length} maxed, kept on <a href="characters?acct=${o.accounts.indexOf(acct) + 1}&tab=titles">${esc(accountName(acct))} →</a></p>`}
   </section>`;
 }
 const lockedOut = () => User.broken() && (askBroken(), true);

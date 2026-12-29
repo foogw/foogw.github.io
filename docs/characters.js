@@ -697,7 +697,7 @@ function acctTitlesHTML(a) {
   const maxed = ts => ts.filter(t => (a.titles?.[t.id] || 0) >= titleMax(t)).length, folded = titleFolds();
   const row = t => { const r = a.titles?.[t.id] || 0, max = titleMax(t), page = t.id === 6 ? 5 : t.id, rn = r && t.rank_names?.[r - 1], tip = rn ? ` tabindex="0" data-tip="${esc(rn)}"` : "";
     const status = r >= max ? `<b class="my-max"${tip}>Max</b>` : r ? `<span${tip}>Rank ${r} of ${max}</span>` : `<span class="dim">—</span>`;
-    const how = GUIDE_ROW[t.id] && r < max ? `<a href="guides?${GUIDE_ROW[t.id][0]}">${GUIDE_ROW[t.id][1]}</a>` : t.pvp ? "PvP" : "";
+    const how = GUIDE_ROW[t.id] && r < max ? `<a href="guides?${GUIDE_ROW[t.id][0]}">${GUIDE_ROW[t.id][1]}</a>` : t.pvp ? "PvP" : luckHow(t.id, a);
     const name = VIEWS.title.hasPage(page) ? `<a href="${esc(HREF.title(page))}">${esc(nameOf(t))}</a>` : esc(nameOf(t));
     return `<tr><td class="my-name">${name}</td><td class="my-rank">${status}</td><td class="my-how dim">${how}</td><td class="my-in"><span class="my-step"${acctFixing ? "" : ` tabindex="0" data-tip="${FIX_TIP}"`}><button type="button" data-ac-step="-1" data-ac-title="${t.id}" aria-label="Rank down"${acctFixing && r ? "" : ' class="my-gone" disabled'}>▼</button>`
       + `<span class="my-num">${r}</span><button type="button" data-ac-step="1" data-ac-title="${t.id}" aria-label="Rank up"${r < max ? "" : ' class="my-gone" disabled'}>▲</button></span></td></tr>`; };

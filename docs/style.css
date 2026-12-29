@@ -1901,7 +1901,8 @@ button.link.my-group:hover { color: var(--text); text-decoration: none; }
 .my-max { color: var(--loc-exp); }
 /* the Kind of a Big Deal count's mark, where the game may show another (Melandru's Accord); the account titles' note */
 .my-ast { color: var(--accent); font-weight: 700; cursor: help; }
-.my-mel { margin: 0 0 8px; font-size: 13px; max-width: 60ch; }
+.my-mel { margin: 0 0 8px; font-size: 13px; }
+.t-panel > p.my-acct { margin: 18px 0 0; }
 .my-tick { cursor: pointer; white-space: nowrap; }
 .my-step { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .my-step button { border: 1px solid var(--line); background: var(--panel); color: inherit; border-radius: 4px; font-size: 10px; line-height: 1; padding: 3px 5px; cursor: pointer; }
