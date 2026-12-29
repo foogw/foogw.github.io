@@ -2073,10 +2073,9 @@ a.rep.now::after { content: "⚡"; }
 .age-known { padding: 5px 0; border: 1px solid transparent; display: inline-block; }  /* (as tall as a button: a row keeps its height) */
 /* the Checklist tab (characters.js): the character's milestones, one line each with its tick */
 .ck-who { margin: 0 0 6px; }
-/* the Goals tab: the count over the list, a heading a group; a goal's row is a Checklist row */
-.gl-count { margin: 0 0 4px; font-size: 15px; }
-/* (what the count is enough for, on a line of its own: the lines above the list stay as many, whatever is picked) */
-.gl-top { display: block; font-size: 13px; }
+/* the Goals tab: a heading a group; a goal's row is a Checklist row */
+/* (what the goals add, over both columns: its line is kept when empty, so the lists stay put whatever is picked) */
+.gl-note { grid-column: 1 / -1; margin: 0 0 12px; font-size: 15px; min-height: 1lh; }
 .gl-all { margin: 0 0 10px; font-size: 13px; }
 .gl-group { margin: 16px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 /* (the goals and their Checklist side by side; one under the other on a narrow window) */

@@ -53,7 +53,7 @@ const drawTab = (tab, o, cur) => {
   else if (tab === "builds") $("ch-builds").innerHTML = buildsHTML(cur);
   else if (tab === "storage") drawStorage(cur);
   else if (tab === "gear") $("ch-gear").innerHTML = gearHTML(cur);
-  else if (tab === "goals") { $("ch-goals").innerHTML = goalsHTML(o, cur); $("ch-check").innerHTML = checklistHTML(cur); }
+  else if (tab === "goals") { $("ch-goalnote").innerHTML = goalNoteHTML(o, cur); $("ch-goals").innerHTML = goalsHTML(o, cur); $("ch-check").innerHTML = checklistHTML(cur); }
   else $("ch-edit").innerHTML = `${questionsHTML(cur)}<table class="u-chars ch-edit-row"><tbody>${charRow(o, cur, null)}</tbody></table>
     <label class="ch-edit-note">Note <input type="text" id="edit-note" maxlength="${USER_NOTE_MAX}" value="${esc(cur.note || "")}"
       placeholder="A line about ${esc(cur.name)}: its role, what it's farming…" autocomplete="off"><span class="dim" id="edit-note-n">${(cur.note || "").length} / ${USER_NOTE_MAX}</span></label>
@@ -327,9 +327,14 @@ $("ch-check").addEventListener("click", e => {
    not, with how far along it is; one reached is gone from the list. Over them, the titles it has maxed and how many
    it will have once the ticked goals are reached. The goals are kept on the character; the pages list what they
    still need, and the Checklist holds their items. */
+// what its goals do to its count of maxed titles, and the Kind of a Big Deal rank that reaches (nothing where they add none)
+function goalNoteHTML(o, c) {
+  const now = titlesMaxed(c, o), after = titlesAfterGoals(c, o);
+  const kind = n => TITLES[10].rank_names[TITLES[10].ranks.filter(r => n >= r.points).length - 1] || "";
+  return after > now ? `Goals will raise maxed titles from ${now} to <b>${after}</b>${kind(after) !== kind(now) ? `, reaching ${esc(kind(after))}` : ""}.` : "";
+}
 function goalsHTML(o, c) {
   const has = new Set(c.goals || []), open = goalsFor(c).filter(g => !goalDone(g, c, o)), can = open.filter(g => !goalLocked(g, c));
-  const now = titlesMaxed(c, o), after = titlesAfterGoals(c, o), top = TITLES[10].rank_names.at(-1);
   // how far along a goal is: its titles maxed (one title: its rank), its Checklist items done
   const far = g => { const ts = g.titles || [], ids = goalItems(g, c), list = isPreSearing(c) ? PRE_CHECKLIST : CHECKLIST;
     const t = ts.length > 1 ? `${ts.filter(x => titleMaxed(x, c, o)).length} of ${ts.length} titles` : ts.length ? `rank ${titleRankOf(TITLES[ts[0]], c, o)} of ${titleMax(TITLES[ts[0]])}` : "";
@@ -339,7 +344,7 @@ function goalsHTML(o, c) {
   const row = g => goalLocked(g, c) ? `<li class="gl-off" tabindex="0" data-tip="${EOTN_NEED}"><button type="button" class="utick ck" disabled aria-pressed="false" aria-label="Not to be had">✓</button><span class="ck-name">${esc(g.name)}</span><span class="dim ck-how">needs Eye of the North</span></li>`
     : `<li class="ck-mark${has.has(g.id) ? " on" : ""}" data-goal="${g.id}"><button type="button" class="utick ck" aria-pressed="${has.has(g.id)}" title="A goal of its, or not">✓</button><span class="ck-name">${esc(g.name)}</span><span class="dim ck-how">${far(g)}</span></li>`;
   const groups = [...new Set(open.map(g => g.group))].map(name => `<h3 class="gl-group">${esc(name)}</h3><ul class="ck-list">${open.filter(g => g.group === name).map(row).join("")}</ul>`).join("");
-  return `<h3 class="gl-group gl-head">Goals</h3><p class="gl-count"><b>${now}</b> title${now === 1 ? "" : "s"} maxed now, <b>${after}</b> once its goals are reached${isPreSearing(c) ? "" : `<span class="dim gl-top">${after >= 30 ? `enough for ${esc(top)}` : `${30 - after} short of ${esc(top)}`}</span>`}</p>
+  return `<h3 class="gl-group gl-head">Goals</h3>
     ${open.length ? `<p class="gl-all dim">${can.filter(g => has.has(g.id)).length} of ${can.length} picked · <button type="button" class="link" data-goals="all">All</button> · <button type="button" class="link" data-goals="none">None</button></p>${groups}`
       : '<p class="dim">Every goal it can have is reached.</p>'}`;
 }
