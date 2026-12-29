@@ -363,24 +363,23 @@ $("ch-goals").addEventListener("click", e => {
 // the heroes it has recruited, each a button to tick, by profession (Razah, of none, last); all ticked or none at once
 // the heroes a character can recruit: a pre-Searing one, only Devona (the others shown, but not to tick; what's saved
 // is left as it is)
-// the heroes' order among their profession's pills
-const PILL_ORDER = ["Goren", "Koss", "Jora", "Devona", "Acolyte Jin", "Margrid the Sly", "Pyre Fierceshot", "Tahlkora", "Dunkoro",
-  "Ogden Stonehealer", "Master of Whispers", "Olias", "Livia", "Norgu", "Gwen", "Ghost of Althea", "Acolyte Sousuke", "Zhed Shadowhoof",
-  "Vekk", "Zenmai", "Anton", "Miku", "Xandra", "Zei Ri", "General Morgahn", "Keiran Thackeray", "Hayda", "Melonni", "M.O.X.", "Kahmu"];
-const pillRank = h => { const i = PILL_ORDER.indexOf(h.name); return i < 0 ? PILL_ORDER.length : i; };
+// (a profession's pills are in the order of the game's hero window: by the game's hero ids, the mercenary heroes,
+// ids 28 to 35, among them: after Ogden, before Miku, Zei Ri, Devona and the Ghost of Althea)
+const MERC_ID = 27;
 function heroesHTML(c) {
   const got = new Set(c.heroes || []), all = Object.values(HEROES), open = canRecruit(c), may = new Set(open.map(h => h.id));
   const n = open.filter(h => got.has(h.id)).length;
   // (one it can't recruit: a pill barely there, saying why on hover)
   // (Razah: of no profession until the character gives him one, by the icon in his pill, before his name, once he is recruited (the
-  // characters' picker); he then stands in that profession's line, after its heroes; unticked, he loses it)
+  // characters' picker); he then stands in that profession's line, in his place by his id, after Nightfall's heroes;
+  // unticked, he loses it)
   const RAZAH = 15, profOf = h => (h.id === RAZAH ? (got.has(RAZAH) && may.has(RAZAH) && c.razah) || 0 : h.profession || 0);
   const razahPill = h => `<span class="ch-hero got ch-razah u-prof"><button type="button" class="ch-razah-prof" data-razah-open aria-haspopup="true" data-tip="Razah's profession on this character: ${c.razah ? PROFS[c.razah] : "not set"}. Click to set it"><img src="${profImg(c.razah || 0)}" alt="${c.razah ? PROFS[c.razah] : "No profession"}"></button><button type="button" class="ch-razah-name" data-hero="${h.id}" aria-pressed="true">${esc(h.name)}</button>
     <span class="u-prof-menu" hidden>${[...Array(11).keys()].slice(1).concat(0).map(x => `<button type="button" data-razah="${x}" title="${x ? PROFS[x] : "None"}"${(c.razah || 0) === x ? ' aria-current="true"' : ""}><img src="${profImg(x)}" alt="${x ? PROFS[x] : "None"}"></button>`).join("")}</span></span>`;
   const btn = h => (may.has(h.id) ? h.id === RAZAH && got.has(h.id) ? razahPill(h) : `<button type="button" class="ch-hero${got.has(h.id) ? " got" : ""}" data-hero="${h.id}" aria-pressed="${got.has(h.id)}">${esc(h.name)}</button>`
     : `<span class="ch-hero ch-hero-off" tabindex="0" data-tip="${heroNeedsEotn(h) && eotnLocked(c) ? EOTN_NEED : "Not for a pre-Searing character"}">${esc(h.name)}</span>`);
   const profs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0];
-  // (its account's mercenary heroes, after its profession's heroes: not for a pre-Searing character, nor one under Melandru's Accord)
+  // (its account's mercenary heroes, among its profession's heroes: not for a pre-Searing character, nor one under Melandru's Accord)
   const mercs = isPreSearing(c) || (c.modes || []).includes("melandru") ? [] : acctMercs(User.data().accounts.find(a => a.id === c.account));
   // (unlocked on this character or not, all of them at once: a click on any turns them on or off; off, they look
   // as heroes not recruited; where they are set, its account's Upgrades tab: the head's "edit")
@@ -389,13 +388,14 @@ function heroesHTML(c) {
   return `<div class="ch-tab-head"><span><b>${n}</b> <span class="dim">/ ${open.length} ${open.length === 1 ? "hero" : "heroes"} recruited${isPreSearing(c) ? " (pre-Searing)" : ""}${mercSaid}</span></span>
       <span><button type="button" class="u-btn" data-heroes="all"${n === open.length ? " disabled" : ""}>Tick all</button>
       <button type="button" class="u-btn" data-heroes="none"${n ? "" : " disabled"}>Untick all</button></span></div>
-    <div class="ch-hgrid"><div class="ch-hprofs">${profs.map(p => { const hs = all.filter(h => profOf(h) === p).sort((a, b) => (a.id === RAZAH) - (b.id === RAZAH) || pillRank(a) - pillRank(b) || cmpStr(a.name, b.name));
-      return hs.length ? `<div class="ch-hprof" style="--pc:${profVar(p)}"><img src="${profImg(p)}" alt="${p ? PROFS[p] : "Any profession"}" title="${p ? PROFS[p] : "Any profession"}"><div>${hs.map(btn).join("")}${mercs.filter(m => m.profession === p).map(merc).join("")}</div></div>` : ""; }).join("")}</div>${toRecruit(open, got)}</div>`;
+    <div class="ch-hgrid"><div class="ch-hprofs">${profs.map(p => { const hs = all.filter(h => profOf(h) === p);
+      const pills = [...hs.map(h => [h.id, btn(h)]), ...mercs.filter(m => m.profession === p).map(m => [MERC_ID + m.n, merc(m)])].sort((a, b) => a[0] - b[0]);
+      return hs.length ? `<div class="ch-hprof" style="--pc:${profVar(p)}"><img src="${profImg(p)}" alt="${p ? PROFS[p] : "Any profession"}" title="${p ? PROFS[p] : "Any profession"}"><div>${pills.map(x => x[1]).join("")}</div></div>` : ""; }).join("")}</div>${toRecruit(open, got)}</div>`;
 }
-// the heroes still to recruit, each linked to its page, in the pills' order: by profession (Razah last), then as
-// PILL_ORDER (in two columns when more than 8)
+// the heroes still to recruit, each linked to its page, in the pills' order: by profession (Razah last), then by
+// id (in two columns when more than 8)
 const PROF_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0], profRank = h => PROF_ORDER.indexOf(h.profession || 0);
-const toRecruit = (all, got) => { const left = all.filter(h => !got.has(h.id)).sort((a, b) => profRank(a) - profRank(b) || pillRank(a) - pillRank(b));
+const toRecruit = (all, got) => { const left = all.filter(h => !got.has(h.id)).sort((a, b) => profRank(a) - profRank(b) || a.id - b.id);
   return left.length ? `<aside class="ch-hleft"><h3 class="ch-tab-h">To recruit <span class="dim">${left.length}</span></h3><ol${left.length > 8 ? ' class="two"' : ""}>${left.map(h =>
     `<li><a href="${HREF.hero(h.id)}"><img src="${profImg(h.profession || 0)}" alt="">${esc(h.name)}</a></li>`).join("")}</ol></aside>` : ""; };
 // its saved skill templates, in its order: each one's bar (opening it in the builder), its code to copy, chevrons and
