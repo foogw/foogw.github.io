@@ -82,9 +82,10 @@ const GW_CALENDAR_NOTES = {
       ]
     }
   },
-  "events_": "blurb: what it's about, in short; miss: what not to miss ([text, true] when the event is the only chance in the year: not a thing to buy from players the rest of it); drops: what foes drop.",
+  "events_": "rank: how much the event matters when an account needs it, 1 the most (1: gives progress no other time does; 2: the hat festivals, while a hat is still to get; 3: the rest, and any event nobody needs); blurb: what it's about, in short; miss: what not to miss ([text, true] when the event is the only chance in the year: not a thing to buy from players the rest of it); drops: what foes drop.",
   "events": {
     "1": {
+      "rank": 2,
       "blurb": "A Lion Mask from the finale, a Celestial miniature from {quest:100696}, and Lunar Tokens from foes for Lunar Fortunes and Red Gift Bags.",
       "miss": [
         [
@@ -99,14 +100,16 @@ const GW_CALENDAR_NOTES = {
       ]
     },
     "2": {
+      "rank": 3,
       "blurb": "Four-Leaf Clovers <span class=what>(party loses 5–15% death penalty)</span> and Shamrock Ale drop from foes.",
       "drops": [
         "Four-Leaf Clover <span class=what>(removes 5–15% death penalty from the whole party)</span>",
         "Shamrock Ale"
       ]
     },
-    "3": {"blurb": "The {quest:100011} and {quest:100012} quests on Embark Beach."},
+    "3": {"rank": 3, "blurb": "The {quest:100011} and {quest:100012} quests on Embark Beach."},
     "4": {
+      "rank": 1,
       "blurb": "Golden Eggs <span class=what>(+1 all attributes)</span> and Chocolate Bunnies drop from foes. Each Golden Egg you pick up yourself also gives a Treasure Hunter point.",
       "miss": [
         [
@@ -117,6 +120,7 @@ const GW_CALENDAR_NOTES = {
       "drops": ["Golden Egg <span class=what>(+1 to all attributes)</span>", "Chocolate Bunny"]
     },
     "5": {
+      "rank": 1,
       "blurb": "Proofs of Legend from missions for Anniversary and Decade weapons, Birthday Cupcakes <span class=what>(+100 health, +10 energy, 25% faster movement)</span> and Honeycomb <span class=what>(5% party morale)</span> from foes, and the Hound of Balthazar pet. Plan the missions with the <a href=anniversary>Anniversary planner</a>.",
       "miss": [
         [
@@ -137,6 +141,7 @@ const GW_CALENDAR_NOTES = {
       ]
     },
     "6": {
+      "rank": 2,
       "blurb": "A Dragon Festival mask from {quest:100688}, and Victory Tokens from foes for XP scrolls.",
       "miss": [
         [
@@ -149,10 +154,12 @@ const GW_CALENDAR_NOTES = {
       ]
     },
     "7": {
+      "rank": 3,
       "blurb": "Snowman Summoners, Frosty and Mischievous Tonics, Eggnog and Fruitcake drop from foes for a week.",
       "drops": ["Snowman Summoner", "Frosty Tonic", "Mischievous Tonic", "Eggnog", "Fruitcake"]
     },
     "8": {
+      "rank": 1,
       "blurb": "A Legionnaire Summoning Crystal for the {page:guides?reverie|four Reverie quests}, every weekly PvE bonus at once, and Wayfarer's Marks from foes for drinks and fireworks.",
       "miss": [
         [
@@ -164,14 +171,17 @@ const GW_CALENDAR_NOTES = {
       "drops": ["Wayfarer's Mark <span class=what>— 1 for a drink or a firework</span>"]
     },
     "9": {
+      "rank": 3,
       "blurb": "Bottles of Grog drop from foes, and Lion's Arch and Kamadan talk like pirates.",
       "drops": ["Bottle of Grog"]
     },
     "10": {
+      "rank": 3,
       "blurb": "Pink dye from Sadie Salvitas in Lion's Arch, all month.",
       "miss": [["Pink dye from Sadie Salvitas in Lion's Arch"]]
     },
     "11": {
+      "rank": 2,
       "blurb": "Halloween hats from {quest:101121} and {quest:100868}, Captured Skeletons turned in for 10,000 XP per three, and Trick-or-Treat Bags from foes with Candy Corn <span class=what>(+1 all attributes)</span>, Candy Apples <span class=what>(+100 health, +10 energy)</span> and Pumpkin Cookies <span class=what>(10% morale)</span>.",
       "miss": [
         [
@@ -187,6 +197,7 @@ const GW_CALENDAR_NOTES = {
       ]
     },
     "12": {
+      "rank": 3,
       "blurb": "Slices of Pumpkin Pie <span class=what>(25% faster attacks, 15% faster skills)</span> and Hard Apple Cider drop from foes.",
       "drops": [
         "Slice of Pumpkin Pie <span class=what>(25% faster attacks, 15% faster skill activation)</span>",
@@ -194,6 +205,7 @@ const GW_CALENDAR_NOTES = {
       ]
     },
     "13": {
+      "rank": 2,
       "blurb": "Wintersday hats for Candy Cane Shards, a Wintergreen weapon from the first finale, the Jingle Bear and White Jingle Moa pets, and Candy Cane weapons.",
       "miss": [
         [

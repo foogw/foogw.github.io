@@ -12,6 +12,88 @@
   /* each experiment set apart: a firm rule and room above its heading (the first one too, under the page title) */
   .xp h2 { font-size: 18px; margin: 44px 0 6px; padding-top: 22px; border-top: 2px solid var(--muted); }
   .xp h2:first-child { margin-top: 16px; }
+  /* the calendars (xcal): rows of time, one under the other (a month each, its days across; or a year each, its
+     months across), the events and the characters laid over them */
+  .xcal-note { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+  .xcal-r1 { --rc: var(--accent); } .xcal-r2 { --rc: var(--gw3); } .xcal-r3 { --rc: var(--muted); }
+  .xcal-scroll { overflow-x: auto; }
+  .xcal-grid { overflow: hidden; }
+  .xcal-row { display: grid; grid-template-columns: var(--xcal-name, 92px) 1fr; border-top: 1px solid var(--line); }
+  .xcal-row.xcal-axis { border-top: 0; }
+  /* (Historic: the rows' lines stop at the year's end, not under the flags' room past it) */
+  .xcal-grid[style*="--xcal-end"] .xcal-row:not(.xcal-axis) { border-top-color: transparent; background: linear-gradient(var(--line), var(--line)) 0 0 / var(--xcal-end) 1px no-repeat border-box; }
+  .xcal-grid[style*="--xcal-end"] .xcal-row.xcal-lastrow { background: linear-gradient(var(--line), var(--line)) 0 0 / var(--xcal-end) 1px no-repeat border-box, linear-gradient(var(--line), var(--line)) 0 100% / var(--xcal-last, var(--xcal-end)) 1px no-repeat border-box; }
+  .xcal-row.xcal-cur { background: color-mix(in srgb, var(--text) 4%, transparent); }
+  .xcal-name { padding: 5px 8px 4px 4px; font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .xcal-name small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); } .xcal-name small.xcal-inline { display: inline; }
+  .xcal-name .xcal-bare { font-weight: 400; color: var(--muted); } .xcal-name:has(.xcal-bare) { padding: 2px 8px 2px 4px; }
+  .xcal-gap { padding: 16px 0 16px calc(var(--xcal-name, 92px) + 4px); font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
+  .xcal-track { position: relative; }
+  .xcal-track > i { position: absolute; top: 0; bottom: 0; border-left: 1px solid color-mix(in srgb, var(--line) 55%, transparent); pointer-events: none; }
+  .xcal-track > i.xcal-strong { border-left-color: var(--line); }
+  .xcal-track > i.xcal-void { border: 0; background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--line) 60%, transparent) 5px 6px); }
+  .xcal-track > i.xcal-gone { border: 0; background: color-mix(in srgb, var(--bg) 55%, transparent); z-index: 4; }
+  .xcal-track > i.xcal-now { border-left: 2px solid var(--sac); z-index: 5; }
+  .xcal-track > i.xcal-band { border: 0; background: var(--accent); opacity: 0.09; pointer-events: auto; } .xcal-track > i.xcal-band:hover { opacity: 0.3; } .xcal-track > i.xcal-band.xcal-band-minor { background: var(--gw3); opacity: 0.06; } .xcal-track > i.xcal-band.xcal-band-minor:hover { opacity: 0.25; }
+  .xcal-axis .xcal-track { height: 20px; }
+  .xcal-axis .xcal-track span { position: absolute; top: 2px; font-size: 11px; color: var(--muted); white-space: nowrap; transform: translateX(-50%); }
+  .xcal-axis.xcal-left .xcal-track span { transform: none; padding-left: 6px; font-size: 12px; }
+  .xcal-ev { position: absolute; height: 20px; box-sizing: border-box; padding: 0 7px; overflow: hidden; text-overflow: ellipsis; border-radius: 4px; background: color-mix(in srgb, var(--rc) 78%, transparent); color: #14161a; font-size: 13px; font-weight: 700; line-height: 20px; white-space: nowrap; }
+  .xcal-ev.xcal-r2 { font-weight: 600; }
+  .xcal-ev.xcal-r3 { height: 16px; line-height: 16px; font-size: 12px; font-weight: 400; background: color-mix(in srgb, var(--muted) 22%, transparent); color: var(--muted); }
+  .xcal-ev.xcal-from { border-top-left-radius: 0; border-bottom-left-radius: 0; } .xcal-ev.xcal-on { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .xcal-ev.xcal-out { background: none; color: var(--rc); padding-left: 0; overflow: visible; }
+  .xcal-ev.xcal-out::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); border-radius: 4px; background: color-mix(in srgb, var(--rc) 78%, transparent); }
+  .xcal-ev.xcal-out span { margin-left: calc(var(--w) + 6px); }
+  .xcal-ev.xcal-stay { background: color-mix(in srgb, var(--rc) 22%, transparent); border-radius: 0 4px 4px 0; padding: 0; }
+  .xcal-ev[data-ev] { cursor: pointer; } .xcal-ev[data-ev]:hover { filter: brightness(1.15); }
+  .xcal-ev.xcal-sel:not(.xcal-out), .xcal-ev.xcal-sel.xcal-out::before { box-shadow: 0 0 0 2px var(--text); }
+  /* (the event picked, under the rows: as the Yearly Events page says it) */
+  .xcal-detail { margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-left: 4px solid var(--rc); border-radius: 0 6px 6px 0; }
+  .xcal-steps { margin: 16px 0 8px; } .xcal-steps a { cursor: pointer; }
+  .xcal-detail h3 { margin: 0 0 2px; font-size: 18px; text-transform: none; letter-spacing: 0; color: var(--text); }
+  .xcal-detail .xcal-when { color: var(--muted); font-size: 13px; margin: 0 0 8px; } .xcal-detail .xcal-when b { font-weight: 600; }
+  .xcal-detail .xcal-on-now { color: #2e9e4f; font-weight: 600; } .xcal-detail .xcal-soon { font-weight: 600; }
+  .xcal-detail .xcal-ours { margin: 0 0 8px; }
+  .xcal-detail .xcal-drow { display: grid; grid-template-columns: 7.5em 1fr; gap: 0 8px; margin: 3px 0; font-size: 14px; line-height: 1.6; }
+  .xcal-detail .xcal-drow > b { color: var(--muted); font-weight: 600; }
+  .xcal-detail ul { margin: 0; padding-left: 1.1em; }
+  .xcal-detail .xcal-lock { font-size: 12px; color: #d9822b; font-weight: 600; white-space: nowrap; }
+  .xcal-detail .what { color: var(--muted); }
+  @media (max-width: 600px) { .xcal-detail .xcal-drow { grid-template-columns: 1fr; } }
+  .xcal-c { position: absolute; height: 24px; display: flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 13px; color: var(--text); text-decoration: none; z-index: 2; }
+  .xcal-c:hover { color: var(--accent); z-index: 6; }
+  .xcal-c img { width: 20px; height: 20px; flex: none; position: relative; }
+  .xcal-c small { color: var(--muted); font-size: 12px; }
+  .xcal-c.xcal-flip { flex-direction: row-reverse; }
+  .xcal-c::before { content: ""; position: absolute; left: 10px; width: var(--w, 0); bottom: 0; height: 2px; border-radius: 1px; background: var(--gw2); opacity: 0.75; }
+  .xcal-c.xcal-flip::before { left: auto; right: calc(10px - var(--w, 0px)); }
+  .xcal-c.xcal-wide::before { opacity: 0.3; }
+  .xcal-dot { position: absolute; width: 16px; height: 16px; margin-left: -8px; z-index: 3; border-radius: 50%; background: color-mix(in srgb, var(--bg) 80%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--bg) 80%, transparent); }
+  .xcal-dot img { width: 16px; height: 16px; display: block; }
+  /* (a character under the cursor and its account's others stand out as a boss does on a map: bigger, a yellow glow, the rest a little smaller) */
+  .xcal-dot { transition: transform .12s; }
+  .xcal-dot:hover, .xcal-dot:focus-visible, .xcal-dot.xcal-same { transform: scale(1.45); z-index: 6; outline: none; }
+  .xcal-dot:hover img, .xcal-dot:focus-visible img, .xcal-dot.xcal-same img { filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 5px #ffe066) drop-shadow(0 0 2px #ffe066); }
+  .xcal-lighting .xcal-dot:not(.xcal-same):not(:hover) { transform: scale(.8); } .xcal-dot.xcal-past { opacity: 0.35; }
+  .xcal-k-release { --xcal-fc: var(--accent); } .xcal-k-content { --xcal-fc: var(--gw1); }
+  /* (all plain labels with no pole; a campaign or new areas has a glow, as a boss picked on a map has) */
+  .xcal-track > i.xcal-rel { display: none; } .xcal-relname { border-radius: 3px; }
+  .xcal-relname.xcal-k-release { z-index: 3; box-shadow: 0 0 0 1px var(--bg), 0 0 7px 1px var(--accent); }
+  .xcal-track > i.xcal-rel { border-left: 2px solid var(--xcal-fc); opacity: 0.8; }
+  .xcal-relname { position: absolute; height: 18px; line-height: 18px; padding: 0 6px; font-size: 12px; font-weight: 700; white-space: nowrap; color: var(--bg); background: var(--xcal-fc); border-radius: 0 3px 3px 0; }
+  .xcal-card { display: grid; gap: 5px; margin: -4px -8px; padding: 10px 14px; min-width: 190px; width: max-content; max-width: min(440px, calc(100vw - 40px)); box-sizing: border-box; border: 2px solid var(--pc); border-radius: 6px; font-size: 12.5px; line-height: 1.3; white-space: normal; }
+  .xcal-card-name { display: flex; align-items: center; gap: 6px; font-size: 14.5px; color: var(--pc); } .xcal-card-name img { width: 18px; height: 18px; } .xcal-card-name img.xcal-card-mode { width: 16px; height: 16px; margin-left: -2px; }
+  .xcal-card-gwamm { color: var(--accent); font-weight: 700; } .xcal-card > span, .xcal-card-name { white-space: nowrap; } .xcal-card-note { color: var(--muted); padding-top: 5px; border-top: 1px solid var(--line); }
+  .xcal-relname { z-index: 2; }
+  .xcal-relname[data-pin], .xcal-dot[data-pin] { cursor: pointer; } .xcal-relname.xcal-pinned { outline: 2px solid var(--text); outline-offset: 1px; }
+  .tip.xcal-stuck { position: absolute; pointer-events: auto; }
+  .xcal-fcard { display: grid; gap: 2px; width: max-content; max-width: min(760px, calc(100vw - 40px)); padding: 5px 5px 3px; font-size: 12.5px; line-height: 1.35; white-space: normal; }
+  .xcal-fcard b { font-size: 14.5px; color: var(--accent); } .xcal-fcard span { color: var(--muted); font-size: 12px; }
+  .xcal-fcard .xcal-fcard-h { margin-top: 8px; color: var(--text); font-size: 12.5px; font-weight: 600; } .xcal-fcard .xcal-fcard-h + ul { margin-top: 2px; } .xcal-fcard li b { font-size: inherit; color: inherit; }
+  .xcal-fcard ul + span { margin-top: 8px; } .xcal-fcard-prof { width: 16px; height: 16px; margin-left: 2px; vertical-align: -3px; } .xcal-fcard li ul { margin-top: 3px; }
+  .xcal-fcard ul { margin: 3px 0 0; padding-left: 17px; display: grid; gap: 3px; }
+  .xcal-relname.xcal-flip { border-radius: 3px 0 0 3px; }
 </style>
 </head>
 <body>
@@ -20,7 +102,14 @@
   <header class="top"></header><script src="header.js"></script>
   <div class="page-title"><h1>Experiments</h1><p>Ideas tried out before they get a place on the site</p></div>
   <div class="xp">
-    <p class="dim">Nothing is being tried out right now.</p>
+    <h2>Events</h2>
+    <div class="ch-tabs gd-tabs" id="xcal-tabs" role="tablist"></div>
+    <div id="xcal-year">
+      <div id="xcal1"></div>
+    </div>
+    <div id="xcal-hist" hidden>
+      <div id="xcalm"></div>
+    </div>
   </div>
   <footer class="site-footer"><a href="about">About</a> · <a href="thanks">Thanks</a> · <a href="contact">Contact</a> · <a href="license">License &amp; credits</a> · Code MIT · Data CC BY-NC-SA 4.0 from GuildWiki.de · Not affiliated with ArenaNet or NCSOFT</footer>
 </div>
@@ -28,6 +117,8 @@
 <script src="game/titles.js"></script>
 <script src="game/skills.js"></script>
 <script src="game/calendar.js"></script>
+<script src="data/calendar.js"></script>
+<script src="data/hats.js"></script>
 <script src="game/ground.js"></script>
 <script src="game/missions.js"></script>
 <script src="game/creatures.js"></script>
@@ -36,6 +127,229 @@
 <script src="mytitles.js"></script>
 <script>
 "use strict";
+// the calendars: rows of time, one under the other. The year ahead: a row a month, this one first, the events over
+// their days and each character on its next birthday (every 365 days from the day it was made: the game's year, so its
+// range moves with it). Made on: a row a year, each character where it was made. Days are UTC's, as the events' are
+(() => {
+  const $ = id => document.getElementById(id), DAY = 864e5, NAME = 92;
+  let tab = new URLSearchParams(location.search).get("tab") === "historic" ? "historic" : "yearly", sel, pin = null, utc = false;  // (sel: the event picked; not yet set: the one on now or coming within a week, if any)
+  try { utc = localStorage.getItem("events-utc") === "1"; } catch (e) {}
+  for (const [id, e] of Object.entries(EVENTS)) e.id = +id;
+  const day = (t, year) => new Date(t).toLocaleDateString([], { month: "short", day: "numeric", ...(year ? { year: "numeric" } : {}), ...(utc ? { timeZone: "UTC" } : {}) });
+  const monthSaid = (t, o = { month: "short" }) => new Date(t).toLocaleDateString([], { ...o, timeZone: "UTC" });
+  const span = (a, b, year) => (b - a <= DAY ? day(a, year) : `${day(a, year)} – ${day(b, year)}`);
+  // an event's windows that touch [t0, t1]: [start, end, collectors leave]
+  const windows = (e, t0, t1) => { const at = (y, [m, d, t]) => Date.UTC(y, m - 1, d, ...t.split(":").map(Number)), later = (y, md) => at(md[0] < e.start[0] ? y + 1 : y, md), out = [];
+    for (let y = new Date(t0).getUTCFullYear() - 1; y <= new Date(t1).getUTCFullYear(); y++) { const w = [at(y, e.start), later(y, e.end), e.stay ? later(y, e.stay) : 0];
+      if ((w[2] || w[1]) > t0 && w[0] < t1) out.push(w); }
+    return out; };
+  // who needs an event, in a window of it: the accounts with a hat of it still to get (a hat festival), or Treasure
+  // Hunter still to max for a goal picked (the Golden Eggs' week); null: everyone, always (and with nothing saved)
+  // an event bar's hover card: its dates, and who needs it and why (a hat festival: the hats each account still lacks,
+  // or that it is done for the year; the Golden Eggs' week: Treasure Hunter's rank; the two that are always first)
+  function barCard(e, w, need, o) {
+    const hat = HATS.events.find(h => h.event === e.id), n = (v, u) => `${v} ${u}${v === 1 ? "" : "s"}`, li = (a, t) => `<li><b>${esc(accountName(a))}</b>: ${t}</li>`;
+    let why = "";
+    if (o && hat) { const lack = a => hat.rank.filter(id => !(a.hats || []).includes(id)).length, short = o.accounts.filter(a => lack(a));
+      why = short.length ? `<span class="xcal-fcard-h">${need.length ? `Needed: ${n(hat.tokens, "hat")} a year for each account` : "Nothing more to get this year"}</span><ul>${short.map(a => li(a, need.includes(a) ? `${n(lack(a), "hat")} still to get` : `done for this year, ${n(lack(a), "hat")} left`)).join("")}</ul>`
+        : `<span class="xcal-fcard-h">Not needed: every account has all its hats</span>`; }
+    else if (o && e.id === 4) { const t = TITLES[45];
+      why = need.length ? `<span class="xcal-fcard-h">Needed: the Golden Eggs, for ${esc(t.name)}</span><ul>${need.map(a => li(a, `rank ${a.titles?.[45] || 0} of ${titleMax(t)}`)).join("")}</ul>` : `<span class="xcal-fcard-h">Not needed: no account is after ${esc(t.name)}</span>`; }
+    else if ((e.rank || 3) === 1) { const once = (e.miss || []).filter(([t, lock]) => lock && !t.split(":")[0].includes("{")).map(([t]) => t.split(":")[0]);  // (its once-a-year chances, by their first words)
+      why = `<span class="xcal-fcard-h">Always worth it${once.length ? ": only now, once a year" : ""}</span>${once.length ? `<ul>${once.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}`; }
+    return `<div class="xcal-fcard"><b>${esc(e.name)}</b><span>${day(w[0])} – ${day(w[1])}</span>${w[2] ? `<span>Collectors stay until ${day(w[2])}</span>` : ""}${why}</div>`; }
+  function needs(e, w, o) {
+    if (!o) return null;
+    const hat = HATS.events.find(h => h.event === e.id);
+    if (hat) return o.accounts.filter(a => hatsDue(a, hat, [new Date(w[0])]));
+    if (e.id === 4) return o.accounts.filter(a => (a.goals || []).some(g => g === "salvage" || g === "lockpicks") && (a.titles?.[45] || 0) < titleMax(TITLES[45]));
+    return null;
+  }
+  // things on a track, each [x0, x1] wide, put in as few rows as keep them apart: the row of each, and how many
+  const pack = xs => { const ends = []; for (const x of [...xs].sort((a, b) => a.x0 - b.x0)) { let r = ends.findIndex(e => e <= x.x0); if (r < 0) r = ends.length; ends[r] = x.x1; x.row = r; } return ends.length; };
+  const px = v => `${v.toFixed(1)}px`;
+  function state() {
+    const now = Date.now(), o = User.stored() == null || User.broken() ? null : User.data();
+    const chars = o ? o.chars.filter(c => c.bornBetween).map(c => { const [lo, hi] = c.bornBetween.map(Date.parse), ai = o.accounts.findIndex(a => a.id === c.account); return { c, lo, hi, ai, who: `${c.name} (#${ai + 1} ${accountName(o.accounts[ai])})` }; }) : [];
+    const wide = chars.filter(v => v.hi - v.lo > AGE_YEAR);
+    return { now, o, chars, wide };
+  }
+
+  // a row's track: from t0 to t1, on a scale of `len` (the longest row's), W wide. Its events ({ w, rank, name, tip }:
+  // a bar over the days, the name in it, or after it where it doesn't fit) and its characters ({ c, a, b, said, tip,
+  // ai }: the icon on its day, its name by it, to the left near the right edge)
+  function track(t0, t1, len, W, lines, evs, items, now, named = true, gone = named, flags = [], dots = [], at = null) {
+    const x = at || (t => W * (Math.min(t1, Math.max(t0, t)) - t0) / len), end = x(t1);
+    const bars = evs.map(v => { const a = x(v.w[0]), b = x(v.w[1]), need = v.name.length * (v.rank === 3 ? 6.3 : 7.6) + 16, out = named && b - a < need && b + need <= W;
+      return { ...v, a, b, out, x0: a, x1: (out ? b + need : b) + 4 }; });
+    const evRows = named ? pack(bars) : 0, evH = evRows * 23;
+    const marks = items.map(it => { const a = x(it.a), b = x(it.b), w = 24 + it.said.length * 6.9 + 10, flip = a + w > W;
+      return { ...it, xa: a, bw: it.b - it.a > DAY ? b - a : 0, flip, x0: flip ? a + 12 - Math.max(w, 0) : a - 12, x1: Math.max(flip ? a + 14 : a - 12 + w, b + 14) }; });
+    // (what came out in the row's time: a line down it, its name a flag in a line of its own over the characters)
+    // (the flags, all on the one line above the icons: each at its date, or, when the one before it is in the way, right after it)
+    let relEnd = -99; const rel = [...flags].sort((p, q) => p.t - q.t).map(f => { const a = Math.max(x(f.t), relEnd + 6); relEnd = a + f.name.length * 7 + 14; return { ...f, a, row: 0 }; }), bare = !named && !flags.length && !items.length && !dots.length, relH = named || bare ? 0 : 21;
+    // (the icons in one line, under the flags: each where its time is, or just past the one before it)
+    let last = -99; const spots = [...dots].sort((p, q) => p.a - q.a).map(d => ({ ...d, at: last = Math.max(x(d.a), last + 15) })), dotH = 0;
+    const rows = pack(marks), top = evH + relH + dotH + (evRows ? 5 : 3);
+    return { height: Math.max(named ? 30 : bare ? 22 : relH + 26, top + rows * 26 + (rows ? 4 : 2), evH + dotH + 6), html: lines(x)
+      + (end < W - 1 ? `<i class="xcal-void" style="left: ${px(end)}; width: ${px(W - end)}"></i>` : "")
+      + (now > t0 && now < t1 ? `${gone ? `<i class="xcal-gone" style="left: 0; width: ${px(x(now))}"></i>` : ""}<i class="xcal-now" style="left: ${px(x(now))}"></i>` : "")
+      + (named ? "" : evs.map(v => `<i class="xcal-band${v.minor ? " xcal-band-minor" : ""}" tabindex="0" data-tip="${esc(`${v.name}: ${day(v.w[0], true)} – ${day(v.w[1], true)}`)}" style="left: ${px(x(v.w[0]))}; width: ${px(x(v.w[1]) - x(v.w[0]))}"></i>`).join(""))
+      + (named ? bars.map(v => `<span${v.id ? ` data-ev="${v.id}" role="button"` : ""} class="xcal-ev xcal-r${v.rank}${v.id && v.id === sel ? " xcal-sel" : ""}${v.w[0] < t0 ? " xcal-from" : ""}${v.w[1] > t1 ? " xcal-on" : ""}${v.out ? " xcal-out" : ""}" tabindex="0" data-tip-wide data-tip-html="${esc(v.tip)}" style="left: ${px(v.a)}; top: ${v.row * 23 + 3}px; ${v.out ? `--w: ${px(Math.max(4, v.b - v.a))}` : `width: ${px(v.b - v.a)}`}"><span>${esc(v.name)}</span></span>`
+        + (v.w[2] && x(v.w[2]) > v.b && !v.out ? `<span class="xcal-ev xcal-r${v.rank} xcal-stay" style="left: ${px(v.b)}; top: ${v.row * 23 + 3}px; width: ${px(x(v.w[2]) - v.b)}"></span>` : "")).join("") : "")
+      + rel.map(f => `<i class="xcal-rel xcal-k-${f.kind}" style="left: ${px(f.a)}"></i><span class="xcal-relname xcal-k-${f.kind}${f.row ? " xcal-low" : ""}${pin === `f:${f.t}` ? " xcal-pinned" : ""}" role="button" data-pin="f:${f.t}" tabindex="0" data-tip-wide data-${pin === `f:${f.t}` ? "kept" : "tip-html"}="${esc(flagCard(f))}" style="${f.flip ? `right: ${px(W - f.a)}` : `left: ${px(f.a)}`}; top: ${f.row * 21 + 4}px">${esc(f.name)}</span>`).join("")
+      + spots.map(d => `<a data-ai="${d.ai}"${named ? "" : ` data-pin="c:${esc(d.c.name)}"`} class="xcal-dot${named && d.b < now ? " xcal-past" : ""}" href="characters?char=${encodeURIComponent(d.c.name)}" data-tip-wide data-tip-html="${esc(d.tip)}" style="left: ${px(Math.min(d.at, W - 8))}; top: ${named ? 5 : relH + 4}px"><img src="${profImg(d.c.profession || 0)}" alt="${esc(d.c.name)}"></a>`).join("")
+      + marks.map(it => `<a class="xcal-c${it.flip ? " xcal-flip" : ""}${it.wide ? " xcal-wide" : ""}" href="characters?char=${encodeURIComponent(it.c.name)}" data-tip="${esc(it.tip)}" style="${it.flip ? `right: ${px(W - it.xa - 10)}` : `left: ${px(it.xa - 10)}`}; top: ${top + it.row * 26}px; --w: ${px(it.bw)}"><img src="${profImg(it.c.profession || 0)}" alt=""><span>${it.html}</span></a>`).join("") };
+  }
+  const grid = (W, axis, rows, left = false, name = NAME, end = 0) => `<div class="xcal-scroll"><div class="xcal-grid" style="width: ${name + W}px; --xcal-name: ${name}px${end ? `; --xcal-end: ${end}px` : ""}">
+    <div class="xcal-row xcal-axis${left ? " xcal-left" : ""}"><span></span><div class="xcal-track">${axis}</div></div>${rows.join("")}</div></div>`;
+  const row = (name, t, cur = false) => `<div class="xcal-row${cur ? " xcal-cur" : ""}"><span class="xcal-name">${name}</span><div class="xcal-track" style="min-height: ${t.height}px">${t.html}</div></div>`;
+
+  // the event picked, said as the Yearly Events page says it: when, what not to miss, what drops, its quests
+  function detailHTML(e, v, S, order) {
+    const now = new Date(S.now), [a, b, st] = eventWindow(e, now);
+    const fmt = d => d.toLocaleString([], { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", ...(utc ? { timeZone: "UTC", hourCycle: "h23" } : {}) }) + (utc ? " UTC" : "");
+    const drow = (t, html) => (html ? `<div class="xcal-drow"><b>${t}</b><div>${html}</div></div>` : ""), items = xs => (xs && xs.length ? `<ul>${xs.map(x => `<li>${x}</li>`).join("")}</ul>` : "");
+    const qs = Object.values(QUESTS).filter(q => q.event === e.id), quests = qs.length === 1 ? LINK.quest(qs[0].id) : qs.length ? `<a href="quests${query({ q: e.name })}">All ${qs.length} ${esc(e.name)} quests</a>` : "";
+    // (to the event before it or after it in the year, round the ends)
+    const at = order.indexOf(e.id), step = d => { const to = EVENTS[order[(at + d + order.length) % order.length]];
+      return `<small>${d < 0 ? "Before" : "After"}</small><span><a data-ev="${to.id}" role="button" tabindex="0">${d < 0 ? `← ${esc(to.name)}` : `${esc(to.name)} →`}</a></span>`; };
+    const state = a <= now ? `<span class="xcal-on-now">On now</span>, ends ${eventAway(b - now)}` : `<span class="xcal-soon">Starts ${eventAway(a - now)}</span>`;
+    return `${order.length > 1 ? `<nav class="stp xcal-steps" aria-label="The event before and after"><div class="stp-side">${step(-1)}</div><span></span><div class="stp-side stp-next">${step(1)}</div></nav>` : ""}<section class="xcal-detail xcal-r${v ? v.rank : e.rank || 3}"><h3><a href="events">${esc(e.name)}</a></h3>
+      <p class="xcal-when">${state} · <b>${fmt(a)} – ${fmt(b)}</b>${st ? ` · collectors stay until ${fmt(st)}` : ""}</p>${e.ours ? `<p class="xcal-ours">${text(e.ours)}</p>` : ""}
+      ${drow("Don't miss", items((e.miss || []).map(([t, lock]) => text(t, true) + (lock ? ` <span class="xcal-lock">once-a-year chance</span>` : ""))))}${drow("Drops", items((e.drops || []).map(t => text(t, true))))}${drow("Quests", quests)}
+      ${!e.miss && !e.drops && !quests && e.blurb ? `<p>${text(e.blurb, true)}</p>` : ""}</section>`;
+  }
+
+  // the year ahead: a row a month, this one first, 31 days wide
+  function drawYear(S) {
+    const el = $("xcal1"), W = Math.max(760, el.clientWidth - NAME), d = new Date(S.now), y = d.getUTCFullYear(), m = d.getUTCMonth(), len = 31 * DAY;
+    const months = Array.from({ length: 13 }, (_, i) => Date.UTC(y, m + i, 1)), t0 = months[0], t1 = months[12];
+    const evs = Object.values(EVENTS).flatMap(e => windows(e, t0, t1).map(w => { const need = needs(e, w, S.o);
+      return { w, id: e.id, name: e.name, rank: need && !need.length ? 3 : e.rank || 3, tip: barCard(e, w, need, S.o) }; }));
+    if (sel === undefined) sel = Object.values(EVENTS).map(e => ({ e, w: eventWindow(e, new Date(S.now)) })).filter(v => v.w[0] - S.now <= 7 * DAY).sort((p, q) => p.w[0] - q.w[0])[0]?.e.id ?? null;
+    const lines = x => Array.from({ length: 30 }, (_, i) => `<i${(i + 1) % 7 ? "" : ' class="xcal-strong"'} style="left: ${px(x(0) + W * (i + 1) / 31)}"></i>`).join("");
+    // (an event that runs over two months: named once, in the month most of it is in)
+    const share = (v, i) => Math.min(v.w[1], months[i + 1]) - Math.max(v.w[0], months[i]), home = v => months.slice(0, 12).map((_, i) => i).sort((p, q) => share(v, q) - share(v, p) || p - q)[0];
+    const rows = months.slice(0, 12).map((t, i) => row(`${monthSaid(t)} <small class="xcal-inline">${new Date(t).getUTCFullYear()}</small>`, track(t, months[i + 1], len, W, lines, evs.filter(v => (v.w[2] || v.w[1]) > t && v.w[0] < months[i + 1]).map(v => (home(v) === i ? v : { ...v, name: "" })), [], S.now), i === 0));
+    const axis = Array.from({ length: 31 }, (_, i) => `<span style="left: ${px(W * (i + 0.5) / 31)}">${i + 1}</span>`).join("");
+    el.innerHTML = `${grid(W, axis, rows)}${sel ? detailHTML(EVENTS[sel], evs.find(v => v.id === sel), S, [...new Set([...evs].sort((p, q) => p.w[0] - q.w[0]).map(v => v.id))]) : ""}${S.o ? "" : `<p class="xcal-note">No characters are saved here yet: the events show as if every one were needed.</p>`}`;
+  }
+
+  // made on: a row a year (the years with a character or a release in them; the others said between), its months
+  // across. The releases: the campaigns and the big updates, by the Guild Wars Wiki (War in Kryta: the day war was declared)
+  // (a flag's line: its words, a profession's icon for each {p:its number})
+  const flagCard = f => `<div class="xcal-fcard"><b>${esc(f.name)}</b>${(/^\d{4}-/.test(f.what[0]?.[0]) ? f.what : [[f.t, f.what]]).map(([d, ws]) => `<span>${day(typeof d === "string" ? Date.parse(d) : d, true)}</span><ul>${ws.map(w => (Array.isArray(w) ? `<li>${flagLine(w[0])}<ul>${w[1].map(v => `<li>${flagLine(v)}</li>`).join("")}</ul></li>` : `<li>${flagLine(w)}</li>`)).join("")}</ul>`).join("")}</div>`;
+  const flagLine = w => esc(w).replace(/\{p:(\d+)\}/g, (_, n) => `<img class="xcal-fcard-prof" src="${profImg(+n)}" alt="${PROFS[n]}">`);
+  const RELEASES = [["2005-04-28", "release", "Prophecies", ["The first campaign: Tyria", "Six core professions {p:1}{p:2}{p:3}{p:4}{p:5}{p:6}"]],
+    ["2005-09-07", "release", "Sorrow's Furnace", ["Two new areas: Sorrow's Furnace and Grenth's Footprint", "The first green (unique) weapons"]],
+    ["2006-01-19", "release", "Tomb of the Primeval Kings", ["A new elite area, with green weapons as rewards"]],
+    ["2006-04-28", "release", "Factions", ["The second campaign: Cantha", "New professions: Assassin and Ritualist", "Titles"]],
+    ["2006-10-27", "release", "Nightfall", ["The third campaign: Elona", "New professions: Dervish and Paragon", "Heroes", "Insignias and inscriptions"]],
+    ["2006-12-01", "release", "Domain of Anguish", ["A new elite area: the Domain of Anguish"]],
+    ["2007-04-19", "content", "Hard mode", ["Hard mode", "Vanquishing", "Vanquisher and Guardian titles", "Skill tomes and elite skill tomes", "Lockpicks"]],
+    ["2007-06-15", "content", "PvE-only skills", ["The first PvE-only skills", "Sunspear and Kurzick/Luxon skills"]],
+    ["2007-08-31", "release", "Eye of the North", ["A new expansion", "Dungeons", "Ten new heroes", "PvE-only skills from the Asura, Norn, Dwarves and Ebon Vanguard", "The Hall of Monuments", "Hard mode from October 12, 2007"]],
+    ["2007-11-29", "content", "Bonus Mission Pack", ["Four solo missions, each played as a figure from history", "A week later, December 6: the Zaishen Chest and its keys"]],
+    ["2008-09-04", "content", "M.O.X.", ["M.O.X., a new Dervish hero {p:10}"]],
+    ["2009-04-23", "content", "4th anniversary", ["The Zaishen Menagerie", "Zaishen Challenge Quests", "Nicholas the Traveler", "Equipment Packs", "Xunlai storage panes", "The Hall of Monuments account-wide"]],
+    ["2009-10-22", "content", "Skeletons", ["A new foe in the Underworld: the Skeletons of Dhuum"]],
+    ["2009-11-19", "content", "Dhuum", ["Dhuum, the Underworld's end boss"]],
+    ["2010-04-22", "content", "War in Kryta", ["New story in Kryta: the Shining Blade against the White Mantle", "New quests, released in weekly parts until July", "Wanted by the Shining Blade bounties"]],
+    ["2010-11-18", "content", "Hearts of the North", ["New story, after War in Kryta: Keiran Thackeray and Gwen", "Missions played as Keiran, and new quests"]],
+    ["2011-03-03", "content", "Daily quests, Embark, 7 heroes, mercenaries", [["Daily quests", ["Zaishen Vanquish quests", "Lieutenant Langmar's Vanguard quests, in pre-Searing"]], "Embark Beach", "Hero limit in a party raised from three to seven", "Mercenary heroes"]],
+    ["2011-07-07", "content", "Winds of Change", ["New quest chain in Cantha, act 1", "Also in hard mode"]],
+    ["2011-09-29", "content", "Winds of Change, act 2", ["New quest chain in Cantha, act 2"]],
+    ["2012-02-09", "content", "Winds of Change, act 3", ["New quest chain in Cantha, act 3", "New heroes: Miku {p:7} (normal mode), Zei Ri {p:8} (hard mode)"]],
+    ["2012-08-18", "content", "Wayfarer's Reverie", ["The first Wayfarer's Reverie", "Four quests to landmarks around the world", "Reward: a Tormented weapon, once for each account", "The Legionnaire Summoning Crystal was added in the 2013 Reverie"]],
+    ["2015-04-22", "content", "10th anniversary", ["Proofs of Legend from missions", "Decade weapons", "The Anniversary storage pane", "The celebration is two weeks long from here on"]],
+    ["2020-04-22", "content", "15th anniversary", ["Ten PvE-only elite skills, one for each profession", "Anniversary weapons"]],
+    ["2025-04-15", "content", "20th anniversary", ["Once-limited weapons as rare drops", "'of the Profession' weapon mods", "Merrise's hard mode quests on Embark Beach, for miniatures", "New Decade weapons", "Combat consumables last 30 minutes"]],
+    ["2025-12-18", "content", "Reforged", ["Reforged Mode", "Dhuum's Covenant", "Piken Square in pre-Searing", "Parties of four in pre-Searing"]],
+    ["2026-01-28", "content", "Melandru", ["Melandru's Accord"]],
+    ["2026-02-25", "content", "Shrines", ["Shrines to Godly Accoutrements: change modes after creation", "Reforged Mode for Factions and Nightfall characters", "A new quest, A Bastion In the North: retake Piken Square"]],
+    ["2026-04-01", "release", "Forsaken dungeons", [["2026-04-01", ["Forsaken Tunnels: a new pre-Searing dungeon, for Reforged Mode", "New hero: Devona {p:1}"]], ["2026-04-22", ["Single-word character names"]], ["2026-04-28", ["Tunnels of the Forsaken: a new post-Searing dungeon, for Reforged Mode", "New hero: the Ghost of Althea {p:5}"]]]],
+    ["2026-06-24", "content", "Mobile", ["Guild Wars on iOS and Android"]],
+    ["2026-08-26", "content", "Soul Ignition", ["A new PvE-only Elementalist skill"]],
+    ["2027-01-13", "content", "Afterlife", ["A new expansion"]]].map(([d, kind, name, what]) => ({ t: Date.parse(d), kind, name, what }));  // (what: its lines, one with lines under it as [it, those]; or, of one that came in parts, [each part's day, its lines])
+  // (a flag's kind: "release", a campaign, an expansion or new areas to go to; "content", the rest)
+  // (the yearly events, a shadow down their days in every year since they began: [the event, its first year]; the
+  // Anniversary Celebration a week long until 2015 made it two; Wintersday's last days, in the next January, left out;
+  // the first Wayfarer's Reverie, in 2012, from August 18 to September 3)
+  const SHADOWS = [[2, 2010, 1], [3, 2007, 1], [7, 2008, 1], [9, 2010, 1], [10, 2010, 1], [12, 2010, 1],  // (the smaller ones: fainter, another colour, under the others)
+    [5, 2007], [8, 2012], [13, 2005], [1, 2007], [4, 2010], [6, 2006], [11, 2005]];
+  // a character's hover card: its name and modes, what it is, when it was made, its titles, its own line
+  // (a character's card: its name, its Kind of a Big Deal rank said of it as the character header says it, its profession and campaign, when it was made, its account)
+  const SAYS = ["", "Kind of a Big Deal", c => `People Know ${({ m: "Him", f: "Her" })[c.gender] || "Them"}`, "Very Important", "Has Many Leather-Bound Books", "Smells of Rich Mahogany", "A God Walking Amongst Mere Mortals"];
+  function card(v, o) { const c = v.c, p = profOfKept(c.profession), t = TITLES[10], r = titleRankOf(t, c, o), say = typeof SAYS[r] === "function" ? SAYS[r](c) : SAYS[r];
+    return `<div class="xcal-card" style="--pc: ${profVar(p)}"><b class="xcal-card-name"><img src="${profImg(p)}" alt="">${esc(c.name)}${nameModes(c).map(m => `<img class="xcal-card-mode" src="img/modes/${m}.png" alt="${esc(NAME_MODES[m])}">`).join("")}</b>`
+      + (say ? `<span${r >= titleMax(t) ? ' class="xcal-card-gwamm"' : ""}>${esc(say)}</span>` : "")
+      + `<span>${p ? PROFS[p] : ""}${c.campaign ? `${p ? " · " : ""}${campaignName(c.campaign)}` : ""}</span>`
+      + `<span>Made ${span(v.lo, v.hi, true)}</span><span>Account: #${v.ai + 1} ${esc(accountName(o.accounts[v.ai]))}</span>`
+      + (c.note ? `<i class="xcal-card-note">${esc(c.note)}</i>` : "") + "</div>"; }
+  function drawMade(S) {
+    const el0 = $("xcalm");
+    const yd = t => (t - Date.UTC(new Date(t).getUTCFullYear(), 0, 1)) / (365 * DAY), W0 = Math.max(760, el0.clientWidth - NAME);
+    // (a flag's name is always right of its line: room for the late ones past the year's end, inside the table)
+    const G = Math.ceil(Math.max(0, ...[...new Set(RELEASES.map(f => new Date(f.t).getUTCFullYear()))].map(y => { let end = -99; for (const f of RELEASES.filter(f => new Date(f.t).getUTCFullYear() === y)) end = Math.max(yd(f.t) * W0, end + 6) + f.name.length * 7.6 + 24; return end - W0; }))), el = el0, W = Math.max(760 - G, W0 - G), len = 366 * DAY, yr = t => new Date(t).getUTCFullYear();
+    const items = S.chars.filter(v => v.hi - v.lo <= AGE_YEAR).map(v => ({ ...v, y: yr((v.lo + v.hi) / 2), a: v.lo, b: v.hi, said: v.c.name, html: esc(v.c.name), wide: v.hi - v.lo > 31 * DAY, tip: card(v, S.o) }));
+    // (every year from the first there is anything in to this one: a row each, with a line for its flags and a line for its characters, whichever it has; one with neither is a thin row)
+    const y0 = Math.min(...items.map(it => it.y), ...RELEASES.map(f => yr(f.t))), endT = Math.max(S.now, ...RELEASES.map(f => f.t)), years = Array.from({ length: yr(endT) - y0 + 1 }, (_, i) => y0 + i);
+    // (a date at the same place in every row: each month as wide as in a year of 365 days, a leap year's February squeezed into it)
+    const MLEN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], MAT = MLEN.map((_, i) => MLEN.slice(0, i).reduce((a, b) => a + b, 0));
+    const at = y => t => { const c = Math.min(Date.UTC(y + 1, 0, 1), Math.max(Date.UTC(y, 0, 1), t)); if (c >= Date.UTC(y + 1, 0, 1)) return W;
+      const m = new Date(c).getUTCMonth(), m0 = Date.UTC(y, m, 1); return W * (MAT[m] + MLEN[m] * (c - m0) / (Date.UTC(y, m + 1, 1) - m0)) / 365; };
+    const nowM = new Date(endT).getUTCMonth(), lines = y => () => MAT.concat(365).filter((d, i) => (y < yr(endT) || i <= nowM + 1) && Date.UTC(y, 0, 1) + d * DAY >= Date.UTC(new Date(RELEASES[0].t).getUTCFullYear(), new Date(RELEASES[0].t).getUTCMonth(), 1)).map(d => `<i class="xcal-strong" style="left: ${px(W * d / 365)}"></i>`).join("");
+    const ref = yr(endT), rows = [], shadows = y => (y < 0 ? [] : SHADOWS).flatMap(([id, since, minor]) => windows(EVENTS[id], Date.UTC(y, 0, 1), Date.UTC(y + 1, 0, 1)).filter(w => yr(w[0]) === y && y >= since).map(w => ({ w: id === 5 && y < 2015 ? [w[0], Date.UTC(y, 3, 29, 19), 0] : id === 8 && y === 2012 ? [Date.UTC(2012, 7, 18, 19), Date.UTC(2012, 8, 3, 19), 0] : w, name: EVENTS[id].name, minor })));
+    const has = y => items.some(it => it.y === y) || RELEASES.some(f => yr(f.t) === y), runs = years.map(y => ({ from: y, to: y, has: has(y) }));
+    const cut = Date.UTC(ref, nowM + 1, 1);  // (the table ends with this month, or the month of the last flag when that is still to come)
+    for (const r of runs) { const y = r.to, mine = items.filter(it => it.y === y), said = r.from === r.to ? `${y}` : `${r.from} – ${r.to}`;
+      const t = track(Date.UTC(y, 0, 1), Date.UTC(y + 1, 0, 1), len, W, lines(y), shadows(y).filter(v => v.w[0] < cut).map(v => ({ ...v, w: [v.w[0], Math.min(v.w[1], cut), 0] })), [], 0, false, false, RELEASES.filter(f => yr(f.t) === y), mine, at(y));
+      rows.push(row(r.has ? said : `<span class="xcal-bare">${said}</span>`,t)); }
+    // (this year's row stops after this month: no lines for the months to come)
+    if (rows.length) rows[rows.length - 1] = rows[rows.length - 1].replace('<div class="xcal-row', `<div style="--xcal-last: ${px(NAME + W * (MAT[nowM + 1] ?? 365) / 365 + 1)}" class="xcal-row xcal-lastrow`);
+    const axis = MAT.map((d, i) => `<span style="left: ${px(W * d / 365)}">${monthSaid(Date.UTC(ref, i, 1))}</span>`).join("");
+    el.innerHTML = `${years.length ? grid(W + G, axis, rows, true, NAME, NAME + W + 1) : ""}
+      ${S.wide.length ? `<p class="xcal-note">Known to no better than a year: ${S.wide.map(v => `${esc(v.c.name)} (${yr(v.lo)}–${yr(v.hi)})`).join(", ")}</p>` : ""}`;
+  }
+
+  // (the two views, a tab each: only the one shown is drawn, since it is drawn to its width)
+  function draw() { const S = state(), hist = tab === "historic";
+    $("xcal-tabs").innerHTML = [["yearly", "Yearly Events"], ["historic", "Historic Events"]].map(([k, said]) => `<button type="button" role="tab" data-xtab="${k}" aria-selected="${k === tab}">${said}</button>`).join("");
+    $("xcal-year").hidden = hist; $("xcal-hist").hidden = !hist;
+    if (hist) drawMade(S); else drawYear(S);
+    light(null); stick(); }
+  // (a flag clicked: its hover box stays, where the hover puts it, until it is clicked again, or anything else is; a character clicked: its account's stay lit, the same way)
+  function stick() { document.querySelector(".xcal-stuck")?.remove();
+    const el = tab === "historic" && pin?.startsWith("f:") ? [...document.querySelectorAll("#xcalm [data-pin]")].find(x => x.dataset.pin === pin) : null; if (!el) return;
+    const box = Object.assign(document.createElement("div"), { className: "tip wide xcal-stuck", innerHTML: el.dataset.kept });
+    document.body.append(box);
+    const r = el.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+    box.style.left = `${Math.max(4, Math.min(document.documentElement.clientWidth - w - 4, r.left + r.width / 2 - w / 2)) + scrollX}px`;
+    box.style.top = `${(r.top - h - 6 < 4 ? r.bottom + 6 : r.top - h - 6) + scrollY}px`; }
+  // (let go, with no redrawing: what the pointer is on stays as it is)
+  function unpin() { const el = document.querySelector("#xcalm .xcal-pinned"); pin = null; document.querySelector(".xcal-stuck")?.remove(); light(null);
+    if (el) { el.classList.remove("xcal-pinned"); el.dataset.tipHtml = el.dataset.kept; delete el.dataset.kept; } }
+  addEventListener("click", e => { if (pin && !e.target.closest?.("[data-pin], .xcal-stuck")) unpin(); });
+  addEventListener("keydown", e => { if (pin && e.key === "Escape") unpin(); });
+  // (a kept box goes when anything else with a hover box is hovered)
+  addEventListener("mouseover", e => { if (pin?.startsWith("f:") && e.target.closest?.("[data-tip], [data-tip-html]")) unpin(); });
+  document.querySelector(".xp").addEventListener("click", e => { const t = e.target.closest("[data-ev], [data-xtab], [data-pin]"); if (!t) return;
+    if (t.dataset.xtab) { tab = t.dataset.xtab; history.replaceState(null, "", tab === "historic" ? "?tab=historic" : location.pathname); }
+    else if (t.dataset.pin) { e.preventDefault(); pin = pin === t.dataset.pin ? null : t.dataset.pin; }
+    else sel = sel === +t.dataset.ev ? null : +t.dataset.ev;
+    draw(); });
+  document.querySelector(".xp").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("[data-ev], span[data-pin]")) { e.preventDefault(); e.target.click(); } });
+  // (over a character's icon: every character of its account stands out as it does)
+  // (and those of the character clicked stay so, while its card is open)
+  function light(ai) { if (ai == null && pin?.startsWith("c:")) ai = [...document.querySelectorAll("#xcalm .xcal-dot")].find(x => x.dataset.pin === pin)?.dataset.ai;
+    for (const x of document.querySelectorAll("#xcalm .xcal-dot")) x.classList.toggle("xcal-same", ai != null && x.dataset.ai === ai);
+    $("xcalm").classList.toggle("xcal-lighting", ai != null); }
+  const same = on => e => { const d = e.target.closest?.(".xcal-dot"); if (d) light(on ? d.dataset.ai : null); };
+  for (const [ev, on] of [["mouseover", true], ["focusin", true], ["mouseout", false], ["focusout", false]]) $("xcalm").addEventListener(ev, same(on));
+  let wait; addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(draw, 150); });
+  draw();
+})();
 </script>
 </body>
 </html>
