@@ -131,10 +131,10 @@
     upMin = Math.floor(now / 6e4);
     if (!all.length && !kept.length) { el.innerHTML = `<p class="dim bdtl-none">Nothing coming up: no character has a window to wait for.</p>`; return; }
     const timed = all.filter(x => x.w && x.w.length), always = all.filter(x => !x.w);
-    // (the span picked: the shortest that reaches the halfway point, the best check, of three windows; a week-long
-    // window's end is far off, and needn't be in sight)
-    const mids = timed.map(x => (x.w[0][0] + x.w[0][1]) / 2).sort((a, b) => a - b).slice(0, 3);
-    if (upScale == null && mids.length) upScale = (UP_SCALES.find(([s]) => now + s >= mids.at(-1)) || UP_SCALES.at(-1))[0];
+    // (the span picked: the shortest that shows the soonest window whole, in a third of its width at most: a week-long
+    // one in 31 days, one of a few hours in 24)
+    const first = timed.map(x => x.w[0]).sort((a, b) => Math.max(now, a[0]) - Math.max(now, b[0]) || a[1] - b[1])[0];
+    if (upScale == null && first) upScale = (UP_SCALES.find(([s]) => s >= first[1] - now && s >= 3 * (first[1] - Math.max(now, first[0]))) || UP_SCALES.at(-1))[0];
     const span = upScale ?? UP_SCALES.at(-1)[0], t1 = now + span;
     const at = t => 100 * (Math.min(t1, Math.max(now, t)) - now) / span;
     // (the ones open now or about to open first, the soonest to close first; then the next to open (later): the same at every scale)
