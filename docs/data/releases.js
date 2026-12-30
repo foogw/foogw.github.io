@@ -6,14 +6,14 @@
 // {p:N} in a line is profession N's icon.
 const GW_RELEASES = [
  ["2005-04-28", "release", "Prophecies", ["The first campaign: Tyria", "Six core professions {p:1}{p:2}{p:3}{p:4}{p:5}{p:6}"]],
- ["2005-09-07", "release", "Sorrow's Furnace", ["Two new areas: Sorrow's Furnace and Grenth's Footprint", "The first green (unique) weapons"]],
+ ["2005-09-07", "release", "Sorrow's Furnace", ["A new elite area: Sorrow's Furnace", "A new area and outpost: Grenth's Footprint and Deldrimor War Camp", "The first green (unique) weapons"]],
  ["2006-01-19", "release", "Tomb of the Primeval Kings", ["A new elite area, with green weapons as rewards"]],
  ["2006-04-28", "release", "Factions", ["The second campaign: Cantha", "New professions: Assassin and Ritualist", "Titles"]],
  ["2006-10-27", "release", "Nightfall", ["The third campaign: Elona", "New professions: Dervish and Paragon", "Heroes", "Insignias and inscriptions"]],
  ["2006-12-01", "release", "Domain of Anguish", ["A new elite area: the Domain of Anguish"]],
  ["2007-04-19", "content", "Hard mode", ["Hard mode", "Vanquishing", "Vanquisher and Guardian titles", "Skill tomes and elite skill tomes", "Lockpicks"]],
- ["2007-06-15", "content", "PvE-only skills", ["The first PvE-only skills", "Sunspear and Kurzick/Luxon skills"]],
- ["2007-08-31", "release", "Eye of the North", ["A new expansion", "Dungeons", "Ten new heroes", "PvE-only skills from the Asura, Norn, Dwarves and Ebon Vanguard", "The Hall of Monuments", "Hard mode from October 12, 2007"]],
+ ["2007-06-15", "content", "PvE-only skills", [["New PvE-only skills", ["Ten Sunspear skills", "Ten Factions skills, each in a Kurzick and a Luxon version"]]]],
+ ["2007-08-31", "release", "Eye of the North", ["A new expansion", "Dungeons", "Ten new heroes", "New PvE-only skills, tied to the reputation titles", "The Hall of Monuments", "Hard mode from October 12, 2007"]],
  ["2007-11-29", "content", "Bonus Mission Pack", ["Four solo missions, each played as a figure from history", "A week later, December 6: the Zaishen Chest and its keys"]],
  ["2008-09-04", "content", "M.O.X.", ["M.O.X., a new Dervish hero {p:10}"]],
  ["2009-04-23", "content", "4th anniversary", ["The Zaishen Menagerie", "Zaishen Challenge Quests", "Nicholas the Traveler", "Equipment Packs", "Xunlai storage panes", "The Hall of Monuments account-wide"]],
