@@ -7,96 +7,29 @@
 <link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
 <title>Yearly Events</title>
 <link rel="stylesheet" href="style.css">
-<style>
-  .events { max-width: 900px; padding-top: 8px; }
-  .events .tz { color: var(--muted); font-size: 14px; }
-  .events .tz a { cursor: pointer; }
-  .events section { padding: 14px 0; border-bottom: 1px solid var(--line); }
-  .events h2 { font-size: 18px; margin: 0 0 2px; }
-  .events .when { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
-  .events .when b { font-weight: 600; }
-  .events .ours { margin: 0 0 8px; }
-  .events .blurb { margin: 0; font-size: 14px; }
-  .events .soon { font-weight: 600; }
-  .events .now { color: #2e9e4f; font-weight: 600; }
-  .events .ev-row { display: grid; grid-template-columns: 7.5em 1fr; gap: 0 8px; margin: 3px 0; font-size: 14px; line-height: 1.6; }
-  .events .ev-row > b { color: var(--muted); font-weight: 600; }
-  .events ul { margin: 0; padding-left: 1.1em; }
-  .events .lock { font-size: 12px; color: #d9822b; font-weight: 600; white-space: nowrap; }
-  .events .what { color: var(--muted); }
-  @media (max-width: 600px) { .events .ev-row { grid-template-columns: 1fr; } }
-</style>
 </head>
 <body>
-<div class="wrap topbar">
+<div class="wrap">
   <header class="top"></header><script src="header.js"></script>
-</div>
-<div class="wrap events">
-  <div class="page-title"><h1>Yearly Events</h1><p>Every festival that comes back each year, the running or next one first. <span class="tz" id="tz"></span></p></div>
-  <div id="list"></div>
+  <div class="page-title"><h1>Yearly Events</h1><p>Every festival that comes back each year, on a calendar of the year ahead. <span class="xcal-tz" id="tz"></span> <a class="xcal-other" href="history">Historic events →</a></p></div>
+  <div class="xcal-page">
+    <div id="xcal1"></div>
+  </div>
   <footer class="site-footer"><a href="about">About</a> · <a href="thanks">Thanks</a> · <a href="contact">Contact</a> · <a href="license">License &amp; credits</a> · Code MIT · Data CC BY-NC-SA 4.0 from GuildWiki.de · Not affiliated with ArenaNet or NCSOFT</footer>
 </div>
+
+<script src="game/titles.js"></script>
+<script src="game/skills.js"></script>
 <script src="game/calendar.js"></script>
 <script src="data/calendar.js"></script>
+<script src="data/hats.js"></script>
 <script src="data/nicholas.js"></script>
-<script src="game/quests.js"></script>
 <script src="game/ground.js"></script>
+<script src="game/missions.js"></script>
+<script src="game/creatures.js"></script>
+<script src="game/quests.js"></script>
 <script src="common.js"></script>
-<script>
-let utc = false;
-// ?short: each event's blurb only, as the front page shows it, in place of the rows
-const short = new URLSearchParams(location.search).has("short");
-try { utc = localStorage.getItem("events-utc") === "1"; } catch (e) {}
-
-const fmt = d => d.toLocaleString([], { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", ...(utc ? { timeZone: "UTC", hourCycle: "h23" } : {}) }) + (utc ? " UTC" : "");
-const row = (t, html) => html ? `<div class="ev-row"><b>${t}</b><div>${html}</div></div>` : "";
-const items = xs => xs && xs.length ? `<ul>${xs.map(x => `<li>${x}</li>`).join("")}</ul>` : "";
-// the event's quests: one by name, or all of them on the All Quests page
-function questsLink(e) {
-  const qs = Object.values(QUESTS).filter(q => q.event === e.id);
-  if (qs.length === 1) return LINK.quest(qs[0].id);
-  return qs.length ? `<a href="quests${query({ q: e.name })}">All ${qs.length} ${esc(e.name)} quests</a>` : "";
-}
-
-function render() {
-  const now = new Date();
-  document.getElementById("tz").innerHTML = utc
-    ? `Times are in UTC (<a id="tzflip">change to your time</a>).`
-    : `Times are in your time (<a id="tzflip">change to UTC</a>).`;
-  document.getElementById("tzflip").onclick = () => {
-    utc = !utc;
-    try { localStorage.setItem("events-utc", utc ? "1" : "0"); } catch (e) {}
-    render();
-  };
-  document.getElementById("list").innerHTML = Object.entries(EVENTS).map(([id, e]) => ({ e: Object.assign(e, { id: +id }), w: eventWindow(e, now) }))
-    .sort((p, q) => p.w[0] - q.w[0])
-    .map(({ e, w: [a, b, s] }) => {
-      const state = a <= now ? `<span class="now">On now</span>, ends ${eventAwayHTML(b, now)}` : `<span class="soon">Starts ${eventAwayHTML(a, now)}</span>`;
-      const miss = (e.miss || []).map(([t, lock]) => text(t, true) + (lock ? ` <span class="lock">once-a-year chance</span>` : ""));
-      return `<section><h2>${esc(e.name)} ${calIcon(`data-cal-ev="${e.id}"`)}</h2>`
-        + `<p class="when">${state} · <b>${fmt(a)} – ${fmt(b)}</b>${s ? ` · collectors stay until ${fmt(s)}` : ""}</p>`
-        + (short ? `<p class="blurb">${text(e.blurb, true)}</p>`
-          : (e.ours ? `<p class="ours">${text(e.ours)}</p>` : "")
-          + row("Don't miss", items(miss)) + row("Drops", items((e.drops || []).map(t => text(t, true)))) + row("Quests", questsLink(e)))
-        + `</section>`;
-    }).join("");
-}
-// the calendar icon by an event's name: every year (its dates are the same each year; picked
-// first) or the next one; the event's own length, with what not to miss in its details
-document.getElementById("list").addEventListener("click", ev => {
-  const ic = ev.target.closest("[data-cal-ev]"); if (!ic) return;
-  const e = EVENTS[ic.dataset.calEv], now = new Date(), cur = eventWindow(e, now), on = cur[0] <= now, next = on ? eventWindow(e, new Date(+cur[1] + 1000)) : cur;
-  const plain = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent; };
-  const of = ([a, b, s], recur) => ({ title: `Guild Wars: ${e.name}`, start: +a, end: +b, page: "events", recur,
-    details: [...(e.miss || []).map(([t]) => `- ${plain(text(t, true))}`), s ? `Collectors stay until ${fmt(s)}.` : ""].filter(Boolean).join("\n") });
-  const day = d => d.toLocaleString([], { year: "numeric", month: "short", day: "numeric", ...(utc ? { timeZone: "UTC" } : {}) });
-  const span = ([a, b]) => `<span class="dim">· ${day(a)} – ${day(b)}</span>`;
-  calDialog(e.name, [{ said: `Every year${on ? ", from this one" : ""}`, event: of(cur, "FREQ=YEARLY") },
-    { said: `The next one ${span(next)}`, event: of(next) }]);
-});
-render();
-setInterval(render, 60000);
-addEventListener("eventreached", render);
-</script>
+<script src="mytitles.js"></script>
+<script src="events.js"></script>
 </body>
 </html>

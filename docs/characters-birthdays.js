@@ -383,7 +383,8 @@
     if (!rows.length) { shown = []; drawUp(); $("bd").innerHTML = `<p class="dim pg-empty">${all ? "No characters yet" : "No characters on it yet"}.</p>`; return; }
     shown = rows;
     const head = COLS.map(([k, t, tip, cls]) => k === "name" ? charHeadHTML(t, sortBy, sortDir) : `<th class="sort${k === "acct" ? " tb-acct" : cls ? ` ${cls}` : ""}"${tip ? ` title="${tip}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
-    $("bd").innerHTML = `<table class="xp-bd"><thead><tr>${head}<th class="bd-says"><span tabindex="0" data-tip="${esc(SAYS_TIP)}">What /age says</span></th></tr></thead><tbody>${rows.map(x => x.html).join("")}</tbody></table>`;
+    $("bd").innerHTML = `<table class="xp-bd"><thead><tr>${head}<th class="bd-says"><span tabindex="0" data-tip="${esc(SAYS_TIP)}">What /age says</span></th></tr></thead><tbody>${rows.map(x => x.html).join("")}</tbody></table>
+      <p class="bd-hist"><a href="history${all ? "" : `?acct=${o.accounts.findIndex(a => a.id === only) + 1}`}">See ${all ? "them all" : "this account's characters"} on Historic Events →</a></p>`;  // (where each was made, among what came out when: an account's lit there)
     for (const r of rows) r.el = $("bd").querySelector(`tr[data-id="${r.id}"]`);
     drawUp();  // (before the rows' order: the list may be sorted like it)
     reorder();

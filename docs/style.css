@@ -2235,6 +2235,7 @@ a.rep.now::after { content: "⚡"; }
 .xp-bd td[data-f="created"] { min-width: 130px; font-variant-numeric: tabular-nums; }
 /* (the text of the other zone, unseen, in the same place: the cell is as wide as the wider of the two) */
 .bd-both { display: inline-grid; } .bd-both > * { grid-area: 1 / 1; } .bd-ghost { visibility: hidden; }
+.bd-hist { margin: 12px 0 0; font-size: 14px; }  /* (under the list: the same characters on Historic Events) */
 .bd-tz { font-size: 14px; } .bd-tz a { cursor: pointer; }  /* (which time the page is in, and the link to flip it: as on Yearly Events) */
 /* Birthdays' Coming up: a lane a character, its windows from now on (characters-birthdays.js) */
 .bd-tz #bdtl-flip, .bd-tz #bdtl-note { margin-left: 14px; white-space: nowrap; }
@@ -2305,3 +2306,91 @@ a.rep.now::after { content: "⚡"; }
 /* out of a character's reach, its account without Eye of the North: a goal, a title's row */
 .ck-list li.gl-off { opacity: .5; } .gl-off .utick, .gl-off .utick:hover { color: transparent; border-color: var(--line); cursor: default; }
 .my-off .my-name, .my-off .my-how { opacity: .5; }
+
+/* Yearly Events and Historic Events (events.js) */
+.xcal-page { max-width: 1240px; padding-top: 8px; }
+.xcal-tz { color: var(--muted); font-size: 14px; } .xcal-tz a { cursor: pointer; }
+.xcal-other { margin-left: 8px; font-size: 14px; white-space: nowrap; }
+.xcal-lit { margin-left: 14px; font-size: 14px; white-space: nowrap; color: var(--text); } .xcal-lit a { cursor: pointer; }
+/* the calendars (xcal): rows of time, one under the other (a month each, its days across; or a year each, its
+   months across), the events and the characters laid over them */
+.xcal-note { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+.xcal-r1 { --rc: var(--accent); } .xcal-r2 { --rc: var(--gw3); } .xcal-r3 { --rc: var(--muted); }
+.xcal-scroll { overflow-x: auto; }
+.xcal-grid { overflow: hidden; }
+.xcal-row { display: grid; grid-template-columns: var(--xcal-name, 92px) 1fr; border-top: 1px solid var(--line); }
+.xcal-row.xcal-axis { border-top: 0; }
+/* (Historic: the rows' lines stop at the year's end, not under the flags' room past it) */
+.xcal-grid[style*="--xcal-end"] .xcal-row:not(.xcal-axis) { border-top-color: transparent; background: linear-gradient(var(--line), var(--line)) 0 0 / var(--xcal-end) 1px no-repeat border-box; }
+.xcal-grid[style*="--xcal-end"] .xcal-row.xcal-lastrow { background: linear-gradient(var(--line), var(--line)) 0 0 / var(--xcal-end) 1px no-repeat border-box, linear-gradient(var(--line), var(--line)) 0 100% / var(--xcal-last, var(--xcal-end)) 1px no-repeat border-box; }
+.xcal-row.xcal-cur { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.xcal-name { padding: 5px 8px 4px 4px; font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.xcal-name small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); } .xcal-name small.xcal-inline { display: inline; }
+.xcal-name .xcal-bare { font-weight: 400; color: var(--muted); } .xcal-name:has(.xcal-bare) { padding: 2px 8px 2px 4px; }
+.xcal-gap { padding: 16px 0 16px calc(var(--xcal-name, 92px) + 4px); font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
+.xcal-track { position: relative; }
+.xcal-track > i { position: absolute; top: 0; bottom: 0; border-left: 1px solid color-mix(in srgb, var(--line) 55%, transparent); pointer-events: none; }
+.xcal-track > i.xcal-strong { border-left-color: var(--line); }
+.xcal-track > i.xcal-void { border: 0; background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--line) 60%, transparent) 5px 6px); }
+.xcal-track > i.xcal-gone { border: 0; background: color-mix(in srgb, var(--bg) 55%, transparent); z-index: 4; }
+.xcal-track > i.xcal-now { border-left: 2px solid var(--sac); z-index: 5; }
+.xcal-track > i.xcal-band { border: 0; background: var(--accent); opacity: 0.09; pointer-events: auto; } .xcal-track > i.xcal-band:hover { opacity: 0.3; } .xcal-track > i.xcal-band.xcal-band-minor { background: var(--gw3); opacity: 0.06; } .xcal-track > i.xcal-band.xcal-band-minor:hover { opacity: 0.25; }
+.xcal-axis .xcal-track { height: 20px; }
+.xcal-axis .xcal-track span { position: absolute; top: 2px; font-size: 11px; color: var(--muted); white-space: nowrap; transform: translateX(-50%); }
+.xcal-axis.xcal-left .xcal-track span { transform: none; padding-left: 6px; font-size: 12px; }
+.xcal-ev { position: absolute; height: 20px; box-sizing: border-box; padding: 0 7px; overflow: hidden; text-overflow: ellipsis; border-radius: 4px; background: color-mix(in srgb, var(--rc) 78%, transparent); color: #14161a; font-size: 13px; font-weight: 700; line-height: 20px; white-space: nowrap; }
+.xcal-ev.xcal-r2 { font-weight: 600; }
+.xcal-ev.xcal-r3 { height: 16px; line-height: 16px; font-size: 12px; font-weight: 400; background: color-mix(in srgb, var(--muted) 22%, transparent); color: var(--muted); }
+.xcal-ev.xcal-from { border-top-left-radius: 0; border-bottom-left-radius: 0; } .xcal-ev.xcal-on { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.xcal-ev.xcal-out { background: none; color: var(--rc); padding-left: 0; overflow: visible; }
+.xcal-ev.xcal-out::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); border-radius: 4px; background: color-mix(in srgb, var(--rc) 78%, transparent); }
+.xcal-ev.xcal-out span { margin-left: calc(var(--w) + 6px); }
+.xcal-ev.xcal-stay { background: color-mix(in srgb, var(--rc) 22%, transparent); border-radius: 0 4px 4px 0; padding: 0; }
+.xcal-ev[data-ev] { cursor: pointer; } .xcal-ev[data-ev]:hover { filter: brightness(1.15); }
+.xcal-ev.xcal-sel:not(.xcal-out), .xcal-ev.xcal-sel.xcal-out::before { box-shadow: 0 0 0 2px var(--text); }
+/* (the event picked, under the rows: as the Yearly Events page says it) */
+.xcal-detail { margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-left: 4px solid var(--rc); border-radius: 0 6px 6px 0; }
+.xcal-steps { margin: 16px 0 8px; } .xcal-steps a { cursor: pointer; }
+.xcal-detail h3 { margin: 0 0 2px; font-size: 18px; text-transform: none; letter-spacing: 0; color: var(--text); }
+.xcal-detail .xcal-when { color: var(--muted); font-size: 13px; margin: 0 0 8px; } .xcal-detail .xcal-when b { font-weight: 600; }
+.xcal-detail .xcal-on-now { color: #2e9e4f; font-weight: 600; } .xcal-detail .xcal-soon { font-weight: 600; }
+.xcal-detail .xcal-ours { margin: 0 0 8px; }
+.xcal-detail .xcal-drow { display: grid; grid-template-columns: 7.5em 1fr; gap: 0 8px; margin: 3px 0; font-size: 14px; line-height: 1.6; }
+.xcal-detail .xcal-drow > b { color: var(--muted); font-weight: 600; }
+.xcal-detail ul { margin: 0; padding-left: 1.1em; }
+.xcal-detail .xcal-lock { font-size: 12px; color: #d9822b; font-weight: 600; white-space: nowrap; }
+.xcal-detail .what { color: var(--muted); }
+@media (max-width: 600px) { .xcal-detail .xcal-drow { grid-template-columns: 1fr; } }
+.xcal-c { position: absolute; height: 24px; display: flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 13px; color: var(--text); text-decoration: none; z-index: 2; }
+.xcal-c:hover { color: var(--accent); z-index: 6; }
+.xcal-c img { width: 20px; height: 20px; flex: none; position: relative; }
+.xcal-c small { color: var(--muted); font-size: 12px; }
+.xcal-c.xcal-flip { flex-direction: row-reverse; }
+.xcal-c::before { content: ""; position: absolute; left: 10px; width: var(--w, 0); bottom: 0; height: 2px; border-radius: 1px; background: var(--gw2); opacity: 0.75; }
+.xcal-c.xcal-flip::before { left: auto; right: calc(10px - var(--w, 0px)); }
+.xcal-c.xcal-wide::before { opacity: 0.3; }
+.xcal-dot { position: absolute; width: 16px; height: 16px; margin-left: -8px; z-index: 3; border-radius: 50%; background: color-mix(in srgb, var(--bg) 80%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--bg) 80%, transparent); }
+.xcal-dot img { width: 16px; height: 16px; display: block; }
+/* (a character under the cursor and its account's others stand out as a boss does on a map: bigger, a yellow glow, the rest a little smaller) */
+.xcal-dot { transition: transform .12s; }
+.xcal-dot:hover, .xcal-dot:focus-visible, .xcal-dot.xcal-same { transform: scale(1.45); z-index: 6; outline: none; }
+.xcal-dot:hover img, .xcal-dot:focus-visible img, .xcal-dot.xcal-same img { filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 5px #ffe066) drop-shadow(0 0 2px #ffe066); }
+.xcal-lighting .xcal-dot:not(.xcal-same):not(:hover) { transform: scale(.8); } .xcal-dot.xcal-past { opacity: 0.35; }
+.xcal-k-release { --xcal-fc: var(--accent); } .xcal-k-content { --xcal-fc: var(--gw1); }
+/* (all plain labels with no pole; a campaign or new areas has a glow, as a boss picked on a map has) */
+.xcal-track > i.xcal-rel { display: none; } .xcal-relname { border-radius: 3px; }
+.xcal-relname.xcal-k-release { z-index: 3; box-shadow: 0 0 0 1px var(--bg), 0 0 7px 1px var(--accent); }
+.xcal-track > i.xcal-rel { border-left: 2px solid var(--xcal-fc); opacity: 0.8; }
+.xcal-relname { position: absolute; height: 18px; line-height: 18px; padding: 0 6px; font-size: 12px; font-weight: 700; white-space: nowrap; color: var(--bg); background: var(--xcal-fc); border-radius: 0 3px 3px 0; }
+.xcal-card { display: grid; gap: 5px; margin: -4px -8px; padding: 10px 14px; min-width: 190px; width: max-content; max-width: min(440px, calc(100vw - 40px)); box-sizing: border-box; border: 2px solid var(--pc); border-radius: 6px; font-size: 12.5px; line-height: 1.3; white-space: normal; }
+.xcal-card-name { display: flex; align-items: center; gap: 6px; font-size: 14.5px; color: var(--pc); } .xcal-card-name img { width: 18px; height: 18px; } .xcal-card-name img.xcal-card-mode { width: 16px; height: 16px; margin-left: -2px; }
+.xcal-card-gwamm { color: var(--accent); font-weight: 700; } .xcal-card > span, .xcal-card-name { white-space: nowrap; } .xcal-card-note { color: var(--muted); padding-top: 5px; border-top: 1px solid var(--line); }
+.xcal-relname { z-index: 2; }
+.xcal-relname[data-pin], .xcal-dot[data-pin] { cursor: pointer; } .xcal-relname.xcal-pinned { outline: 2px solid var(--text); outline-offset: 1px; }
+.tip.xcal-stuck { position: absolute; pointer-events: auto; }
+.xcal-fcard { display: grid; gap: 2px; width: max-content; max-width: min(760px, calc(100vw - 40px)); padding: 5px 5px 3px; font-size: 12.5px; line-height: 1.35; white-space: normal; }
+.xcal-fcard b { font-size: 14.5px; color: var(--accent); } .xcal-fcard span { color: var(--muted); font-size: 12px; }
+.xcal-fcard .xcal-fcard-h { margin-top: 8px; color: var(--text); font-size: 12.5px; font-weight: 600; } .xcal-fcard .xcal-fcard-h + ul { margin-top: 2px; } .xcal-fcard li b { font-size: inherit; color: inherit; }
+.xcal-fcard ul + span { margin-top: 8px; } .xcal-fcard-prof { width: 16px; height: 16px; margin-left: 2px; vertical-align: -3px; } .xcal-fcard li ul { margin-top: 3px; }
+.xcal-fcard ul { margin: 3px 0 0; padding-left: 17px; display: grid; gap: 3px; }
+.xcal-relname.xcal-flip { border-radius: 3px 0 0 3px; }

@@ -26,6 +26,8 @@
 <script src="game/titles.js"></script>
 <script src="data/depths.js"></script>
 <script src="data/bosses.js"></script>
+<script src="game/calendar.js"></script>
+<script src="data/releases.js"></script>
 <script>
 "use strict";
 /* The Game portal: one box per page of the group, saying what you do there, with a figure or two from the data. */
@@ -46,6 +48,8 @@
     ["heroes", "Heroes", "The heroes, how each is recruited, and a build for each.", `${n(Object.keys(GW_HEROES.heroes).length)} heroes`],
     ["armor", "Armor", "Armor sets by profession and campaign, what they cost to craft and where.", `${n(Object.keys(GW_ARMOR.armor).length)} sets · ${n(Object.keys(GW_ARMOR.materials).length)} materials`],
     ["titles", "Titles", "Every title and its ranks, what earns them, and how far each character is along them.", `${n(Object.keys(GW_TITLES.titles).length)} titles`],
+    ["events", "Yearly events", "The festivals that come back each year, on a calendar of the year ahead, with who still needs each one.", `${n(Object.keys(GW_CALENDAR.events).length)} festivals`],
+    ["history", "Historic events", "What came out when, year by year, from Prophecies on, with your characters where they were made.", `${n(GW_RELEASES.length)} releases and updates`],
     ["ranges", "Ranges", "How far everything reaches, from touch to the compass, drawn to scale: in game units, against the aggro bubble, and in seconds to walk; which spirits reach further.", "16 ranges"],
   ];
   const box = ([href, name, what, figure]) => `<a class="pbox" href="${href}"><h2>${name}</h2><p>${what}</p><small>${figure}</small></a>`;
