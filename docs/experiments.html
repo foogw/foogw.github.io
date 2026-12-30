@@ -155,7 +155,7 @@
         : `<span class="xcal-fcard-h">Not needed: every account has all its hats</span>`; }
     else if (o && e.id === 4) { const t = TITLES[45];
       why = need.length ? `<span class="xcal-fcard-h">Needed: the Golden Eggs, for ${esc(t.name)}</span><ul>${need.map(a => li(a, `rank ${a.titles?.[45] || 0} of ${titleMax(t)}`)).join("")}</ul>` : `<span class="xcal-fcard-h">Not needed: no account is after ${esc(t.name)}</span>`; }
-    else if ((e.rank || 3) === 1) { const once = (e.miss || []).filter(([t, lock]) => lock && !t.split(":")[0].includes("{")).map(([t]) => t.split(":")[0]);  // (its once-a-year chances, by their first words)
+    else if ((e.rank || 3) === 1) { const once = (e.miss || []).filter(([t, lock]) => lock && !t.split(":")[0].includes("{") && !/^Show /.test(t)).map(([t]) => t.split(":")[0]);  // (its once-a-year chances, by their first words)
       why = `<span class="xcal-fcard-h">Always worth it${once.length ? ": only now, once a year" : ""}</span>${once.length ? `<ul>${once.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}`; }
     return `<div class="xcal-fcard"><b>${esc(e.name)}</b><span>${day(w[0])} – ${day(w[1])}</span>${w[2] ? `<span>Collectors stay until ${day(w[2])}</span>` : ""}${why}</div>`; }
   function needs(e, w, o) {
