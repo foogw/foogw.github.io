@@ -35,6 +35,8 @@
   .ev-line { display: flex; align-items: baseline; gap: 0 6px; flex-wrap: wrap; }
   .ev-k { color: var(--muted); }  /* ("On now:", before the first event's name) */
   .ev + .ev { margin-top: 8px; }
+  .ev-card .ev-finale { margin: 2px 0; color: var(--accent); }  /* (a running event's next finale) */
+  #ev-now .xcal-fin { margin: 18px 0 0; } #ev-now .xcal-fin + .ev-card { margin-top: 8px; }
   /* (an account's coins all waiting: three coins by Today's heading, no room taken) */
   .cf-note { display: inline-flex; align-self: center; gap: 1px; margin-left: 4px; } .cf-note[hidden] { display: none; } .cf-note:not([hidden]) ~ .cf-note { margin-left: -8px; } .cf-note img { width: 16px; height: 16px; display: block; }
   .cf-ending img { animation: cf-fade 3s ease-in-out infinite; } @keyframes cf-fade { 50% { opacity: .25; } }
@@ -167,15 +169,17 @@ addEventListener("userchange", renderToday);
 function renderEvents() {
   const now = new Date(NOW());
   const evs = Object.values(EVENTS).map(e => ({ e, w: eventWindow(e, now) })).sort((a, b) => a.w[0] - b.w[0]);
-  // a box: each event's name, when and blurb; the first line starts with the box's label ("On now:") and ends with the
+  // a box: each event's name, when and blurb (one on with finales: a line on the next one, from a day before the first
+  // till the last has ended); the first line starts with the box's label ("On now:") and ends with the
   // All events link
   const one = ({ e, w: [a, b] }, state, label) => `<div class="ev"><div class="ev-line">${label ? `<span class="ev-k">${label}:</span> ` : ""}<b><a href="events">${esc(e.name)}</a></b> `
     + `<span class="ev-when">${state === "on" ? `ends ${eventAwayHTML(b, now)}` : `starts ${eventAwayHTML(a, now)}`}</span>`
-    + `${label ? `<a class="h-more" href="events">All events →</a>` : ""}</div><p>${text(e.blurb, true)}</p></div>`;
+    + `${label ? `<a class="h-more" href="events">All events →</a>` : ""}</div>${state === "on" && eventFinaleHTML(e, [a, b], +now) ? `<p class="ev-finale">${eventFinaleHTML(e, [a, b], +now)}</p>` : ""}<p>${text(e.blurb, true)}</p></div>`;
   const card = (title, xs, state) => `<div class="ev-card">${xs.map((x, i) => one(x, state, i ? "" : title)).join("")}</div>`;
   // one box: the events on now, above Today; with none on, the next event, below it
   const on = evs.filter(x => x.w[0] <= now), next = evs.find(x => x.w[0] > now);
-  $("ev-now").innerHTML = on.length ? card("On now", on, "on") : "";
+  // (above it: the band of an event's finales, from a day before the first till the last has ended)
+  $("ev-now").innerHTML = Object.values(EVENTS).map(e => eventFinaleBandHTML(e, +now)).join("") + (on.length ? card("On now", on, "on") : "");
   $("ev-next").innerHTML = !on.length && next ? card("Next event", [next], "next") : "";
 }
 renderEvents();

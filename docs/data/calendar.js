@@ -82,7 +82,7 @@ const GW_CALENDAR_NOTES = {
       ]
     }
   },
-  "events_": "rank: how much the event matters when an account needs it, 1 the most (1: gives progress no other time does; 2: the hat festivals, while a hat is still to get; 3: the rest, and any event nobody needs); blurb: what it's about, in short; miss: what not to miss ([text, true] when the event is the only chance in the year: not a thing to buy from players the rest of it); drops: what foes drop.",
+  "events_": "rank: how much the event matters when an account needs it, 1 the most (1: gives progress no other time does; 2: the hat festivals, while a hat is still to get; 3: the rest, and any event nobody needs); blurb: what it's about, in short; miss: what not to miss ([text, true] when the event is the only chance in the year: not a thing to buy from players the rest of it); drops: what foes drop; finale: its finales (the first, UTC, in the year the event ends; minutes between; how many; minutes one lasts; the towns, each with the minutes its own start after, and a short name where it has one).",
   "events": {
     "1": {
       "rank": 2,
@@ -207,6 +207,7 @@ const GW_CALENDAR_NOTES = {
     "13": {
       "rank": 2,
       "blurb": "Wintersday hats for Candy Cane Shards, a Wintergreen weapon from the first finale, the Jingle Bear and White Jingle Moa pets, and Candy Cane weapons.",
+      "finale": { "first": [1, 1, "08:01"], "every": 180, "count": 9, "lasts": 15, "towns": [["Lion's Arch", 0, "LA"], ["Kamadan", 15]] },
       "miss": [
         [
           "Wintersday hats: {quest:101087} (100 Candy Cane Shards, Krunch) and {quest:101289} (99 Candy Cane Shards, Brrrnadette) each give a Frozen Accessory Token, once per account. Trade each token for the hat of your choice at Brrrtie or Krisp (Lion's Arch, Kamadan)",

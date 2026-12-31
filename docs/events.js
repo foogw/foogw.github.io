@@ -83,7 +83,8 @@
     <div class="xcal-row xcal-axis${left ? " xcal-left" : ""}"><span></span><div class="xcal-track">${axis}</div></div>${rows.join("")}</div></div>`;
   const row = (name, t, cur = false) => `<div class="xcal-row${cur ? " xcal-cur" : ""}"><span class="xcal-name">${name}</span><div class="xcal-track" style="min-height: ${t.height}px">${t.html}</div></div>`;
 
-  // the event picked, said as the Yearly Events page says it: when, what not to miss, what drops, its quests
+  // the event picked, said as the Yearly Events page says it: when (and its next finale, from a day before the first
+  // till the last has ended), what not to miss, what drops, its quests
   function detailHTML(e, v, S, order) {
     const now = new Date(S.now), [a, b, st] = eventWindow(e, now);
     const fmt = d => d.toLocaleString([], { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", ...(utc ? { timeZone: "UTC", hourCycle: "h23" } : {}) }) + (utc ? " UTC" : "");
@@ -94,7 +95,7 @@
       return `<small>${d < 0 ? "Before" : "After"}</small><span><a data-ev="${to.id}" role="button" tabindex="0">${d < 0 ? `← ${esc(to.name)}` : `${esc(to.name)} →`}</a></span>`; };
     const state = a <= now ? `<span class="xcal-on-now">On now</span>, ends ${eventAway(b - now)}` : `<span class="xcal-soon">Starts ${eventAway(a - now)}</span>`;
     return `${order.length > 1 ? `<nav class="stp xcal-steps" aria-label="The event before and after"><div class="stp-side">${step(-1)}</div><span></span><div class="stp-side stp-next">${step(1)}</div></nav>` : ""}<section class="xcal-detail xcal-r${v ? v.rank : e.rank || 3}"><h3>${esc(e.name)} ${calIcon(`data-cal-ev="${e.id}"`)}</h3>
-      <p class="xcal-when">${state} · <b>${fmt(a)} – ${fmt(b)}</b>${st ? ` · collectors stay until ${fmt(st)}` : ""}</p>${e.ours ? `<p class="xcal-ours">${text(e.ours)}</p>` : ""}
+      <p class="xcal-when">${state} · <b>${fmt(a)} – ${fmt(b)}</b>${st ? ` · collectors stay until ${fmt(st)}` : ""}</p>${eventFinaleHTML(e, [a, b], +now) ? `<p class="xcal-when">${eventFinaleHTML(e, [a, b], +now, s => `<span class="xcal-on-now">${s}</span>`)}</p>` : ""}${e.ours ? `<p class="xcal-ours">${text(e.ours)}</p>` : ""}
       ${drow("Don't miss", items((e.miss || []).map(([t, lock]) => text(t, true) + (lock ? ` <span class="xcal-lock">once-a-year chance</span>` : ""))))}${drow("Drops", items((e.drops || []).map(t => text(t, true))))}${drow("Quests", quests)}
       ${!e.miss && !e.drops && !quests && e.blurb ? `<p>${text(e.blurb, true)}</p>` : ""}</section>`;
   }

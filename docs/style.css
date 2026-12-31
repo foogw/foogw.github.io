@@ -2367,6 +2367,20 @@ a.rep.now::after { content: "⚡"; }
 .xcal-detail .xcal-when { color: var(--muted); font-size: 13px; margin: 0 0 8px; } .xcal-detail .xcal-when b { font-weight: 600; }
 .xcal-detail .xcal-on-now { color: #2e9e4f; font-weight: 600; } .xcal-detail .xcal-soon { font-weight: 600; }
 .xcal-detail .xcal-ours { margin: 0 0 8px; }
+/* (an event's finales, while they are near or on: a band across the top of the page: the one on or next with its
+   countdown, then all of them in a row, a column each under its number, a line a town; those over faded, that one lit) */
+.xcal-fin { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; margin: 0 0 18px; padding: 14px 20px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; background: var(--panel); }
+.xcal-fin.xcal-fin-live { border-color: var(--accent); }
+.xcal-fin-box { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.xcal-fin-box > b { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.xcal-fin-count { font-size: 30px; line-height: 1.15; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); }
+.xcal-fin-all { display: flex; gap: 4px; margin-left: auto; font-size: 13px; font-variant-numeric: tabular-nums; }
+.xcal-fin-all ol { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.xcal-fin-all li, .xcal-fin-towns { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 9px; border-radius: 6px; }
+.xcal-fin-towns { align-items: flex-end; padding-left: 0; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; line-height: 19.5px; white-space: nowrap; } .xcal-fin-towns b { font-size: 13px; }
+.xcal-fin-all li b { color: var(--muted); font-weight: 600; }
+.xcal-fin-all li.xcal-fin-past { opacity: .4; }
+.xcal-fin-all li.xcal-fin-next, .xcal-fin-all li.xcal-fin-on { background: color-mix(in srgb, var(--accent) 16%, transparent); font-weight: 600; } .xcal-fin-all li.xcal-fin-next b, .xcal-fin-all li.xcal-fin-on b { color: var(--accent); }
 .xcal-detail .xcal-drow { display: grid; grid-template-columns: 7.5em 1fr; gap: 0 8px; margin: 3px 0; font-size: 14px; line-height: 1.6; }
 .xcal-detail .xcal-drow > b { color: var(--muted); font-weight: 600; }
 .xcal-detail ul { margin: 0; padding-left: 1.1em; }

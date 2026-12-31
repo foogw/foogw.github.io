@@ -989,6 +989,44 @@ const eventAwayHTML = (at, now) => (at - now < 2 * 864e5 ? `in <span class="ev-c
 setInterval(() => { for (const c of document.querySelectorAll("[data-ev-at]")) { const left = c.dataset.evAt - Date.now();
   if (left <= 0) return dispatchEvent(new Event("eventreached"));
   c.textContent = eventClock(left); } }, 1000);
+// an event's finales (data/calendar.js: finale), in its window w: the one on at "now" or the next one. A finale is
+// one round of its towns, each in its turn (Lion's Arch, then Kamadan): its number, its start and end, whether it is
+// on, and each town's part. Nothing until a day before the first one, and nothing once the last has ended
+function eventFinale(e, w, now) {
+  const all = eventFinaleRounds(e, w); if (!all || now < all[0].start - 864e5) return null;
+  const r = all.find(x => x.end > now);
+  return r ? { ...r, on: r.start <= now, all } : null;
+}
+// (all of them, in order)
+function eventFinaleRounds(e, w) {
+  const f = e.finale; if (!f) return null;
+  const [h, m] = f.first[2].split(":").map(Number), first = Date.UTC(w[1].getUTCFullYear(), f.first[0] - 1, f.first[1], h, m);
+  return Array.from({ length: f.count }, (_, i) => { const parts = f.towns.map(([name, late, short]) => ({ name, short: short || name, start: first + (i * f.every + late) * 6e4, end: first + (i * f.every + late + f.lasts) * 6e4 }));
+    return { n: i + 1, count: f.count, start: parts[0].start, end: parts[parts.length - 1].end, parts }; });
+}
+// an event's finales, from a day before the first till the last has ended: a band at the top of the front page: the one on
+// or next with its countdown, then all of them in a row, each with its towns' times; those over faded, that one lit
+function eventFinaleBandHTML(e, now) {
+  const fin = eventFinale(e, eventWindow(e, new Date(now)), now); if (!fin) return "";
+  const hm = ms => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const i = fin.parts.findIndex(p => p.end > now), part = fin.parts[i], next = fin.parts[i + 1];
+  const chips = fin.all.map(r => { const st = r.end <= now ? "past" : r.n === fin.n ? (fin.on ? "on" : "next") : "";
+    return `<li class="${st ? `xcal-fin-${st}` : ""}"><b>${r.n}</b>${r.parts.map(p => `<span>${hm(p.start)}</span>`).join("")}</li>`; }).join("");
+  return `<section class="xcal-fin${fin.on ? " xcal-fin-live" : ""}"><div class="xcal-fin-box"><b>${esc(e.name)} finale ${fin.n} of ${fin.count}</b>
+    <span class="xcal-fin-count">${fin.on ? `On now in ${esc(part.name)}` : eventAwayHTML(fin.start, now)}</span>
+    <span>${fin.on ? (next ? `then ${esc(next.name)} ${eventAwayHTML(next.start, now)}` : `ends ${eventAwayHTML(fin.end, now)}`) : fin.parts.map(p => `${esc(p.name)} ${hm(p.start)}`).join(", then ")}</span></div>
+    <div class="xcal-fin-all"><div class="xcal-fin-towns"><b>&nbsp;</b>${fin.parts.map(p => `<span>${esc(p.short)}</span>`).join("")}</div><ol>${chips}</ol></div></section>`;
+}
+// the same in a line: "Finale 4 of 9 in 02:01:00: Lion's Arch, then Kamadan"; one on: "Finale 4 of 9 on now in
+// Lion's Arch, then Kamadan in 00:11:00" (head: what goes round "Finale 4 of 9")
+function eventFinaleHTML(e, w, now, head = s => s) {
+  const r = eventFinale(e, w, now); if (!r) return "";
+  const said = head(`Finale ${r.n} of ${r.count}`), names = r.parts.map(p => esc(p.name));
+  if (!r.on) return `${said} ${eventAwayHTML(r.start, now)}: ${names.join(", then ")}`;
+  // (the town whose part is on, and the one to come; a countdown to the last part's end, so the line is drawn again then)
+  const i = Math.max(0, r.parts.findIndex(p => p.end > now)), next = r.parts[i + 1];
+  return `${said} on now in ${names[i]}${next ? `, then ${names[i + 1]} ${eventAwayHTML(next.start, now)}` : `<span data-ev-at="${Date.now() + (r.end - now)}" hidden></span>`}`;
+}
 // "in 20 days", "in 2 months"
 function eventAway(ms) {
   const h = ms / 3600000, d = h / 24, n = (v, u) => `${v} ${u}${v === 1 ? "" : "s"}`;
