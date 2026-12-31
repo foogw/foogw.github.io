@@ -603,14 +603,22 @@ function acctOverHTML(o) {
   const ts = Object.values(TITLES).filter(t => t.scope === "account" && !t.pvp);
   // the last row, all of them: what adds up (the accounts, their characters), the rest left blank
   const sum = () => `<tr class="ao-sum"><th>${o.accounts.length} account${o.accounts.length === 1 ? "" : "s"}</th>
-      <td class="num">${o.chars.length}</td><td colspan="${7 + ACCT_COLS.length}"></td></tr>`;
+      <td class="num">${o.chars.length}</td><td></td><td class="num">${hrs(allHours)}</td><td class="num">${allXp ? big(allXp) : ""}</td><td colspan="${7 + ACCT_COLS.length}"></td></tr>`;
   const yes = (has, name) => (has ? `<span class="hat-yes" title="${esc(name)}">✓</span>` : "");
+  // (its characters' hours played and experience, as last typed in, added up; its share of every account's hours; and
+  // its main character: the one with the highest score (charScores, mytitles.js), then the most hours outside)
+  const add = (cs, k) => cs.reduce((n, c) => n + (c[k]?.[0] || 0), 0), big = v => (v >= 1e9 ? `${+(v / 1e9).toFixed(2)}b` : v >= 1e6 ? `${+(v / 1e6).toFixed(1)}m` : v >= 1e3 ? `${Math.round(v / 1e3)}k` : `${v}`), hrs = v => (v >= 1000 ? `${+(v / 1000).toFixed(1)}k` : v ? v.toLocaleString("en-US") : "");
+  const allHours = add(o.chars, "played"), allXp = add(o.chars, "xp"), scores = charScores(o);
   const row = a => { const has = new Set(a.has || []), cs = o.chars.filter(c => c.account === a.id);
+    const hours = add(cs, "played"), xp = add(cs, "xp"), main = [...cs].sort((x, y) => scores.get(y.id).pts - scores.get(x.id).pts || (y.playedOutside?.[0] || 0) - (x.playedOutside?.[0] || 0))[0];
     const left = acctGoalsLeft(a, o);
     return `<tr data-ac-pick="${a.id}"><th><button type="button" class="link">${esc(accountName(a))}</button></th>
       <td class="num">${cs.length}</td>
       <td>${acctAge(cs)}</td>
-      <td class="num">${ts.filter(t => (a.titles?.[t.id] || 0) >= titleMax(t)).length} <span class="dim">/ ${ts.length}</span></td>
+      <td class="num">${hours ? `${hrs(hours)} <span class="dim">(${Math.round(100 * hours / allHours)}%)</span>` : '<span class="dim">–</span>'}</td>
+      <td class="num">${xp ? big(xp) : '<span class="dim">–</span>'}</td>
+      <td>${main ? `<span class="ao-main"><img src="${profImg(profOfKept(main.profession))}" alt="">${esc(main.name)}</span>` : ""}</td>
+      <td class="num">${ts.filter(t => (a.titles?.[t.id] || 0) >= titleMax(t)).length} <span class="dim ao-of">/ ${ts.length}</span></td>
       <td class="num" data-ao-tab="goals" title="${left.length ? esc(left.map(g => g.name).join("\n")) : (a.goals || []).length ? "Every goal reached" : "No goals picked"}">${left.length || '<span class="dim">–</span>'}</td>
       <td class="num" data-ao-tab="hats" title="Its Hats tab">${(a.hats || []).length} <span class="dim">/ ${HATS.hats.length}</span></td>
       <td class="num" data-ao-tab="pets" title="Its Pets tab">${(a.pets || []).length} <span class="dim">/ ${PETS.pets.length}</span></td>
@@ -618,7 +626,7 @@ function acctOverHTML(o) {
       ${ACCT_COLS.map(([k, , name]) => `<td class="ao-c">${yes(has.has(k), name)}</td>`).join("")}
       <td class="ao-inf">${ACCT_INF.map(([k, img, name]) => { const on = k === "bell" ? a.reforgedCoinClock !== undefined : has.has(k);
         return `<img src="img/items/${img}.png" alt="${esc(name)}${on ? "" : " (not had)"}" title="${esc(name)}${on ? "" : ": not had"}"${on ? "" : ' class="off"'}>`; }).join("")}</td></tr>`; };
-  return `<div class="ao-wrap"><table class="ao-table"><thead><tr><th>Account</th><th>Characters</th><th title="Its oldest character's">Age</th><th title="Account titles maxed, the PvP ones aside">Maxed titles</th><th title="The goals it is after and hasn't reached: picked on its Goals tab">Goals left</th><th title="Festival hats">Hats</th><th title="Pets unlocked in the Zaishen Menagerie">Pets</th><th>Reforged Coins</th>${ACCT_COLS.map(([, short, name]) => `<th title="${esc(name)}">${esc(short)}</th>`).join("")}<th title="The Purveyor's Bell, the infinite kits, the infinite Stalker's Ration and Bird's Eye Compass: in colour once the account has it">Infinites</th></tr></thead>
+  return `<div class="ao-wrap"><table class="ao-table"><thead><tr><th>Account</th><th>Characters</th><th title="Its oldest character's">Age</th><th title="Hours played by its characters, as last typed in, and its share of every account's">Hours</th><th title="Its characters' experience, as last typed in">Exp</th><th title="Its character that has done the most">Main</th><th title="Account titles maxed, the PvP ones aside">Maxed titles</th><th title="The goals it is after and hasn't reached: picked on its Goals tab">Goals left</th><th title="Festival hats">Hats</th><th title="Pets unlocked in the Zaishen Menagerie">Pets</th><th>Reforged Coins</th>${ACCT_COLS.map(([, short, name]) => `<th title="${esc(name)}">${esc(short)}</th>`).join("")}<th title="The Purveyor's Bell, the infinite kits, the infinite Stalker's Ration and Bird's Eye Compass: in colour once the account has it">Infinites</th></tr></thead>
     <tbody>${o.accounts.map(row).join("")}${sum()}</tbody></table></div>
     <p class="ao-add"><button type="button" class="u-btn" data-new-account>+ New account</button></p>`;
 }
