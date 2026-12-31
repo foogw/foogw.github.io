@@ -1634,6 +1634,7 @@ tr[data-id] .u-move { margin-right: 14px; }  /* (a character row: the arrows, th
 #my-side, .my-box { min-width: 0; }  /* (a long name: cut with an ellipsis, not widening the bar) */
 .my-subname { all: unset; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; } .my-subname:hover, .my-subname:focus-visible { color: var(--text); text-decoration: underline; }  /* (an account's name over its characters: picks it) */
 .my-box { padding: 10px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.my-box.my-keys { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }  /* (the box the arrow keys walk) */
 .my-list { list-style: none; margin: 0; padding: 0; }
 .my-item { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 7px; width: 100%; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 14px; }
 .my-item:hover, .my-item:focus-visible { background: var(--panel-2); }

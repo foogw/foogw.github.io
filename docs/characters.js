@@ -878,6 +878,8 @@ setInterval(() => { if ($("ac-hats").hidden) return;
 // character's two tables; the picked one marked), then the
 // characters of the picked account (every account's, under its name, with all picked; the one shown marked, a + for a
 // new one)
+// (the box the arrow keys walk, "acct" or "char": the one last clicked in, till a click anywhere else; see below)
+let sideKeys = null;
 function sideHTML(o, a, cur, charOn) {
   const over = acctId === OVER;
   const of = x => o.chars.filter(c => c.account === x.id);
@@ -893,9 +895,9 @@ function sideHTML(o, a, cur, charOn) {
   // (a new character: the list's last line; a phone: a + by the drop-down)
   const add = (attr, text) => `<li><button type="button" class="my-item my-add" ${attr}>+ ${text}</button></li>`;
   return `<button type="button" class="my-item my-all${over ? ` cur${charOn ? " my-back" : ""}` : ""}" data-side-acct="${OVER}"${over ? ' aria-current="true"' : ""}>Accounts</button>
-    <div class="my-box"><div class="my-selrow">${selA}</div>
+    <div class="my-box${sideKeys === "acct" ? " my-keys" : ""}"><div class="my-selrow">${selA}</div>
       <ul class="my-list">${acct(ALL, "All", !a && !over, "", `<button type="button" class="ch-plus" data-new-on="" title="New character" aria-label="New character">+</button>`)}${o.accounts.map((x, i) => acct(x.id, esc(accountName(x)), x === a, "", coinsPill(x), i + 1)).join("")}</ul></div>
-    <div class="my-box"><div class="my-selrow">${selC}${plus(a || o.accounts.find(x => x.id === cur.account) || o.accounts[0])}</div>
+    <div class="my-box${sideKeys === "char" ? " my-keys" : ""}"><div class="my-selrow">${selC}${plus(a || o.accounts.find(x => x.id === cur.account) || o.accounts[0])}</div>
       ${a ? `<ul class="my-list">${of(a).map(chr).join("")}${add(`data-new-on="${a.id}"`, "New character")}</ul>` : o.accounts.map(x => `<div class="my-sub"><button type="button" class="my-subname" data-side-acct="${x.id}" data-cut="${esc(accountName(x))}">${esc(accountName(x))}</button>${plus(x)}</div><ul class="my-list">${of(x).map(chr).join("")}</ul>`).join("")}</div>`;
 }
 /* What shows, settled from what was picked, before anything is drawn (the bar, the address and the top bar's menu all
@@ -961,9 +963,44 @@ $("pt-home").addEventListener("click", e => { if (e.metaKey || e.ctrlKey || e.sh
 // the bar: an account picked (or all of them): it shows; a character: it does (picked by the page's own click, below,
 // which draws again); a phone's drop-downs likewise
 $("my-side").addEventListener("click", e => {
+  sideKeys = e.target.closest(".my-box") === $("my-side").querySelector(".my-box:last-child") ? "char" : "acct";
   const ac = e.target.closest("[data-side-acct]");
   if (ac) { acctPick(+ac.dataset.sideAcct); setAcctMode("acct"); return render(); }
   if (e.target.closest("[data-side-char]")) setAcctMode("char");
+});
+// the arrow keys, once a box of the bar was clicked in (or a first Enter took the accounts' one): up and down walk its lines, the accounts (All first) or the
+// characters listed, the page showing each; left and right walk the tabs of what shows. Enter goes from the accounts
+// to the characters (the one open, or the first), Escape back to the account, and from the accounts out of the boxes. A click anywhere else gives the keys
+// back to the page; so do a field being typed in, a menu or a window open, and a phone, where the lists are drop-downs
+const sideKeysMark = () => $("my-side").querySelectorAll(".my-box").forEach((b, i) => b.classList.toggle("my-keys", sideKeys === (i ? "char" : "acct")));
+// (the click's own path: what was clicked may have been drawn again by now, and be off the page)
+// (nor does a tab the keys themselves pressed take them away)
+let sideKeysOwn = false;
+document.addEventListener("click", e => { if (!sideKeys) return; if (!sideKeysOwn && !e.composedPath().includes($("my-side"))) sideKeys = null; sideKeysMark(); });
+document.addEventListener("keydown", e => {
+  // (no box yet: a first Enter, on nothing in particular, takes the accounts' box)
+  if (!sideKeys && e.key === "Enter" && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.repeat && e.target.closest?.("body") && !e.target.closest("button, a, summary, input, textarea, select, [contenteditable]")
+    && !document.querySelector("dialog[open]") && $("my-side").querySelector(".my-list")?.offsetParent) { e.preventDefault(); sideKeys = "acct"; return sideKeysMark(); }
+  if (!sideKeys || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Escape"].includes(e.key) || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+  if (e.target.closest?.("input, textarea, select, [contenteditable]") || document.querySelector("dialog[open], .u-prof-menu:not([hidden])")) return;
+  const [accts, chars] = [...$("my-side").querySelectorAll(".my-box")].map((b, i) => [...b.querySelectorAll(i ? "[data-side-char]" : ".my-list [data-side-acct]")]);
+  if (!accts?.length || !accts[0].offsetParent) return;
+  const side = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+  if (side) { const tabs = [...([$("ac-tabs"), $("ch-tabs")].find(x => x.offsetParent)?.querySelectorAll('[role="tab"]') || [])], to = tabs[tabs.findIndex(b => b.getAttribute("aria-selected") === "true") + side];
+    e.preventDefault(); if (to && tabs.some(b => b.getAttribute("aria-selected") === "true")) { sideKeysOwn = true; try { to.click(); } finally { sideKeysOwn = false; } }
+    return; }
+  // (Enter on a button of the page that has the focus is the button's own, the bar's lines aside)
+  if (e.key === "Enter" && (sideKeys !== "acct" || (e.target.closest?.("button, a, summary") && !e.target.closest("#my-side")))) return;
+  // (Escape in the accounts' box: out of the boxes, the keys the page's again)
+  if (e.key === "Escape" && sideKeys !== "char") { e.preventDefault(); sideKeys = null; return sideKeysMark(); }
+  const list = sideKeys === "char" ? chars : accts, at = list.findIndex(b => b.classList.contains("cur")), step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+  const to = step ? list[at < 0 ? (step > 0 ? 0 : -1) : at + step]
+    : e.key === "Enter" ? chars.find(b => b.classList.contains("cur")) || chars.find(b => +b.dataset.pick === User.char()?.id) || chars[0]
+    : accts.find(b => b.classList.contains("cur")) || accts[0];
+  e.preventDefault();
+  if (!to) return;
+  to.click();
+  $("my-side").querySelector(".my-box.my-keys .my-item.cur")?.scrollIntoView({ block: "nearest" });
 });
 $("my-side").addEventListener("change", e => {
   if (e.target.id === "my-sel-acct") { acctPick(+e.target.value); setAcctMode("acct"); render(); }
