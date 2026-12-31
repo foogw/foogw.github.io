@@ -1597,7 +1597,11 @@ tr[data-id] .u-move { margin-right: 14px; }  /* (a character row: the arrows, th
 .u-btn.danger:hover:not(:disabled) { border-color: var(--sac); }
 /* a button held for a moment to act (holdToAct, common.js): a fill creeping across it while held, as far as it got */
 .u-hold { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.u-hold::before { content: ""; position: absolute; inset: 0; width: var(--hold, 0%); background: color-mix(in srgb, var(--accent) 35%, transparent); transition: width var(--t, 0s) linear; pointer-events: none; }
+/* (its mark, at rest: the bottom-right half, cut along the diagonal, faintly filled; held, that half grows up to the
+   top-left corner till the button is full, so the mark is where the filling starts) */
+.u-hold::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--accent) 35%, transparent); opacity: .5; pointer-events: none;
+  clip-path: polygon(100% calc(0% - var(--hold, 0%)), 100% 100%, calc(0% - var(--hold, 0%)) 100%); transition: clip-path var(--t, 0s) linear, opacity .15s; }
+.u-hold:active::before { opacity: 1; }
 .u-hold.danger::before { background: color-mix(in srgb, var(--sac) 40%, transparent); }
 /* a click on a hold button: it shakes, and a note under it says to hold (common.js holdToAct) */
 .u-shake { animation: u-shake .35s ease-in-out; }
@@ -1992,8 +1996,9 @@ a.rep.now::after { content: "⚡"; }
 .ask-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .ask .u-btn:focus { outline: 2px solid var(--accent); outline-offset: 2px; }  /* (shown after a click too: Enter does the one ringed) */
 .ask-danger { color: #fff; background: var(--sac); border-color: var(--sac); }
-/* (held, in a dialog: the button is red already, so the fill is dark, to show against it) */
-.ask-danger.u-hold::before { background: rgb(0 0 0 / .5); }
+/* (held, in a dialog: a regular hold button, not filled, its half and its fill the red of the other danger ones) */
+.ask-danger.u-hold { color: var(--text); background: var(--panel-2); border-color: var(--line); } .ask-danger.u-hold:hover { border-color: var(--sac); }
+.ask-danger.u-hold::before { background: color-mix(in srgb, var(--sac) 40%, transparent); }
 .ask-input { display: block; width: 100%; box-sizing: border-box; margin: 10px 0 2px; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
 /* (any character picked from the list of them all, common.js's pickChar: a search box over them, by account) */
 .ask.pc { max-width: calc(100vw - 32px); box-sizing: border-box; padding: 22px 24px; }
@@ -2201,6 +2206,12 @@ a.rep.now::after { content: "⚡"; }
 .ov-bags { display: inline-flex; gap: 3px; vertical-align: middle; padding: 2px 3px; margin: -3px 0; border: 1px solid transparent; border-radius: 7px; }  /* (the frame takes no height from the row) */
 /* (all it can have, the storage and the gear alike: a faint frame, no colour) */
 .ov-bags-max, .ov-gearset-max { border-color: color-mix(in srgb, var(--text) 30%, transparent); }
+/* (storage and gear, one column: close together; all seven there: one frame around both, not one each) */
+.ov-kit { display: inline-flex; align-items: center; vertical-align: middle; margin: -3px 0; border: 1px solid transparent; border-radius: 7px; }
+.ov-kit .ov-bags, .ov-kit .ov-gearset { margin: -1px 0; }
+.ov-kit .ov-gearset { margin-left: -2px; }
+.ov-kit-max { border-color: color-mix(in srgb, var(--text) 30%, transparent); }
+.ov-kit-max .ov-bags-max, .ov-kit-max .ov-gearset-max { border-color: transparent; }
 .ov-bag { display: block; width: 24px; height: 24px; }
 .ov-bag img { display: block; width: 24px; height: 24px; }
 .ov-bag:first-child { margin-right: -2px; }  /* (the pouch's picture has more air to its right) */
@@ -2208,12 +2219,6 @@ a.rep.now::after { content: "⚡"; }
 .ov-bag-dark img { filter: grayscale(1) brightness(.5); }
 .ov-bag-none img { filter: grayscale(1); opacity: .13; }
 .ov-bag-charr { border-radius: 5px; box-shadow: 0 1px 0 0 rgb(63 174 74 / .45); }  /* (a green line under it) */
-/* (storage and gear, one column: close together; all seven there: one frame around both, not one each) */
-.ov-kit { display: inline-flex; align-items: center; vertical-align: middle; margin: -3px 0; border: 1px solid transparent; border-radius: 7px; }
-.ov-kit .ov-bags, .ov-kit .ov-gearset { margin: -1px 0; }
-.ov-kit .ov-gearset { margin-left: -2px; }
-.ov-kit-max { border-color: color-mix(in srgb, var(--text) 30%, transparent); }
-.ov-kit-max .ov-bags-max, .ov-kit-max .ov-gearset-max { border-color: transparent; }
 .ov-modes { display: inline-flex; gap: 4px; vertical-align: middle; }
 .ov-modes .ch-mode { display: block; vertical-align: 0; }
 /* the All birthdays table (its page, and an account's Birthdays tab) */
