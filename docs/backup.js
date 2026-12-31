@@ -70,8 +70,23 @@ const USER_VERSION = 3;
 function versionLine() {
   $("u-version").textContent = `Backups are made in the format's version ${USER_VERSION}. Older ones still load, and become version ${USER_VERSION} with your next change.`;
 }
+// the data errors: what a character has ticked against the experience and hours typed in for it; each a line, the
+// character's name (its account's number, with more than one account), then what is behind
+function dataErrors(o) {
+  const LVL20 = 140000, surv = TITLES[9], found = [], many = o.accounts.length > 1, hrs = v => `${Math.round(v).toLocaleString("en")} hour${Math.round(v) === 1 ? "" : "s"}`;
+  for (const c of o.chars) { const xp = c.xp?.[0], played = c.played?.[0], out = c.playedOutside?.[0], sr = c.titles?.[9];
+    const say = t => found.push(`<b>${esc(c.name || "")}</b>${many ? ` <span class="dim">#${o.accounts.findIndex(a => a.id === c.account) + 1}</span>` : ""}: ${t}`);
+    const hard = Object.values(c.missions || {}).some(b => b & 2) || Object.values(c.dungeons || {}).some(b => b & 2) || (Array.isArray(c.vanquished) && c.vanquished.length);  // (a mark's 2: hard mode)
+    if (xp != null && xp < LVL20 && hard) say("hard mode done, yet below level 20 by its experience (under 140,000 XP)");
+    if (xp != null && xp < LVL20 && c.titles?.[21]) say("Legendary Defender of Ascalon, yet below level 20 by its experience (under 140,000 XP)");
+    if (sr && xp != null && surv?.ranks?.[sr - 1] && xp < surv.ranks[sr - 1].points) say(`${esc(surv.rank_names[sr - 1])}, with less experience than the title takes`);
+    // (more hours outside towns than played: behind only when the outside figure was typed in later)
+    if (out != null && played != null && out > played && Date.parse(c.playedOutside[1]) - Date.parse(c.played[1]) > 36e5) say(`${hrs(out)} played outside towns, of only ${hrs(played)} played`); }
+  return found;
+}
 function render() {
   versionLine();
+  { const errs = User.broken() ? [] : dataErrors(User.data()); $("u-errors").hidden = !errs.length; $("u-errors-list").innerHTML = errs.map(t => `<li>${t}</li>`).join(""); }
   const broken = User.broken();
   $("u-broken").hidden = !broken;
   els.reset.hidden = !broken;

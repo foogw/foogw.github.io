@@ -32,6 +32,13 @@
     </ul>
     <p class="dim" id="u-version"></p>
     <p class="dim">Not in it: the character picked, accounts folded, the tab open and other choices of how a page looks.</p>
+    <!-- data errors: nothing broken, only behind: a character whose ticks say the experience or hours typed in for it
+         are old (backup.js dataErrors); not shown when there are none -->
+    <div id="u-errors" hidden>
+      <h2 class="r-h">Data errors</h2>
+      <p class="dim">Nothing is broken, only behind: what these characters have ticked says the experience or hours typed in for them are old.</p>
+      <ul class="u-incl" id="u-errors-list"></ul>
+    </div>
     <h2 class="r-h">Back up</h2>
     <div class="u-row">
       <button type="button" class="u-btn" id="u-copy">Copy</button>
@@ -57,6 +64,7 @@
 </div>
 
 <script src="game/missions.js"></script>
+<script src="game/titles.js"></script>
 <script src="common.js"></script>
 <script src="backup.js"></script>
 </body>
