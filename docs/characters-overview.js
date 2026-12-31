@@ -3,15 +3,12 @@
    clicked: again, the other way): who it is, when it was made as far as it's known, the titles it has maxed,
    its storage (four icons), its gear (three), its Checklist, its experience and hours as last typed in. More columns to come. */
 {
-  const fmtDay = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
-  const fmtMonth = new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric" });
-  // its birthday, as far as the range it was made in tells (your own time, as on the Birthdays page): the day, the month, the year, or not known; sorted by
-  // the range's middle all the same (no range at all: last)
+  // its age, as far as the range it was made in tells (~ when the range leaves a doubt, as on the Birthdays page), or
+  // not known; sorted by the range's middle, the oldest first (no range at all: last)
   const bday = c => {
     if (!c.bornBetween) return ["?", NaN];
-    const [lo, hi] = c.bornBetween.map(Date.parse), a = new Date(lo), b = new Date(hi), mid = (lo + hi) / 2;
-    const y = a.getFullYear() === b.getFullYear(), m = y && a.getMonth() === b.getMonth();
-    return [m && a.getDate() === b.getDate() ? fmtDay.format(lo) : m ? fmtMonth.format(lo) : y ? String(a.getFullYear()) : "?", mid];
+    const [lo, hi] = c.bornBetween.map(Date.parse);
+    return [ageSaid(lo, hi, Date.now()), (lo + hi) / 2];
   };
   // a mode's badge (the column header too, as the mode's icon), or its empty place, so they line up down the column
   const badge = m => `<img class="ch-mode" src="img/modes/${m}.png" alt="${esc(USER_MODES[m])}">`;
@@ -19,7 +16,7 @@
   // a cell as a plain link to a page of the character (picked on the way: data-go), with a tip
   const go = (c, href, tip, body) => `<a class="ov-go" href="${href}" data-go="${c.id}" title="${esc(tip)}">${body}</a>`;
   // (a mode's column: the mode's badge for a header, and the ones bound to it first)
-  const COLS = [["acct", "#", "Account"], ["name", "Character"], ["bday", "Made on", "The day it was made (UTC), as far as its age tells"],
+  const COLS = [["acct", "#", "Account"], ["name", "Character"], ["bday", "Age", "How old it is: ~ when the range leaves a doubt"],
     ["made", "Made in", "The campaign it was made in"],
     ...Object.keys(USER_MODES).map(m => [m, badge(m), USER_MODES[m].split(":")[0], "mode"]),
     ["titles", "Titles", "Titles maxed: those Kind of a Big Deal counts", "num"],
@@ -89,7 +86,7 @@
       const gear = gearHad(c);
       const html = `<tr><td class="tb-acct${c.account in oldest ? "" : " dim"}"${c.account in oldest ? bdColor(oldest[c.account], bdLo, bdHi) : ""} title="${esc(accountName(acctOf(c)))}">#${o.accounts.indexOf(acctOf(c)) + 1}</td>
         <td><a class="n" href="characters?char=${encodeURIComponent(c.name)}" data-go="${c.id}"><img src="${profImg(c.profession || 0)}" alt="">${esc(c.name)}</a></td>
-        <td${bd === "?" ? ' class="dim"' : bdColor(bdKey, bdLo, bdHi)}>${bd === "?" ? edit("Not known closely enough yet: add what /age says on its Edit tab", "?") : go(c, "characters-birthdays", "Its Birthdays row: the age, the range, when to check /age", bd)}</td>
+        <td${bd === "?" ? ' class="dim"' : bdColor(bdKey, bdLo, bdHi)}>${bd === "?" ? edit("Not known yet: add what /age says on its Edit tab", "?") : go(c, "characters-birthdays", "Its Birthdays row: the age, the range, when to check /age", bd)}</td>
         <td>${made ? `<span style="color: var(${CAMP_COLOR[made]})" title="${esc(CAMPAIGNS[made])}">${esc(CAMP_SHORT[made] || CAMPAIGNS[made])}</span>` : edit("Not set: pick it on its Edit tab", '<span class="dim">?</span>')}</td>${Object.keys(USER_MODES).map(m => `<td class="mode">${lit(c, m)}</td>`).join("")}
         <td class="num">${go(c, "characters?tab=titles", `Its Titles tab (Kind of a Big Deal rank ${kbd})`, `<span class="u-gwamm" data-rank="${kbd}" style="font-weight: 600">${maxed}</span>`)}</td>
         <td><span class="ov-kit${storageMaxed(c) && gear.length === gearOf(c).length ? " ov-kit-max" : ""}"><a class="ov-go" href="characters?tab=storage" data-go="${c.id}" data-tip="${esc(bagsTip(c))}">${bags(c)}</a><a class="ov-go ov-gear" href="characters?tab=gear" data-go="${c.id}" data-tip="${esc(gearOf(c).map(([k, name]) => `${gear.includes(k) ? "✓" : "–"} ${name}`).join("\n") + (c.gearNote ? `\n\n${c.gearNote}` : ""))}"><span class="ov-gearset${gear.length === gearOf(c).length ? " ov-gearset-max" : ""}">${gearOf(c).map(([k, , img]) => `<img src="${img}" alt=""${gear.includes(k) ? "" : ' class="off"'}>`).join("")}</span></a></span></td>
