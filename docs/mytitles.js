@@ -231,3 +231,27 @@ const checklistDone = c => checklistFor(c).filter(i => checkDone(c, i)).length;
 // the elite areas with a checklist item, by area id: the Underworld, the Fissure of Woe, Sorrow's Furnace, the Deep,
 // Urgoz's Warren, the Domain of Anguish (Gate of Anguish and its four areas)
 const CHECK_AREAS = { 72: "uw", 34: "fow", 190: "sf", 307: "deep", 266: "urgoz", 474: "doa", 451: "doa", 100000: "doa", 100001: "doa", 100002: "doa", 100003: "doa" };
+// how much each character matters, as a score: points for what it has done that takes doing: a mission 1, in hard
+// mode 2 more, each title of its own maxed 3 (not the account's, every character's alike, nor Kind of a Big Deal,
+// which counts the others); what its goals ask for and isn't done yet, half of that (Legendary Guardian: every mission
+// in both modes; Campaigns completed: in normal mode; a goal's titles). The score: its points against the most any
+// character has, that one 100. By character id: { pts, score, did: [missions, in hard mode, titles maxed], want: the
+// goals' points }. (Equal scores, where one is picked: more hours outside towns first, then the older, then as saved)
+const SCORE_SAID = "How much a character matters. It counts what takes doing: missions, more for hard mode, and its own titles maxed; what its goals still ask for counts half";
+function charScores(o) {
+  const ALL = USER_ALL_V3.missions.length, own = Object.keys(TITLES).map(Number).filter(id => id !== 10 && TITLES[id].scope === "character"), out = new Map();
+  for (const c of o.chars) { const m = Object.values(c.missions || {}), nm = m.filter(b => b & 1).length, hm = m.filter(b => b & 2).length;
+    const goals = c.goals === "all" ? goalsFor(c).map(g => g.id) : Array.isArray(c.goals) ? c.goals : [], maxed = new Set(own.filter(id => titleMaxed(id, c, o)));
+    const wantT = new Set(GOALS.filter(g => goals.includes(g.id) && g.titles).flatMap(g => g.titles).filter(id => own.includes(id) && !maxed.has(id))).size;
+    const guard = goals.includes("lguardian"), story = guard || goals.includes("campaigns"), want = ((story ? ALL - nm : 0) + (guard ? 2 * (ALL - hm) : 0) + 3 * wantT) / 2;
+    out.set(c.id, { pts: nm + 2 * hm + 3 * maxed.size + want, did: [nm, hm, maxed.size], want }); }
+  const top = Math.max(1, ...[...out.values()].map(x => x.pts));
+  for (const x of out.values()) x.score = Math.round(100 * x.pts / top);
+  return out;
+}
+// Characters' Insights tab (All, and each account's): the characters' data, read closely. Every character saved is held against the game's history (what
+// existed when it was made) and against itself (numbers that can't both be true), and the findings are listed by kind:
+// wrong, out of date, odd (with what explains it, where something does), patterns, and the numbers (with what the data implies).
+// A character's time of making is a range (bornBetween): "before a day" means the whole range is before it.
+// In an account's tab: what is said of its characters only (those made with them on other accounts named too), and
+// the numbers its own; in All's: everything, the numbers of the accounts picked by their pills

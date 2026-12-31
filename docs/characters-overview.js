@@ -23,11 +23,12 @@
     ["made", "Made in", "The campaign it was made in"],
     ...Object.keys(USER_MODES).map(m => [m, badge(m), USER_MODES[m].split(":")[0], "mode"]),
     ["titles", "Titles", "Titles maxed: those Kind of a Big Deal counts", "num"],
-    ["bags", "Storage", "Belt pouch, two bags, equipment pack\nGray: can still grow\nGreen line: a Charr Bag\nFramed: maxed", "ov-bagcol"],
-    ["gear", "Gear", "Infused armor set, anniversary weapon, Legionnaire Summoning Crystal\nPre-Searing: collector headgear, Rune of Vigor, profession runes\nIn colour: had\nFramed: all three"],
+    // (storage and gear in one column, side by side: each framed when it is all there, both in one frame when both are)
+    ["kit", "Storage & Gear", "Belt pouch, two bags, equipment pack\nGray: can still grow\nGreen line: a Charr Bag\n\nInfused armor set, anniversary weapon, Legionnaire Summoning Crystal\nPre-Searing: collector headgear, Rune of Vigor, profession runes\nIn colour: had\n\nFramed: all of it"],
     ["checks", "Checklist", "Items done", "num"],
     ["xp", "Exp", "Experience, as last typed in", "num"],
-    ["hours", "Hours", "Hours outside and played, as last typed in, and the share outside", "num"]];
+    ["hours", "Hours", "Hours outside and played, as last typed in, and the share outside", "num"],
+    ["score", "Score", SCORE_SAID, "num"]];
   // its bags, four icons: the belt pouch, the two bags, the equipment pack. One not held: a faint place. A pouch or bag
   // short of its runes of holding: gray (a plain bag with none: dark gray); as large as it gets: in color. A Charr Bag
   // has a green line under it (Zehtuka's Pack looks the same, without). The pack: the one held, gray short of the Heavy.
@@ -79,7 +80,7 @@
     const mids = o.chars.map(c => bday(c)[1]).filter(x => !Number.isNaN(x)), bdLo = Math.min(...mids), bdHi = Math.max(...mids);
     const oldest = {};
     for (const c of o.chars) { const m = bday(c)[1]; if (!Number.isNaN(m) && !(m >= oldest[c.account])) oldest[c.account] = m; }
-    const shown = o.chars.filter(c => all || c.account === only);
+    const shown = o.chars.filter(c => all || c.account === only), scores = charScores(o);  // (the scores: against every account's best, in an account's tab too)
     if (!shown.length) { $("ov").innerHTML = globalThis.addFormHTML?.(o, all ? User.char(o).account : only) ?? '<p class="dim pg-empty">No characters yet.</p>'; return; }  // (none: the form to add one, characters.js)
     const rows = shown.map(c => { const i = o.chars.indexOf(c);
       const [bd, bdKey] = bday(c), made = madeIn(c), maxed = titlesMaxed(c, o), kbd = titleRankOf(TITLES[10], c, o), done = checklistDone(c), total = checklistFor(c).length;
@@ -91,14 +92,14 @@
         <td${bd === "?" ? ' class="dim"' : bdColor(bdKey, bdLo, bdHi)}>${bd === "?" ? edit("Not known closely enough yet: add what /age says on its Edit tab", "?") : go(c, "characters-birthdays", "Its Birthdays row: the age, the range, when to check /age", bd)}</td>
         <td>${made ? `<span style="color: var(${CAMP_COLOR[made]})" title="${esc(CAMPAIGNS[made])}">${esc(CAMP_SHORT[made] || CAMPAIGNS[made])}</span>` : edit("Not set: pick it on its Edit tab", '<span class="dim">?</span>')}</td>${Object.keys(USER_MODES).map(m => `<td class="mode">${lit(c, m)}</td>`).join("")}
         <td class="num">${go(c, "characters?tab=titles", `Its Titles tab (Kind of a Big Deal rank ${kbd})`, `<span class="u-gwamm" data-rank="${kbd}" style="font-weight: 600">${maxed}</span>`)}</td>
-        <td class="ov-bagcol"><a class="ov-go" href="characters?tab=storage" data-go="${c.id}" data-tip="${esc(bagsTip(c))}">${bags(c)}</a></td>
-        <td><a class="ov-go ov-gear" href="characters?tab=gear" data-go="${c.id}" data-tip="${esc(gearOf(c).map(([k, name]) => `${gear.includes(k) ? "✓" : "–"} ${name}`).join("\n") + (c.gearNote ? `\n\n${c.gearNote}` : ""))}"><span class="ov-gearset${gear.length === gearOf(c).length ? " ov-gearset-max" : ""}">${gearOf(c).map(([k, , img]) => `<img src="${img}" alt=""${gear.includes(k) ? "" : ' class="off"'}>`).join("")}</span></a></td>
+        <td><span class="ov-kit${storageMaxed(c) && gear.length === gearOf(c).length ? " ov-kit-max" : ""}"><a class="ov-go" href="characters?tab=storage" data-go="${c.id}" data-tip="${esc(bagsTip(c))}">${bags(c)}</a><a class="ov-go ov-gear" href="characters?tab=gear" data-go="${c.id}" data-tip="${esc(gearOf(c).map(([k, name]) => `${gear.includes(k) ? "✓" : "–"} ${name}`).join("\n") + (c.gearNote ? `\n\n${c.gearNote}` : ""))}"><span class="ov-gearset${gear.length === gearOf(c).length ? " ov-gearset-max" : ""}">${gearOf(c).map(([k, , img]) => `<img src="${img}" alt=""${gear.includes(k) ? "" : ' class="off"'}>`).join("")}</span></a></span></td>
         <td class="num">${go(c, "characters?tab=goals", "Its Checklist, on its Goals tab", total ? `<span class="u-gwamm" data-rank="${Math.round(6 * done / total)}" style="font-weight: 600">${done}</span> <span class="dim">/ ${total}</span>` : '<span class="dim">–</span>')}</td>
-        <td class="num">${edit("Typed in on its Edit tab", reading(c, "xp"))}</td><td class="num">${edit("Typed in on its Edit tab", hours(c))}</td></tr>`;
+        <td class="num">${edit("Typed in on its Edit tab", reading(c, "xp"))}</td><td class="num">${edit("Typed in on its Edit tab", hours(c))}</td>
+        <td class="num"><span class="u-gwamm" data-rank="${Math.round(6 * scores.get(c.id).score / 100)}" style="font-weight: 600">${scores.get(c.id).score}</span></td></tr>`;
       return { id: c.id, i, html, key: { acct: o.accounts.indexOf(acctOf(c)), name: c.name.toLowerCase(), prof: c.profession || 99, made: made || 9, ...Object.fromEntries(Object.keys(USER_MODES).map(m => [m, (c.modes || []).includes(m) ? 0 : 1])),
-        bday: bdKey, titles: maxed, checks: done, bags: storageSlots(c)[0] + storageSlots(c)[1], gear: gear.length,
+        bday: bdKey, titles: maxed, checks: done, kit: storageSlots(c)[0] + storageSlots(c)[1] + gear.length / 10,
         // (not typed in: last, either way)
-        xp: c.xp ? c.xp[0] : NaN, hours: outsidePct(c) } };
+        xp: c.xp ? c.xp[0] : NaN, hours: outsidePct(c), score: scores.get(c.id).pts } };
     });
     // (ties left in the order they were in, so sorting by account keeps the sort before it within each account; at
     // first, the saved order)
@@ -107,7 +108,7 @@
     const none = x => Number.isNaN(x.key[sortBy]);
     rows.sort((a, b) => none(a) - none(b) || cmp(a.key[sortBy], b.key[sortBy]) * sortDir || was(a) - was(b));
     prev = rows.map(x => x.id);
-    const head = COLS.map(([k, t, tip, cls]) => k === "name" ? charHeadHTML(t, sortBy, sortDir) : `<th class="${k === "acct" ? "tb-acct" : cls || ""}"${tip ? ` data-tip="${esc(k === "bags" ? `${tip}\n\n${bagsAll({ chars: shown })}` : tip)}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
+    const head = COLS.map(([k, t, tip, cls]) => k === "name" ? charHeadHTML(t, sortBy, sortDir) : `<th class="${k === "acct" ? "tb-acct" : cls || ""}"${tip ? ` data-tip="${esc(k === "kit" ? `${tip}\n\n${bagsAll({ chars: shown })}` : tip)}"` : ""}><button type="button" data-sort="${k}">${t}<span class="sort-ar"${sortBy === k ? "" : " hidden"}>${sortDir > 0 || sortBy !== k ? "▴" : "▾"}</span></button></th>`).join("");
     $("ov").innerHTML = `<div class="ov-wrap"><table class="ov"><thead><tr>${head}</tr></thead><tbody>${rows.map(x => x.html).join("")}</tbody></table></div>`;
   }
   // a header clicked: sorted by it (again: the other way); the counts most first
@@ -115,7 +116,7 @@
     const h = e.target.closest("#ov [data-sort]");
     if (!h) return;
     const k = h.dataset.sort;
-    sortDir = sortBy === k ? -sortDir : ["titles", "checks", "bags", "gear", "xp", "hours"].includes(k) ? -1 : 1;
+    sortDir = sortBy === k ? -sortDir : ["titles", "checks", "kit", "xp", "hours", "score"].includes(k) ? -1 : 1;
     sortBy = k;
     render();
   });

@@ -2190,7 +2190,6 @@ a.rep.now::after { content: "⚡"; }
 .ov th button { all: unset; cursor: pointer; }
 .ov th .ch-mode { vertical-align: -4px; }
 .ov .mode { padding-right: 0; width: 1%; }  /* (the three badge columns as narrow as their badges, one group) */
-.ov .ov-bagcol { width: 1%; padding-left: 14px; }  /* (Storage as narrow as its bags: Gear close beside it) */
 .ov td.mode .ch-mode { display: inline-block; }  /* (an empty place keeps the badge's width) */
 .ov th.mode { position: relative; } .ov th.mode .sort-ar { position: absolute; top: 0; left: 4px; font-size: 8px; }  /* (the arrow over the badge: no room kept for it, the badges close) */
 .ov td.mode + td:not(.mode), .ov th.mode + th:not(.mode) { padding-left: 14px; }  /* (the gap back, after the group) */
@@ -2207,6 +2206,12 @@ a.rep.now::after { content: "⚡"; }
 .ov-bag-dark img { filter: grayscale(1) brightness(.5); }
 .ov-bag-none img { filter: grayscale(1); opacity: .13; }
 .ov-bag-charr { border-radius: 5px; box-shadow: 0 1px 0 0 rgb(63 174 74 / .45); }  /* (a green line under it) */
+/* (storage and gear, one column: close together; all seven there: one frame around both, not one each) */
+.ov-kit { display: inline-flex; align-items: center; vertical-align: middle; margin: -3px 0; border: 1px solid transparent; border-radius: 7px; }
+.ov-kit .ov-bags, .ov-kit .ov-gearset { margin: -1px 0; }
+.ov-kit .ov-gearset { margin-left: -2px; }
+.ov-kit-max { border-color: color-mix(in srgb, var(--text) 30%, transparent); }
+.ov-kit-max .ov-bags-max, .ov-kit-max .ov-gearset-max { border-color: transparent; }
 .ov-modes { display: inline-flex; gap: 4px; vertical-align: middle; }
 .ov-modes .ch-mode { display: block; vertical-align: 0; }
 /* the All birthdays table (its page, and an account's Birthdays tab) */
