@@ -505,7 +505,7 @@ const charRow = (o, c, cur) => { const sib = o.chars.filter(x => x.account === c
 // the account picked (kept in this browser; none yet, or gone: the picked character's), and its tab: its characters
 // (the All character stats table, its own only), their birthdays (the All birthdays table, likewise), its account titles, its goals, its
 // festival hats, its pets, what it has bought, Edit
-const ATABS = [["accts", "Accounts", "ac-over"], ["chars", "Characters", "ac-chars"], ["bdays", "Birthdays", "ac-bdays"], ["goals", "Goals", "ac-goals"], ["titles", "Titles", "ac-titles"], ["hats", "Hats", "ac-hats"], ["pets", "Pets", "ac-pets"], ["upgrades", "Upgrades", "ac-upgrades"], ["edit", "Edit", "ac-edit"]];
+const ATABS = [["accts", "Accounts", "ac-over"], ["chars", "Characters", "ac-chars"], ["bdays", "Birthdays", "ac-bdays"], ["stats", "Stats", "ac-ins"], ["goals", "Goals", "ac-goals"], ["titles", "Titles", "ac-titles"], ["hats", "Hats", "ac-hats"], ["pets", "Pets", "ac-pets"], ["upgrades", "Upgrades", "ac-upgrades"], ["edit", "Edit", "ac-edit"]];
 let acctId = 0;
 let atab = "chars";
 // (every account picked, the bar's first line: ALL for its id; and what shows beside the bar: the account
@@ -560,7 +560,7 @@ function address(o) {
   if (view === "about") return "?view=about";
   if (acctMode === "char" && !User.none(o)) return `?${acctId === ALL ? "" : `acct=${o.accounts.findIndex(a => a.id === acctId) + 1}&`}${new URLSearchParams({ char: User.char(o).name })}${tab === "goals" ? "" : `&tab=${tab}`}`;
   if (acctId === OVER) return "?accounts";
-  return acctId === ALL ? (atab === "bdays" ? "?tab=bdays" : "") : `?acct=${o.accounts.findIndex(a => a.id === acctId) + 1}${atab === "chars" ? "" : `&tab=${atab}`}`;
+  return acctId === ALL ? (atab === "chars" ? "" : `?tab=${atab}`) : `?acct=${o.accounts.findIndex(a => a.id === acctId) + 1}${atab === "chars" ? "" : `&tab=${atab}`}`;
 }
 // (the place: the account or character itself, not how the address names it, so a rename or a new order is no new entry)
 let placeWas = null;
@@ -628,7 +628,7 @@ function acctOverHTML(o) {
         return `<img src="img/items/${img}.png" alt="${esc(name)}${on ? "" : " (not had)"}" title="${esc(name)}${on ? "" : ": not had"}"${on ? "" : ' class="off"'}>`; }).join("")}</td></tr>`; };
   return `<div class="ao-wrap"><table class="ao-table"><thead><tr><th>Account</th><th>Characters</th><th title="Its oldest character's">Age</th><th title="Hours played by its characters, as last typed in, and its share of every account's">Hours</th><th title="Its characters' experience, as last typed in">Exp</th><th title="Its character that has done the most">Main</th><th title="Account titles maxed, the PvP ones aside">Maxed titles</th><th title="The goals it is after and hasn't reached: picked on its Goals tab">Goals left</th><th title="Festival hats">Hats</th><th title="Pets unlocked in the Zaishen Menagerie">Pets</th><th>Reforged Coins</th>${ACCT_COLS.map(([, short, name]) => `<th title="${esc(name)}">${esc(short)}</th>`).join("")}<th title="The Purveyor's Bell, the infinite kits, the infinite Stalker's Ration and Bird's Eye Compass: in colour once the account has it">Infinites</th></tr></thead>
     <tbody>${o.accounts.map(row).join("")}${sum()}</tbody></table></div>
-    <p class="ao-add"><button type="button" class="u-btn" data-new-account>+ New account</button></p>`;
+    <p class="ao-add"><button type="button" class="u-btn" data-new-account>+ New account</button></p>${playerStatsHTML(o)}`;
 }
 // the Hats tab: the festival hats (data/hats.js) the account has, a line a festival's group, a column a year, a picture each (its name
 // on hover); a click ticks one. Under them, how to get the current festival's.
@@ -910,7 +910,7 @@ function settle(o, cur) {
   const a = acctAll() ? null : acctPicked(o, cur);
   if (a) acctId = a.id;  // (the one shown stays the one picked, whatever changes: its place, the picked character)
   const over = acctId === OVER;
-  const tabs = ATABS.filter(x => (over ? x[0] === "accts" : a ? x[0] !== "accts" : ["chars", "bdays"].includes(x[0]))), at = tabs.some(x => x[0] === atab) ? atab : tabs[0][0];
+  const tabs = ATABS.filter(x => (over ? x[0] === "accts" : a ? x[0] !== "accts" : ["chars", "bdays", "stats"].includes(x[0]))), at = tabs.some(x => x[0] === atab) ? atab : tabs[0][0];
   // (All, a tab picked that it lacks: its Characters, which is then the tab kept)
   if (!over && !charOn && at !== atab) setAtab(at);
   return { charOn, a, over, tabs, at };
@@ -936,6 +936,7 @@ function drawAccounts(o, cur, { charOn, a, over, tabs, at }) {
     if (k === "accts") $("ac-over").innerHTML = acctOverHTML(o);
     else if (k === "chars") globalThis.ovDraw?.();
     else if (k === "bdays") globalThis.bdDraw?.();
+    else if (k === "stats") globalThis.statsDraw?.();
     else if (k === "titles") $("ac-titles").innerHTML = acctTitlesHTML(a);
     else if (k === "goals") $("ac-goals").innerHTML = acctGoalsHTML(a, o);
     else if (k === "hats") $("ac-hats").innerHTML = hatsHTML(a);
@@ -1094,7 +1095,7 @@ function render() {
   const shown = view === "accounts" && !broken, to = shown && settle(o, cur), solo = shown && to.charOn;
   if (shown) drawAccounts(o, cur, to);
   // (the tab's title: the place: the character, the account, the table)
-  document.title = [view === "about" ? "About" : !shown ? "" : solo ? cur.name : to.a ? accountName(to.a) : to.over ? "Accounts" : to.at === "bdays" ? "Birthdays" : "", "GW Characters"].filter(Boolean).join(" · ");
+  document.title = [view === "about" ? "About" : !shown ? "" : solo ? cur.name : to.a ? accountName(to.a) : to.over ? "Accounts" : to.at === "bdays" ? "Birthdays" : to.at === "stats" ? "Stats" : "", "GW Characters"].filter(Boolean).join(" · ");
   $("ch-view").hidden = broken || !solo;
   // (the top bar's Characters menu: the entry for what shows marked: the accounts' table, a list of all, an account; for a character, its account)
   globalThis.headerWhere?.(broken || view !== "accounts" ? null : acctId === OVER ? "over" : acctId === ALL ? (["chars", "bdays"].includes(atab) ? `all-${atab}` : null) : `acct-${acctId}`);

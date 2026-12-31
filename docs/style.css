@@ -2406,3 +2406,38 @@ a.rep.now::after { content: "⚡"; }
 .xcal-fcard ul + span { margin-top: 8px; } .xcal-fcard-prof { width: 16px; height: 16px; margin-left: 2px; vertical-align: -3px; } .xcal-fcard li ul { margin-top: 3px; }
 .xcal-fcard ul { margin: 3px 0 0; padding-left: 17px; display: grid; gap: 3px; }
 .xcal-relname.xcal-flip { border-radius: 3px 0 0 3px; }
+
+/* Characters' Stats tab (characters-stats.js) */
+.xan-kind { margin: 26px 0 0; }
+.xan-kind h3 { font-size: 15px; margin: 0 0 2px; }
+.xan-kind h3 span { color: var(--muted); font-weight: normal; margin-left: 6px; }
+.xan-kind > p { margin: 0 0 6px; color: var(--muted); font-size: 13px; }
+.xan-kind ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.xan-kind li { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.45; }
+.xan-n { white-space: nowrap; }
+.xan-p { width: 16px; height: 16px; vertical-align: -3px; margin-right: 3px; }
+.xan-a { color: var(--muted); font-weight: normal; font-size: 12px; margin-left: 3px; }
+.xan-head { margin: 0 0 10px; }
+.xan-cols { display: flex; flex-wrap: wrap; gap: 14px 44px; margin: 10px 0 4px; }
+.xan-cols h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); font-weight: normal; }
+.xan-years { display: flex; align-items: flex-end; gap: 3px; height: 118px; }
+.xan-years div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; width: 19px; height: 100%; font-size: 10px; color: var(--muted); }
+.xan-years i { display: block; width: 100%; background: var(--accent); border-radius: 2px 2px 0 0; margin: 2px 0 3px; }
+.xan-years b { font-weight: normal; color: var(--text); }
+/* (Professions by: a row of boxes, each a small bar chart, a bar for a profession in its colour over its icon) */
+.xan-h { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal; }
+.xan-boxes { gap: 10px; margin-top: 6px; }
+.xan-box { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px 6px; background: var(--panel); }
+.xan-bars { display: flex; align-items: flex-end; gap: 4px; height: 108px; }
+.xan-bars:not(.xan-bars-said) { min-width: 256px; }  /* (the professions' boxes: as wide as ten bars, however many there are) */
+.xan-bars > div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; width: 22px; height: 100%; font-size: 10px; color: var(--muted); }
+.xan-bars b { font-weight: normal; color: var(--text); white-space: nowrap; }
+.xan-bars i { display: block; width: 100%; border-radius: 2px 2px 0 0; margin: 2px 0 4px; }
+.xan-bars .xan-p { margin: 0; vertical-align: 0; }
+.xan-none { margin: auto; font-size: 13px; }
+/* (bars with a word under each, not an icon: wider, each in a colour of its own) */
+.xan-bars-said > div { width: auto; min-width: 46px; } .xan-bars-said i { width: 22px; } .xan-bars-said span { white-space: nowrap; line-height: 16px; }
+.xan-box .xan-years { height: 108px; }
+.xan-kind ul.xan-most { margin-top: 14px; }  /* (the records, a line for each character that holds some) */
+/* (the Accounts table's stats: each one's name; a profession's icon with its number) */
+.xac-name { color: var(--accent); }

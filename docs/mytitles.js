@@ -249,9 +249,3 @@ function charScores(o) {
   for (const x of out.values()) x.score = Math.round(100 * x.pts / top);
   return out;
 }
-// Characters' Insights tab (All, and each account's): the characters' data, read closely. Every character saved is held against the game's history (what
-// existed when it was made) and against itself (numbers that can't both be true), and the findings are listed by kind:
-// wrong, out of date, odd (with what explains it, where something does), patterns, and the numbers (with what the data implies).
-// A character's time of making is a range (bornBetween): "before a day" means the whole range is before it.
-// In an account's tab: what is said of its characters only (those made with them on other accounts named too), and
-// the numbers its own; in All's: everything, the numbers of the accounts picked by their pills
