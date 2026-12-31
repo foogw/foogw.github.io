@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<title>GW Runes</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .xp { max-width: 1640px; padding-top: 8px; }
+  /* the runes' bag: slots as an inventory's, a rune's picture in each that holds one; the one picked ringed, the one
+     a dragged rune is over lit; its hover as the game shows an item */
+  .xr-bag { display: grid; grid-template-columns: repeat(var(--xr-across), 44px); gap: 2px; width: max-content; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: #0f1113; }
+  .xr-slot { width: 44px; height: 44px; border: 1px solid #2a2e33; border-radius: 4px; background: linear-gradient(#1b1e22, #15171a); display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+  .xr-slot img { width: 40px; height: 40px; cursor: grab; user-select: none; -webkit-user-drag: element; }
+  .xr-slot.xr-has { background: color-mix(in srgb, var(--xr-pc) 22%, #15171a); border-color: color-mix(in srgb, var(--xr-pc) 55%, #2a2e33); }
+  /* (a primary attribute's rune: a star in the slot's corner) */
+  .xr-slot { position: relative; } .xr-star { position: absolute; top: 0; right: 1px; font-size: 11px; line-height: 1; color: var(--elite); text-shadow: 0 0 2px #000, 0 0 2px #000; pointer-events: none; }
+  .xr-slot.xr-cur { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .xr-slot.xr-over { border-color: var(--text); background: #262a30; } .xr-slot.xr-from img { opacity: .35; }
+  /* (the same bag written out: each slot holds what its rune's hover says; as many across, sized for the attribute runes) */
+  .xr-cards { grid-template-columns: repeat(8, 122px); }
+  /* (the two bags side by side, the written one under the other only where the page is too narrow) */
+  .xr-bags { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px; }
+  .xr-slot.xr-card { width: 122px; height: 80px; overflow: hidden; align-items: stretch; justify-content: stretch; padding: 0; border: 0; } .xr-card .xr-tt { flex: 1; box-sizing: border-box; font-size: 12px; padding: 5px; } .xr-card.xr-cur .xr-tt { border-color: var(--accent); }
+  .xr-card:empty { border: 1px solid #2a2e33; }
+  .xr-card[draggable] { cursor: grab; } .xr-card.xr-from { opacity: .35; }
+  .xr-tt { display: flex; flex-direction: column; gap: 1px; font-size: 13px; line-height: 1.35; padding: 6px 8px; border: 1px solid color-mix(in srgb, var(--xr-pc) 60%, transparent); border-radius: 4px; background: color-mix(in srgb, var(--xr-pc) 16%, #15171a); }
+  /* (in the hover the tinted box is the hover box itself, not a box inside it) */
+  .tip:has(.xr-tt) { padding: 0; border: 0; background: none; box-shadow: none; } .xr-tt span { color: #a8c4e6; } .xr-tt i { font-style: normal; color: var(--muted); margin-top: 3px; } .xr-tt i + i { margin-top: 0; }
+  .xr-name { font-weight: 600; display: inline-flex; align-items: center; gap: 8px; } .xr-name img { width: 32px; height: 32px; }
+  .xr-blue { color: var(--energy); } .xr-purple { color: var(--q-skill); } .xr-gold { color: var(--elite); }
+  .xr-edit { width: 1000px; max-width: 100%; box-sizing: border-box; margin: 10px 0 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .xr-fields { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 10px 0 4px; min-height: 52px; }
+  .xr-fields label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+  .xr-fields select, .xr-fields input { font: inherit; font-size: 14px; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+  .xr-check { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text); height: 31px; }
+  .xr-edit p { margin: 6px 0 10px; font-size: 13px; }
+  .xr-btns { display: flex; gap: 8px; align-items: center; } .xr-hint { font-size: 13px; margin-top: 8px; min-height: 18px; } #xr-del:disabled { opacity: .4; cursor: default; }
+</style>
+</head>
+<body>
+<!-- runes: a way to write a rune down, tried on a bag of them; a work in progress, linked from the Dev page only -->
+<div class="wrap">
+  <header class="top"></header><script src="header.js"></script>
+  <div class="page-title"><h1>Runes</h1><p>A way to write a rune down, tried on a bag of them</p></div>
+  <div class="xp">
+    <!-- runes: a way to write a rune down (its type, tier, attribute, whether its health is the pre-nerf one, and a wrong colour), tried on a
+         bag kept in this browser only (runes.js): no part of the progress or of a backup -->
+    <p class="gw-wip">Work in progress: the way a rune is written is still being shaped.</p>
+    <p class="dim">Set one in the form and add it; click a rune to change it, drag it to move it. The bag is kept in this browser only, and is not in your backup.</p>
+    <div id="xr"></div>
+  </div>
+  <footer class="site-footer"><a href="about">About</a> · <a href="thanks">Thanks</a> · <a href="contact">Contact</a> · <a href="license">License &amp; credits</a> · Code MIT · Data CC BY-NC-SA 4.0 from GuildWiki.de · Not affiliated with ArenaNet or NCSOFT</footer>
+</div>
+<script src="game/skills.js"></script>
+<script src="common.js"></script>
+<script src="runes.js"></script>
+</body>
+</html>
