@@ -970,21 +970,36 @@ $("my-side").addEventListener("click", e => {
 });
 // the arrow keys, once a box of the bar was clicked in (or a first Enter took the accounts' one): up and down walk its lines, the accounts (All first) or the
 // characters listed, the page showing each; left and right walk the tabs of what shows. Enter goes from the accounts
-// to the characters (the one open, or the first), Escape back to the account, and from the accounts out of the boxes. A click anywhere else gives the keys
+// to the characters (the one open, or the first), Escape back to the account, and from the accounts out of the boxes. Page Up and Down, in the
+// characters' box with one open: the account above or below, its character in the same place down the list (its last, when it has fewer: the place
+// first paged from is kept, and come back to at a longer one; an account with none is passed over). A click anywhere else gives the keys
 // back to the page; so do a field being typed in, a menu or a window open, and a phone, where the lists are drop-downs
 const sideKeysMark = () => $("my-side").querySelectorAll(".my-box").forEach((b, i) => b.classList.toggle("my-keys", sideKeys === (i ? "char" : "acct")));
 // (the click's own path: what was clicked may have been drawn again by now, and be off the page)
 // (nor does a tab the keys themselves pressed take them away)
 let sideKeysOwn = false;
+// (the place paging began at, while the character it last landed on is still the one open)
+let sidePlace = null;
 document.addEventListener("click", e => { if (!sideKeys) return; if (!sideKeysOwn && !e.composedPath().includes($("my-side"))) sideKeys = null; sideKeysMark(); });
 document.addEventListener("keydown", e => {
   // (no box yet: a first Enter, on nothing in particular, takes the accounts' box)
   if (!sideKeys && e.key === "Enter" && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.repeat && e.target.closest?.("body") && !e.target.closest("button, a, summary, input, textarea, select, [contenteditable]")
     && !document.querySelector("dialog[open]") && $("my-side").querySelector(".my-list")?.offsetParent) { e.preventDefault(); sideKeys = "acct"; return sideKeysMark(); }
-  if (!sideKeys || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Escape"].includes(e.key) || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+  if (!sideKeys || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Escape", "PageUp", "PageDown"].includes(e.key) || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
   if (e.target.closest?.("input, textarea, select, [contenteditable]") || document.querySelector("dialog[open], .u-prof-menu:not([hidden])")) return;
   const [accts, chars] = [...$("my-side").querySelectorAll(".my-box")].map((b, i) => [...b.querySelectorAll(i ? "[data-side-char]" : ".my-list [data-side-acct]")]);
   if (!accts?.length || !accts[0].offsetParent) return;
+  const page = e.key === "PageDown" ? 1 : e.key === "PageUp" ? -1 : 0;
+  if (page) { if (sideKeys !== "char" || acctMode !== "char") return;
+    const o = User.data(), cur = User.char(o), of = x => o.chars.filter(c => c.account === x.id);
+    let i = o.accounts.findIndex(x => x.id === cur.account); if (i < 0) return;
+    e.preventDefault();
+    if (sidePlace?.id !== cur.id) sidePlace = { at: of(o.accounts[i]).findIndex(c => c.id === cur.id) };
+    do i += page; while (o.accounts[i] && !of(o.accounts[i]).length);
+    const list = o.accounts[i] && of(o.accounts[i]); if (!list) return;
+    const to = list[Math.min(sidePlace.at, list.length - 1)];
+    sidePlace.id = to.id; User.pick(to.id); render();
+    return $("my-side").querySelector(".my-box.my-keys .my-item.cur")?.scrollIntoView({ block: "nearest" }); }
   const side = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
   if (side) { const tabs = [...([$("ac-tabs"), $("ch-tabs")].find(x => x.offsetParent)?.querySelectorAll('[role="tab"]') || [])], to = tabs[tabs.findIndex(b => b.getAttribute("aria-selected") === "true") + side];
     e.preventDefault(); if (to && tabs.some(b => b.getAttribute("aria-selected") === "true")) { sideKeysOwn = true; try { to.click(); } finally { sideKeysOwn = false; } }
