@@ -8,10 +8,14 @@
 <title>GW Experiments</title>
 <link rel="stylesheet" href="style.css">
 <style>
-  .xp { max-width: 1240px; padding-top: 8px; }
+  .xp { max-width: 1640px; padding-top: 8px; }
   /* each experiment set apart: a firm rule and room above its heading (the first one too, under the page title) */
   .xp h2 { font-size: 18px; margin: 44px 0 6px; padding-top: 22px; border-top: 2px solid var(--muted); }
   .xp h2:first-child { margin-top: 16px; }
+  /* the storage picture: the game with all fifteen panes in one window */
+  .xp-stor { display: block; margin-top: 12px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .xp-stor-small { max-width: 750px; }
+  .xp-stor img { display: block; width: 100%; height: auto; }
 </style>
 </head>
 <body>
@@ -20,7 +24,11 @@
   <header class="top"></header><script src="header.js"></script>
   <div class="page-title"><h1>Experiments</h1><p>Ideas tried out before they get a place on the site</p></div>
   <div class="xp">
-    <p class="dim">Nothing is being tried out right now.</p>
+    <h2>Storage, everything at once</h2>
+    <p>How the Xunlai chest could look with every pane open together in one window, laid out like its own tabs: I to V, VI to X, then XI to XIII, the anniversary pane and the materials. Put together from screenshots of one chest.</p>
+    <a class="xp-stor" href="img/experiments/storage-ui.jpg"><img src="img/experiments/storage-ui.jpg" width="2560" height="1378" alt="The game with one wide Vault Box window showing all fifteen panes"></a>
+    <p>And a pane the chest does not have, drawn where the materials are: the dyes as a shelf of vials.</p>
+    <a class="xp-stor xp-stor-small" href="img/experiments/storage-dyes.jpg"><img src="img/experiments/storage-dyes.jpg" width="1500" height="1400" alt="The Vault Box with twelve large dye vials in a grid, each with its count beneath"></a>
     <p>Tried out here, now on the site: <a href="events">Yearly events</a> and <a href="history">Historic events</a>.</p>
   </div>
   <footer class="site-footer"><a href="about">About</a> · <a href="thanks">Thanks</a> · <a href="contact">Contact</a> · <a href="license">License &amp; credits</a> · Code MIT · Data CC BY-NC-SA 4.0 from GuildWiki.de · Not affiliated with ArenaNet or NCSOFT</footer>
